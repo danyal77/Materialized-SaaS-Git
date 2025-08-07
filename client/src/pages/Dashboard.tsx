@@ -205,18 +205,7 @@ export default function Dashboard() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card data-testid="stat-videos">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Videos</CardTitle>
-              <Video className="h-4 w-4 text-brand-brown" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{dashboardData?.totalVideos || 0}</div>
-              <p className="text-xs text-muted-foreground">Content library</p>
-            </CardContent>
-          </Card>
-
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           <Card data-testid="stat-views">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Views</CardTitle>
@@ -239,14 +228,14 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card data-testid="stat-products">
+          <Card data-testid="stat-charity">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Products</CardTitle>
-              <Package className="h-4 w-4 text-brand-brown" />
+              <CardTitle className="text-sm font-medium">Charity Contributions</CardTitle>
+              <Heart className="h-4 w-4 text-red-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{dashboardData?.totalProducts || 0}</div>
-              <p className="text-xs text-muted-foreground">In inventory</p>
+              <div className="text-2xl font-bold">${contributionsTotal?.total?.toFixed(2) || "0.00"}</div>
+              <p className="text-xs text-muted-foreground">Total donated</p>
             </CardContent>
           </Card>
         </div>
