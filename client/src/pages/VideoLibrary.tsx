@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "wouter";
-import { Video, Edit, Copy, Trash2, BarChart3, Upload, Search, Palette } from "lucide-react";
+import { Video, Edit, Copy, Trash2, BarChart3, Upload, Search, Palette, Grid3X3, List, Calendar, SortAsc, SortDesc } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,8 @@ export default function VideoLibrary() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedVideo, setSelectedVideo] = useState<VideoType | null>(null);
   const [editingCarousel, setEditingCarousel] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -81,10 +83,16 @@ export default function VideoLibrary() {
     }
   };
 
-  const filteredVideos = videos?.filter((video: VideoType) =>
-    video.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    video.description?.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const filteredAndSortedVideos = (videos || [])
+    .filter((video: VideoType) =>
+      video.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (video.description || '').toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .sort((a: VideoType, b: VideoType) => {
+      const dateA = new Date(a.createdAt || '').getTime();
+      const dateB = new Date(b.createdAt || '').getTime();
+      return sortBy === 'newest' ? dateB - dateA : dateA - dateB;
+    });
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -101,45 +109,6 @@ export default function VideoLibrary() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation Header */}
-      <nav className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-8">
-            <Link href="/" className="flex items-center space-x-3">
-              <img 
-                src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDAwMDAwIi8+Cjx0ZXh0IHg9IjIwIiB5PSIyNCIgZm9udC1mYW1pbHk9IkFpbGVyb24iIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TTwvdGV4dD4KPHN2Zz4K" 
-                alt="Materialized Logo" 
-                className="w-10 h-10"
-                data-testid="logo"
-              />
-              <span className="text-xl font-semibold text-gray-900">MATERIALIZED</span>
-            </Link>
-            
-            <div className="hidden md:flex space-x-6">
-              <Link href="/" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-dashboard">Dashboard</Link>
-              <Link href="/videos" className="text-gray-900 hover:text-brand-brown transition-colors font-medium" data-testid="nav-videos">Videos</Link>
-              <Link href="/products" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-products">Products</Link>
-              <Link href="/analytics" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-analytics">Analytics</Link>
-              <Link href="/affiliates" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-affiliates">Affiliates</Link>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-4">
-            <ObjectUploader
-              maxNumberOfFiles={1}
-              maxFileSize={500 * 1024 * 1024}
-              onGetUploadParameters={handleFileUpload}
-              onComplete={handleUploadComplete}
-              buttonClassName="btn-materialized"
-            >
-              <Upload className="w-4 h-4 mr-2" />
-              Upload Video
-            </ObjectUploader>
-            <div className="w-8 h-8 bg-gray-300 rounded-full" data-testid="user-avatar"></div>
-          </div>
-        </div>
-      </nav>
-
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
@@ -148,6 +117,20 @@ export default function VideoLibrary() {
             <p className="text-gray-600">Manage your video content and product overlays</p>
           </div>
           
+          <ObjectUploader
+            maxNumberOfFiles={1}
+            maxFileSize={500 * 1024 * 1024}
+            onGetUploadParameters={handleFileUpload}
+            onComplete={handleUploadComplete}
+            buttonClassName="btn-materialized"
+          >
+            <Upload className="w-4 h-4 mr-2" />
+            Upload Video
+          </ObjectUploader>
+        </div>
+
+        {/* Filters and Controls */}
+        <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
@@ -159,13 +142,60 @@ export default function VideoLibrary() {
                 data-testid="search-videos"
               />
             </div>
+            
+            <div className="flex items-center space-x-2">
+              <Calendar className="h-4 w-4 text-gray-500" />
+              <Button
+                variant={sortBy === 'newest' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSortBy('newest')}
+                className="flex items-center gap-1"
+                data-testid="sort-newest"
+              >
+                <SortDesc className="h-3 w-3" />
+                Newest
+              </Button>
+              <Button
+                variant={sortBy === 'oldest' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSortBy('oldest')}
+                className="flex items-center gap-1"
+                data-testid="sort-oldest"
+              >
+                <SortAsc className="h-3 w-3" />
+                Oldest
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <Button
+              variant={viewMode === 'grid' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('grid')}
+              className="flex items-center gap-1"
+              data-testid="view-grid"
+            >
+              <Grid3X3 className="h-3 w-3" />
+              Grid
+            </Button>
+            <Button
+              variant={viewMode === 'list' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('list')}
+              className="flex items-center gap-1"
+              data-testid="view-list"
+            >
+              <List className="h-3 w-3" />
+              List
+            </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Video List */}
           <div className="lg:col-span-2">
-            {filteredVideos.length === 0 ? (
+            {filteredAndSortedVideos.length === 0 ? (
               <Card data-testid="empty-state">
                 <CardContent className="p-12 text-center">
                   <Video className="h-12 w-12 text-gray-400 mx-auto mb-4" />
@@ -188,14 +218,26 @@ export default function VideoLibrary() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="space-y-6">
-                {filteredVideos.map((video: VideoType) => (
+              <div className={`${
+                viewMode === 'grid' 
+                  ? 'grid grid-cols-1 md:grid-cols-2 gap-6' 
+                  : 'space-y-4'
+              }`}>
+                {filteredAndSortedVideos.map((video: VideoType) => (
                   <Card key={video.id} className="overflow-hidden" data-testid={`video-card-${video.id}`}>
                     <CardContent className="p-6">
-                      <div className="flex items-start space-x-4">
+                      <div className={`${
+                        viewMode === 'list' 
+                          ? 'flex items-start space-x-4' 
+                          : 'space-y-4'
+                      }`}>
                         {/* Video Thumbnail */}
                         <div 
-                          className="relative w-40 h-24 bg-gray-900 rounded flex-shrink-0 group cursor-pointer"
+                          className={`relative bg-gray-900 rounded group cursor-pointer ${
+                            viewMode === 'list' 
+                              ? 'w-40 h-24 flex-shrink-0' 
+                              : 'w-full h-48'
+                          }`}
                           onClick={() => setSelectedVideo(video)}
                         >
                           <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center group-hover:bg-opacity-30 transition-all">
@@ -210,7 +252,7 @@ export default function VideoLibrary() {
                           )}
                         </div>
                         
-                        <div className="flex-1">
+                        <div className={`${viewMode === 'list' ? 'flex-1' : ''}`}>
                           <div className="flex items-start justify-between">
                             <div>
                               <h3 className="font-semibold text-gray-900 mb-1" data-testid="video-title">{video.title}</h3>

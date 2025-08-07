@@ -10,7 +10,12 @@ import {
   ToggleLeft,
   ToggleRight,
   Trash2,
-  RefreshCw
+  RefreshCw,
+  Grid3X3,
+  List,
+  Calendar,
+  SortAsc,
+  SortDesc
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,6 +48,8 @@ export default function ProductInventory() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
   const [newProduct, setNewProduct] = useState<Partial<InsertProduct>>({
     title: "",
     description: "",
@@ -120,16 +127,22 @@ export default function ProductInventory() {
     },
   });
 
-  const filteredProducts = products?.filter((product: Product) => {
-    const matchesSearch = product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         product.description?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = categoryFilter === "all" || product.category === categoryFilter;
-    const matchesStatus = statusFilter === "all" || 
-                         (statusFilter === "active" && product.isActive) ||
-                         (statusFilter === "inactive" && !product.isActive);
-    
-    return matchesSearch && matchesCategory && matchesStatus;
-  }) || [];
+  const filteredAndSortedProducts = (products || [])
+    .filter((product: Product) => {
+      const matchesSearch = product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (product.description || '').toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = categoryFilter === "all" || product.category === categoryFilter;
+      const matchesStatus = statusFilter === "all" || 
+                           (statusFilter === "active" && product.isActive) ||
+                           (statusFilter === "inactive" && !product.isActive);
+      
+      return matchesSearch && matchesCategory && matchesStatus;
+    })
+    .sort((a: Product, b: Product) => {
+      const dateA = new Date(a.createdAt || '').getTime();
+      const dateB = new Date(b.createdAt || '').getTime();
+      return sortBy === 'newest' ? dateB - dateA : dateA - dateB;
+    });
 
   const categories = [...new Set(products?.map((p: Product) => p.category).filter(Boolean))] || [];
 
@@ -166,33 +179,6 @@ export default function ProductInventory() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation Header */}
-      <nav className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-8">
-            <Link href="/" className="flex items-center space-x-3">
-              <img 
-                src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDAwMDAwIi8+Cjx0ZXh0IHg9IjIwIiB5PSIyNCIgZm9udC1mYW1pbHk9IkFpbGVyb24iIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TTwvdGV4dD4KPHN2Zz4K" 
-                alt="Materialized Logo" 
-                className="w-10 h-10"
-                data-testid="logo"
-              />
-              <span className="text-xl font-semibold text-gray-900">MATERIALIZED</span>
-            </Link>
-            
-            <div className="hidden md:flex space-x-6">
-              <Link href="/" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-dashboard">Dashboard</Link>
-              <Link href="/videos" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-videos">Videos</Link>
-              <Link href="/products" className="text-gray-900 hover:text-brand-brown transition-colors font-medium" data-testid="nav-products">Products</Link>
-              <Link href="/analytics" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-analytics">Analytics</Link>
-              <Link href="/affiliates" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-affiliates">Affiliates</Link>
-            </div>
-          </div>
-          
-          <div className="w-8 h-8 bg-gray-300 rounded-full" data-testid="user-avatar"></div>
-        </div>
-      </nav>
-
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
@@ -303,46 +289,95 @@ export default function ProductInventory() {
         {/* Search and Filters */}
         <Card className="mb-8">
           <CardContent className="p-6">
-            <div className="flex items-center space-x-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <Input
-                  placeholder="Search products..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                  data-testid="search-products"
-                />
+            <div className="flex items-center justify-between space-x-4">
+              <div className="flex items-center space-x-4 flex-1">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input
+                    placeholder="Search products..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                    data-testid="search-products"
+                  />
+                </div>
+                
+                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                  <SelectTrigger className="w-48" data-testid="filter-category">
+                    <SelectValue placeholder="All Categories" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {categories.map((category) => (
+                      <SelectItem key={category} value={category}>{category}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-32" data-testid="filter-status">
+                    <SelectValue placeholder="All Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <div className="flex items-center space-x-2">
+                  <Calendar className="h-4 w-4 text-gray-500" />
+                  <Button
+                    variant={sortBy === 'newest' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setSortBy('newest')}
+                    className="flex items-center gap-1"
+                    data-testid="sort-newest"
+                  >
+                    <SortDesc className="h-3 w-3" />
+                    Newest
+                  </Button>
+                  <Button
+                    variant={sortBy === 'oldest' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setSortBy('oldest')}
+                    className="flex items-center gap-1"
+                    data-testid="sort-oldest"
+                  >
+                    <SortAsc className="h-3 w-3" />
+                    Oldest
+                  </Button>
+                </div>
               </div>
-              
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-48" data-testid="filter-category">
-                  <SelectValue placeholder="All Categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category} value={category}>{category}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-32" data-testid="filter-status">
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
-                </SelectContent>
-              </Select>
+
+              <div className="flex items-center space-x-2">
+                <Button
+                  variant={viewMode === 'grid' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setViewMode('grid')}
+                  className="flex items-center gap-1"
+                  data-testid="view-grid"
+                >
+                  <Grid3X3 className="h-3 w-3" />
+                  Grid
+                </Button>
+                <Button
+                  variant={viewMode === 'list' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setViewMode('list')}
+                  className="flex items-center gap-1"
+                  data-testid="view-list"
+                >
+                  <List className="h-3 w-3" />
+                  List
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
 
         {/* Products Grid */}
-        {filteredProducts.length === 0 ? (
+        {filteredAndSortedProducts.length === 0 ? (
           <Card data-testid="empty-state">
             <CardContent className="p-12 text-center">
               <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
@@ -365,70 +400,86 @@ export default function ProductInventory() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredProducts.map((product: Product) => (
+          <div className={`${
+            viewMode === 'grid' 
+              ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6' 
+              : 'space-y-4'
+          }`}>
+            {filteredAndSortedProducts.map((product: Product) => (
               <Card key={product.id} className="overflow-hidden hover:shadow-md transition-shadow" data-testid={`product-card-${product.id}`}>
                 <CardContent className="p-4">
-                  {product.imageUrl && (
-                    <img 
-                      src={product.imageUrl} 
-                      alt={product.title}
-                      className="w-full h-32 object-cover rounded mb-3"
-                      data-testid="product-image"
-                    />
-                  )}
-                  <h3 className="font-medium text-gray-900 mb-1" data-testid="product-title">
-                    {product.title}
-                  </h3>
-                  {product.description && (
-                    <p className="text-sm text-gray-600 mb-2 line-clamp-2" data-testid="product-description">
-                      {product.description}
-                    </p>
-                  )}
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-lg font-semibold text-brand-brown" data-testid="product-price">
-                      ${product.price}
-                    </span>
+                  <div className={`${
+                    viewMode === 'list' 
+                      ? 'flex items-start space-x-4' 
+                      : 'space-y-3'
+                  }`}>
+                    {product.imageUrl && (
+                      <img 
+                        src={product.imageUrl} 
+                        alt={product.title}
+                        className={`${
+                          viewMode === 'list' 
+                            ? 'w-24 h-24 flex-shrink-0' 
+                            : 'w-full h-32'
+                        } object-cover rounded`}
+                        data-testid="product-image"
+                      />
+                    )}
+                    <div className={`${viewMode === 'list' ? 'flex-1' : ''}`}>
+                      <h3 className="font-medium text-gray-900 mb-1" data-testid="product-title">
+                        {product.title}
+                      </h3>
+                      {product.description && (
+                        <p className="text-sm text-gray-600 mb-2 line-clamp-2" data-testid="product-description">
+                          {product.description}
+                        </p>
+                      )}
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-lg font-semibold text-brand-brown" data-testid="product-price">
+                          ${product.price}
+                        </span>
                     {product.category && (
                       <Badge variant="secondary" className="text-xs" data-testid="product-category">
                         {product.category}
                       </Badge>
-                    )}
-                  </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        data-testid={`button-edit-${product.id}`}
-                      >
-                        <Edit className="h-4 w-4 text-gray-400 hover:text-brand-brown" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        data-testid={`button-delete-${product.id}`}
-                      >
-                        <Trash2 className="h-4 w-4 text-gray-400 hover:text-red-600" />
-                      </Button>
+                        )}
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            data-testid={`button-edit-${product.id}`}
+                          >
+                            <Edit className="h-4 w-4 text-gray-400 hover:text-brand-brown" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            data-testid={`button-delete-${product.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-gray-400 hover:text-red-600" />
+                          </Button>
+                        </div>
+                        
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toggleProductStatus(product)}
+                          className="p-0 h-auto"
+                          data-testid={`button-toggle-${product.id}`}
+                        >
+                          {product.isActive ? (
+                            <ToggleRight className="h-6 w-6 text-green-500" />
+                          ) : (
+                            <ToggleLeft className="h-6 w-6 text-gray-400" />
+                          )}
+                        </Button>
+                      </div>
                     </div>
-                    
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => toggleProductStatus(product)}
-                      className="p-0 h-auto"
-                      data-testid={`button-toggle-${product.id}`}
-                    >
-                      {product.isActive ? (
-                        <ToggleRight className="h-6 w-6 text-green-500" />
-                      ) : (
-                        <ToggleLeft className="h-6 w-6 text-gray-400" />
-                      )}
-                    </Button>
                   </div>
                 </CardContent>
               </Card>
