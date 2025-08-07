@@ -12,7 +12,8 @@ import {
   MousePointer,
   DollarSign,
   Play,
-  TrendingUp
+  TrendingUp,
+  Globe
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -113,6 +114,7 @@ export default function Dashboard() {
               <Link href="/products" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-products">Products</Link>
               <Link href="/analytics" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-analytics">Analytics</Link>
               <Link href="/affiliates" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-affiliates">Affiliates</Link>
+              <Link href="/media-library" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-media-library">Media Library</Link>
             </div>
           </div>
           
@@ -160,6 +162,10 @@ export default function Dashboard() {
               <Link href="/embed" className="text-gray-600 hover:bg-gray-50 group flex items-center px-3 py-2 text-sm font-medium rounded-md" data-testid="sidebar-embed">
                 <Code className="text-brand-brown mr-3 h-5 w-5" />
                 Embed Codes
+              </Link>
+              <Link href="/media-library" className="text-gray-600 hover:bg-gray-50 group flex items-center px-3 py-2 text-sm font-medium rounded-md" data-testid="sidebar-media-library">
+                <Globe className="text-brand-brown mr-3 h-5 w-5" />
+                Media Library
               </Link>
               <Link href="/subscription/brand" className="text-gray-600 hover:bg-gray-50 group flex items-center px-3 py-2 text-sm font-medium rounded-md" data-testid="sidebar-subscription-brand">
                 <Settings className="text-brand-brown mr-3 h-5 w-5" />

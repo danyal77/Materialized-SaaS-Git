@@ -10,6 +10,7 @@ import Analytics from "@/pages/Analytics";
 import Affiliates from "@/pages/Affiliates";
 import EmbedGenerator from "@/pages/EmbedGenerator";
 import Subscription from "@/pages/Subscription";
+import MediaLibrary from "@/pages/MediaLibrary";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/embed" component={EmbedGenerator} />
       <Route path="/subscription/brand">{() => <Subscription userType="brand" />}</Route>
       <Route path="/subscription/creator">{() => <Subscription userType="creator" />}</Route>
+      <Route path="/media-library" component={MediaLibrary} />
       <Route component={NotFound} />
     </Switch>
   );

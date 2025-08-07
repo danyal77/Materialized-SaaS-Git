@@ -6,7 +6,10 @@ import {
   type Affiliate, type InsertAffiliate,
   type Sale, type InsertSale,
   type Analytics, type InsertAnalytics,
-  type SubscriptionPlan, type InsertSubscriptionPlan
+  type SubscriptionPlan, type InsertSubscriptionPlan,
+  type MediaLibraryEntry, type InsertMediaLibraryEntry,
+  type Publisher, type InsertPublisher,
+  type MediaLibraryAnalytics, type InsertMediaLibraryAnalytics
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -58,6 +61,24 @@ export interface IStorage {
   createAnalyticsEvent(analytics: InsertAnalytics): Promise<Analytics>;
   getAnalyticsByVideoId(videoId: string): Promise<Analytics[]>;
   getAnalyticsByDateRange(startDate: Date, endDate: Date): Promise<Analytics[]>;
+
+  // Media Library
+  getMediaLibraryEntries(): Promise<MediaLibraryEntry[]>;
+  getMediaLibraryEntry(id: string): Promise<MediaLibraryEntry | undefined>;
+  createMediaLibraryEntry(entry: InsertMediaLibraryEntry & { userId: string }): Promise<MediaLibraryEntry>;
+  updateMediaLibraryEntry(id: string, entry: Partial<MediaLibraryEntry>): Promise<MediaLibraryEntry | undefined>;
+  deleteMediaLibraryEntry(id: string): Promise<boolean>;
+  getActiveHighlightedEntries(): Promise<MediaLibraryEntry[]>;
+
+  // Publishers
+  getPublishers(): Promise<Publisher[]>;
+  getPublisher(id: string): Promise<Publisher | undefined>;
+  createPublisher(publisher: InsertPublisher): Promise<Publisher>;
+  updatePublisher(id: string, publisher: Partial<Publisher>): Promise<Publisher | undefined>;
+
+  // Media Library Analytics
+  trackMediaLibraryEvent(analytics: InsertMediaLibraryAnalytics): Promise<MediaLibraryAnalytics>;
+  getMediaLibraryAnalytics(entryId: string): Promise<MediaLibraryAnalytics[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -69,6 +90,9 @@ export class MemStorage implements IStorage {
   private sales: Map<string, Sale> = new Map();
   private analytics: Map<string, Analytics> = new Map();
   private subscriptionPlans: Map<string, SubscriptionPlan> = new Map();
+  private mediaLibraryEntries: Map<string, MediaLibraryEntry> = new Map();
+  private publishers: Map<string, Publisher> = new Map();
+  private mediaLibraryAnalytics: Map<string, MediaLibraryAnalytics> = new Map();
 
   // Users
   async getUser(id: string): Promise<User | undefined> {
@@ -431,6 +455,144 @@ export class MemStorage implements IStorage {
   async getAnalyticsByDateRange(startDate: Date, endDate: Date): Promise<Analytics[]> {
     return Array.from(this.analytics.values()).filter(a => 
       a.createdAt >= startDate && a.createdAt <= endDate
+    );
+  }
+
+  // Media Library methods
+  async getMediaLibraryEntries(): Promise<MediaLibraryEntry[]> {
+    return Array.from(this.mediaLibraryEntries.values());
+  }
+
+  async getMediaLibraryEntry(id: string): Promise<MediaLibraryEntry | undefined> {
+    return this.mediaLibraryEntries.get(id);
+  }
+
+  async createMediaLibraryEntry(entry: InsertMediaLibraryEntry & { userId: string }): Promise<MediaLibraryEntry> {
+    const id = randomUUID();
+    const now = new Date();
+    
+    // Calculate total fee
+    let totalFee = parseFloat(entry.baseFee || "75.00");
+    if (entry.highlightDuration === 6) {
+      totalFee += 150.00;
+    } else if (entry.highlightDuration === 24) {
+      totalFee += 350.00;
+    }
+
+    const newEntry: MediaLibraryEntry = {
+      id,
+      videoId: entry.videoId,
+      userId: entry.userId,
+      isActive: true,
+      baseFee: entry.baseFee || "75.00",
+      highlightDuration: entry.highlightDuration || 0,
+      highlightFee: entry.highlightDuration === 6 ? "150.00" : entry.highlightDuration === 24 ? "350.00" : "0.00",
+      totalFee: totalFee.toFixed(2),
+      isPaid: false,
+      highlightStartsAt: null,
+      highlightEndsAt: null,
+      views: 0,
+      clicks: 0,
+      conversions: 0,
+      revenue: "0.00",
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    this.mediaLibraryEntries.set(id, newEntry);
+    return newEntry;
+  }
+
+  async updateMediaLibraryEntry(id: string, entry: Partial<MediaLibraryEntry>): Promise<MediaLibraryEntry | undefined> {
+    const existing = this.mediaLibraryEntries.get(id);
+    if (!existing) return undefined;
+
+    const updated = { ...existing, ...entry, updatedAt: new Date() };
+    this.mediaLibraryEntries.set(id, updated);
+    return updated;
+  }
+
+  async deleteMediaLibraryEntry(id: string): Promise<boolean> {
+    return this.mediaLibraryEntries.delete(id);
+  }
+
+  async getActiveHighlightedEntries(): Promise<MediaLibraryEntry[]> {
+    const now = new Date();
+    return Array.from(this.mediaLibraryEntries.values()).filter(entry => 
+      entry.isActive && 
+      entry.isPaid && 
+      entry.highlightStartsAt && 
+      entry.highlightEndsAt &&
+      now >= entry.highlightStartsAt && 
+      now <= entry.highlightEndsAt
+    );
+  }
+
+  // Publishers methods
+  async getPublishers(): Promise<Publisher[]> {
+    return Array.from(this.publishers.values());
+  }
+
+  async getPublisher(id: string): Promise<Publisher | undefined> {
+    return this.publishers.get(id);
+  }
+
+  async createPublisher(publisher: InsertPublisher): Promise<Publisher> {
+    const id = randomUUID();
+    const now = new Date();
+    
+    const newPublisher: Publisher = {
+      id,
+      name: publisher.name,
+      email: publisher.email,
+      website: publisher.website || null,
+      affiliateId: publisher.affiliateId || null,
+      apiKey: randomUUID(),
+      isActive: true,
+      totalViews: 0,
+      totalClicks: 0,
+      totalRevenue: "0.00",
+      commissionRate: publisher.commissionRate || "0.10",
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    this.publishers.set(id, newPublisher);
+    return newPublisher;
+  }
+
+  async updatePublisher(id: string, publisher: Partial<Publisher>): Promise<Publisher | undefined> {
+    const existing = this.publishers.get(id);
+    if (!existing) return undefined;
+
+    const updated = { ...existing, ...publisher, updatedAt: new Date() };
+    this.publishers.set(id, updated);
+    return updated;
+  }
+
+  // Media Library Analytics methods
+  async trackMediaLibraryEvent(analytics: InsertMediaLibraryAnalytics): Promise<MediaLibraryAnalytics> {
+    const id = randomUUID();
+    
+    const newAnalytics: MediaLibraryAnalytics = {
+      id,
+      entryId: analytics.entryId,
+      publisherId: analytics.publisherId || null,
+      eventType: analytics.eventType,
+      metadata: analytics.metadata || null,
+      ipAddress: analytics.ipAddress || null,
+      userAgent: analytics.userAgent || null,
+      referrer: analytics.referrer || null,
+      timestamp: new Date(),
+    };
+
+    this.mediaLibraryAnalytics.set(id, newAnalytics);
+    return newAnalytics;
+  }
+
+  async getMediaLibraryAnalytics(entryId: string): Promise<MediaLibraryAnalytics[]> {
+    return Array.from(this.mediaLibraryAnalytics.values()).filter(analytics => 
+      analytics.entryId === entryId
     );
   }
 }

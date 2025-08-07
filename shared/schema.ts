@@ -230,3 +230,91 @@ export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema
 export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 
 export type CarouselConfig = z.infer<typeof carouselConfigSchema>;
+
+// Media Library entries for external publishers
+export const mediaLibraryEntries = pgTable("media_library_entries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  videoId: varchar("video_id").notNull().references(() => videos.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull(), // Owner of the video
+  isActive: boolean("is_active").default(true),
+  baseFee: varchar("base_fee").default("75.00"), // $75 base fee
+  highlightDuration: integer("highlight_duration").default(0), // 0, 6, or 24 hours
+  highlightFee: varchar("highlight_fee").default("0.00"), // $150 for 6h, $350 for 24h
+  totalFee: varchar("total_fee").notNull(),
+  isPaid: boolean("is_paid").default(false),
+  highlightStartsAt: timestamp("highlight_starts_at"),
+  highlightEndsAt: timestamp("highlight_ends_at"),
+  views: integer("views").default(0),
+  clicks: integer("clicks").default(0),
+  conversions: integer("conversions").default(0),
+  revenue: varchar("revenue").default("0.00"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// External publishers table
+export const publishers = pgTable("publishers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  email: varchar("email").unique().notNull(),
+  website: varchar("website"),
+  affiliateId: varchar("affiliate_id").references(() => affiliates.id),
+  apiKey: varchar("api_key").unique(),
+  isActive: boolean("is_active").default(true),
+  totalViews: integer("total_views").default(0),
+  totalClicks: integer("total_clicks").default(0),
+  totalRevenue: varchar("total_revenue").default("0.00"),
+  commissionRate: varchar("commission_rate").default("0.10"), // 10% default
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Media Library Analytics
+export const mediaLibraryAnalytics = pgTable("media_library_analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  entryId: varchar("entry_id").notNull().references(() => mediaLibraryEntries.id, { onDelete: "cascade" }),
+  publisherId: varchar("publisher_id").references(() => publishers.id),
+  eventType: varchar("event_type").notNull(), // view, click, conversion
+  metadata: jsonb("metadata"), // Additional event data
+  ipAddress: varchar("ip_address"),
+  userAgent: varchar("user_agent"),
+  referrer: varchar("referrer"),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+// Insert schemas for Media Library
+export const insertMediaLibraryEntrySchema = createInsertSchema(mediaLibraryEntries).pick({
+  videoId: true,
+  baseFee: true,
+  highlightDuration: true,
+  highlightFee: true,
+  totalFee: true,
+});
+
+export const insertPublisherSchema = createInsertSchema(publishers).pick({
+  name: true,
+  email: true,
+  website: true,
+  affiliateId: true,
+  commissionRate: true,
+});
+
+export const insertMediaLibraryAnalyticsSchema = createInsertSchema(mediaLibraryAnalytics).pick({
+  entryId: true,
+  publisherId: true,
+  eventType: true,
+  metadata: true,
+  ipAddress: true,
+  userAgent: true,
+  referrer: true,
+});
+
+// Additional types
+export type InsertMediaLibraryEntry = z.infer<typeof insertMediaLibraryEntrySchema>;
+export type MediaLibraryEntry = typeof mediaLibraryEntries.$inferSelect;
+
+export type InsertPublisher = z.infer<typeof insertPublisherSchema>;
+export type Publisher = typeof publishers.$inferSelect;
+
+export type InsertMediaLibraryAnalytics = z.infer<typeof insertMediaLibraryAnalyticsSchema>;
+export type MediaLibraryAnalytics = typeof mediaLibraryAnalytics.$inferSelect;

@@ -11,7 +11,10 @@ import {
   insertSaleSchema,
   insertAnalyticsSchema,
   insertSubscriptionPlanSchema,
-  carouselConfigSchema
+  carouselConfigSchema,
+  insertMediaLibraryEntrySchema,
+  insertPublisherSchema,
+  insertMediaLibraryAnalyticsSchema
 } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
@@ -503,6 +506,190 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching carousel config:", error);
       res.status(500).json({ error: "Failed to fetch carousel configuration" });
+    }
+  });
+
+  // Media Library routes
+  app.get("/api/media-library/entries", async (req, res) => {
+    try {
+      const entries = await storage.getMediaLibraryEntries();
+      res.json(entries);
+    } catch (error) {
+      console.error("Error fetching media library entries:", error);
+      res.status(500).json({ error: "Failed to fetch media library entries" });
+    }
+  });
+
+  app.get("/api/media-library/entries/:id", async (req, res) => {
+    try {
+      const entry = await storage.getMediaLibraryEntry(req.params.id);
+      if (!entry) {
+        return res.status(404).json({ error: "Media library entry not found" });
+      }
+      res.json(entry);
+    } catch (error) {
+      console.error("Error fetching media library entry:", error);
+      res.status(500).json({ error: "Failed to fetch media library entry" });
+    }
+  });
+
+  app.post("/api/media-library/entries", async (req, res) => {
+    try {
+      const validatedData = insertMediaLibraryEntrySchema.parse(req.body);
+      const userId = getCurrentUserId();
+      
+      const entry = await storage.createMediaLibraryEntry({ ...validatedData, userId });
+      res.status(201).json(entry);
+    } catch (error) {
+      console.error("Error creating media library entry:", error);
+      res.status(400).json({ error: "Failed to create media library entry" });
+    }
+  });
+
+  app.put("/api/media-library/entries/:id", async (req, res) => {
+    try {
+      const entry = await storage.updateMediaLibraryEntry(req.params.id, req.body);
+      if (!entry) {
+        return res.status(404).json({ error: "Media library entry not found" });
+      }
+      res.json(entry);
+    } catch (error) {
+      console.error("Error updating media library entry:", error);
+      res.status(400).json({ error: "Failed to update media library entry" });
+    }
+  });
+
+  app.delete("/api/media-library/entries/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteMediaLibraryEntry(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Media library entry not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting media library entry:", error);
+      res.status(500).json({ error: "Failed to delete media library entry" });
+    }
+  });
+
+  // Get highlighted entries for homepage
+  app.get("/api/media-library/highlighted", async (req, res) => {
+    try {
+      const entries = await storage.getActiveHighlightedEntries();
+      res.json(entries);
+    } catch (error) {
+      console.error("Error fetching highlighted entries:", error);
+      res.status(500).json({ error: "Failed to fetch highlighted entries" });
+    }
+  });
+
+  // Publishers routes
+  app.get("/api/publishers", async (req, res) => {
+    try {
+      const publishers = await storage.getPublishers();
+      res.json(publishers);
+    } catch (error) {
+      console.error("Error fetching publishers:", error);
+      res.status(500).json({ error: "Failed to fetch publishers" });
+    }
+  });
+
+  app.post("/api/publishers", async (req, res) => {
+    try {
+      const validatedData = insertPublisherSchema.parse(req.body);
+      const publisher = await storage.createPublisher(validatedData);
+      res.status(201).json(publisher);
+    } catch (error) {
+      console.error("Error creating publisher:", error);
+      res.status(400).json({ error: "Failed to create publisher" });
+    }
+  });
+
+  app.get("/api/publishers/:id", async (req, res) => {
+    try {
+      const publisher = await storage.getPublisher(req.params.id);
+      if (!publisher) {
+        return res.status(404).json({ error: "Publisher not found" });
+      }
+      res.json(publisher);
+    } catch (error) {
+      console.error("Error fetching publisher:", error);
+      res.status(500).json({ error: "Failed to fetch publisher" });
+    }
+  });
+
+  // Media Library Analytics routes
+  app.post("/api/media-library/analytics", async (req, res) => {
+    try {
+      const validatedData = insertMediaLibraryAnalyticsSchema.parse(req.body);
+      const analytics = await storage.trackMediaLibraryEvent(validatedData);
+      res.status(201).json(analytics);
+    } catch (error) {
+      console.error("Error tracking media library event:", error);
+      res.status(400).json({ error: "Failed to track event" });
+    }
+  });
+
+  app.get("/api/media-library/analytics/:entryId", async (req, res) => {
+    try {
+      const analytics = await storage.getMediaLibraryAnalytics(req.params.entryId);
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching media library analytics:", error);
+      res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
+  // Media Library payment processing
+  app.post("/api/media-library/process-payment", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const { entryId, paymentMethodId } = req.body;
+      const userId = getCurrentUserId();
+      
+      const entry = await storage.getMediaLibraryEntry(entryId);
+      if (!entry) {
+        return res.status(404).json({ error: "Media library entry not found" });
+      }
+
+      if (entry.userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      // Create payment intent
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(parseFloat(entry.totalFee) * 100), // Convert to cents
+        currency: "usd",
+        payment_method: paymentMethodId,
+        confirm: true,
+        description: `Media Library Entry: ${entry.videoId}`,
+      });
+
+      if (paymentIntent.status === 'succeeded') {
+        // Mark entry as paid and set highlight dates if applicable
+        const updates: Partial<typeof entry> = { isPaid: true };
+        
+        if (entry.highlightDuration > 0) {
+          const now = new Date();
+          updates.highlightStartsAt = now;
+          updates.highlightEndsAt = new Date(now.getTime() + entry.highlightDuration * 60 * 60 * 1000);
+        }
+
+        await storage.updateMediaLibraryEntry(entryId, updates);
+      }
+
+      res.json({ 
+        paymentIntent: {
+          id: paymentIntent.id,
+          status: paymentIntent.status
+        }
+      });
+    } catch (error) {
+      console.error("Error processing payment:", error);
+      res.status(500).json({ error: "Failed to process payment" });
     }
   });
 
