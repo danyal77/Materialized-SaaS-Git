@@ -125,7 +125,7 @@ export default function Dashboard() {
           <Card data-testid="stat-videos">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Videos</CardTitle>
-              <Video className="h-4 w-4 text-[#885646]" />
+              <Video className="h-4 w-4 text-brand-brown" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{dashboardData?.totalVideos || 0}</div>
@@ -136,7 +136,7 @@ export default function Dashboard() {
           <Card data-testid="stat-views">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Views</CardTitle>
-              <Eye className="h-4 w-4 text-[#885646]" />
+              <Eye className="h-4 w-4 text-brand-brown" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{dashboardData?.totalViews?.toLocaleString() || 0}</div>
@@ -147,7 +147,7 @@ export default function Dashboard() {
           <Card data-testid="stat-revenue">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-              <DollarSign className="h-4 w-4 text-[#885646]" />
+              <DollarSign className="h-4 w-4 text-brand-brown" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">${dashboardData?.totalRevenue?.toLocaleString() || 0}</div>
@@ -158,7 +158,7 @@ export default function Dashboard() {
           <Card data-testid="stat-products">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Active Products</CardTitle>
-              <Package className="h-4 w-4 text-[#885646]" />
+              <Package className="h-4 w-4 text-brand-brown" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{dashboardData?.totalProducts || 0}</div>
@@ -172,7 +172,7 @@ export default function Dashboard() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Plus className="h-5 w-5 text-[#885646]" />
+                <Plus className="h-5 w-5 text-brand-brown" />
                 Quick Actions
               </CardTitle>
             </CardHeader>
@@ -224,7 +224,7 @@ export default function Dashboard() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-[#885646]" />
+                <TrendingUp className="h-5 w-5 text-brand-brown" />
                 Top Videos Performance
               </CardTitle>
               <div className="flex items-center gap-2">
@@ -238,8 +238,8 @@ export default function Dashboard() {
                       onClick={() => setSelectedTimeFrame(timeframe)}
                       className={`capitalize text-xs ${
                         selectedTimeFrame === timeframe 
-                          ? 'bg-white shadow-sm text-[#885646]' 
-                          : 'text-gray-600 hover:text-[#885646]'
+                          ? 'bg-white shadow-sm text-button-hover' 
+                          : 'text-gray-600 hover:text-button-hover'
                       }`}
                       data-testid={`filter-${timeframe.replace(' ', '-')}`}
                     >
@@ -272,7 +272,7 @@ export default function Dashboard() {
                         <div className="text-xs text-gray-500">Revenue</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-lg font-bold text-blue-600">{video.clicks || 0}</div>
+                        <div className="text-lg font-bold text-button-hover">{video.clicks || 0}</div>
                         <div className="text-xs text-gray-500">Clicks</div>
                       </div>
                     </div>

@@ -33,7 +33,7 @@ export default function Sustainability() {
         <Card className="bg-section-contrast mb-8">
           <CardHeader>
             <CardTitle className="text-black flex items-center gap-3">
-              <Leaf className="w-6 h-6 text-[#885646]" />
+              <Leaf className="w-6 h-6 text-brand-brown" />
               Environmental Impact Goals
             </CardTitle>
           </CardHeader>
@@ -44,7 +44,7 @@ export default function Sustainability() {
                   <div key={index}>
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-medium text-black">{metric.label}</span>
-                      <span className="text-[#885646] font-bold">{metric.progress}%</span>
+                      <span className="text-button-hover font-bold">{metric.progress}%</span>
                     </div>
                     <Progress value={metric.progress} className="h-2" />
                   </div>
@@ -53,22 +53,22 @@ export default function Sustainability() {
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="text-center p-4 bg-white rounded-lg border">
-                  <Recycle className="w-8 h-8 text-[#885646] mx-auto mb-2" />
+                  <Recycle className="w-8 h-8 text-brand-brown mx-auto mb-2" />
                   <div className="text-2xl font-bold text-black">Zero</div>
                   <div className="text-sm text-gray-600">Waste to Landfill</div>
                 </div>
                 <div className="text-center p-4 bg-white rounded-lg border">
-                  <Zap className="w-8 h-8 text-[#885646] mx-auto mb-2" />
+                  <Zap className="w-8 h-8 text-brand-brown mx-auto mb-2" />
                   <div className="text-2xl font-bold text-black">100%</div>
                   <div className="text-sm text-gray-600">Renewable Energy</div>
                 </div>
                 <div className="text-center p-4 bg-white rounded-lg border">
-                  <Droplets className="w-8 h-8 text-[#885646] mx-auto mb-2" />
+                  <Droplets className="w-8 h-8 text-brand-brown mx-auto mb-2" />
                   <div className="text-2xl font-bold text-black">50%</div>
                   <div className="text-sm text-gray-600">Water Usage Reduction</div>
                 </div>
                 <div className="text-center p-4 bg-white rounded-lg border">
-                  <Factory className="w-8 h-8 text-[#885646] mx-auto mb-2" />
+                  <Factory className="w-8 h-8 text-brand-brown mx-auto mb-2" />
                   <div className="text-2xl font-bold text-black">Net Zero</div>
                   <div className="text-sm text-gray-600">Carbon Emissions</div>
                 </div>
@@ -86,19 +86,19 @@ export default function Sustainability() {
             <CardContent>
               <ul className="space-y-3">
                 <li className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                  <div className="w-2 h-2 bg-button-hover rounded-full"></div>
                   <span className="text-gray-700">Cloud infrastructure powered by renewable energy</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                  <div className="w-2 h-2 bg-button-hover rounded-full"></div>
                   <span className="text-gray-700">AI optimization reducing computational waste</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                  <div className="w-2 h-2 bg-button-hover rounded-full"></div>
                   <span className="text-gray-700">Paperless operations and digital documentation</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                  <div className="w-2 h-2 bg-button-hover rounded-full"></div>
                   <span className="text-gray-700">Carbon offset programs for shipping</span>
                 </li>
               </ul>
@@ -112,19 +112,19 @@ export default function Sustainability() {
             <CardContent>
               <ul className="space-y-3">
                 <li className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                  <div className="w-2 h-2 bg-button-hover rounded-full"></div>
                   <span className="text-gray-700">Sustainable material sourcing verification</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                  <div className="w-2 h-2 bg-button-hover rounded-full"></div>
                   <span className="text-gray-700">Circular economy practices implementation</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                  <div className="w-2 h-2 bg-button-hover rounded-full"></div>
                   <span className="text-gray-700">Waste reduction and recycling programs</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                  <div className="w-2 h-2 bg-button-hover rounded-full"></div>
                   <span className="text-gray-700">Environmental impact reporting</span>
                 </li>
               </ul>

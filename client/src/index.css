@@ -62,11 +62,13 @@
   --spacing: 0.25rem;
 
   /* Materialized Brand Colors */
-  --brand-brown: hsl(23 24% 41%);
+  --brand-brown: hsl(32 30% 92%); /* #eeeae3 - was #885646 */
   --brand-light: hsl(28 26% 83%);
   --brand-lighter: hsl(32 30% 92%);
   --section-bg: hsl(32 30% 92%); /* #eeeae3 */
   --section-contrast: hsl(28 26% 83%); /* #dcd5cf */
+  --button-hover: hsl(23 24% 41%); /* #885646 - for button hover states */
+  --button-hover: hsl(23 24% 41%); /* #885646 - for button hover states */
 }
 
 .dark {
@@ -161,8 +163,12 @@
 
   /* Materialized branded button styles */
   .btn-materialized {
-    @apply bg-black text-white px-4 py-2 font-medium hover:bg-gray-800 transition-colors;
+    @apply bg-black text-white px-4 py-2 font-medium transition-colors;
     border-radius: 0; /* Square corners as specified */
+  }
+  
+  .btn-materialized:hover {
+    background-color: var(--button-hover);
   }
 
   /* Brand color utilities */
@@ -225,7 +231,7 @@
   }
 
   .video-timeline::-webkit-scrollbar-thumb {
-    background: var(--brand-brown);
+    background: var(--button-hover);
     border-radius: 2px;
   }
 }

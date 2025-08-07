@@ -67,6 +67,7 @@ export default {
         "brand-lighter": "var(--brand-lighter)",
         "section-bg": "var(--section-bg)",
         "section-contrast": "var(--section-contrast)",
+        "button-hover": "var(--button-hover)",
       },
       fontFamily: {
         sans: ["Aileron", "Inter", "var(--font-sans)"],
