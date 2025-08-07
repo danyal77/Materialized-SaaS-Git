@@ -960,6 +960,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Account Creation Route
+  app.post('/api/account/create', async (req, res) => {
+    try {
+      const { profileType, businessName, industry, description, website, subscriptionTier } = req.body;
+      
+      // Validate required fields
+      if (!profileType || !businessName) {
+        return res.status(400).json({ 
+          message: "Profile type and business name are required" 
+        });
+      }
+
+      // Create user account with profile and subscription data
+      const newUser = await storage.createUser({
+        username: businessName.toLowerCase().replace(/\s+/g, '-'),
+        email: `contact@${businessName.toLowerCase().replace(/\s+/g, '')}.com`, // Placeholder until OAuth
+        password: "temp-password", // Will be replaced with OAuth
+        userType: profileType,
+        profileType: profileType === 'creator' ? 'content-creator' : 
+                    profileType === 'brand' ? 'brand-owner' : 'distributor',
+        businessName,
+        industry: industry || null,
+        websiteUrl: website || null,
+        // Set default demographic data
+        gender: null,
+        location: null,
+        country: null,
+        audienceSize: 0,
+        monthlyRevenueMedian: "0",
+        phoneNumber: null,
+        companySize: 1,
+        yearsInBusiness: 1
+      });
+
+      // Log account creation for debugging
+      console.log(`Created account for ${businessName} as ${profileType} with ${subscriptionTier} plan`);
+
+      res.status(201).json({ 
+        message: "Account created successfully",
+        userId: newUser.id,
+        profileType,
+        subscriptionTier
+      });
+    } catch (error: any) {
+      console.error("Error creating account:", error);
+      res.status(500).json({ message: error.message || "Failed to create account" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

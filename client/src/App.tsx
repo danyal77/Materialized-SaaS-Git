@@ -21,6 +21,7 @@ import SubscriptionSelector from "@/pages/SubscriptionSelector";
 import NotFound from "@/pages/not-found";
 import UserProfile from "@/pages/UserProfile";
 import CRMAnalytics from "@/pages/CRMAnalytics";
+import AccountCreation from "@/pages/AccountCreation";
 
 function Router() {
   return (
@@ -43,6 +44,7 @@ function Router() {
         <Route path="/charity-donations" component={CharityDonations} />
         <Route path="/profile" component={UserProfile} />
         <Route path="/crm-analytics" component={CRMAnalytics} />
+        <Route path="/account/create" component={AccountCreation} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
