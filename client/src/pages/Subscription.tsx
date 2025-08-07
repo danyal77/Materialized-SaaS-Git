@@ -199,12 +199,12 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
       <div className="min-h-screen bg-section p-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
-            <div className="h-8 bg-section-contrast animate-pulse rounded mb-4" />
-            <div className="h-4 bg-section-contrast animate-pulse rounded w-1/2 mx-auto" />
+            <div className="h-8 bg-[#ffffff] animate-pulse rounded mb-4" />
+            <div className="h-4 bg-[#ffffff] animate-pulse rounded w-1/2 mx-auto" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-96 bg-section-contrast animate-pulse rounded-lg" />
+              <div key={i} className="h-96 bg-[#ffffff] animate-pulse rounded-lg" />
             ))}
           </div>
         </div>
@@ -232,7 +232,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
           {plans?.map((plan: SubscriptionPlan) => (
             <Card 
               key={plan.id} 
-              className={`bg-section-contrast border transition-all duration-300 hover:scale-105 ${
+              className={`bg-[#ffffff] border transition-all duration-300 hover:scale-105 ${
                 selectedPlan === plan.id ? 'border-[#404040] shadow-lg' : 'border-black'
               }`}
             >
@@ -323,7 +323,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
 
         {/* User Type Access Information */}
         <div className={`grid grid-cols-1 ${userType === "distributor" ? "md:grid-cols-1" : "md:grid-cols-2"} gap-8`}>
-          <Card className="bg-section-contrast border-[#404040]">
+          <Card className="bg-[#ffffff] border-[#404040]">
             <CardHeader>
               <CardTitle className="text-black flex items-center gap-2">
                 <ShoppingBag className="w-5 h-5 text-[#404040]" />
@@ -354,7 +354,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
             </CardContent>
           </Card>
 
-          <Card className="bg-section-contrast border-[#404040]">
+          <Card className="bg-[#ffffff] border-[#404040]">
             <CardHeader>
               <CardTitle className="text-black flex items-center gap-2">
                 <Users className="w-5 h-5 text-[#404040]" />
@@ -386,7 +386,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
           </Card>
 
           {userType === "distributor" && (
-            <Card className="bg-section-contrast border-[#404040] md:col-span-2">
+            <Card className="bg-[#ffffff] border-[#404040] md:col-span-2">
               <CardHeader>
                 <CardTitle className="text-black flex items-center gap-2">
                   <CreditCard className="w-5 h-5 text-[#404040]" />

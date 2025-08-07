@@ -178,7 +178,7 @@ export default function SubscriptionSelector() {
             {userTypes.map((userType) => (
               <Card 
                 key={userType.id}
-                className="bg-section-contrast border-2 border-gray-200 hover:border-[#404040] transition-all duration-300 hover:scale-105 relative overflow-hidden"
+                className="bg-[#ffffff] border-2 border-gray-200 hover:border-[#404040] transition-all duration-300 hover:scale-105 relative overflow-hidden"
                 data-testid={`card-${userType.id}`}
               >
                 {userType.badge && (

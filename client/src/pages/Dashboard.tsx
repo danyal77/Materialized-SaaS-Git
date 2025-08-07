@@ -167,29 +167,29 @@ export default function Dashboard() {
                 Get started by selecting the subscription plan that matches your business needs:
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="text-center p-4 bg-[#000000] rounded-lg border border-gray-600">
-                  <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <Package className="w-6 h-6 text-white" />
+                <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Package className="w-6 h-6 text-green-600" />
                   </div>
-                  <h4 className="font-semibold text-white mb-1">Brand & Retailer</h4>
-                  <p className="text-sm text-gray-300 mb-2">Product inventory & affiliates</p>
-                  <p className="text-lg font-bold text-[#eeeae3]">$79.99 - $1,250/mo</p>
+                  <h4 className="font-semibold text-gray-900 mb-1">Brand & Retailer</h4>
+                  <p className="text-sm text-gray-600 mb-2">Product inventory & affiliates</p>
+                  <p className="text-lg font-bold text-[#404040]">$79.99 - $1,250/mo</p>
                 </div>
-                <div className="text-center p-4 bg-[#000000] rounded-lg border border-gray-600">
-                  <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <Video className="w-6 h-6 text-white" />
+                <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
+                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Video className="w-6 h-6 text-blue-600" />
                   </div>
-                  <h4 className="font-semibold text-white mb-1">Creator & Filmmaker</h4>
-                  <p className="text-sm text-gray-300 mb-2">Video tools & analytics</p>
-                  <p className="text-lg font-bold text-[#eeeae3]">$29.99/mo</p>
+                  <h4 className="font-semibold text-gray-900 mb-1">Creator & Filmmaker</h4>
+                  <p className="text-sm text-gray-600 mb-2">Video tools & analytics</p>
+                  <p className="text-lg font-bold text-[#404040]">$29.99/mo</p>
                 </div>
-                <div className="text-center p-4 bg-[#000000] rounded-lg border border-gray-600">
-                  <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <BarChart3 className="w-6 h-6 text-white" />
+                <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
+                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <BarChart3 className="w-6 h-6 text-purple-600" />
                   </div>
-                  <h4 className="font-semibold text-white mb-1">Publisher & Distributor</h4>
-                  <p className="text-sm text-gray-300 mb-2">Distribution & royalties</p>
-                  <p className="text-lg font-bold text-[#eeeae3]">$450 - $8,990/mo</p>
+                  <h4 className="font-semibold text-gray-900 mb-1">Publisher & Distributor</h4>
+                  <p className="text-sm text-gray-600 mb-2">Distribution & royalties</p>
+                  <p className="text-lg font-bold text-[#404040]">$450 - $8,990/mo</p>
                 </div>
               </div>
               <div className="flex justify-center">
