@@ -12,7 +12,8 @@ import {
   type MediaLibraryAnalytics, type InsertMediaLibraryAnalytics,
   type Charity, type InsertCharity,
   type UserCharityCommitment, type InsertUserCharityCommitment,
-  type CharityDonation, type InsertCharityDonation
+  type CharityDonation, type InsertCharityDonation,
+  type UpdateUserProfile
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -23,6 +24,8 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   updateUserSubscription(id: string, stripeCustomerId: string, stripeSubscriptionId: string, tier: string, status: string, endsAt: Date): Promise<User | undefined>;
+  updateUserProfile(id: string, profile: UpdateUserProfile): Promise<User | undefined>;
+  getCRMAnalytics(): Promise<any>;
 
   // Subscription Plans
   getSubscriptionPlans(): Promise<SubscriptionPlan[]>;
@@ -141,7 +144,24 @@ export class MemStorage implements IStorage {
       stripeCustomerId: null,
       stripeSubscriptionId: null,
       subscriptionEndsAt: null,
-      createdAt: new Date()
+      createdAt: new Date(),
+      // CRM Profile defaults
+      profileType: null,
+      gender: null,
+      location: null,
+      country: null,
+      audienceSize: null,
+      monthlyRevenueMedian: null,
+      businessName: null,
+      industry: null,
+      websiteUrl: null,
+      socialMediaHandles: null,
+      contentCategories: null,
+      targetAudience: null,
+      primaryGoals: null,
+      phoneNumber: null,
+      companySize: null,
+      yearsInBusiness: null,
     };
     this.users.set(id, user);
     return user;
@@ -170,6 +190,81 @@ export class MemStorage implements IStorage {
     };
     this.users.set(id, updatedUser);
     return updatedUser;
+  }
+
+  async updateUserProfile(id: string, profile: UpdateUserProfile): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser = { ...user, ...profile };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  async getCRMAnalytics(): Promise<any> {
+    const users = Array.from(this.users.values());
+    const totalUsers = users.length;
+    
+    // Profile type segmentation
+    const profileTypeSegmentation = users.reduce((acc, user) => {
+      const profileType = user.profileType || 'unspecified';
+      acc[profileType] = (acc[profileType] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    // Gender segmentation
+    const genderSegmentation = users.reduce((acc, user) => {
+      const gender = user.gender || 'unspecified';
+      acc[gender] = (acc[gender] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    // Industry segmentation
+    const industrySegmentation = users.reduce((acc, user) => {
+      const industry = user.industry || 'unspecified';
+      acc[industry] = (acc[industry] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    // Audience size ranges
+    const audienceSizeRanges = users.reduce((acc, user) => {
+      const audienceSize = user.audienceSize || 0;
+      let range;
+      if (audienceSize === 0) range = '0';
+      else if (audienceSize < 1000) range = '1-999';
+      else if (audienceSize < 10000) range = '1K-9.9K';
+      else if (audienceSize < 100000) range = '10K-99.9K';
+      else if (audienceSize < 1000000) range = '100K-999K';
+      else range = '1M+';
+      
+      acc[range] = (acc[range] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    // Revenue ranges
+    const revenueRanges = users.reduce((acc, user) => {
+      const revenue = parseFloat(user.monthlyRevenueMedian || '0');
+      let range;
+      if (revenue === 0) range = '$0';
+      else if (revenue < 1000) range = '$1-$999';
+      else if (revenue < 10000) range = '$1K-$9.9K';
+      else if (revenue < 100000) range = '$10K-$99.9K';
+      else range = '$100K+';
+      
+      acc[range] = (acc[range] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    return {
+      totalUsers,
+      profileTypeSegmentation,
+      genderSegmentation,
+      industrySegmentation,
+      audienceSizeRanges,
+      revenueRanges,
+      averageAudienceSize: totalUsers > 0 ? users.reduce((sum, user) => sum + (user.audienceSize || 0), 0) / totalUsers : 0,
+      averageRevenue: totalUsers > 0 ? users.reduce((sum, user) => sum + parseFloat(user.monthlyRevenueMedian || '0'), 0) / totalUsers : 0,
+    };
   }
 
   // Subscription Plans
@@ -1195,6 +1290,56 @@ export class MemStorage implements IStorage {
 
     for (const charity of sampleCharities) {
       await this.createCharity(charity);
+    }
+
+    // Sample users for CRM analytics testing
+    const sampleUsers = [
+      {
+        username: "admin", email: "admin@materialized.com", password: "admin123", userType: "brand",
+        profileType: "brand-owner", gender: "female", location: "San Francisco", country: "United States",
+        audienceSize: 500000, monthlyRevenueMedian: "25000", businessName: "Fashion Forward Inc.",
+        industry: "fashion", websiteUrl: "https://fashionforward.com", phoneNumber: "+1-555-0101",
+        companySize: 50, yearsInBusiness: 5
+      },
+      {
+        username: "creator1", email: "sarah@example.com", password: "password", userType: "creator",
+        profileType: "content-creator", gender: "female", location: "Los Angeles", country: "United States",
+        audienceSize: 125000, monthlyRevenueMedian: "8500", businessName: "Sarah's Lifestyle",
+        industry: "lifestyle", websiteUrl: "https://sarahslifestyle.com", phoneNumber: "+1-555-0102",
+        companySize: 3, yearsInBusiness: 2
+      },
+      {
+        username: "techbrand", email: "tech@techco.com", password: "password", userType: "brand",
+        profileType: "brand-manager", gender: "male", location: "Austin", country: "United States",
+        audienceSize: 750000, monthlyRevenueMedian: "45000", businessName: "TechCo Solutions",
+        industry: "technology", websiteUrl: "https://techco.com", phoneNumber: "+1-555-0103",
+        companySize: 200, yearsInBusiness: 8
+      },
+      {
+        username: "foodie", email: "chef@foodieheaven.com", password: "password", userType: "creator",
+        profileType: "influencer", gender: "non_binary", location: "New York", country: "United States",
+        audienceSize: 300000, monthlyRevenueMedian: "12000", businessName: "Foodie Heaven",
+        industry: "food_beverage", websiteUrl: "https://foodieheaven.com", phoneNumber: "+1-555-0104",
+        companySize: 5, yearsInBusiness: 3
+      },
+      {
+        username: "distributor1", email: "dist@globalreach.com", password: "password", userType: "distributor",
+        profileType: "distributor", gender: "male", location: "Chicago", country: "United States",
+        audienceSize: 50000, monthlyRevenueMedian: "75000", businessName: "Global Reach Distribution",
+        industry: "retail", websiteUrl: "https://globalreach.com", phoneNumber: "+1-555-0105",
+        companySize: 150, yearsInBusiness: 12
+      },
+      {
+        username: "wellness", email: "guru@wellnessway.com", password: "password", userType: "creator",
+        profileType: "content-creator", gender: "female", location: "Portland", country: "United States",
+        audienceSize: 85000, monthlyRevenueMedian: "6500", businessName: "The Wellness Way",
+        industry: "health_fitness", websiteUrl: "https://wellnessway.com", phoneNumber: "+1-555-0106",
+        companySize: 2, yearsInBusiness: 1
+      }
+    ];
+
+    for (const userData of sampleUsers) {
+      await this.createUser(userData);
     }
   }
 }

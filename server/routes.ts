@@ -17,7 +17,8 @@ import {
   insertMediaLibraryAnalyticsSchema,
   insertCharitySchema,
   insertUserCharityCommitmentSchema,
-  insertCharityDonationSchema
+  insertCharityDonationSchema,
+  updateUserProfileSchema
 } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
@@ -32,6 +33,47 @@ const upload = multer({ storage: multer.memoryStorage() });
 export async function registerRoutes(app: Express): Promise<Server> {
   // Mock user authentication - in production, implement proper auth
   const getCurrentUserId = () => "user-1"; // Mock user ID
+
+  // CRM Profile routes
+  app.put("/api/profile", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const validatedData = updateUserProfileSchema.parse(req.body);
+      const user = await storage.updateUserProfile(userId, validatedData);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ error: "Failed to update profile" });
+    }
+  });
+
+  app.get("/api/crm/analytics", async (req, res) => {
+    try {
+      const analytics = await storage.getCRMAnalytics();
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching CRM analytics:", error);
+      res.status(500).json({ error: "Failed to fetch CRM analytics" });
+    }
+  });
+
+  app.get("/api/profile/:id", async (req, res) => {
+    try {
+      const user = await storage.getUser(req.params.id);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+      res.status(500).json({ error: "Failed to fetch user profile" });
+    }
+  });
 
   // Video routes
   app.get("/api/videos", async (req, res) => {
@@ -426,6 +468,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.sendStatus(404);
       }
       return res.sendStatus(500);
+    }
+  });
+
+  // User Profile CRM routes
+  app.get("/api/user/profile", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+      res.status(500).json({ error: "Failed to fetch user profile" });
+    }
+  });
+
+  app.put("/api/user/profile", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const validatedData = updateUserProfileSchema.parse(req.body);
+      const updatedUser = await storage.updateUserProfile(userId, validatedData);
+      if (!updatedUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      res.status(400).json({ error: "Failed to update user profile" });
+    }
+  });
+
+  // CRM Analytics - Get user segmentation data
+  app.get("/api/crm/analytics", async (req, res) => {
+    try {
+      const analytics = await storage.getCRMAnalytics();
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching CRM analytics:", error);
+      res.status(500).json({ error: "Failed to fetch CRM analytics" });
     }
   });
 

@@ -15,6 +15,23 @@ export const users = pgTable("users", {
   stripeSubscriptionId: text("stripe_subscription_id"),
   subscriptionEndsAt: timestamp("subscription_ends_at"),
   createdAt: timestamp("created_at").defaultNow(),
+  // CRM Profile fields
+  profileType: text("profile_type"), // brand-retailer, creator-filmmaker, publisher-distributor
+  gender: text("gender"), // male, female, other, prefer_not_to_say
+  location: text("location"), // City, State/Province
+  country: text("country"), // Country name
+  audienceSize: integer("audience_size"), // Number of followers/subscribers
+  monthlyRevenueMedian: decimal("monthly_revenue_median", { precision: 10, scale: 2 }), // Monthly revenue median
+  businessName: text("business_name"), // Business/Company name
+  industry: text("industry"), // Industry category
+  websiteUrl: text("website_url"), // Website URL
+  socialMediaHandles: jsonb("social_media_handles"), // {instagram: '@handle', youtube: '@handle', tiktok: '@handle'}
+  contentCategories: text("content_categories").array(), // ['fashion', 'tech', 'lifestyle', 'beauty']
+  targetAudience: text("target_audience"), // Target audience description
+  primaryGoals: text("primary_goals").array(), // ['increase_sales', 'brand_awareness', 'content_monetization']
+  phoneNumber: text("phone_number"), // Contact phone number
+  companySize: text("company_size"), // '1-10', '11-50', '51-200', '201-1000', '1000+'
+  yearsInBusiness: integer("years_in_business"), // Number of years in business
 });
 
 export const videos = pgTable("videos", {
@@ -214,6 +231,26 @@ export const insertAnalyticsSchema = createInsertSchema(analytics).pick({
   timestamp: true,
 });
 
+// CRM Profile Update Schema
+export const updateUserProfileSchema = createInsertSchema(users).pick({
+  profileType: true,
+  gender: true,
+  location: true,
+  country: true,
+  audienceSize: true,
+  monthlyRevenueMedian: true,
+  businessName: true,
+  industry: true,
+  websiteUrl: true,
+  socialMediaHandles: true,
+  contentCategories: true,
+  targetAudience: true,
+  primaryGoals: true,
+  phoneNumber: true,
+  companySize: true,
+  yearsInBusiness: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -240,6 +277,8 @@ export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema
 export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 
 export type CarouselConfig = z.infer<typeof carouselConfigSchema>;
+
+export type UpdateUserProfile = z.infer<typeof updateUserProfileSchema>;
 
 // Media Library entries for external publishers
 export const mediaLibraryEntries = pgTable("media_library_entries", {
