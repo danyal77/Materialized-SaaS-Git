@@ -199,7 +199,7 @@ export default function Analytics() {
                     {(topVideos as any).slice(0, 5).map((video: any, index: number) => (
                       <div key={video.videoId} className="flex items-center justify-between p-4 bg-white rounded-lg border">
                         <div className="flex items-center gap-4">
-                          <Badge variant="secondary" className="bg-[#885646] text-white">
+                          <Badge variant="secondary" className="bg-black text-white">
                             #{index + 1}
                           </Badge>
                           <div>
@@ -312,7 +312,7 @@ export default function Analytics() {
                         {(popularProductsClicks as any).slice(0, 5).map((item: any, index: number) => (
                           <div key={item.productId} className="flex items-center justify-between p-3 bg-white rounded-lg border">
                             <div className="flex items-center gap-3">
-                              <Badge variant="secondary" className="bg-[#885646] text-white">
+                              <Badge variant="secondary" className="bg-black text-white">
                                 #{index + 1}
                               </Badge>
                               <div>
@@ -344,7 +344,7 @@ export default function Analytics() {
                         {(popularProductsSales as any).slice(0, 5).map((item: any, index: number) => (
                           <div key={item.productId} className="flex items-center justify-between p-3 bg-white rounded-lg border">
                             <div className="flex items-center gap-3">
-                              <Badge variant="secondary" className="bg-[#885646] text-white">
+                              <Badge variant="secondary" className="bg-black text-white">
                                 #{index + 1}
                               </Badge>
                               <div>
