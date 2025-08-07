@@ -158,8 +158,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <Link href="/subscription">
               <Button 
                 variant="outline" 
-                size="sm" 
-                className="border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white text-xs rounded-[50px]"
+                className="border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white text-xs rounded-[50px] h-8 px-3"
               >
                 Upgrade
               </Button>
