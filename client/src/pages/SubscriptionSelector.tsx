@@ -268,9 +268,6 @@ export default function SubscriptionSelector() {
 
           {/* Feature Highlights */}
           <div className="bg-section-contrast rounded-lg p-8 text-center">
-            <h2 className="text-2xl font-heading font-bold text-gray-900 mb-6">
-              Why Choose Materialized?
-            </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="space-y-3">
                 <div className="w-12 h-12 bg-[#eeeae3] rounded-full flex items-center justify-center mx-auto">
