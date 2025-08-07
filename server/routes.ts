@@ -1,0 +1,511 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { analyzeVideoFrame, generateProductDescription } from "./openai";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { 
+  insertVideoSchema, 
+  insertProductSchema, 
+  insertAffiliateSchema,
+  insertVideoProductSchema,
+  insertSaleSchema,
+  insertAnalyticsSchema,
+  insertSubscriptionPlanSchema,
+  carouselConfigSchema
+} from "@shared/schema";
+import multer from "multer";
+import Stripe from "stripe";
+
+// Initialize Stripe
+const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2023-10-16",
+}) : null;
+
+const upload = multer({ storage: multer.memoryStorage() });
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Mock user authentication - in production, implement proper auth
+  const getCurrentUserId = () => "user-1"; // Mock user ID
+
+  // Video routes
+  app.get("/api/videos", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const videos = await storage.getVideosByUserId(userId);
+      res.json(videos);
+    } catch (error) {
+      console.error("Error fetching videos:", error);
+      res.status(500).json({ error: "Failed to fetch videos" });
+    }
+  });
+
+  app.get("/api/videos/:id", async (req, res) => {
+    try {
+      const video = await storage.getVideo(req.params.id);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      res.json(video);
+    } catch (error) {
+      console.error("Error fetching video:", error);
+      res.status(500).json({ error: "Failed to fetch video" });
+    }
+  });
+
+  app.post("/api/videos", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const validatedData = insertVideoSchema.parse(req.body);
+      const video = await storage.createVideo({ ...validatedData, userId });
+      res.status(201).json(video);
+    } catch (error) {
+      console.error("Error creating video:", error);
+      res.status(400).json({ error: "Failed to create video" });
+    }
+  });
+
+  app.put("/api/videos/:id", async (req, res) => {
+    try {
+      const video = await storage.updateVideo(req.params.id, req.body);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      res.json(video);
+    } catch (error) {
+      console.error("Error updating video:", error);
+      res.status(500).json({ error: "Failed to update video" });
+    }
+  });
+
+  // AI analysis endpoint
+  app.post("/api/videos/:id/analyze", upload.single("frame"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No frame image provided" });
+      }
+
+      const base64Image = req.file.buffer.toString('base64');
+      const analysis = await analyzeVideoFrame(base64Image);
+      
+      // Update video with AI analysis
+      await storage.updateVideo(req.params.id, { 
+        aiAnalysis: analysis,
+        status: "ready"
+      });
+
+      res.json(analysis);
+    } catch (error) {
+      console.error("Error analyzing video:", error);
+      res.status(500).json({ error: "Failed to analyze video" });
+    }
+  });
+
+  // Product routes
+  app.get("/api/products", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const products = await storage.getProductsByUserId(userId);
+      res.json(products);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      res.status(500).json({ error: "Failed to fetch products" });
+    }
+  });
+
+  app.post("/api/products", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const validatedData = insertProductSchema.parse(req.body);
+      const product = await storage.createProduct({ ...validatedData, userId });
+      res.status(201).json(product);
+    } catch (error) {
+      console.error("Error creating product:", error);
+      res.status(400).json({ error: "Failed to create product" });
+    }
+  });
+
+  app.put("/api/products/:id", async (req, res) => {
+    try {
+      const product = await storage.updateProduct(req.params.id, req.body);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      console.error("Error updating product:", error);
+      res.status(500).json({ error: "Failed to update product" });
+    }
+  });
+
+  // AI product description generation
+  app.post("/api/products/generate-description", upload.single("image"), async (req, res) => {
+    try {
+      const { title } = req.body;
+      if (!title) {
+        return res.status(400).json({ error: "Product title is required" });
+      }
+
+      const imageBase64 = req.file ? req.file.buffer.toString('base64') : undefined;
+      const result = await generateProductDescription(title, imageBase64);
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error generating product description:", error);
+      res.status(500).json({ error: "Failed to generate product description" });
+    }
+  });
+
+  // Video product overlay routes
+  app.get("/api/videos/:videoId/products", async (req, res) => {
+    try {
+      const videoProducts = await storage.getVideoProducts(req.params.videoId);
+      const productsWithDetails = await Promise.all(
+        videoProducts.map(async (vp) => {
+          const product = await storage.getProduct(vp.productId);
+          return { ...vp, product };
+        })
+      );
+      res.json(productsWithDetails);
+    } catch (error) {
+      console.error("Error fetching video products:", error);
+      res.status(500).json({ error: "Failed to fetch video products" });
+    }
+  });
+
+  app.post("/api/video-products", async (req, res) => {
+    try {
+      const validatedData = insertVideoProductSchema.parse(req.body);
+      const videoProduct = await storage.createVideoProduct(validatedData);
+      res.status(201).json(videoProduct);
+    } catch (error) {
+      console.error("Error creating video product:", error);
+      res.status(400).json({ error: "Failed to create video product" });
+    }
+  });
+
+  // Affiliate routes
+  app.get("/api/affiliates", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const affiliates = await storage.getAffiliatesByUserId(userId);
+      res.json(affiliates);
+    } catch (error) {
+      console.error("Error fetching affiliates:", error);
+      res.status(500).json({ error: "Failed to fetch affiliates" });
+    }
+  });
+
+  app.post("/api/affiliates", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const validatedData = insertAffiliateSchema.parse(req.body);
+      const affiliate = await storage.createAffiliate({ ...validatedData, userId });
+      res.status(201).json(affiliate);
+    } catch (error) {
+      console.error("Error creating affiliate:", error);
+      res.status(400).json({ error: "Failed to create affiliate" });
+    }
+  });
+
+  // Sales tracking
+  app.post("/api/sales", async (req, res) => {
+    try {
+      const validatedData = insertSaleSchema.parse(req.body);
+      const sale = await storage.createSale(validatedData);
+      
+      // Update affiliate totals if applicable
+      if (sale.affiliateId && sale.commission) {
+        const affiliate = await storage.getAffiliate(sale.affiliateId);
+        if (affiliate) {
+          const newTotalSales = (parseFloat(affiliate.totalSales) + parseFloat(sale.amount)).toString();
+          const newTotalCommission = (parseFloat(affiliate.totalCommission) + parseFloat(sale.commission)).toString();
+          await storage.updateAffiliate(sale.affiliateId, {
+            totalSales: newTotalSales,
+            totalCommission: newTotalCommission
+          });
+        }
+      }
+
+      res.status(201).json(sale);
+    } catch (error) {
+      console.error("Error creating sale:", error);
+      res.status(400).json({ error: "Failed to create sale" });
+    }
+  });
+
+  // Analytics routes
+  app.post("/api/analytics", async (req, res) => {
+    try {
+      const validatedData = insertAnalyticsSchema.parse(req.body);
+      const analytics = await storage.createAnalyticsEvent(validatedData);
+      
+      // Update video view count if it's a view event
+      if (analytics.eventType === "view") {
+        const video = await storage.getVideo(analytics.videoId);
+        if (video) {
+          await storage.updateVideo(analytics.videoId, {
+            views: (video.views || 0) + 1
+          });
+        }
+      }
+
+      res.status(201).json(analytics);
+    } catch (error) {
+      console.error("Error creating analytics event:", error);
+      res.status(400).json({ error: "Failed to create analytics event" });
+    }
+  });
+
+  app.get("/api/analytics/dashboard", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const videos = await storage.getVideosByUserId(userId);
+      const products = await storage.getProductsByUserId(userId);
+      const affiliates = await storage.getAffiliatesByUserId(userId);
+
+      // Calculate totals
+      const totalViews = videos.reduce((sum, video) => sum + (video.views || 0), 0);
+      const totalProducts = products.filter(p => p.isActive).length;
+      const totalAffiliates = affiliates.filter(a => a.isActive).length;
+      const totalRevenue = affiliates.reduce((sum, a) => sum + parseFloat(a.totalSales), 0);
+
+      res.json({
+        totalVideos: videos.length,
+        totalViews,
+        totalProducts,
+        totalAffiliates,
+        totalRevenue,
+        videos: videos.slice(0, 10), // Recent videos
+        topProducts: products.slice(0, 5),
+        topAffiliates: affiliates.slice(0, 5)
+      });
+    } catch (error) {
+      console.error("Error fetching dashboard analytics:", error);
+      res.status(500).json({ error: "Failed to fetch dashboard analytics" });
+    }
+  });
+
+  // Embed code generation
+  app.post("/api/embed/generate", async (req, res) => {
+    try {
+      const { videoId, width = 800, height = 450, affiliateId, showBranding = true } = req.body;
+      
+      if (!videoId) {
+        return res.status(400).json({ error: "Video ID is required" });
+      }
+
+      const video = await storage.getVideo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+
+      // Generate embed URL with tracking parameters
+      const baseUrl = process.env.REPLIT_DOMAINS?.split(',')[0] || 'localhost:5000';
+      let embedUrl = `https://${baseUrl}/embed/${videoId}`;
+      
+      const params = new URLSearchParams();
+      if (affiliateId) params.append('affiliate', affiliateId);
+      if (!showBranding) params.append('branding', 'false');
+      params.append('utm_source', 'embed');
+      params.append('utm_medium', 'iframe');
+
+      if (params.toString()) {
+        embedUrl += `?${params.toString()}`;
+      }
+
+      const embedCode = `<iframe 
+  src="${embedUrl}"
+  width="${width}" 
+  height="${height}" 
+  frameborder="0"
+  allow="autoplay; fullscreen">
+</iframe>`;
+
+      res.json({
+        embedCode,
+        embedUrl,
+        previewUrl: embedUrl
+      });
+    } catch (error) {
+      console.error("Error generating embed code:", error);
+      res.status(500).json({ error: "Failed to generate embed code" });
+    }
+  });
+
+  // Object storage routes for video uploads
+  const objectStorageService = new ObjectStorageService();
+
+  app.post("/api/objects/upload", async (req, res) => {
+    try {
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  app.put("/api/videos/upload-complete", async (req, res) => {
+    try {
+      if (!req.body.videoURL) {
+        return res.status(400).json({ error: "videoURL is required" });
+      }
+
+      const userId = getCurrentUserId();
+      const objectPath = objectStorageService.normalizeObjectEntityPath(req.body.videoURL);
+
+      res.status(200).json({
+        objectPath: objectPath,
+        message: "Video upload completed"
+      });
+    } catch (error) {
+      console.error("Error completing video upload:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Serve private objects (videos)
+  app.get("/objects/:objectPath(*)", async (req, res) => {
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error serving object:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  // Subscription Plans routes
+  app.get("/api/subscription-plans", async (req, res) => {
+    try {
+      const plans = await storage.getSubscriptionPlans();
+      res.json(plans);
+    } catch (error) {
+      console.error("Error fetching subscription plans:", error);
+      res.status(500).json({ error: "Failed to fetch subscription plans" });
+    }
+  });
+
+  app.get("/api/subscription-plans/:userType", async (req, res) => {
+    try {
+      const plans = await storage.getSubscriptionPlansByUserType(req.params.userType);
+      res.json(plans);
+    } catch (error) {
+      console.error("Error fetching subscription plans:", error);
+      res.status(500).json({ error: "Failed to fetch subscription plans" });
+    }
+  });
+
+  app.post("/api/subscription-plans", async (req, res) => {
+    try {
+      const validatedData = insertSubscriptionPlanSchema.parse(req.body);
+      const plan = await storage.createSubscriptionPlan(validatedData);
+      res.status(201).json(plan);
+    } catch (error) {
+      console.error("Error creating subscription plan:", error);
+      res.status(400).json({ error: "Failed to create subscription plan" });
+    }
+  });
+
+  // Stripe Subscription routes
+  app.post("/api/create-subscription", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const { planId, userType, paymentMethodId } = req.body;
+      const userId = getCurrentUserId();
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Get subscription plan
+      const plans = await storage.getSubscriptionPlansByUserType(userType);
+      const plan = plans.find(p => p.id === planId);
+      
+      if (!plan || !plan.stripePriceId) {
+        return res.status(404).json({ error: "Subscription plan not found" });
+      }
+
+      // Create or get Stripe customer
+      let stripeCustomerId = user.stripeCustomerId;
+      if (!stripeCustomerId) {
+        const customer = await stripe.customers.create({
+          email: user.email,
+          name: user.username,
+        });
+        stripeCustomerId = customer.id;
+      }
+
+      // Create subscription
+      const subscription = await stripe.subscriptions.create({
+        customer: stripeCustomerId,
+        items: [{ price: plan.stripePriceId }],
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      // Update user with subscription info
+      const subscriptionEndDate = new Date();
+      subscriptionEndDate.setMonth(subscriptionEndDate.getMonth() + (plan.billingCycle === 'yearly' ? 12 : 1));
+      
+      await storage.updateUserSubscription(
+        userId,
+        stripeCustomerId,
+        subscription.id,
+        plan.tier,
+        'active',
+        subscriptionEndDate
+      );
+
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: subscription.latest_invoice?.payment_intent?.client_secret,
+      });
+    } catch (error) {
+      console.error("Error creating subscription:", error);
+      res.status(500).json({ error: "Failed to create subscription" });
+    }
+  });
+
+  // Carousel Configuration routes
+  app.put("/api/videos/:id/carousel-config", async (req, res) => {
+    try {
+      const videoId = req.params.id;
+      const carouselConfig = carouselConfigSchema.parse(req.body);
+      
+      const video = await storage.updateVideo(videoId, { carouselConfig });
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      
+      res.json(video);
+    } catch (error) {
+      console.error("Error updating carousel config:", error);
+      res.status(400).json({ error: "Failed to update carousel configuration" });
+    }
+  });
+
+  app.get("/api/videos/:id/carousel-config", async (req, res) => {
+    try {
+      const video = await storage.getVideo(req.params.id);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      
+      res.json(video.carouselConfig || carouselConfigSchema.parse({}));
+    } catch (error) {
+      console.error("Error fetching carousel config:", error);
+      res.status(500).json({ error: "Failed to fetch carousel configuration" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
