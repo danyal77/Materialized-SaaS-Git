@@ -13,9 +13,59 @@ import {
   Building2
 } from "lucide-react";
 import { useLocation } from "wouter";
+import confetti from "canvas-confetti";
 
 export default function SubscriptionSelector() {
   const [, setLocation] = useLocation();
+
+  const triggerConfetti = () => {
+    // Brand color palette confetti - using tonal colors and pastels
+    const colors = [
+      '#dcd5cf',  // Main background beige
+      '#eeeae3',  // Primary color
+      '#404040',  // Charcoal
+      '#885646',  // Brown accent
+      '#b8a693',  // Light brown
+      '#f5f2ed',  // Very light beige
+      '#8b8680',  // Medium grey
+      '#c7bfb5'   // Soft beige
+    ];
+
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: colors,
+      gravity: 0.7,
+      scalar: 0.8,
+      drift: 0.1
+    });
+
+    // Additional burst for more effect
+    setTimeout(() => {
+      confetti({
+        particleCount: 50,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 },
+        colors: colors,
+        gravity: 0.8,
+        scalar: 0.6
+      });
+    }, 150);
+
+    setTimeout(() => {
+      confetti({
+        particleCount: 50,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 },
+        colors: colors,
+        gravity: 0.8,
+        scalar: 0.6
+      });
+    }, 300);
+  };
 
   const userTypes = [
     {
@@ -75,7 +125,10 @@ export default function SubscriptionSelector() {
   ];
 
   const handleSelectUserType = (route: string) => {
-    setLocation(route);
+    triggerConfetti();
+    setTimeout(() => {
+      setLocation(route);
+    }, 600);
   };
 
   return (
