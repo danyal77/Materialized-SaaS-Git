@@ -397,7 +397,7 @@ export default function CharityDonations() {
                         variant="outline"
                         size="sm"
                         onClick={() => window.open(charity.website, '_blank')}
-                        className="text-brand-brown hover:text-brand-brown-dark"
+                        className="text-brand-brown-dark hover:text-brand-brown-darker border-brand-brown-dark hover:border-brand-brown-darker"
                         data-testid={`visit-website-${charity.id}`}
                       >
                         Visit Website
