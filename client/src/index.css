@@ -1,34 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Aileron:wght@100;200;300;400;500;600;700;800;900&display=swap');
-
-/* SCR-N Five font - using proper web font URLs */
-@font-face {
-  font-family: 'SCR-N Five';
-  src: url('https://fonts.cdnfonts.com/s/86748/SCRN%20Five%20Black.woff') format('woff');
-  font-weight: 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SCR-N Five';
-  src: url('https://fonts.cdnfonts.com/s/86748/SCRN%20Five%20Bold.woff') format('woff');
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SCR-N Five';
-  src: url('https://fonts.cdnfonts.com/s/86748/SCRN%20Five%20SemiBold.woff') format('woff');
-  font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SCR-N Five';
-  src: url('https://fonts.cdnfonts.com/s/86748/SCRN%20Five%20Regular.woff') format('woff');
-  font-weight: 400;
-  font-display: swap;
-}
 
 @tailwind base;
 @tailwind components;
@@ -45,8 +17,8 @@
   opacity: 0;
   transition: opacity 0.3s ease, transform 0.2s ease;
   
-  /* Use the M logo as background image */
-  background-image: url('/m-logo-cursor.png');
+  /* Use the pink M logo as background image */
+  background-image: url('/m-logo-cursor-pink.png');
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -126,32 +98,37 @@
   cursor: none !important;
 }
 
-/* Apply SCR-N Five font to all headings */
+/* Apply Orbitron font to all headings - pixel/tech inspired */
 h1, h2, h3, h4, h5, h6,
-.text-3xl, .text-2xl, .text-xl, .text-lg,
+.text-4xl, .text-3xl, .text-2xl, .text-xl, .text-lg,
 [class*="text-"]:is(h1, h2, h3, h4, h5, h6) {
-  font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
+  font-family: 'Orbitron', monospace !important;
+  letter-spacing: 0.05em !important;
 }
 
 /* Specific font weights for headings */
-h1, .text-3xl {
-  font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
+h1, .text-4xl, .text-3xl {
+  font-family: 'Orbitron', monospace !important;
   font-weight: 900 !important;
+  letter-spacing: 0.05em !important;
 }
 
 h2, .text-2xl {
-  font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
+  font-family: 'Orbitron', monospace !important;
   font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
 }
 
 h3, .text-xl {
-  font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
+  font-family: 'Orbitron', monospace !important;
   font-weight: 600 !important;
+  letter-spacing: 0.05em !important;
 }
 
 h4, h5, h6, .text-lg {
-  font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
-  font-weight: 400 !important;
+  font-family: 'Orbitron', monospace !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.05em !important;
 }
 
 :root {
@@ -190,7 +167,7 @@ h4, h5, h6, .text-lg {
   --font-sans: 'Inter', sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
-  --font-heading: 'SCR-N Five', 'Aileron', sans-serif;
+  --font-heading: 'Orbitron', monospace;
   --radius: 0.5rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
@@ -248,7 +225,7 @@ h4, h5, h6, .text-lg {
   --font-sans: 'Inter', sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
-  --font-heading: 'SCR-N Five', 'Aileron', sans-serif;
+  --font-heading: 'Orbitron', monospace;
   --radius: 0.5rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
@@ -270,12 +247,12 @@ h4, h5, h6, .text-lg {
     font-family: 'Aileron', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   }
 
-  /* Heading typography with SCR-N Five */
+  /* Heading typography with Orbitron */
   h1, h2, h3, h4, h5, h6,
   .heading-1, .heading-2, .heading-3, .heading-4, .heading-5, .heading-6 {
-    font-family: 'SCR-N Five', 'Aileron', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: 'Orbitron', monospace !important;
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: 0.05em;
     font-feature-settings: "kern" 1, "liga" 1;
   }
 
