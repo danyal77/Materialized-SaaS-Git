@@ -187,15 +187,15 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-black p-6">
+      <div className="min-h-screen bg-section p-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
-            <div className="h-8 bg-[#dcd5cf] animate-pulse rounded mb-4" />
-            <div className="h-4 bg-[#dcd5cf] animate-pulse rounded w-1/2 mx-auto" />
+            <div className="h-8 bg-section-contrast animate-pulse rounded mb-4" />
+            <div className="h-4 bg-section-contrast animate-pulse rounded w-1/2 mx-auto" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-96 bg-[#dcd5cf] animate-pulse rounded-lg" />
+              <div key={i} className="h-96 bg-section-contrast animate-pulse rounded-lg" />
             ))}
           </div>
         </div>
@@ -204,13 +204,13 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-black p-6" data-testid="subscription-page">
+    <div className="min-h-screen bg-section p-6" data-testid="subscription-page">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-heading font-bold text-white mb-4">
+          <h1 className="text-4xl font-heading font-bold text-black mb-4">
             Choose Your {userType === "brand" ? "Brand" : "Creator"} Plan
           </h1>
-          <p className="text-lg text-gray-300">
+          <p className="text-lg text-gray-700">
             {userType === "brand" 
               ? "Unlock powerful tools for inventory management and video commerce"
               : "Access analytics and video tools to grow your creative business"
@@ -222,7 +222,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
           {plans?.map((plan: SubscriptionPlan) => (
             <Card 
               key={plan.id} 
-              className={`bg-[#dcd5cf] border-2 transition-all duration-300 hover:scale-105 ${
+              className={`bg-section-contrast border-2 transition-all duration-300 hover:scale-105 ${
                 selectedPlan === plan.id ? 'border-[#885646] shadow-lg' : 'border-gray-300'
               }`}
             >
@@ -313,7 +313,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
 
         {/* User Type Access Information */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Card className="bg-[#dcd5cf] border-[#885646]">
+          <Card className="bg-section-contrast border-[#885646]">
             <CardHeader>
               <CardTitle className="text-black flex items-center gap-2">
                 <ShoppingBag className="w-5 h-5 text-[#885646]" />
@@ -344,7 +344,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
             </CardContent>
           </Card>
 
-          <Card className="bg-[#dcd5cf] border-[#885646]">
+          <Card className="bg-section-contrast border-[#885646]">
             <CardHeader>
               <CardTitle className="text-black flex items-center gap-2">
                 <Users className="w-5 h-5 text-[#885646]" />

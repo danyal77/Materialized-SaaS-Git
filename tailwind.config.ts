@@ -65,6 +65,8 @@ export default {
         "brand-brown": "var(--brand-brown)",
         "brand-light": "var(--brand-light)",
         "brand-lighter": "var(--brand-lighter)",
+        "section-bg": "var(--section-bg)",
+        "section-contrast": "var(--section-contrast)",
       },
       fontFamily: {
         sans: ["Aileron", "Inter", "var(--font-sans)"],

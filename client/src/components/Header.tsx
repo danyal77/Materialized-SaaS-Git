@@ -17,7 +17,7 @@ export default function Header() {
   const [location] = useLocation();
 
   return (
-    <header className="bg-black border-b border-gray-800">
+    <header className="bg-section border-b border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -41,8 +41,8 @@ export default function Header() {
                 <Link key={item.name} href={item.href}>
                   <Button
                     variant="ghost"
-                    className={`flex items-center gap-2 text-white hover:text-[#885646] hover:bg-gray-900 transition-colors ${
-                      isActive ? 'text-[#885646] bg-gray-900' : ''
+                    className={`flex items-center gap-2 text-black hover:text-[#885646] hover:bg-section-contrast transition-colors ${
+                      isActive ? 'text-[#885646] bg-section-contrast' : ''
                     }`}
                     data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
                   >

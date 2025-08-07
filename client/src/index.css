@@ -65,6 +65,8 @@
   --brand-brown: hsl(23 24% 41%);
   --brand-light: hsl(28 26% 83%);
   --brand-lighter: hsl(32 30% 92%);
+  --section-bg: hsl(32 30% 92%); /* #eeeae3 */
+  --section-contrast: hsl(28 26% 83%); /* #dcd5cf */
 }
 
 .dark {
@@ -178,6 +180,19 @@
 
   .border-brand-brown {
     border-color: var(--brand-brown);
+  }
+
+  /* Section background utilities */
+  .bg-section {
+    background-color: var(--section-bg);
+  }
+
+  .bg-section-contrast {
+    background-color: var(--section-contrast);
+  }
+
+  .hover\:bg-section-contrast:hover {
+    background-color: var(--section-contrast);
   }
 
   /* Video overlay animations */
