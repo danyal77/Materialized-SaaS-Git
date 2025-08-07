@@ -232,8 +232,8 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
           {plans?.map((plan: SubscriptionPlan) => (
             <Card 
               key={plan.id} 
-              className={`bg-section-contrast border-2 transition-all duration-300 hover:scale-105 ${
-                selectedPlan === plan.id ? 'border-[#885646] shadow-lg' : 'border-gray-300'
+              className={`bg-section-contrast border transition-all duration-300 hover:scale-105 ${
+                selectedPlan === plan.id ? 'border-[#885646] shadow-lg' : 'border-black'
               }`}
             >
               <CardHeader className="text-center">
