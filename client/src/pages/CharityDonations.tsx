@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,15 @@ import { Slider } from "@/components/ui/slider";
 import { Heart, Search, Filter, Globe, Building2, Users, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+
+// Chunky M Logo Component
+const MaterializedLogo = ({ className = "h-8 w-8" }: { className?: string }) => (
+  <div className={`${className} flex items-center justify-center bg-primary rounded-lg`}>
+    <span className="text-white font-heading font-black text-2xl tracking-tighter" style={{ fontFamily: 'SCR-N Five, sans-serif' }}>
+      M
+    </span>
+  </div>
+);
 
 interface Charity {
   id: string;
@@ -37,6 +46,14 @@ export default function CharityDonations() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedLocation, setSelectedLocation] = useState<string>("all");
   const [donationPercentage, setDonationPercentage] = useState([5]);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  // Trigger animation when percentage changes
+  useEffect(() => {
+    setIsAnimating(true);
+    const timer = setTimeout(() => setIsAnimating(false), 300);
+    return () => clearTimeout(timer);
+  }, [donationPercentage[0]]);
 
   // Fetch charities with filters
   const { data: charities = [], isLoading: charitiesLoading } = useQuery<Charity[]>({
@@ -226,12 +243,22 @@ export default function CharityDonations() {
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="percentage-slider">
-                    Percentage of gross sales to donate
-                  </Label>
-                  <span className="text-lg font-bold text-gray-900 dark:text-white">
-                    {donationPercentage[0]}%
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <MaterializedLogo className="h-8 w-8" />
+                    <Label htmlFor="percentage-slider">
+                      Percentage of gross sales to donate
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span 
+                      className={`text-3xl font-heading font-black text-primary transition-all duration-300 ${
+                        isAnimating ? 'scale-125 text-accent' : 'scale-100'
+                      }`}
+                      style={{ fontFamily: 'SCR-N Five, sans-serif' }}
+                    >
+                      {donationPercentage[0]}%
+                    </span>
+                  </div>
                 </div>
                 <Slider
                   id="percentage-slider"
