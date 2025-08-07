@@ -255,7 +255,7 @@ export function Footer() {
           <div className="bg-gradient-to-r from-[#404040]/10 to-[#303030]/10 p-6 rounded-lg border border-[#404040]/20">
             <div className="flex items-center gap-3 mb-4">
               <Leaf className="w-6 h-6 text-[#404040]" />
-              <h3 className="text-xl font-heading font-bold text-white">Ethical Sourcing Commitment</h3>
+              <h3 className="text-xl font-heading font-bold text-[#404040]">Ethical Sourcing Commitment</h3>
             </div>
             <p className="text-gray-700 mb-4">
               All brands on our platform undergo rigorous verification to ensure ethical sourcing practices. 
@@ -280,7 +280,7 @@ export function Footer() {
 
         {/* Copyright */}
         <div className="border-t border-gray-700 pt-8 text-center text-gray-400 text-sm">
-          <p>&copy; 2025 Materialized Inc. All rights reserved. Ethical commerce platform.</p>
+          <p>&copy; 2025 Materialized Inc. All rights reserved. Shopifying Entertainment.</p>
         </div>
       </div>
 
