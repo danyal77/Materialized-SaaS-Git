@@ -78,17 +78,15 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     }`}>
       {/* Logo and Toggle */}
       <div className="p-4 flex items-center justify-between border-b border-black/10">
-        {!isCollapsed && (
-          <Link href="/">
-            <div className="flex items-center cursor-pointer" data-testid="sidebar-logo">
-              <img 
-                src={materializedLogoPath} 
-                alt="Materialized" 
-                className="h-8 w-auto"
-              />
-            </div>
-          </Link>
-        )}
+        <Link href="/">
+          <div className="flex items-center cursor-pointer" data-testid="sidebar-logo">
+            <img 
+              src={materializedLogoPath} 
+              alt="Materialized" 
+              className={`${isCollapsed ? 'h-6 w-auto' : 'h-8 w-auto'} transition-all duration-300`}
+            />
+          </div>
+        </Link>
         <Button
           variant="ghost"
           size="sm"
