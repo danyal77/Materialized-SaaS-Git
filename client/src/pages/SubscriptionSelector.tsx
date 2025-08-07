@@ -89,6 +89,16 @@ export default function SubscriptionSelector() {
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Select the subscription type that best fits your business needs. Each plan is tailored for specific use cases and includes different features.
             </p>
+            <div className="mt-6 p-4 bg-[#eeeae3] rounded-lg max-w-3xl mx-auto">
+              <p className="text-sm text-gray-700">
+                <strong>Not sure which plan is right for you?</strong> Choose based on your primary business model:
+                <span className="block mt-2">
+                  <strong>Brand/Retailer:</strong> Sell products through videos | 
+                  <strong>Creator/Filmmaker:</strong> Showcase content | 
+                  <strong>Publisher/Distributor:</strong> Distribute videos at scale
+                </span>
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">

@@ -57,13 +57,13 @@ export default function Header() {
 
           {/* User Actions */}
           <div className="flex items-center space-x-4">
-            <Link href="/subscription/brand">
+            <Link href="/subscription">
               <Button 
                 variant="outline" 
                 className="border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white"
                 data-testid="nav-subscription"
               >
-                Subscription
+                Choose Plan
               </Button>
             </Link>
             

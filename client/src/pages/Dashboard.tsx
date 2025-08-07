@@ -13,8 +13,10 @@ import {
   Upload,
   Calendar,
   Filter,
-  Heart
+  Heart,
+  Users
 } from "lucide-react";
+import { Link } from "wouter";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
 import { useState } from "react";
@@ -127,16 +129,79 @@ export default function Dashboard() {
             <h1 className="text-3xl font-heading font-bold text-gray-900">Dashboard</h1>
             <p className="text-gray-600 mt-2">Manage your video commerce platform</p>
           </div>
-          <ObjectUploader
-            maxNumberOfFiles={1}
-            maxFileSize={500 * 1024 * 1024} // 500MB
-            onGetUploadParameters={handleFileUpload}
-            onComplete={handleUploadComplete}
-            buttonClassName="btn-materialized"
-          >
-            <Upload className="w-4 h-4 mr-2" />
-            Upload Video
-          </ObjectUploader>
+          <div className="flex gap-4">
+            <Link href="/subscription">
+              <Button 
+                variant="outline" 
+                className="border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white"
+                data-testid="button-choose-plan"
+              >
+                <Users className="w-4 h-4 mr-2" />
+                Choose Your Plan Type
+              </Button>
+            </Link>
+            <ObjectUploader
+              maxNumberOfFiles={1}
+              maxFileSize={500 * 1024 * 1024} // 500MB
+              onGetUploadParameters={handleFileUpload}
+              onComplete={handleUploadComplete}
+              buttonClassName="btn-materialized"
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Upload Video
+            </ObjectUploader>
+          </div>
+        </div>
+
+        {/* Subscription Onboarding Card */}
+        <div className="mb-8">
+          <Card className="border-2 border-[#885646] bg-gradient-to-r from-[#eeeae3] to-[#dcd5cf]">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-[#885646]">
+                <Users className="w-6 h-6" />
+                Choose Your Subscription Plan
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-700 mb-4">
+                Get started by selecting the subscription plan that matches your business needs:
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div className="text-center p-4 bg-white rounded-lg border">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Package className="w-6 h-6 text-green-600" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-1">Brand & Retailer</h4>
+                  <p className="text-sm text-gray-600 mb-2">Product inventory & affiliates</p>
+                  <p className="text-lg font-bold text-[#885646]">$79.99 - $1,250/mo</p>
+                </div>
+                <div className="text-center p-4 bg-white rounded-lg border">
+                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Video className="w-6 h-6 text-blue-600" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-1">Creator & Filmmaker</h4>
+                  <p className="text-sm text-gray-600 mb-2">Video tools & analytics</p>
+                  <p className="text-lg font-bold text-[#885646]">$29.99/mo</p>
+                </div>
+                <div className="text-center p-4 bg-white rounded-lg border">
+                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <BarChart3 className="w-6 h-6 text-purple-600" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-1">Publisher & Distributor</h4>
+                  <p className="text-sm text-gray-600 mb-2">Distribution & royalties</p>
+                  <p className="text-lg font-bold text-[#885646]">$450 - $8,990/mo</p>
+                </div>
+              </div>
+              <div className="flex justify-center">
+                <Link href="/subscription">
+                  <Button className="btn-materialized px-8">
+                    <Users className="w-4 h-4 mr-2" />
+                    Select Your Plan Type
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Stats Cards */}
