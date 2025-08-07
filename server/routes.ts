@@ -319,6 +319,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const totalProducts = products.filter(p => p.isActive).length;
       const totalAffiliates = affiliates.filter(a => a.isActive).length;
       const totalRevenue = affiliates.reduce((sum, a) => sum + parseFloat(a.totalSales), 0);
+      
+      // Calculate average CTR (simulated with mock data for now)
+      const totalClicks = videos.reduce((sum, video) => sum + Math.floor((video.views || 0) * 0.035), 0); // 3.5% average CTR
+      const averageCtr = totalViews > 0 ? (totalClicks / totalViews) * 100 : 0;
 
       res.json({
         totalVideos: videos.length,
@@ -326,6 +330,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalProducts,
         totalAffiliates,
         totalRevenue,
+        averageCtr,
         videos: videos.slice(0, 10), // Recent videos
         topProducts: products.slice(0, 5),
         topAffiliates: affiliates.slice(0, 5)

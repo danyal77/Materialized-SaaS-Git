@@ -26,11 +26,11 @@ export default function Dashboard() {
 
   const { data: dashboardData, isLoading } = useQuery({
     queryKey: ['/api/analytics/dashboard'],
-  });
+  }) as { data: any, isLoading: boolean };
 
   const { data: videos } = useQuery({
     queryKey: ['/api/videos'],
-  });
+  }) as { data: any };
 
   const { data: topVideosHourly } = useQuery({
     queryKey: ['/api/analytics/performance/hour'],
@@ -51,20 +51,20 @@ export default function Dashboard() {
   // Charity commitment data
   const { data: charityCommitment } = useQuery({
     queryKey: ["/api/user/charity-commitment"],
-  });
+  }) as { data: any };
 
   const { data: charityData } = useQuery({
-    queryKey: ["/api/charities", charityCommitment?.charityId],
-    enabled: !!charityCommitment?.charityId,
+    queryKey: ["/api/charities", (charityCommitment as any)?.charityId],
+    enabled: !!(charityCommitment as any)?.charityId,
     queryFn: async () => {
-      const response = await fetch(`/api/charities/${charityCommitment.charityId}`);
+      const response = await fetch(`/api/charities/${(charityCommitment as any).charityId}`);
       return response.json();
     }
-  });
+  }) as { data: any };
 
   const { data: contributionsTotal } = useQuery({
     queryKey: ["/api/user/charity-contributions-total"],
-  });
+  }) as { data: any };
 
   const handleFileUpload = async () => {
     const response = await fetch('/api/objects/upload', {
@@ -204,8 +204,10 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        {/* Stats this month */}
+        <div className="mb-8">
+          <h2 className="text-xl font-semibold text-gray-800 mb-4">Stats this month</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card data-testid="stat-views">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Views</CardTitle>
@@ -238,6 +240,18 @@ export default function Dashboard() {
               <p className="text-xs text-muted-foreground">Total donated</p>
             </CardContent>
           </Card>
+
+          <Card data-testid="stat-ctr">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Average CTR</CardTitle>
+              <TrendingUp className="h-4 w-4 text-brand-brown" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{dashboardData?.averageCtr ? `${dashboardData.averageCtr.toFixed(2)}%` : '0.00%'}</div>
+              <p className="text-xs text-muted-foreground">Click-through rate</p>
+            </CardContent>
+          </Card>
+          </div>
         </div>
 
         {/* Charity Commitment */}
