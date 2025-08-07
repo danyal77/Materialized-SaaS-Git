@@ -34,137 +34,91 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 3D Silver Ball Cursor with Rough Texture */
+/* 3D Glass M Logo Cursor */
 .chrome-ball-cursor {
   position: fixed;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
   pointer-events: none;
   z-index: 9999;
   transform: translate(-50%, -50%);
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.3s ease, transform 0.2s ease;
   
-  /* 3D Silver Ball with Rough Texture Effect */
-  background: 
-    /* Rough texture pattern */
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.4) 0%, transparent 2px),
-    radial-gradient(circle at 60% 20%, rgba(255, 255, 255, 0.3) 0%, transparent 1px),
-    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.5) 0%, transparent 1.5px),
-    radial-gradient(circle at 30% 80%, rgba(255, 255, 255, 0.2) 0%, transparent 1px),
-    radial-gradient(circle at 70% 50%, rgba(255, 255, 255, 0.3) 0%, transparent 1px),
-    radial-gradient(circle at 15% 60%, rgba(255, 255, 255, 0.4) 0%, transparent 1px),
-    radial-gradient(circle at 45% 15%, rgba(255, 255, 255, 0.2) 0%, transparent 1px),
-    radial-gradient(circle at 85% 40%, rgba(255, 255, 255, 0.3) 0%, transparent 1px),
-    /* Base silver gradient */
-    linear-gradient(
-      135deg,
-      #f8f8f8 0%,
-      #e8e8e8 15%,
-      #d0d0d0 30%,
-      #a8a8a8 45%,
-      #888888 60%,
-      #707070 75%,
-      #585858 90%,
-      #404040 100%
-    );
+  /* Use the M logo as background image */
+  background-image: url('/attached_assets/M 3d objects 1_1754596994031.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
   
-  /* Multiple box shadows for rough textured depth */
-  box-shadow: 
-    /* Inner texture highlights */
-    inset 3px 3px 2px rgba(255, 255, 255, 0.6),
-    inset -2px -2px 3px rgba(0, 0, 0, 0.4),
-    inset 1px 1px 1px rgba(255, 255, 255, 0.8),
-    inset -0.5px -0.5px 1px rgba(0, 0, 0, 0.6),
-    /* Outer shadows for depth */
-    0 3px 6px rgba(0, 0, 0, 0.3),
-    0 6px 12px rgba(0, 0, 0, 0.15),
-    0 12px 24px rgba(0, 0, 0, 0.08);
-    
-  /* 3D Transform with slight roughness */
+  /* 3D Transform and animation */
   transform-style: preserve-3d;
-  animation: silver-ball-float 3s ease-in-out infinite;
+  animation: m-logo-float 4s ease-in-out infinite;
   
-  /* Rough surface texture filter */
-  filter: contrast(1.1) brightness(1.05);
+  /* Subtle glow effect to enhance the glass appearance */
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1)) 
+          drop-shadow(0 4px 8px rgba(0, 0, 0, 0.05));
 }
 
 .chrome-ball-cursor.visible {
   opacity: 1;
 }
 
-/* Subtle floating animation with texture variation */
-@keyframes silver-ball-float {
+/* Elegant floating animation for M logo */
+@keyframes m-logo-float {
   0%, 100% {
-    transform: translate(-50%, -50%) translateZ(0px);
-    filter: contrast(1.1) brightness(1.05);
+    transform: translate(-50%, -50%) translateZ(0px) rotate(0deg);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1)) 
+            drop-shadow(0 4px 8px rgba(0, 0, 0, 0.05));
   }
   25% {
-    transform: translate(-50%, -50%) translateZ(1px) rotateX(2deg);
-    filter: contrast(1.15) brightness(1.08);
+    transform: translate(-50%, -50%) translateZ(1px) rotate(1deg);
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12)) 
+            drop-shadow(0 6px 12px rgba(0, 0, 0, 0.06));
   }
   50% {
-    transform: translate(-50%, -50%) translateZ(2px) rotateY(2deg);
-    filter: contrast(1.2) brightness(1.1);
+    transform: translate(-50%, -50%) translateZ(2px) rotate(0deg);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15)) 
+            drop-shadow(0 8px 16px rgba(0, 0, 0, 0.08));
   }
   75% {
-    transform: translate(-50%, -50%) translateZ(1px) rotateX(-1deg);
-    filter: contrast(1.15) brightness(1.07);
+    transform: translate(-50%, -50%) translateZ(1px) rotate(-1deg);
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12)) 
+            drop-shadow(0 6px 12px rgba(0, 0, 0, 0.06));
   }
 }
 
-/* Silver reflection with rough texture overlay */
+/* Enhanced glow effect on hover */
 .chrome-ball-cursor::before {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 8px;
-  height: 8px;
-  background: 
-    /* Rough highlight spots */
-    radial-gradient(circle at 40% 20%, rgba(255, 255, 255, 0.9) 0%, transparent 30%),
-    radial-gradient(circle at 70% 40%, rgba(255, 255, 255, 0.6) 0%, transparent 40%),
-    radial-gradient(circle at 20% 60%, rgba(255, 255, 255, 0.8) 0%, transparent 25%),
-    /* Main silver reflection */
-    radial-gradient(
-      ellipse 60% 80% at 35% 25%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.7) 30%,
-      rgba(255, 255, 255, 0.4) 60%,
-      transparent 80%
-    );
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.05) 50%,
+    transparent 70%
+  );
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(0.2px);
-}
-
-/* Additional rough texture overlay */
-.chrome-ball-cursor::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: 
-    /* Micro texture dots */
-    radial-gradient(circle at 25% 25%, rgba(0, 0, 0, 0.1) 0%, transparent 1px),
-    radial-gradient(circle at 75% 35%, rgba(0, 0, 0, 0.08) 0%, transparent 1px),
-    radial-gradient(circle at 45% 75%, rgba(0, 0, 0, 0.12) 0%, transparent 1px),
-    radial-gradient(circle at 65% 65%, rgba(0, 0, 0, 0.09) 0%, transparent 1px),
-    radial-gradient(circle at 35% 45%, rgba(0, 0, 0, 0.11) 0%, transparent 1px);
-  pointer-events: none;
-  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 /* Hover effect on interactive elements */
 *:hover ~ .chrome-ball-cursor,
 .chrome-ball-cursor:hover {
-  transform: translate(-50%, -50%) scale(1.2);
+  transform: translate(-50%, -50%) scale(1.1);
   transition: transform 0.2s ease;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)) 
+          drop-shadow(0 8px 16px rgba(0, 0, 0, 0.1));
+}
+
+*:hover ~ .chrome-ball-cursor::before {
+  opacity: 1;
 }
 
 /* Hide default cursor */
