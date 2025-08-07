@@ -18,7 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import materializedLogoPath from "@assets/Materialized Logo full_1754573617663.png";
+import materializedLogoPath from "@assets/MATERIALIZED full logo_1754593291704.png";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: Home, category: "main" },
