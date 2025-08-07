@@ -73,11 +73,11 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   }, {} as Record<string, typeof navigation>);
 
   return (
-    <div className={`bg-black border-r border-[#eeeae3]/20 flex flex-col h-screen transition-all duration-300 ${
+    <div className={`bg-[#dcd5cf] border-r border-[#eeeae3]/20 flex flex-col h-screen transition-all duration-300 ${
       isCollapsed ? 'w-16' : 'w-64'
     }`}>
       {/* Logo and Toggle */}
-      <div className="p-4 flex items-center justify-between border-b border-[#eeeae3]/20">
+      <div className="p-4 flex items-center justify-between border-b border-black/10">
         {!isCollapsed && (
           <Link href="/">
             <div className="flex items-center cursor-pointer" data-testid="sidebar-logo">
@@ -93,7 +93,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           variant="ghost"
           size="sm"
           onClick={onToggle}
-          className="text-white hover:bg-[#eeeae3]/10 p-2"
+          className="text-black hover:bg-black/10 p-2"
           data-testid="sidebar-toggle"
         >
           {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -101,12 +101,12 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       </div>
 
       {/* User Profile Section */}
-      <div className="p-4 border-b border-[#eeeae3]/20">
+      <div className="p-4 border-b border-black/10">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button 
               variant="ghost" 
-              className="w-full justify-start p-2 hover:bg-[#eeeae3]/10"
+              className="w-full justify-start p-2 hover:bg-black/10"
               data-testid="user-profile-dropdown"
             >
               <div className="flex items-center space-x-3">
@@ -118,34 +118,34 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                 </Avatar>
                 {!isCollapsed && (
                   <div className="flex-1 min-w-0">
-                    <p className="text-white font-medium text-sm truncate">{user.name}</p>
-                    <p className="text-gray-400 text-xs truncate">{user.role}</p>
+                    <p className="text-black font-medium text-sm truncate">{user.name}</p>
+                    <p className="text-gray-600 text-xs truncate">{user.role}</p>
                   </div>
                 )}
               </div>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-56 bg-gray-900 border-[#eeeae3]/20" align="start">
-            <DropdownMenuLabel className="text-white">My Account</DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-[#eeeae3]/20" />
-            <DropdownMenuItem className="text-gray-300 hover:text-white hover:bg-[#eeeae3]/10">
+          <DropdownMenuContent className="w-56 bg-white border-gray-200" align="start">
+            <DropdownMenuLabel className="text-black">My Account</DropdownMenuLabel>
+            <DropdownMenuSeparator className="bg-gray-200" />
+            <DropdownMenuItem className="text-gray-700 hover:text-black hover:bg-gray-100">
               <UserCircle className="mr-2 h-4 w-4" />
               <Link href="/profile" className="flex-1">Edit Profile</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-gray-300 hover:text-white hover:bg-[#eeeae3]/10">
+            <DropdownMenuItem className="text-gray-700 hover:text-black hover:bg-gray-100">
               <Settings className="mr-2 h-4 w-4" />
               <span>Account Settings</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-gray-300 hover:text-white hover:bg-[#eeeae3]/10">
+            <DropdownMenuItem className="text-gray-700 hover:text-black hover:bg-gray-100">
               <Bell className="mr-2 h-4 w-4" />
               <span>Notifications</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-gray-300 hover:text-white hover:bg-[#eeeae3]/10">
+            <DropdownMenuItem className="text-gray-700 hover:text-black hover:bg-gray-100">
               <HelpCircle className="mr-2 h-4 w-4" />
               <span>Help & Support</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-[#eeeae3]/20" />
-            <DropdownMenuItem className="text-red-400 hover:text-red-300 hover:bg-red-500/10">
+            <DropdownMenuSeparator className="bg-gray-200" />
+            <DropdownMenuItem className="text-red-600 hover:text-red-700 hover:bg-red-50">
               <LogOut className="mr-2 h-4 w-4" />
               <span>Logout</span>
             </DropdownMenuItem>
@@ -158,7 +158,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               {user.plan}
             </Badge>
             <Link href="/subscription">
-              <Button variant="ghost" size="sm" className="text-xs text-gray-400 hover:text-white p-1">
+              <Button variant="ghost" size="sm" className="text-xs text-gray-600 hover:text-black p-1">
                 Upgrade
               </Button>
             </Link>
@@ -168,14 +168,14 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
       {/* Search Bar */}
       {!isCollapsed && (
-        <div className="p-4 border-b border-[#eeeae3]/20">
+        <div className="p-4 border-b border-black/10">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
             <Input
               placeholder="Search menu..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-gray-900 border-[#eeeae3]/20 text-white placeholder-gray-400 focus:ring-[#885646] focus:border-[#885646]"
+              className="pl-10 bg-white border-gray-300 text-black placeholder-gray-500 focus:ring-[#885646] focus:border-[#885646]"
               data-testid="sidebar-search"
             />
           </div>
@@ -188,7 +188,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           {Object.entries(groupedNavigation).map(([category, items]) => (
             <div key={category}>
               {!isCollapsed && (
-                <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-3">
+                <h3 className="text-gray-600 text-xs font-semibold uppercase tracking-wider mb-3">
                   {categories[category as keyof typeof categories]}
                 </h3>
               )}
@@ -201,8 +201,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                     <Link key={item.name} href={item.href}>
                       <Button
                         variant="ghost"
-                        className={`w-full justify-start p-3 hover:bg-[#eeeae3]/10 transition-colors ${
-                          isActive ? 'bg-[#885646]/20 text-[#eeeae3] border-r-2 border-[#885646]' : 'text-gray-300 hover:text-white'
+                        className={`w-full justify-start p-3 hover:bg-black/10 transition-colors ${
+                          isActive ? 'bg-[#885646]/20 text-black border-r-2 border-[#885646]' : 'text-gray-700 hover:text-black'
                         } ${isCollapsed ? 'px-3' : ''}`}
                         data-testid={`sidebar-nav-${item.name.toLowerCase().replace(' ', '-')}`}
                       >
@@ -215,20 +215,20 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                   );
                 })}
               </div>
-              {!isCollapsed && <Separator className="bg-[#eeeae3]/10 mt-4" />}
+              {!isCollapsed && <Separator className="bg-black/10 mt-4" />}
             </div>
           ))}
         </div>
       </nav>
 
       {/* Footer Actions */}
-      <div className="p-4 border-t border-[#eeeae3]/20">
+      <div className="p-4 border-t border-black/10">
         {!isCollapsed && (
           <div className="space-y-2">
             <Button
               variant="outline"
               size="sm"
-              className="w-full border-[#885646]/50 text-[#885646] hover:bg-[#885646] hover:text-white"
+              className="w-full border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white"
               data-testid="sidebar-help"
             >
               <HelpCircle className="w-4 h-4 mr-2" />
