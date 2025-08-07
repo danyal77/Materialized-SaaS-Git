@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Footer } from "@/components/Footer";
 import Layout from "@/components/Layout";
+import ChromeBallCursor from "@/components/ChromeBallCursor";
 import Dashboard from "@/pages/Dashboard";
 import VideoLibrary from "@/pages/VideoLibrary";
 import ProductInventory from "@/pages/ProductInventory";
@@ -59,6 +60,7 @@ function App() {
       <TooltipProvider>
         <Toaster />
         <Router />
+        <ChromeBallCursor />
       </TooltipProvider>
     </QueryClientProvider>
   );

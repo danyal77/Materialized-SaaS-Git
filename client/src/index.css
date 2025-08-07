@@ -34,6 +34,87 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 3D Chrome Ball Cursor */
+.chrome-ball-cursor {
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  
+  /* 3D Chrome Ball Effect */
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #e5e5e5 25%,
+    #cccccc 50%,
+    #999999 75%,
+    #666666 100%
+  );
+  
+  /* Multiple box shadows for depth */
+  box-shadow: 
+    /* Inner highlight */
+    inset 2px 2px 4px rgba(255, 255, 255, 0.8),
+    inset -1px -1px 2px rgba(0, 0, 0, 0.3),
+    /* Outer shadows for depth */
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    0 4px 8px rgba(0, 0, 0, 0.1),
+    0 8px 16px rgba(0, 0, 0, 0.05);
+    
+  /* 3D Transform */
+  transform-style: preserve-3d;
+  animation: chrome-ball-float 3s ease-in-out infinite;
+}
+
+.chrome-ball-cursor.visible {
+  opacity: 1;
+}
+
+/* Subtle floating animation */
+@keyframes chrome-ball-float {
+  0%, 100% {
+    transform: translate(-50%, -50%) translateZ(0px);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateZ(2px);
+  }
+}
+
+/* Chrome reflection effect overlay */
+.chrome-ball-cursor::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 70%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Hover effect on interactive elements */
+*:hover ~ .chrome-ball-cursor,
+.chrome-ball-cursor:hover {
+  transform: translate(-50%, -50%) scale(1.2);
+  transition: transform 0.2s ease;
+}
+
+/* Hide default cursor */
+* {
+  cursor: none !important;
+}
+
 :root {
   --background: hsl(26 14% 86%);
   --foreground: hsl(210 25% 7.8431%);
