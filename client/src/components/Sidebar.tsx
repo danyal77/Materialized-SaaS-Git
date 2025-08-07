@@ -159,7 +159,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white text-xs"
+                className="border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white text-xs rounded-[50px]"
               >
                 Upgrade
               </Button>
