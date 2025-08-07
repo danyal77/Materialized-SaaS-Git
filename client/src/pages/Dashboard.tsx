@@ -31,6 +31,23 @@ export default function Dashboard() {
     queryKey: ['/api/videos'],
   });
 
+  // Get top performing videos for different time ranges
+  const { data: topVideosHourly } = useQuery({
+    queryKey: ['/api/analytics/performance/hour'],
+  });
+
+  const { data: topVideosDaily } = useQuery({
+    queryKey: ['/api/analytics/performance/day'],
+  });
+
+  const { data: topVideosWeekly } = useQuery({
+    queryKey: ['/api/analytics/performance/week'],
+  });
+
+  const { data: topVideosMonthly } = useQuery({
+    queryKey: ['/api/analytics/performance/month'],
+  });
+
   const handleFileUpload = async () => {
     const response = await fetch('/api/objects/upload', {
       method: 'POST',
@@ -240,6 +257,152 @@ export default function Dashboard() {
                 <p className="text-sm text-green-600 mt-2">↗ 5 new this week</p>
               </CardContent>
             </Card>
+          </div>
+
+          {/* Time-Based Performance Analytics */}
+          <div className="mb-8">
+            <h2 className="text-xl font-semibold text-gray-900 mb-6">Video Performance by Time Period</h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
+              {/* Hourly Performance */}
+              <Card data-testid="performance-hourly">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-base">
+                    <TrendingUp className="text-brand-brown mr-2 h-4 w-4" />
+                    Top Videos (Last 24 Hours)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {topVideosHourly && topVideosHourly.length > 0 ? (
+                    <div className="space-y-3">
+                      {topVideosHourly.slice(0, 3).map((video: any, index: number) => (
+                        <div key={video.videoId} className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-brand-brown">#{index + 1}</span>
+                            <div>
+                              <p className="text-sm font-medium text-gray-900 truncate max-w-[100px]">
+                                {video.video?.title || `Video ${video.videoId}`}
+                              </p>
+                              <p className="text-xs text-gray-500">{video.views} views</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-medium text-gray-900">${video.revenue.toFixed(0)}</p>
+                            <p className="text-xs text-gray-500">{(video.conversionRate * 100).toFixed(1)}%</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-500">No data available</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Daily Performance */}
+              <Card data-testid="performance-daily">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-base">
+                    <Eye className="text-brand-brown mr-2 h-4 w-4" />
+                    Top Videos (Daily)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {topVideosDaily && topVideosDaily.length > 0 ? (
+                    <div className="space-y-3">
+                      {topVideosDaily.slice(0, 3).map((video: any, index: number) => (
+                        <div key={video.videoId} className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-brand-brown">#{index + 1}</span>
+                            <div>
+                              <p className="text-sm font-medium text-gray-900 truncate max-w-[100px]">
+                                {video.video?.title || `Video ${video.videoId}`}
+                              </p>
+                              <p className="text-xs text-gray-500">{video.views} views</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-medium text-gray-900">${video.revenue.toFixed(0)}</p>
+                            <p className="text-xs text-gray-500">{(video.conversionRate * 100).toFixed(1)}%</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-500">No data available</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Weekly Performance */}
+              <Card data-testid="performance-weekly">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-base">
+                    <MousePointer className="text-brand-brown mr-2 h-4 w-4" />
+                    Top Videos (Weekly)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {topVideosWeekly && topVideosWeekly.length > 0 ? (
+                    <div className="space-y-3">
+                      {topVideosWeekly.slice(0, 3).map((video: any, index: number) => (
+                        <div key={video.videoId} className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-brand-brown">#{index + 1}</span>
+                            <div>
+                              <p className="text-sm font-medium text-gray-900 truncate max-w-[100px]">
+                                {video.video?.title || `Video ${video.videoId}`}
+                              </p>
+                              <p className="text-xs text-gray-500">{video.views} views</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-medium text-gray-900">${video.revenue.toFixed(0)}</p>
+                            <p className="text-xs text-gray-500">{(video.conversionRate * 100).toFixed(1)}%</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-500">No data available</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Monthly Performance */}
+              <Card data-testid="performance-monthly">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-base">
+                    <DollarSign className="text-brand-brown mr-2 h-4 w-4" />
+                    Top Videos (Monthly)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {topVideosMonthly && topVideosMonthly.length > 0 ? (
+                    <div className="space-y-3">
+                      {topVideosMonthly.slice(0, 3).map((video: any, index: number) => (
+                        <div key={video.videoId} className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-brand-brown">#{index + 1}</span>
+                            <div>
+                              <p className="text-sm font-medium text-gray-900 truncate max-w-[100px]">
+                                {video.video?.title || `Video ${video.videoId}`}
+                              </p>
+                              <p className="text-xs text-gray-500">{video.views} views</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-medium text-gray-900">${video.revenue.toFixed(0)}</p>
+                            <p className="text-xs text-gray-500">{(video.conversionRate * 100).toFixed(1)}%</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-500">No data available</p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
 
           {/* Video Upload and Preview */}

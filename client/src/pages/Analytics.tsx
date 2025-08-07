@@ -1,362 +1,328 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
-import { 
-  BarChart3, 
-  Eye, 
-  MousePointer, 
-  DollarSign, 
-  TrendingUp,
-  TrendingDown,
-  Calendar,
-  Download,
-  Filter
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  BarChart3, 
+  TrendingUp, 
+  Eye, 
+  MousePointer, 
+  DollarSign,
+  Users,
+  Calendar,
+  Filter,
+  Trophy,
+  Star,
+  ShoppingBag,
+  Clock,
+  Package
+} from "lucide-react";
 import AnalyticsChart from "@/components/AnalyticsChart";
-import { useState } from "react";
 
 export default function Analytics() {
-  const [timeRange, setTimeRange] = useState("7days");
-  
-  const { data: analytics, isLoading } = useQuery({
-    queryKey: ['/api/analytics/dashboard'],
-  });
+  const [selectedVideoId, setSelectedVideoId] = useState<string>("");
+  const [timeRange, setTimeRange] = useState<"hour" | "day" | "week" | "month">("day");
 
   const { data: videos } = useQuery({
     queryKey: ['/api/videos'],
   });
 
-  const performanceData = {
-    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    datasets: [{
-      label: 'Video Views',
-      data: [1200, 1900, 1500, 2500, 2200, 3000, 2800],
-      borderColor: 'hsl(23 24% 41%)',
-      backgroundColor: 'hsla(23, 24%, 41%, 0.1)',
-      tension: 0.4
-    }]
-  };
+  const { data: analytics, isLoading } = useQuery({
+    queryKey: ['/api/analytics/dashboard'],
+  });
 
-  const clicksData = {
-    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    datasets: [{
-      label: 'Product Clicks',
-      data: [450, 680, 520, 890, 750, 1100, 980],
-      backgroundColor: 'hsl(23 24% 41%)'
-    }]
-  };
+  // Get top performing videos by time range
+  const { data: topVideos } = useQuery({
+    queryKey: ['/api/analytics/performance', timeRange],
+  });
 
-  const revenueData = {
-    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-    datasets: [{
-      label: 'Revenue',
-      data: [8500, 12000, 9500, 18000],
-      borderColor: 'hsl(159 78% 36%)',
-      backgroundColor: 'hsla(159, 78%, 36%, 0.1)',
-      tension: 0.4
-    }]
-  };
+  // Get popular products for selected video
+  const { data: popularProductsClicks } = useQuery({
+    queryKey: ['/api/analytics', selectedVideoId, 'popular-products/clicks'],
+    enabled: !!selectedVideoId,
+  });
 
-  const conversionData = {
-    labels: ['Video A', 'Video B', 'Video C', 'Video D', 'Video E'],
-    datasets: [{
-      label: 'Conversion Rate %',
-      data: [2.4, 3.8, 1.9, 4.2, 3.1],
-      backgroundColor: [
-        'hsl(23 24% 41%)',
-        'hsl(159 78% 36%)',
-        'hsl(42 93% 56%)',
-        'hsl(356 91% 54%)',
-        'hsl(203 88% 53%)'
-      ]
-    }]
-  };
+  const { data: popularProductsSales } = useQuery({
+    queryKey: ['/api/analytics', selectedVideoId, 'popular-products/sales'],
+    enabled: !!selectedVideoId,
+  });
+
+  // Get video performance over time
+  const { data: videoPerformance } = useQuery({
+    queryKey: ['/api/analytics/performance', timeRange],
+    enabled: !!selectedVideoId,
+  });
 
   if (isLoading) {
-    return <div className="flex items-center justify-center min-h-screen" data-testid="loading-spinner">Loading...</div>;
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Navigation Header */}
-      <nav className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-8">
-            <Link href="/" className="flex items-center space-x-3">
-              <img 
-                src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDAwMDAwIi8+Cjx0ZXh0IHg9IjIwIiB5PSIyNCIgZm9udC1mYW1pbHk9IkFpbGVyb24iIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TTwvdGV4dD4KPHN2Zz4K" 
-                alt="Materialized Logo" 
-                className="w-10 h-10"
-                data-testid="logo"
-              />
-              <span className="text-xl font-semibold text-gray-900">MATERIALIZED</span>
-            </Link>
-            
-            <div className="hidden md:flex space-x-6">
-              <Link href="/" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-dashboard">Dashboard</Link>
-              <Link href="/videos" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-videos">Videos</Link>
-              <Link href="/products" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-products">Products</Link>
-              <Link href="/analytics" className="text-gray-900 hover:text-brand-brown transition-colors font-medium" data-testid="nav-analytics">Analytics</Link>
-              <Link href="/affiliates" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-affiliates">Affiliates</Link>
-            </div>
-          </div>
-          
-          <div className="w-8 h-8 bg-gray-300 rounded-full" data-testid="user-avatar"></div>
-        </div>
-      </nav>
-
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Page Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900" data-testid="page-title">Analytics</h1>
-            <p className="text-gray-600">Track video performance, engagement, and revenue metrics</p>
-          </div>
-          
-          <div className="flex items-center space-x-4">
-            <Select value={timeRange} onValueChange={setTimeRange}>
-              <SelectTrigger className="w-40" data-testid="time-range-selector">
+    <div className="min-h-screen bg-black text-white p-6">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold text-white">Enhanced Video Analytics</h1>
+          <div className="flex gap-4">
+            <Select value={timeRange} onValueChange={(value) => setTimeRange(value as any)}>
+              <SelectTrigger className="w-32 bg-[#dcd5cf] text-black">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="7days">Last 7 days</SelectItem>
-                <SelectItem value="30days">Last 30 days</SelectItem>
-                <SelectItem value="90days">Last 90 days</SelectItem>
-                <SelectItem value="12months">Last 12 months</SelectItem>
+                <SelectItem value="hour">Hourly</SelectItem>
+                <SelectItem value="day">Daily</SelectItem>
+                <SelectItem value="week">Weekly</SelectItem>
+                <SelectItem value="month">Monthly</SelectItem>
               </SelectContent>
             </Select>
-            
-            <Button variant="outline" data-testid="button-export">
-              <Download className="w-4 h-4 mr-2" />
-              Export
+            <Button variant="outline" className="flex items-center gap-2 border-[#885646] text-[#885646]">
+              <Filter className="w-4 h-4" />
+              Export Data
             </Button>
           </div>
         </div>
 
-        {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card data-testid="metric-views">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Total Views</p>
-                  <p className="text-2xl font-bold text-gray-900">1,234,567</p>
-                </div>
-                <Eye className="text-brand-brown h-8 w-8" />
-              </div>
-              <div className="flex items-center mt-2">
-                <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
-                <span className="text-sm text-green-600">+12.3% from last period</span>
-              </div>
-            </CardContent>
-          </Card>
+        <Tabs defaultValue="overview" className="space-y-6">
+          <TabsList className="bg-[#dcd5cf] text-black">
+            <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
+            <TabsTrigger value="video-performance" data-testid="tab-video-performance">Video Performance</TabsTrigger>
+            <TabsTrigger value="product-insights" data-testid="tab-product-insights">Product Insights</TabsTrigger>
+          </TabsList>
 
-          <Card data-testid="metric-clicks">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Product Clicks</p>
-                  <p className="text-2xl font-bold text-gray-900">89,432</p>
-                </div>
-                <MousePointer className="text-brand-brown h-8 w-8" />
-              </div>
-              <div className="flex items-center mt-2">
-                <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
-                <span className="text-sm text-green-600">+8.7% from last period</span>
-              </div>
-            </CardContent>
-          </Card>
+          <TabsContent value="overview" className="space-y-6">
+            {/* Summary Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <Card className="bg-[#eeeae3] text-black">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Videos</CardTitle>
+                  <Eye className="h-4 w-4 text-[#885646]" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{analytics?.totalVideos || 0}</div>
+                  <p className="text-xs text-gray-600">Active videos</p>
+                </CardContent>
+              </Card>
 
-          <Card data-testid="metric-revenue">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Affiliate Sales</p>
-                  <p className="text-2xl font-bold text-gray-900">$45,231</p>
-                </div>
-                <DollarSign className="text-brand-brown h-8 w-8" />
-              </div>
-              <div className="flex items-center mt-2">
-                <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
-                <span className="text-sm text-green-600">+15.2% from last period</span>
-              </div>
-            </CardContent>
-          </Card>
+              <Card className="bg-[#eeeae3] text-black">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Views</CardTitle>
+                  <BarChart3 className="h-4 w-4 text-[#885646]" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{analytics?.totalViews?.toLocaleString() || 0}</div>
+                  <p className="text-xs text-gray-600">All time views</p>
+                </CardContent>
+              </Card>
 
-          <Card data-testid="metric-conversion">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Conversion Rate</p>
-                  <p className="text-2xl font-bold text-gray-900">3.2%</p>
-                </div>
-                <BarChart3 className="text-brand-brown h-8 w-8" />
-              </div>
-              <div className="flex items-center mt-2">
-                <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
-                <span className="text-sm text-red-600">-2.1% from last period</span>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              <Card className="bg-[#eeeae3] text-black">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                  <DollarSign className="h-4 w-4 text-[#885646]" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">${analytics?.totalRevenue?.toFixed(2) || '0.00'}</div>
+                  <p className="text-xs text-gray-600">Total earnings</p>
+                </CardContent>
+              </Card>
 
-        {/* Charts Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          <Card data-testid="chart-performance">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Eye className="text-brand-brown mr-2 h-5 w-5" />
-                Video Performance
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AnalyticsChart
-                type="line"
-                data={performanceData}
-                title=""
-              />
-            </CardContent>
-          </Card>
-          
-          <Card data-testid="chart-clicks">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <MousePointer className="text-brand-brown mr-2 h-5 w-5" />
-                Product Clicks
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AnalyticsChart
-                type="bar"
-                data={clicksData}
-                title=""
-              />
-            </CardContent>
-          </Card>
-        </div>
+              <Card className="bg-[#eeeae3] text-black">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Active Products</CardTitle>
+                  <Package className="h-4 w-4 text-[#885646]" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{analytics?.totalProducts || 0}</div>
+                  <p className="text-xs text-gray-600">In catalog</p>
+                </CardContent>
+              </Card>
+            </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          <Card data-testid="chart-revenue">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <DollarSign className="text-brand-brown mr-2 h-5 w-5" />
-                Revenue Trends
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AnalyticsChart
-                type="line"
-                data={revenueData}
-                title=""
-              />
-            </CardContent>
-          </Card>
-          
-          <Card data-testid="chart-conversion">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <TrendingUp className="text-brand-brown mr-2 h-5 w-5" />
-                Conversion by Video
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AnalyticsChart
-                type="bar"
-                data={conversionData}
-                title=""
-              />
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Top Performing Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Top Videos */}
-          <Card data-testid="top-videos">
-            <CardHeader>
-              <CardTitle>Top Performing Videos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {videos?.slice(0, 5).map((video: any, index: number) => (
-                  <div key={video.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg" data-testid={`top-video-${index}`}>
-                    <div className="flex items-center space-x-3">
-                      <div className="w-12 h-8 bg-gray-300 rounded"></div>
-                      <div>
-                        <p className="font-medium text-gray-900">{video.title}</p>
-                        <p className="text-sm text-gray-600">{video.views || 0} views</p>
+            {/* Top Performing Videos */}
+            <Card className="bg-[#eeeae3] text-black">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Trophy className="h-5 w-5 text-[#885646]" />
+                  Top Performing Videos ({timeRange})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {topVideos && topVideos.length > 0 ? (
+                  <div className="space-y-4">
+                    {topVideos.slice(0, 5).map((video: any, index: number) => (
+                      <div key={video.videoId} className="flex items-center justify-between p-4 bg-white rounded-lg border">
+                        <div className="flex items-center gap-4">
+                          <Badge variant="secondary" className="bg-[#885646] text-white">
+                            #{index + 1}
+                          </Badge>
+                          <div>
+                            <h3 className="font-medium">{video.video?.title || `Video ${video.videoId}`}</h3>
+                            <p className="text-sm text-gray-600">
+                              {video.views} views • {video.clicks} clicks • {video.conversions} conversions
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-bold text-[#885646]">${video.revenue.toFixed(2)}</div>
+                          <div className="text-sm text-gray-600">
+                            {(video.conversionRate * 100).toFixed(1)}% conversion
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <Badge variant="outline" className="text-brand-brown border-brand-brown">
-                      #{index + 1}
-                    </Badge>
+                    ))}
                   </div>
-                )) || (
-                  <p className="text-gray-500 text-center py-4">No video data available</p>
+                ) : (
+                  <p className="text-gray-600 text-center py-8">No performance data available yet.</p>
                 )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="video-performance" className="space-y-6">
+            {/* Video Selector */}
+            <Card className="bg-[#eeeae3] text-black">
+              <CardHeader>
+                <CardTitle>Select Video for Detailed Analysis</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Select value={selectedVideoId} onValueChange={setSelectedVideoId}>
+                  <SelectTrigger data-testid="select-video">
+                    <SelectValue placeholder="Choose a video to analyze" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {videos?.map((video: any) => (
+                      <SelectItem key={video.id} value={video.id}>
+                        {video.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </CardContent>
+            </Card>
+
+            {selectedVideoId && (
+              <>
+                {/* Video Performance Chart */}
+                <Card className="bg-[#eeeae3] text-black">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Clock className="h-5 w-5 text-[#885646]" />
+                      Performance Over Time ({timeRange})
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {videoPerformance && videoPerformance.length > 0 ? (
+                      <AnalyticsChart 
+                        data={{
+                          labels: videoPerformance.map((p: any) => p.period),
+                          datasets: [
+                            {
+                              label: 'Views',
+                              data: videoPerformance.map((p: any) => p.views),
+                              borderColor: '#885646',
+                              backgroundColor: 'rgba(136, 86, 70, 0.1)',
+                            },
+                            {
+                              label: 'Clicks',
+                              data: videoPerformance.map((p: any) => p.clicks),
+                              borderColor: '#dcd5cf',
+                              backgroundColor: 'rgba(220, 213, 207, 0.1)',
+                            }
+                          ]
+                        }}
+                        type="line"
+                      />
+                    ) : (
+                      <p className="text-center py-8 text-gray-600">No performance data available for this time range.</p>
+                    )}
+                  </CardContent>
+                </Card>
+              </>
+            )}
+          </TabsContent>
+
+          <TabsContent value="product-insights" className="space-y-6">
+            {!selectedVideoId ? (
+              <Card className="bg-[#eeeae3] text-black">
+                <CardContent className="pt-6">
+                  <p className="text-center text-gray-600">Please select a video from the Video Performance tab to see product insights.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Most Popular Products by Clicks */}
+                <Card className="bg-[#eeeae3] text-black">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <MousePointer className="h-5 w-5 text-[#885646]" />
+                      Most Clicked Products
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {popularProductsClicks && popularProductsClicks.length > 0 ? (
+                      <div className="space-y-3">
+                        {popularProductsClicks.slice(0, 5).map((item: any, index: number) => (
+                          <div key={item.productId} className="flex items-center justify-between p-3 bg-white rounded-lg border">
+                            <div className="flex items-center gap-3">
+                              <Badge variant="secondary" className="bg-[#885646] text-white">
+                                #{index + 1}
+                              </Badge>
+                              <div>
+                                <h4 className="font-medium">{item.product?.name || 'Product'}</h4>
+                                <p className="text-sm text-gray-600">{item.clicks} clicks</p>
+                              </div>
+                            </div>
+                            <Star className="h-4 w-4 text-[#885646]" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-center py-8 text-gray-600">No product click data available.</p>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Most Popular Products by Sales */}
+                <Card className="bg-[#eeeae3] text-black">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <ShoppingBag className="h-5 w-5 text-[#885646]" />
+                      Best Selling Products
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {popularProductsSales && popularProductsSales.length > 0 ? (
+                      <div className="space-y-3">
+                        {popularProductsSales.slice(0, 5).map((item: any, index: number) => (
+                          <div key={item.productId} className="flex items-center justify-between p-3 bg-white rounded-lg border">
+                            <div className="flex items-center gap-3">
+                              <Badge variant="secondary" className="bg-[#885646] text-white">
+                                #{index + 1}
+                              </Badge>
+                              <div>
+                                <h4 className="font-medium">{item.product?.name || 'Product'}</h4>
+                                <p className="text-sm text-gray-600">{item.sales} sales • ${item.revenue.toFixed(2)}</p>
+                              </div>
+                            </div>
+                            <DollarSign className="h-4 w-4 text-[#885646]" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-center py-8 text-gray-600">No sales data available.</p>
+                    )}
+                  </CardContent>
+                </Card>
               </div>
-            </CardContent>
-          </Card>
-
-          {/* Engagement Metrics */}
-          <Card data-testid="engagement-metrics">
-            <CardHeader>
-              <CardTitle>Engagement Metrics</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                <div data-testid="metric-avg-watch-time">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-600">Average Watch Time</span>
-                    <span className="text-sm font-bold">2:34</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-brand-brown h-2 rounded-full" style={{ width: '65%' }}></div>
-                  </div>
-                </div>
-
-                <div data-testid="metric-click-through-rate">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-600">Click-through Rate</span>
-                    <span className="text-sm font-bold">7.2%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-green-500 h-2 rounded-full" style={{ width: '72%' }}></div>
-                  </div>
-                </div>
-
-                <div data-testid="metric-bounce-rate">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-600">Bounce Rate</span>
-                    <span className="text-sm font-bold">23.8%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-yellow-500 h-2 rounded-full" style={{ width: '24%' }}></div>
-                  </div>
-                </div>
-
-                <div data-testid="metric-repeat-viewers">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-600">Repeat Viewers</span>
-                    <span className="text-sm font-bold">34.5%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-blue-500 h-2 rounded-full" style={{ width: '35%' }}></div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

@@ -61,6 +61,9 @@ export interface IStorage {
   createAnalyticsEvent(analytics: InsertAnalytics): Promise<Analytics>;
   getAnalyticsByVideoId(videoId: string): Promise<Analytics[]>;
   getAnalyticsByDateRange(startDate: Date, endDate: Date): Promise<Analytics[]>;
+  getVideoPerformanceByTimeRange(timeRange: "hour" | "day" | "week" | "month", videoId?: string): Promise<any[]>;
+  getMostPopularProducts(videoId: string, type: "clicks" | "sales"): Promise<any[]>;
+  getTopPerformingVideos(timeRange: "hour" | "day" | "week" | "month", limit?: number): Promise<any[]>;
 
   // Media Library
   getMediaLibraryEntries(): Promise<MediaLibraryEntry[]>;
@@ -170,6 +173,7 @@ export class MemStorage implements IStorage {
   // Initialize default subscription plans
   constructor() {
     this.initializeDefaultPlans();
+    this.initializeMockAnalyticsData();
   }
 
   private initializeDefaultPlans() {
@@ -279,6 +283,175 @@ export class MemStorage implements IStorage {
     this.subscriptionPlans.set(brandEnterprise.id, brandEnterprise);
     this.subscriptionPlans.set(creatorBasic.id, creatorBasic);
     this.subscriptionPlans.set(creatorPremium.id, creatorPremium);
+  }
+
+  private initializeMockAnalyticsData() {
+    // Create some sample videos with analytics data
+    const video1: Video = {
+      id: randomUUID(),
+      userId: "user1",
+      title: "Product Demo Video",
+      description: "Showcasing our latest products",
+      filename: "demo.mp4",
+      objectPath: "/videos/demo.mp4",
+      status: "completed",
+      duration: 180,
+      views: 1250,
+      aiAnalysis: null,
+      thumbnailPath: null,
+      carouselConfig: {},
+      createdAt: new Date()
+    };
+
+    const video2: Video = {
+      id: randomUUID(),
+      userId: "user1", 
+      title: "Fashion Collection 2024",
+      description: "New fashion collection showcase",
+      filename: "fashion.mp4",
+      objectPath: "/videos/fashion.mp4",
+      status: "completed",
+      duration: 240,
+      views: 890,
+      aiAnalysis: null,
+      thumbnailPath: null,
+      carouselConfig: {},
+      createdAt: new Date()
+    };
+
+    const video3: Video = {
+      id: randomUUID(),
+      userId: "user1",
+      title: "Tech Product Review",
+      description: "Latest tech gadgets review",
+      filename: "tech.mp4", 
+      objectPath: "/videos/tech.mp4",
+      status: "completed",
+      duration: 300,
+      views: 2100,
+      aiAnalysis: null,
+      thumbnailPath: null,
+      carouselConfig: {},
+      createdAt: new Date()
+    };
+
+    this.videos.set(video1.id, video1);
+    this.videos.set(video2.id, video2);
+    this.videos.set(video3.id, video3);
+
+    // Create sample products
+    const product1: Product = {
+      id: randomUUID(),
+      userId: "user1",
+      name: "Wireless Headphones",
+      description: "Premium wireless headphones",
+      price: "199.99",
+      currency: "USD",
+      imageUrl: "/products/headphones.jpg",
+      affiliateUrl: "https://example.com/headphones",
+      isActive: true,
+      createdAt: new Date()
+    };
+
+    const product2: Product = {
+      id: randomUUID(),
+      userId: "user1",
+      name: "Smart Watch",
+      description: "Latest smartwatch with health tracking",
+      price: "299.99",
+      currency: "USD",
+      imageUrl: "/products/watch.jpg",
+      affiliateUrl: "https://example.com/watch", 
+      isActive: true,
+      createdAt: new Date()
+    };
+
+    const product3: Product = {
+      id: randomUUID(),
+      userId: "user1",
+      name: "Running Shoes",
+      description: "Professional running shoes",
+      price: "129.99",
+      currency: "USD",
+      imageUrl: "/products/shoes.jpg",
+      affiliateUrl: "https://example.com/shoes",
+      isActive: true,
+      createdAt: new Date()
+    };
+
+    this.products.set(product1.id, product1);
+    this.products.set(product2.id, product2);
+    this.products.set(product3.id, product3);
+
+    // Generate analytics data for last 30 days
+    const now = new Date();
+    for (let i = 0; i < 30; i++) {
+      const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      
+      // Video views and interactions
+      [video1, video2, video3].forEach(video => {
+        const viewCount = Math.floor(Math.random() * 50) + 10;
+        for (let j = 0; j < viewCount; j++) {
+          const analytics: Analytics = {
+            id: randomUUID(),
+            videoId: video.id,
+            eventType: "view",
+            productId: null,
+            metadata: {},
+            timestamp: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000),
+            createdAt: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000)
+          };
+          this.analytics.set(analytics.id, analytics);
+        }
+
+        // Product clicks and conversions
+        [product1, product2, product3].forEach(product => {
+          const clickCount = Math.floor(Math.random() * 15) + 1;
+          for (let k = 0; k < clickCount; k++) {
+            const analytics: Analytics = {
+              id: randomUUID(),
+              videoId: video.id,
+              eventType: "product_click",
+              productId: product.id,
+              metadata: {},
+              timestamp: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000),
+              createdAt: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000)
+            };
+            this.analytics.set(analytics.id, analytics);
+          }
+
+          // Product conversions (sales)
+          const conversionCount = Math.floor(Math.random() * 3);
+          for (let l = 0; l < conversionCount; l++) {
+            const analytics: Analytics = {
+              id: randomUUID(),
+              videoId: video.id,
+              eventType: "product_conversion",
+              productId: product.id,
+              metadata: {},
+              timestamp: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000),
+              createdAt: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000)
+            };
+            this.analytics.set(analytics.id, analytics);
+
+            // Create corresponding sale
+            const sale: Sale = {
+              id: randomUUID(),
+              videoId: video.id,
+              productId: product.id,
+              affiliateId: null,
+              amount: product.price,
+              commission: (parseFloat(product.price) * 0.1).toString(),
+              utmSource: "video",
+              utmMedium: "embedded",
+              utmCampaign: "product_showcase",
+              createdAt: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000)
+            };
+            this.sales.set(sale.id, sale);
+          }
+        });
+      });
+    }
   }
 
   // Videos
@@ -456,6 +629,228 @@ export class MemStorage implements IStorage {
     return Array.from(this.analytics.values()).filter(a => 
       a.createdAt >= startDate && a.createdAt <= endDate
     );
+  }
+
+  async getVideoPerformanceByTimeRange(timeRange: "hour" | "day" | "week" | "month", videoId?: string): Promise<any[]> {
+    const analytics = Array.from(this.analytics.values());
+    const filteredAnalytics = videoId ? analytics.filter(a => a.videoId === videoId) : analytics;
+    
+    const now = new Date();
+    let startDate: Date;
+    let groupByFormat: string;
+    
+    switch (timeRange) {
+      case "hour":
+        startDate = new Date(now.getTime() - 24 * 60 * 60 * 1000); // Last 24 hours
+        groupByFormat = "hour";
+        break;
+      case "day":
+        startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000); // Last 30 days
+        groupByFormat = "day";
+        break;
+      case "week":
+        startDate = new Date(now.getTime() - 12 * 7 * 24 * 60 * 60 * 1000); // Last 12 weeks
+        groupByFormat = "week";
+        break;
+      case "month":
+        startDate = new Date(now.getTime() - 12 * 30 * 24 * 60 * 60 * 1000); // Last 12 months
+        groupByFormat = "month";
+        break;
+    }
+
+    const relevantAnalytics = filteredAnalytics.filter(a => a.timestamp && a.timestamp >= startDate);
+    
+    // Group analytics by time period
+    const grouped = relevantAnalytics.reduce((acc, event) => {
+      if (!event.timestamp) return acc;
+      
+      let key: string;
+      const date = new Date(event.timestamp);
+      
+      switch (groupByFormat) {
+        case "hour":
+          key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${date.getHours()}`;
+          break;
+        case "day":
+          key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+          break;
+        case "week":
+          const weekStart = new Date(date);
+          weekStart.setDate(date.getDate() - date.getDay());
+          key = `${weekStart.getFullYear()}-${weekStart.getMonth()}-${weekStart.getDate()}`;
+          break;
+        case "month":
+          key = `${date.getFullYear()}-${date.getMonth()}`;
+          break;
+        default:
+          key = date.toISOString().split('T')[0];
+      }
+
+      if (!acc[key]) {
+        acc[key] = { period: key, views: 0, clicks: 0, conversions: 0, revenue: 0 };
+      }
+
+      switch (event.eventType) {
+        case "view":
+          acc[key].views++;
+          break;
+        case "click":
+        case "product_click":
+          acc[key].clicks++;
+          break;
+        case "purchase":
+        case "product_conversion":
+          acc[key].conversions++;
+          // Calculate revenue from sales
+          const sales = Array.from(this.sales.values()).filter(s => 
+            s.videoId === event.videoId && 
+            s.createdAt.getTime() === event.timestamp?.getTime()
+          );
+          acc[key].revenue += sales.reduce((sum, sale) => sum + parseFloat(sale.amount), 0);
+          break;
+      }
+
+      return acc;
+    }, {} as Record<string, any>);
+
+    return Object.values(grouped).sort((a, b) => a.period.localeCompare(b.period));
+  }
+
+  async getMostPopularProducts(videoId: string, type: "clicks" | "sales"): Promise<any[]> {
+    const analytics = Array.from(this.analytics.values()).filter(a => a.videoId === videoId);
+    
+    if (type === "clicks") {
+      // Count product clicks
+      const productClicks = analytics
+        .filter(a => a.eventType === "product_click" && a.productId)
+        .reduce((acc, event) => {
+          const productId = event.productId!;
+          acc[productId] = (acc[productId] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>);
+
+      return Object.entries(productClicks)
+        .map(([productId, clicks]) => {
+          const product = this.products.get(productId);
+          return {
+            productId,
+            product,
+            clicks,
+            type: "clicks"
+          };
+        })
+        .sort((a, b) => b.clicks - a.clicks)
+        .slice(0, 10);
+    } else {
+      // Count product sales
+      const sales = Array.from(this.sales.values()).filter(s => s.videoId === videoId);
+      const productSales = sales.reduce((acc, sale) => {
+        const productId = sale.productId;
+        if (!acc[productId]) {
+          acc[productId] = { count: 0, revenue: 0 };
+        }
+        acc[productId].count++;
+        acc[productId].revenue += parseFloat(sale.amount);
+        return acc;
+      }, {} as Record<string, { count: number; revenue: number }>);
+
+      return Object.entries(productSales)
+        .map(([productId, data]) => {
+          const product = this.products.get(productId);
+          return {
+            productId,
+            product,
+            sales: data.count,
+            revenue: data.revenue,
+            type: "sales"
+          };
+        })
+        .sort((a, b) => b.sales - a.sales)
+        .slice(0, 10);
+    }
+  }
+
+  async getTopPerformingVideos(timeRange: "hour" | "day" | "week" | "month", limit: number = 10): Promise<any[]> {
+    const analytics = Array.from(this.analytics.values());
+    const now = new Date();
+    let startDate: Date;
+    
+    switch (timeRange) {
+      case "hour":
+        startDate = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        break;
+      case "day":
+        startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        break;
+      case "week":
+        startDate = new Date(now.getTime() - 4 * 7 * 24 * 60 * 60 * 1000);
+        break;
+      case "month":
+        startDate = new Date(now.getTime() - 12 * 30 * 24 * 60 * 60 * 1000);
+        break;
+    }
+
+    const relevantAnalytics = analytics.filter(a => a.timestamp && a.timestamp >= startDate);
+    
+    // Group by video and calculate performance metrics
+    const videoMetrics = relevantAnalytics.reduce((acc, event) => {
+      const videoId = event.videoId;
+      if (!acc[videoId]) {
+        acc[videoId] = { videoId, views: 0, clicks: 0, conversions: 0, revenue: 0 };
+      }
+
+      switch (event.eventType) {
+        case "view":
+          acc[videoId].views++;
+          break;
+        case "click":
+        case "product_click":
+          acc[videoId].clicks++;
+          break;
+        case "purchase":
+        case "product_conversion":
+          acc[videoId].conversions++;
+          break;
+      }
+
+      return acc;
+    }, {} as Record<string, any>);
+
+    // Add revenue from sales
+    const sales = Array.from(this.sales.values()).filter(s => s.createdAt >= startDate);
+    sales.forEach(sale => {
+      if (videoMetrics[sale.videoId]) {
+        videoMetrics[sale.videoId].revenue += parseFloat(sale.amount);
+      }
+    });
+
+    // Add video details and calculate performance score
+    const videoPerformance = Object.values(videoMetrics).map((metrics: any) => {
+      const video = this.videos.get(metrics.videoId);
+      const conversionRate = metrics.views > 0 ? metrics.conversions / metrics.views : 0;
+      const clickRate = metrics.views > 0 ? metrics.clicks / metrics.views : 0;
+      
+      // Performance score calculation (weighted average)
+      const performanceScore = (
+        metrics.views * 0.1 +
+        metrics.clicks * 0.3 +
+        metrics.conversions * 0.6 +
+        metrics.revenue * 0.01
+      );
+
+      return {
+        ...metrics,
+        video,
+        conversionRate,
+        clickRate,
+        performanceScore,
+        timeRange
+      };
+    });
+
+    return videoPerformance
+      .sort((a, b) => b.performanceScore - a.performanceScore)
+      .slice(0, limit);
   }
 
   // Media Library methods

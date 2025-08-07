@@ -288,6 +288,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced analytics routes
+  app.get("/api/analytics/:videoId/popular-products/:type", async (req, res) => {
+    try {
+      const { videoId, type } = req.params;
+      if (type !== "clicks" && type !== "sales") {
+        return res.status(400).json({ error: "Type must be 'clicks' or 'sales'" });
+      }
+      const products = await storage.getMostPopularProducts(videoId, type as "clicks" | "sales");
+      res.json(products);
+    } catch (error) {
+      console.error("Error fetching popular products:", error);
+      res.status(500).json({ error: "Failed to fetch popular products" });
+    }
+  });
+
+  app.get("/api/analytics/performance/:timeRange", async (req, res) => {
+    try {
+      const { timeRange } = req.params;
+      const { videoId, limit } = req.query;
+      
+      if (!["hour", "day", "week", "month"].includes(timeRange)) {
+        return res.status(400).json({ error: "Time range must be hour, day, week, or month" });
+      }
+      
+      if (videoId) {
+        // Get performance data for specific video
+        const performance = await storage.getVideoPerformanceByTimeRange(
+          timeRange as "hour" | "day" | "week" | "month",
+          videoId as string
+        );
+        res.json(performance);
+      } else {
+        // Get top performing videos
+        const topVideos = await storage.getTopPerformingVideos(
+          timeRange as "hour" | "day" | "week" | "month",
+          limit ? parseInt(limit as string) : 10
+        );
+        res.json(topVideos);
+      }
+    } catch (error) {
+      console.error("Error fetching performance analytics:", error);
+      res.status(500).json({ error: "Failed to fetch performance analytics" });
+    }
+  });
+
   // Embed code generation
   app.post("/api/embed/generate", async (req, res) => {
     try {

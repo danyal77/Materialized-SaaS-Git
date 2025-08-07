@@ -87,8 +87,10 @@ export const sales = pgTable("sales", {
 export const analytics = pgTable("analytics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   videoId: varchar("video_id").notNull().references(() => videos.id),
-  eventType: text("event_type").notNull(), // view, click, purchase
+  eventType: text("event_type").notNull(), // view, click, purchase, product_click, product_conversion
+  productId: varchar("product_id").references(() => products.id),
   metadata: jsonb("metadata"),
+  timestamp: timestamp("timestamp").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -201,7 +203,9 @@ export const insertSaleSchema = createInsertSchema(sales).pick({
 export const insertAnalyticsSchema = createInsertSchema(analytics).pick({
   videoId: true,
   eventType: true,
+  productId: true,
   metadata: true,
+  timestamp: true,
 });
 
 // Types
