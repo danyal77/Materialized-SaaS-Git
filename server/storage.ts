@@ -9,7 +9,10 @@ import {
   type SubscriptionPlan, type InsertSubscriptionPlan,
   type MediaLibraryEntry, type InsertMediaLibraryEntry,
   type Publisher, type InsertPublisher,
-  type MediaLibraryAnalytics, type InsertMediaLibraryAnalytics
+  type MediaLibraryAnalytics, type InsertMediaLibraryAnalytics,
+  type Charity, type InsertCharity,
+  type UserCharityCommitment, type InsertUserCharityCommitment,
+  type CharityDonation, type InsertCharityDonation
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -73,6 +76,19 @@ export interface IStorage {
   deleteMediaLibraryEntry(id: string): Promise<boolean>;
   getActiveHighlightedEntries(): Promise<MediaLibraryEntry[]>;
 
+  // Charity System
+  getCharities(): Promise<Charity[]>;
+  getCharity(id: string): Promise<Charity | undefined>;
+  searchCharities(query?: string, category?: string, location?: string): Promise<Charity[]>;
+  createCharity(charity: InsertCharity): Promise<Charity>;
+  getUserCharityCommitment(userId: string): Promise<UserCharityCommitment | undefined>;
+  setUserCharityCommitment(commitment: InsertUserCharityCommitment): Promise<UserCharityCommitment>;
+  updateUserCharityCommitment(userId: string, updates: Partial<UserCharityCommitment>): Promise<UserCharityCommitment | undefined>;
+  removeUserCharityCommitment(userId: string): Promise<boolean>;
+  createCharityDonation(donation: InsertCharityDonation): Promise<CharityDonation>;
+  getUserCharityDonations(userId: string): Promise<CharityDonation[]>;
+  getTotalCharityContributions(userId: string): Promise<number>;
+
   // Publishers
   getPublishers(): Promise<Publisher[]>;
   getPublisher(id: string): Promise<Publisher | undefined>;
@@ -96,6 +112,15 @@ export class MemStorage implements IStorage {
   private mediaLibraryEntries: Map<string, MediaLibraryEntry> = new Map();
   private publishers: Map<string, Publisher> = new Map();
   private mediaLibraryAnalytics: Map<string, MediaLibraryAnalytics> = new Map();
+  private charities: Map<string, Charity> = new Map();
+  private userCharityCommitments: Map<string, UserCharityCommitment> = new Map();
+  private charityDonations: Map<string, CharityDonation> = new Map();
+
+  constructor() {
+    this.initializeSampleData();
+    this.initializeDefaultPlans();
+    this.initializeMockAnalyticsData();
+  }
 
   // Users
   async getUser(id: string): Promise<User | undefined> {
@@ -171,10 +196,6 @@ export class MemStorage implements IStorage {
   }
 
   // Initialize default subscription plans
-  constructor() {
-    this.initializeDefaultPlans();
-    this.initializeMockAnalyticsData();
-  }
 
   private initializeDefaultPlans() {
     // Brand/Retailer Plans
@@ -989,6 +1010,148 @@ export class MemStorage implements IStorage {
     return Array.from(this.mediaLibraryAnalytics.values()).filter(analytics => 
       analytics.entryId === entryId
     );
+  }
+
+  // Charity System methods
+  async getCharities(): Promise<Charity[]> {
+    return Array.from(this.charities.values());
+  }
+
+  async getCharity(id: string): Promise<Charity | undefined> {
+    return this.charities.get(id);
+  }
+
+  async searchCharities(query?: string, category?: string, location?: string): Promise<Charity[]> {
+    let charities = Array.from(this.charities.values());
+
+    if (query) {
+      const queryLower = query.toLowerCase();
+      charities = charities.filter(charity => 
+        charity.name.toLowerCase().includes(queryLower) ||
+        charity.description?.toLowerCase().includes(queryLower)
+      );
+    }
+
+    if (category) {
+      charities = charities.filter(charity => charity.category === category);
+    }
+
+    if (location) {
+      charities = charities.filter(charity => charity.location === location);
+    }
+
+    return charities;
+  }
+
+  async createCharity(insertCharity: InsertCharity): Promise<Charity> {
+    const id = randomUUID();
+    const charity: Charity = {
+      id,
+      name: insertCharity.name,
+      description: insertCharity.description || null,
+      category: insertCharity.category,
+      location: insertCharity.location,
+      website: insertCharity.website || null,
+      taxId: insertCharity.taxId || null,
+      verified: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.charities.set(id, charity);
+    return charity;
+  }
+
+  async getUserCharityCommitment(userId: string): Promise<UserCharityCommitment | undefined> {
+    return Array.from(this.userCharityCommitments.values()).find(commitment => 
+      commitment.userId === userId && commitment.isActive
+    );
+  }
+
+  async setUserCharityCommitment(commitment: InsertUserCharityCommitment): Promise<UserCharityCommitment> {
+    const id = randomUUID();
+    const newCommitment: UserCharityCommitment = {
+      id,
+      userId: commitment.userId,
+      charityId: commitment.charityId,
+      percentage: commitment.percentage,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.userCharityCommitments.set(id, newCommitment);
+    return newCommitment;
+  }
+
+  async updateUserCharityCommitment(userId: string, updates: Partial<UserCharityCommitment>): Promise<UserCharityCommitment | undefined> {
+    const commitment = Array.from(this.userCharityCommitments.values()).find(c => 
+      c.userId === userId && c.isActive
+    );
+    if (!commitment) return undefined;
+
+    const updated = { ...commitment, ...updates, updatedAt: new Date() };
+    this.userCharityCommitments.set(commitment.id, updated);
+    return updated;
+  }
+
+  async removeUserCharityCommitment(userId: string): Promise<boolean> {
+    const commitment = Array.from(this.userCharityCommitments.values()).find(c => 
+      c.userId === userId && c.isActive
+    );
+    if (!commitment) return false;
+
+    const updated = { ...commitment, isActive: false, updatedAt: new Date() };
+    this.userCharityCommitments.set(commitment.id, updated);
+    return true;
+  }
+
+  async createCharityDonation(donation: InsertCharityDonation): Promise<CharityDonation> {
+    const id = randomUUID();
+    const newDonation: CharityDonation = {
+      id,
+      userId: donation.userId,
+      charityId: donation.charityId,
+      saleId: donation.saleId || null,
+      donationAmount: donation.donationAmount,
+      grossSalesAmount: donation.grossSalesAmount,
+      donationPercentage: donation.donationPercentage,
+      donatedAt: new Date(),
+      status: "pending",
+    };
+    this.charityDonations.set(id, newDonation);
+    return newDonation;
+  }
+
+  async getUserCharityDonations(userId: string): Promise<CharityDonation[]> {
+    return Array.from(this.charityDonations.values()).filter(donation => 
+      donation.userId === userId
+    );
+  }
+
+  async getTotalCharityContributions(userId: string): Promise<number> {
+    const donations = await this.getUserCharityDonations(userId);
+    return donations
+      .filter(donation => donation.status === "completed")
+      .reduce((total, donation) => total + parseFloat(donation.donationAmount), 0);
+  }
+
+  private async initializeSampleData() {
+    // Sample charities
+    const sampleCharities = [
+      { name: "World Wildlife Fund", description: "Protecting endangered species and their habitats worldwide", category: "Environmental", location: "Global", website: "https://www.worldwildlife.org" },
+      { name: "Doctors Without Borders", description: "Providing medical humanitarian aid in crisis zones", category: "Health", location: "Global", website: "https://www.doctorswithoutborders.org" },
+      { name: "Teach for America", description: "Expanding educational opportunity by recruiting teachers for high-need schools", category: "Education", location: "US", website: "https://www.teachforamerica.org" },
+      { name: "American Red Cross", description: "Disaster relief, emergency assistance, and lifesaving education", category: "Emergency Relief", location: "US", website: "https://www.redcross.org" },
+      { name: "Oxfam International", description: "Fighting inequality to end poverty and injustice", category: "Poverty", location: "Global", website: "https://www.oxfam.org" },
+      { name: "Habitat for Humanity", description: "Building homes, communities, and hope", category: "Housing", location: "Global", website: "https://www.habitat.org" },
+      { name: "Save the Children", description: "Giving children in the US and around the world a healthy start in life", category: "Children", location: "Global", website: "https://www.savethechildren.org" },
+      { name: "The Ocean Cleanup", description: "Developing advanced technologies to rid the oceans of plastic", category: "Environmental", location: "Global", website: "https://theoceancleanup.com" },
+      { name: "Khan Academy", description: "Free, world-class education for anyone, anywhere", category: "Education", location: "Global", website: "https://www.khanacademy.org" },
+      { name: "Local Food Bank Network", description: "Fighting hunger in local communities", category: "Food Security", location: "US", website: "https://www.feedingamerica.org" }
+    ];
+
+    for (const charity of sampleCharities) {
+      await this.createCharity(charity);
+    }
   }
 }
 

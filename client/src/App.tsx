@@ -16,6 +16,7 @@ import MediaLibrary from "@/pages/MediaLibrary";
 import Mission from "@/pages/Mission";
 import SocialImpact from "@/pages/SocialImpact";
 import Sustainability from "@/pages/Sustainability";
+import CharityDonations from "@/pages/CharityDonations";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -34,6 +35,7 @@ function Router() {
         <Route path="/mission" component={Mission} />
         <Route path="/social-impact" component={SocialImpact} />
         <Route path="/sustainability" component={Sustainability} />
+        <Route path="/charity-donations" component={CharityDonations} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

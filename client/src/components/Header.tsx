@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Video, Package, BarChart3, Share2, Code, Users, Library } from "lucide-react";
+import { Home, Video, Package, BarChart3, Share2, Code, Users, Library, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import materializedLogoPath from "@assets/Materialized Logo full_1754573617663.png";
 
@@ -11,6 +11,7 @@ const navigation = [
   { name: "Affiliates", href: "/affiliates", icon: Share2 },
   { name: "Embed Generator", href: "/embed", icon: Code },
   { name: "Media Library", href: "/media-library", icon: Library },
+  { name: "Charity Donations", href: "/charity-donations", icon: Heart },
 ];
 
 export default function Header() {

@@ -14,7 +14,10 @@ import {
   carouselConfigSchema,
   insertMediaLibraryEntrySchema,
   insertPublisherSchema,
-  insertMediaLibraryAnalyticsSchema
+  insertMediaLibraryAnalyticsSchema,
+  insertCharitySchema,
+  insertUserCharityCommitmentSchema,
+  insertCharityDonationSchema
 } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
@@ -735,6 +738,136 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error processing payment:", error);
       res.status(500).json({ error: "Failed to process payment" });
+    }
+  });
+
+  // Charity donation system routes
+  app.get("/api/charities", async (req, res) => {
+    try {
+      const { query, category, location } = req.query;
+      const charities = await storage.searchCharities(
+        query as string,
+        category as string,
+        location as string
+      );
+      res.json(charities);
+    } catch (error) {
+      console.error("Error fetching charities:", error);
+      res.status(500).json({ error: "Failed to fetch charities" });
+    }
+  });
+
+  app.get("/api/charities/:id", async (req, res) => {
+    try {
+      const charity = await storage.getCharity(req.params.id);
+      if (!charity) {
+        return res.status(404).json({ error: "Charity not found" });
+      }
+      res.json(charity);
+    } catch (error) {
+      console.error("Error fetching charity:", error);
+      res.status(500).json({ error: "Failed to fetch charity" });
+    }
+  });
+
+  app.post("/api/charities", async (req, res) => {
+    try {
+      const validatedData = insertCharitySchema.parse(req.body);
+      const charity = await storage.createCharity(validatedData);
+      res.status(201).json(charity);
+    } catch (error) {
+      console.error("Error creating charity:", error);
+      res.status(400).json({ error: "Failed to create charity" });
+    }
+  });
+
+  // User charity commitment routes
+  app.get("/api/user/charity-commitment", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const commitment = await storage.getUserCharityCommitment(userId);
+      res.json(commitment || null);
+    } catch (error) {
+      console.error("Error fetching charity commitment:", error);
+      res.status(500).json({ error: "Failed to fetch charity commitment" });
+    }
+  });
+
+  app.post("/api/user/charity-commitment", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const { charityId, percentage } = req.body;
+      
+      const validatedData = insertUserCharityCommitmentSchema.parse({
+        userId,
+        charityId,
+        percentage: Math.max(1, Math.min(50, parseInt(percentage))) // Limit between 1-50%
+      });
+      
+      const commitment = await storage.setUserCharityCommitment(validatedData);
+      res.status(201).json(commitment);
+    } catch (error) {
+      console.error("Error setting charity commitment:", error);
+      res.status(400).json({ error: "Failed to set charity commitment" });
+    }
+  });
+
+  app.put("/api/user/charity-commitment", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const { charityId, percentage } = req.body;
+      
+      const updates = {
+        charityId,
+        percentage: Math.max(1, Math.min(50, parseInt(percentage)))
+      };
+      
+      const commitment = await storage.updateUserCharityCommitment(userId, updates);
+      if (!commitment) {
+        return res.status(404).json({ error: "No active charity commitment found" });
+      }
+      
+      res.json(commitment);
+    } catch (error) {
+      console.error("Error updating charity commitment:", error);
+      res.status(400).json({ error: "Failed to update charity commitment" });
+    }
+  });
+
+  app.delete("/api/user/charity-commitment", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const success = await storage.removeUserCharityCommitment(userId);
+      if (!success) {
+        return res.status(404).json({ error: "No active charity commitment found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing charity commitment:", error);
+      res.status(500).json({ error: "Failed to remove charity commitment" });
+    }
+  });
+
+  // Charity donation tracking routes
+  app.get("/api/user/charity-donations", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const donations = await storage.getUserCharityDonations(userId);
+      res.json(donations);
+    } catch (error) {
+      console.error("Error fetching charity donations:", error);
+      res.status(500).json({ error: "Failed to fetch charity donations" });
+    }
+  });
+
+  app.get("/api/user/charity-contributions-total", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const total = await storage.getTotalCharityContributions(userId);
+      res.json({ total });
+    } catch (error) {
+      console.error("Error fetching charity contributions total:", error);
+      res.status(500).json({ error: "Failed to fetch charity contributions total" });
     }
   });
 

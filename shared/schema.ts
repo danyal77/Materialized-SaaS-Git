@@ -328,3 +328,74 @@ export type Publisher = typeof publishers.$inferSelect;
 
 export type InsertMediaLibraryAnalytics = z.infer<typeof insertMediaLibraryAnalyticsSchema>;
 export type MediaLibraryAnalytics = typeof mediaLibraryAnalytics.$inferSelect;
+
+// Charity donation system
+export const charities = pgTable("charities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  category: varchar("category").notNull(), // Environmental, Health, Education, etc.
+  location: varchar("location").notNull(), // Global, US, UK, etc.
+  website: varchar("website"),
+  taxId: varchar("tax_id"),
+  verified: boolean("verified").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const userCharityCommitments = pgTable("user_charity_commitments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  charityId: varchar("charity_id").notNull().references(() => charities.id),
+  percentage: integer("percentage").notNull(), // Percentage of gross sales to donate
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const charityDonations = pgTable("charity_donations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  charityId: varchar("charity_id").notNull().references(() => charities.id),
+  saleId: varchar("sale_id").references(() => sales.id),
+  donationAmount: decimal("donation_amount", { precision: 10, scale: 2 }).notNull(),
+  grossSalesAmount: decimal("gross_sales_amount", { precision: 10, scale: 2 }).notNull(),
+  donationPercentage: integer("donation_percentage").notNull(),
+  donatedAt: timestamp("donated_at").defaultNow(),
+  status: varchar("status").default("pending"), // pending, completed, failed
+});
+
+// Insert schemas for charity system
+export const insertCharitySchema = createInsertSchema(charities).pick({
+  name: true,
+  description: true,
+  category: true,
+  location: true,
+  website: true,
+  taxId: true,
+});
+
+export const insertUserCharityCommitmentSchema = createInsertSchema(userCharityCommitments).pick({
+  userId: true,
+  charityId: true,
+  percentage: true,
+});
+
+export const insertCharityDonationSchema = createInsertSchema(charityDonations).pick({
+  userId: true,
+  charityId: true,
+  saleId: true,
+  donationAmount: true,
+  grossSalesAmount: true,
+  donationPercentage: true,
+});
+
+// Charity types
+export type InsertCharity = z.infer<typeof insertCharitySchema>;
+export type Charity = typeof charities.$inferSelect;
+
+export type InsertUserCharityCommitment = z.infer<typeof insertUserCharityCommitmentSchema>;
+export type UserCharityCommitment = typeof userCharityCommitments.$inferSelect;
+
+export type InsertCharityDonation = z.infer<typeof insertCharityDonationSchema>;
+export type CharityDonation = typeof charityDonations.$inferSelect;

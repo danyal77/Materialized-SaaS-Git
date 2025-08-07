@@ -12,7 +12,8 @@ import {
   Plus,
   Upload,
   Calendar,
-  Filter
+  Filter,
+  Heart
 } from "lucide-react";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
@@ -43,6 +44,24 @@ export default function Dashboard() {
 
   const { data: topVideosMonthly } = useQuery({
     queryKey: ['/api/analytics/performance/month'],
+  });
+
+  // Charity commitment data
+  const { data: charityCommitment } = useQuery({
+    queryKey: ["/api/user/charity-commitment"],
+  });
+
+  const { data: charityData } = useQuery({
+    queryKey: ["/api/charities", charityCommitment?.charityId],
+    enabled: !!charityCommitment?.charityId,
+    queryFn: async () => {
+      const response = await fetch(`/api/charities/${charityCommitment.charityId}`);
+      return response.json();
+    }
+  });
+
+  const { data: contributionsTotal } = useQuery({
+    queryKey: ["/api/user/charity-contributions-total"],
   });
 
   const handleFileUpload = async () => {
@@ -166,6 +185,74 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Charity Commitment */}
+        {charityCommitment ? (
+          <div className="mb-8">
+            <Card data-testid="charity-commitment-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Heart className="h-5 w-5 text-red-500" />
+                  Charity Commitment
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-600 mb-1">Supporting</p>
+                    <p className="font-semibold text-lg">{charityData?.name || "Loading..."}</p>
+                    <p className="text-sm text-gray-500 mt-1">
+                      {charityCommitment.donationPercentage}% of gross sales
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm text-gray-600 mb-1">Total Contributed</p>
+                    <p className="text-2xl font-bold text-green-600">
+                      ${contributionsTotal?.total?.toFixed(2) || "0.00"}
+                    </p>
+                    <Badge 
+                      variant={charityCommitment.isActive ? "default" : "secondary"}
+                      className="mt-2"
+                    >
+                      {charityCommitment.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        ) : (
+          <div className="mb-8">
+            <Card data-testid="charity-setup-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Heart className="h-5 w-5 text-gray-400" />
+                  Support a Charity
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-600 mb-2">
+                      Commit a percentage of your sales to support a charitable cause
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      Choose from verified organizations and track your impact
+                    </p>
+                  </div>
+                  <Button 
+                    className="btn-materialized"
+                    onClick={() => window.location.href = '/charity-donations'}
+                    data-testid="setup-charity-btn"
+                  >
+                    <Heart className="w-4 h-4 mr-2" />
+                    Set Up Donations
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
