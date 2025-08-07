@@ -10,13 +10,16 @@ import {
   ArrowRight,
   Crown,
   Zap,
-  Building2
+  Building2,
+  Check
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { useState } from "react";
 import confetti from "canvas-confetti";
 
 export default function SubscriptionSelector() {
   const [, setLocation] = useLocation();
+  const [selectedPayment, setSelectedPayment] = useState<'monthly' | 'annual'>('monthly');
 
   const triggerConfetti = () => {
     // Brand color palette confetti - using tonal colors and pastels
@@ -67,13 +70,29 @@ export default function SubscriptionSelector() {
     }, 300);
   };
 
+  const calculatePrice = (basePrice: number, billing: 'monthly' | 'annual') => {
+    if (billing === 'annual') {
+      const annualPrice = basePrice * 12 * 0.9; // 10% discount
+      return {
+        monthly: basePrice,
+        annual: annualPrice,
+        savings: basePrice * 12 - annualPrice
+      };
+    }
+    return {
+      monthly: basePrice,
+      annual: basePrice * 12,
+      savings: 0
+    };
+  };
+
   const userTypes = [
     {
       id: "brand",
       title: "Brand & Retailer",
       subtitle: "For businesses selling products",
       icon: <ShoppingBag className="w-8 h-8 text-[#404040]" />,
-      pricing: "Starting at $79.99/month",
+      basePrice: 79.99,
       badge: "Most Popular",
       badgeColor: "bg-green-500",
       features: [
@@ -91,7 +110,7 @@ export default function SubscriptionSelector() {
       title: "Creator & Filmmaker",
       subtitle: "For content creators and filmmakers",
       icon: <Video className="w-8 h-8 text-[#404040]" />,
-      pricing: "$29.99/month",
+      basePrice: 29.99,
       badge: "Creator Focused",
       badgeColor: "bg-blue-500",
       features: [
@@ -103,24 +122,6 @@ export default function SubscriptionSelector() {
       ],
       description: "Designed for individual creators and filmmakers who want to showcase their work and track performance.",
       route: "/subscription/creator"
-    },
-    {
-      id: "distributor",
-      title: "Publisher & Distributor",
-      subtitle: "For video distribution and royalties",
-      icon: <Building2 className="w-8 h-8 text-[#404040]" />,
-      pricing: "Starting at $450/month",
-      badge: "Enterprise",
-      badgeColor: "bg-purple-500",
-      features: [
-        "Video playlist management",
-        "1.5% - 2% sales royalties",
-        "Distribution network access",
-        "Advanced analytics",
-        "Global reach capabilities"
-      ],
-      description: "Built for publishers and distributors who manage video content at scale and earn royalties from sales.",
-      route: "/subscription/distributor"
     }
   ];
 
@@ -142,19 +143,38 @@ export default function SubscriptionSelector() {
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Select the subscription type that best fits your business needs. Each plan is tailored for specific use cases and includes different features.
             </p>
-            <div className="mt-6 p-4 bg-[#eeeae3] rounded-lg max-w-3xl mx-auto">
-              <p className="text-sm text-gray-700">
-                <strong>Not sure which plan is right for you?</strong> Choose based on your primary business model:
-                <span className="block mt-2">
-                  <strong>Brand/Retailer:</strong> Sell products through videos | 
-                  <strong>Creator/Filmmaker:</strong> Showcase content | 
-                  <strong>Publisher/Distributor:</strong> Distribute videos at scale
+            {/* Payment Toggle */}
+            <div className="mt-8 mb-8">
+              <div className="flex items-center justify-center space-x-4 p-6 bg-[#eeeae3] rounded-lg max-w-md mx-auto">
+                <span className={`text-sm font-medium ${selectedPayment === 'monthly' ? 'text-[#404040]' : 'text-gray-500'}`}>
+                  Monthly
                 </span>
-              </p>
+                <button
+                  onClick={() => setSelectedPayment(selectedPayment === 'monthly' ? 'annual' : 'monthly')}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                    selectedPayment === 'annual' ? 'bg-[#404040]' : 'bg-gray-300'
+                  }`}
+                  data-testid="payment-toggle"
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      selectedPayment === 'annual' ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+                <span className={`text-sm font-medium ${selectedPayment === 'annual' ? 'text-[#404040]' : 'text-gray-500'}`}>
+                  Annual
+                </span>
+                {selectedPayment === 'annual' && (
+                  <Badge className="bg-green-500 text-white text-xs">
+                    Save 10%
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12 max-w-4xl mx-auto">
             {userTypes.map((userType) => (
               <Card 
                 key={userType.id}
@@ -181,8 +201,27 @@ export default function SubscriptionSelector() {
                   <p className="text-gray-600 mb-4">
                     {userType.subtitle}
                   </p>
-                  <div className="text-2xl font-bold text-[#404040]">
-                    {userType.pricing}
+                  <div className="space-y-2">
+                    <div className="text-2xl font-bold text-[#404040]">
+                      {selectedPayment === 'monthly' ? (
+                        `$${userType.basePrice}/month`
+                      ) : (
+                        <>
+                          <div className="flex items-center gap-2">
+                            <span>${(calculatePrice(userType.basePrice, 'annual').annual / 12).toFixed(2)}/month</span>
+                            <Badge className="bg-green-500 text-white text-xs">Save 10%</Badge>
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            ${calculatePrice(userType.basePrice, 'annual').annual.toFixed(2)}/year
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    {selectedPayment === 'annual' && (
+                      <div className="text-xs text-green-600 font-medium">
+                        Save ${calculatePrice(userType.basePrice, 'annual').savings.toFixed(2)} per year
+                      </div>
+                    )}
                   </div>
                 </CardHeader>
 
@@ -218,7 +257,7 @@ export default function SubscriptionSelector() {
                       onClick={() => handleSelectUserType(userType.route)}
                       data-testid={`select-${userType.id}`}
                     >
-                      <span>View {userType.title} Plans</span>
+                      <span>Choose {selectedPayment === 'monthly' ? 'Monthly' : 'Annual'} Plan</span>
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </div>
@@ -227,99 +266,32 @@ export default function SubscriptionSelector() {
             ))}
           </div>
 
-          {/* Comparison Table */}
-          <div className="bg-section-contrast rounded-lg p-8">
-            <h2 className="text-2xl font-heading font-bold text-gray-900 mb-6 text-center">
-              Feature Comparison
+          {/* Feature Highlights */}
+          <div className="bg-section-contrast rounded-lg p-8 text-center">
+            <h2 className="text-2xl font-heading font-bold text-gray-900 mb-6">
+              Why Choose Materialized?
             </h2>
-            
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-4 px-4 font-semibold text-gray-900">Feature</th>
-                    <th className="text-center py-4 px-4 font-semibold text-gray-900">Brand/Retailer</th>
-                    <th className="text-center py-4 px-4 font-semibold text-gray-900">Creator/Filmmaker</th>
-                    <th className="text-center py-4 px-4 font-semibold text-gray-900">Publisher/Distributor</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  <tr>
-                    <td className="py-4 px-4 font-medium">Video Management</td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-green-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-green-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-green-500 rounded-full mx-auto"></div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-4 px-4 font-medium">Product Inventory</td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-green-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-red-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-red-500 rounded-full mx-auto"></div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-4 px-4 font-medium">Affiliate Management</td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-green-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-red-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-red-500 rounded-full mx-auto"></div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-4 px-4 font-medium">Sales Royalties</td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-red-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-red-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-green-500 rounded-full mx-auto"></div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-4 px-4 font-medium">Analytics Dashboard</td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-green-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-yellow-500 rounded-full mx-auto"></div>
-                    </td>
-                    <td className="text-center py-4 px-4">
-                      <div className="w-5 h-5 bg-green-500 rounded-full mx-auto"></div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            
-            <div className="flex justify-center gap-6 mt-6 text-xs text-gray-600">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                <span>Full Access</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="space-y-3">
+                <div className="w-12 h-12 bg-[#eeeae3] rounded-full flex items-center justify-center mx-auto">
+                  <Video className="w-6 h-6 text-[#404040]" />
+                </div>
+                <h3 className="font-semibold text-gray-900">AI-Powered Analysis</h3>
+                <p className="text-sm text-gray-600">Automatically identify products in videos with advanced AI technology</p>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                <span>Basic Access</span>
+              <div className="space-y-3">
+                <div className="w-12 h-12 bg-[#eeeae3] rounded-full flex items-center justify-center mx-auto">
+                  <BarChart3 className="w-6 h-6 text-[#404040]" />
+                </div>
+                <h3 className="font-semibold text-gray-900">Real-Time Analytics</h3>
+                <p className="text-sm text-gray-600">Track engagement, conversions, and revenue with detailed analytics</p>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                <span>Not Available</span>
+              <div className="space-y-3">
+                <div className="w-12 h-12 bg-[#eeeae3] rounded-full flex items-center justify-center mx-auto">
+                  <Crown className="w-6 h-6 text-[#404040]" />
+                </div>
+                <h3 className="font-semibold text-gray-900">Premium Support</h3>
+                <p className="text-sm text-gray-600">Dedicated support team to help you maximize your success</p>
               </div>
             </div>
           </div>
@@ -328,3 +300,4 @@ export default function SubscriptionSelector() {
     </div>
   );
 }
+
