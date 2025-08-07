@@ -432,8 +432,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Subscription Plans routes
   app.get("/api/subscription-plans", async (req, res) => {
     try {
-      const plans = await storage.getSubscriptionPlans();
-      res.json(plans);
+      const userType = req.query.userType as string;
+      if (userType) {
+        const plans = await storage.getSubscriptionPlansByUserType(userType);
+        res.json(plans);
+      } else {
+        const plans = await storage.getSubscriptionPlans();
+        res.json(plans);
+      }
     } catch (error) {
       console.error("Error fetching subscription plans:", error);
       res.status(500).json({ error: "Failed to fetch subscription plans" });

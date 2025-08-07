@@ -204,13 +204,14 @@ export class MemStorage implements IStorage {
       name: "Brand Basic",
       userType: "brand",
       tier: "basic",
-      price: "29.99",
+      price: "79.99",
       billingCycle: "monthly",
       stripePriceId: null,
       features: [
-        "Up to 10 videos",
+        "Unlimited videos",
         "Basic analytics",
-        "100 products",
+        "Product inventory management",
+        "Affiliate management",
         "Standard carousel customization",
         "Email support"
       ],
@@ -223,7 +224,7 @@ export class MemStorage implements IStorage {
       name: "Brand Premium",
       userType: "brand",
       tier: "premium",
-      price: "79.99",
+      price: "450.00",
       billingCycle: "monthly",
       stripePriceId: null,
       features: [
@@ -244,7 +245,7 @@ export class MemStorage implements IStorage {
       name: "Brand Enterprise",
       userType: "brand",
       tier: "enterprise",
-      price: "199.99",
+      price: "1250.00",
       billingCycle: "monthly",
       stripePriceId: null,
       features: [
@@ -260,18 +261,19 @@ export class MemStorage implements IStorage {
       createdAt: new Date()
     };
 
-    // Creator/Filmmaker Plans
+    // Creator/Filmmaker Plans (No Affiliate Management and Products)
     const creatorBasic: SubscriptionPlan = {
       id: randomUUID(),
       name: "Creator Basic",
       userType: "creator",
       tier: "basic",
-      price: "19.99",
+      price: "29.99",
       billingCycle: "monthly",
       stripePriceId: null,
       features: [
-        "Up to 5 videos",
+        "Unlimited videos",
         "Basic analytics",
+        "Video library management",
         "Basic carousel customization",
         "Email support"
       ],
@@ -279,20 +281,60 @@ export class MemStorage implements IStorage {
       createdAt: new Date()
     };
 
-    const creatorPremium: SubscriptionPlan = {
+    // Publisher/Distributor Plans
+    const distributorBasic: SubscriptionPlan = {
       id: randomUUID(),
-      name: "Creator Premium",
-      userType: "creator",
-      tier: "premium",
-      price: "49.99",
+      name: "Distributor Basic",
+      userType: "distributor",
+      tier: "basic",
+      price: "450.00",
       billingCycle: "monthly",
       stripePriceId: null,
       features: [
-        "Unlimited videos",
-        "Advanced analytics",
-        "Full carousel customization",
-        "Revenue tracking",
+        "Up to 10 videos in playlist",
+        "1.5% sales royalties",
+        "Basic analytics",
+        "Video distribution",
+        "Email support"
+      ],
+      isActive: true,
+      createdAt: new Date()
+    };
+
+    const distributorPremium: SubscriptionPlan = {
+      id: randomUUID(),
+      name: "Distributor Premium",
+      userType: "distributor",
+      tier: "premium",
+      price: "2500.00",
+      billingCycle: "monthly",
+      stripePriceId: null,
+      features: [
+        "Up to 50 videos in playlist",
+        "1.5% sales royalties",
+        "Advanced analytics & reporting",
+        "Priority distribution",
         "Priority support"
+      ],
+      isActive: true,
+      createdAt: new Date()
+    };
+
+    const distributorEnterprise: SubscriptionPlan = {
+      id: randomUUID(),
+      name: "Distributor Enterprise",
+      userType: "distributor",
+      tier: "enterprise",
+      price: "8990.00",
+      billingCycle: "monthly",
+      stripePriceId: null,
+      features: [
+        "Up to 200 videos in playlist",
+        "2% sales royalties",
+        "Enterprise analytics & reporting",
+        "Global distribution network",
+        "Dedicated account manager",
+        "Custom integrations"
       ],
       isActive: true,
       createdAt: new Date()
@@ -303,7 +345,9 @@ export class MemStorage implements IStorage {
     this.subscriptionPlans.set(brandPremium.id, brandPremium);
     this.subscriptionPlans.set(brandEnterprise.id, brandEnterprise);
     this.subscriptionPlans.set(creatorBasic.id, creatorBasic);
-    this.subscriptionPlans.set(creatorPremium.id, creatorPremium);
+    this.subscriptionPlans.set(distributorBasic.id, distributorBasic);
+    this.subscriptionPlans.set(distributorPremium.id, distributorPremium);
+    this.subscriptionPlans.set(distributorEnterprise.id, distributorEnterprise);
   }
 
   private initializeMockAnalyticsData() {

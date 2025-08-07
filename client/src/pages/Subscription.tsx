@@ -29,7 +29,7 @@ const stripePromise = import.meta.env.VITE_STRIPE_PUBLIC_KEY
   : null;
 
 interface SubscriptionPageProps {
-  userType: "brand" | "creator";
+  userType: "brand" | "creator" | "distributor";
 }
 
 const CheckoutForm = ({ planId, userType }: { planId: string; userType: string }) => {
@@ -132,6 +132,13 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
 
   const { data: plans, isLoading } = useQuery({
     queryKey: ["/api/subscription-plans", userType],
+    queryFn: async () => {
+      const response = await fetch(`/api/subscription-plans?userType=${userType}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch subscription plans');
+      }
+      return response.json();
+    },
   });
 
   const createSubscriptionMutation = useMutation({
@@ -164,6 +171,8 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
     if (feature.includes("product")) return <ShoppingBag className="w-4 h-4" />;
     if (feature.includes("affiliate")) return <Users className="w-4 h-4" />;
     if (feature.includes("custom")) return <Palette className="w-4 h-4" />;
+    if (feature.includes("royalt")) return <CreditCard className="w-4 h-4" />;
+    if (feature.includes("distribution")) return <Users className="w-4 h-4" />;
     return <Check className="w-4 h-4" />;
   };
 
@@ -208,13 +217,14 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-heading font-bold text-black mb-4">
-            Choose Your {userType === "brand" ? "Brand" : "Creator"} Plan
+            {userType === "brand" && "Brand & Retailer Plans"}
+            {userType === "creator" && "Creator & Filmmaker Plans"} 
+            {userType === "distributor" && "Publisher & Distributor Plans"}
           </h1>
           <p className="text-lg text-gray-700">
-            {userType === "brand" 
-              ? "Unlock powerful tools for inventory management and video commerce"
-              : "Access analytics and video tools to grow your creative business"
-            }
+            {userType === "brand" && "Unlock powerful tools for inventory management and video commerce"}
+            {userType === "creator" && "Access analytics and video tools to grow your creative business"}
+            {userType === "distributor" && "Distribute video content and earn royalties from sales"}
           </p>
         </div>
 
@@ -312,7 +322,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
         <Separator className="my-12 bg-[#885646]" />
 
         {/* User Type Access Information */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className={`grid grid-cols-1 ${userType === "distributor" ? "md:grid-cols-1" : "md:grid-cols-2"} gap-8`}>
           <Card className="bg-section-contrast border-[#885646]">
             <CardHeader>
               <CardTitle className="text-black flex items-center gap-2">
@@ -366,7 +376,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
               </div>
               <div className="flex items-center gap-2 text-gray-400">
                 <Users className="w-4 h-4" />
-                <span>Affiliate Management (View Only)</span>
+                <span>Affiliate Management (Not Available)</span>
               </div>
               <div className="flex items-center gap-2 text-black">
                 <Palette className="w-4 h-4 text-[#885646]" />
@@ -374,6 +384,43 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
               </div>
             </CardContent>
           </Card>
+
+          {userType === "distributor" && (
+            <Card className="bg-section-contrast border-[#885646] md:col-span-2">
+              <CardHeader>
+                <CardTitle className="text-black flex items-center gap-2">
+                  <CreditCard className="w-5 h-5 text-[#885646]" />
+                  Publisher/Distributor Access
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <div className="flex items-center gap-2 text-black">
+                  <Video className="w-4 h-4 text-[#885646]" />
+                  <span>Video Playlist Management (up to plan limit)</span>
+                </div>
+                <div className="flex items-center gap-2 text-black">
+                  <BarChart3 className="w-4 h-4 text-[#885646]" />
+                  <span>Advanced Analytics Dashboard</span>
+                </div>
+                <div className="flex items-center gap-2 text-black">
+                  <CreditCard className="w-4 h-4 text-[#885646]" />
+                  <span>Sales Royalties (1.5% - 2% based on plan)</span>
+                </div>
+                <div className="flex items-center gap-2 text-black">
+                  <Users className="w-4 h-4 text-[#885646]" />
+                  <span>Distribution Network Access</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-400">
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>Product Inventory (Not Available)</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-400">
+                  <Users className="w-4 h-4" />
+                  <span>Affiliate Management (Not Available)</span>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

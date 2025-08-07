@@ -17,6 +17,7 @@ import Mission from "@/pages/Mission";
 import SocialImpact from "@/pages/SocialImpact";
 import Sustainability from "@/pages/Sustainability";
 import CharityDonations from "@/pages/CharityDonations";
+import SubscriptionSelector from "@/pages/SubscriptionSelector";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -29,8 +30,10 @@ function Router() {
         <Route path="/analytics" component={Analytics} />
         <Route path="/affiliates" component={Affiliates} />
         <Route path="/embed" component={EmbedGenerator} />
+        <Route path="/subscription" component={SubscriptionSelector} />
         <Route path="/subscription/brand">{() => <Subscription userType="brand" />}</Route>
         <Route path="/subscription/creator">{() => <Subscription userType="creator" />}</Route>
+        <Route path="/subscription/distributor">{() => <Subscription userType="distributor" />}</Route>
         <Route path="/media-library" component={MediaLibrary} />
         <Route path="/mission" component={Mission} />
         <Route path="/social-impact" component={SocialImpact} />

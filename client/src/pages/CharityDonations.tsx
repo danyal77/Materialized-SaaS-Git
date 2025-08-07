@@ -34,8 +34,8 @@ export default function CharityDonations() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [selectedLocation, setSelectedLocation] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedLocation, setSelectedLocation] = useState<string>("all");
   const [donationPercentage, setDonationPercentage] = useState([5]);
 
   // Fetch charities with filters
@@ -48,8 +48,8 @@ export default function CharityDonations() {
     queryFn: async () => {
       const params = new URLSearchParams();
       if (searchQuery) params.append('query', searchQuery);
-      if (selectedCategory) params.append('category', selectedCategory);
-      if (selectedLocation) params.append('location', selectedLocation);
+      if (selectedCategory && selectedCategory !== 'all') params.append('category', selectedCategory);
+      if (selectedLocation && selectedLocation !== 'all') params.append('location', selectedLocation);
       
       const response = await fetch(`/api/charities?${params.toString()}`);
       return response.json();
@@ -149,8 +149,8 @@ export default function CharityDonations() {
   };
 
   // Get unique categories and locations for filters
-  const categories = [...new Set(charities.map(charity => charity.category))];
-  const locations = [...new Set(charities.map(charity => charity.location))];
+  const categories = Array.from(new Set(charities.map(charity => charity.category)));
+  const locations = Array.from(new Set(charities.map(charity => charity.location)));
 
   return (
     <div className="min-h-screen bg-section">
@@ -199,7 +199,7 @@ export default function CharityDonations() {
                   <div className="text-right">
                     <p className="text-sm text-gray-600 mb-1">Total Contributed</p>
                     <p className="text-2xl font-bold text-green-600">
-                      ${contributionsTotal?.total?.toFixed(2) || "0.00"}
+                      ${(contributionsTotal as any)?.total?.toFixed(2) || "0.00"}
                     </p>
                     <Button
                       variant="outline"
@@ -284,7 +284,7 @@ export default function CharityDonations() {
                       <SelectValue placeholder="All categories" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All categories</SelectItem>
+                      <SelectItem value="all">All categories</SelectItem>
                       {categories.map(category => (
                         <SelectItem key={category} value={category}>
                           {category}
@@ -301,7 +301,7 @@ export default function CharityDonations() {
                       <SelectValue placeholder="All locations" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All locations</SelectItem>
+                      <SelectItem value="all">All locations</SelectItem>
                       {locations.map(location => (
                         <SelectItem key={location} value={location}>
                           {location}
