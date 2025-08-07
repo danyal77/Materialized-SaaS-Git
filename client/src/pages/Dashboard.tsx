@@ -256,7 +256,7 @@ export default function Dashboard() {
                 getSelectedData().slice(0, 5).map((video: any, index: number) => (
                   <div key={video.videoId} className="flex items-center justify-between p-4 bg-white rounded-lg border">
                     <div className="flex items-center gap-4">
-                      <Badge className="bg-[#885646] text-white">{index + 1}</Badge>
+                      <Badge className="bg-black text-white">{index + 1}</Badge>
                       <div>
                         <h4 className="font-medium text-gray-900">{video.title}</h4>
                         <p className="text-sm text-gray-500">Video ID: {video.videoId}</p>
