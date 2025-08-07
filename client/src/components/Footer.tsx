@@ -280,7 +280,7 @@ export function Footer() {
 
         {/* Copyright */}
         <div className="border-t border-gray-700 pt-8 text-center text-gray-400 text-sm">
-          <p>&copy; 2024 Materialized Inc. All rights reserved. Ethical commerce platform.</p>
+          <p>&copy; 2025 Materialized Inc. All rights reserved. Ethical commerce platform.</p>
         </div>
       </div>
 
