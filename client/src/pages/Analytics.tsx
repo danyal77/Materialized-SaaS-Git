@@ -70,7 +70,7 @@ export default function Analytics() {
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
         <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-heading font-bold text-black">Enhanced Video Analytics</h1>
+          <h1 className="text-3xl font-bold text-black page-title">Enhanced Video Analytics</h1>
           <div className="flex gap-4">
             <Select value={timeRange} onValueChange={(value) => setTimeRange(value as any)}>
               <SelectTrigger className="w-32 bg-[#dcd5cf] text-black">

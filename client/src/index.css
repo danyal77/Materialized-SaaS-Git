@@ -98,36 +98,12 @@
   cursor: none !important;
 }
 
-/* Apply Orbitron font to all headings - pixel/tech inspired */
-h1, h2, h3, h4, h5, h6,
-.text-4xl, .text-3xl, .text-2xl, .text-xl, .text-lg,
-[class*="text-"]:is(h1, h2, h3, h4, h5, h6) {
-  font-family: 'Orbitron', monospace !important;
-  letter-spacing: 0.05em !important;
-}
-
-/* Specific font weights for headings */
-h1, .text-4xl, .text-3xl {
+/* Apply Orbitron font ONLY to main page headings */
+.page-title, 
+.main-heading,
+h1:is(.page-title, .main-heading) {
   font-family: 'Orbitron', monospace !important;
   font-weight: 900 !important;
-  letter-spacing: 0.05em !important;
-}
-
-h2, .text-2xl {
-  font-family: 'Orbitron', monospace !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.05em !important;
-}
-
-h3, .text-xl {
-  font-family: 'Orbitron', monospace !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.05em !important;
-}
-
-h4, h5, h6, .text-lg {
-  font-family: 'Orbitron', monospace !important;
-  font-weight: 500 !important;
   letter-spacing: 0.05em !important;
 }
 
@@ -247,12 +223,12 @@ h4, h5, h6, .text-lg {
     font-family: 'Aileron', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   }
 
-  /* Heading typography with Orbitron */
+  /* Default heading typography with Aileron (original) */
   h1, h2, h3, h4, h5, h6,
   .heading-1, .heading-2, .heading-3, .heading-4, .heading-5, .heading-6 {
-    font-family: 'Orbitron', monospace !important;
+    font-family: 'Aileron', -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: -0.025em;
     font-feature-settings: "kern" 1, "liga" 1;
   }
 

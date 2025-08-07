@@ -126,7 +126,7 @@ export default function Dashboard() {
         {/* Header with Upload */}
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-heading font-bold text-gray-900">Dashboard</h1>
+            <h1 className="text-3xl font-bold text-gray-900 page-title">Dashboard</h1>
             <p className="text-gray-600 mt-2">Manage your video commerce platform</p>
           </div>
           <div className="flex gap-4">
