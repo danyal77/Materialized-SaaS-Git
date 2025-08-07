@@ -274,7 +274,7 @@ export function MobileHeader() {
 
   return (
     <>
-      <header className="bg-black border-b border-[#eeeae3]/20 md:hidden">
+      <header className="bg-[#dcd5cf] border-b border-[#eeeae3]/20 md:hidden">
         <div className="flex items-center justify-between p-4">
           <Link href="/">
             <img 

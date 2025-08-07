@@ -25,7 +25,7 @@ const PLATFORM_ICONS = {
 
 const PLATFORM_COLORS = {
   youtube: "bg-red-500",
-  tiktok: "bg-black",
+  tiktok: "bg-[#dcd5cf]",
   instagram: "bg-pink-500",
   facebook: "bg-blue-600",
   twitter: "bg-blue-400",
@@ -146,7 +146,7 @@ export default function Distribution() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white" style={{ fontFamily: "'SCR-N Five', Aileron, sans-serif" }}>
+          <h1 className="text-2xl font-bold text-black" style={{ fontFamily: "'SCR-N Five', Aileron, sans-serif" }}>
             Video Distribution & Syndication
           </h1>
           <p className="text-gray-400 mt-1">
@@ -156,14 +156,14 @@ export default function Distribution() {
         
         <Dialog open={isAddPlatformOpen} onOpenChange={setIsAddPlatformOpen}>
           <DialogTrigger asChild>
-            <Button data-testid="button-add-platform" className="bg-[#eeeae3] hover:bg-[#885646] text-black hover:text-white">
+            <Button data-testid="button-add-platform" className="bg-[#eeeae3] hover:bg-[#885646] text-black hover:text-black">
               <Plus className="w-4 h-4 mr-2" />
               Add Platform
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-black border border-[#eeeae3]/20">
+          <DialogContent className="bg-[#dcd5cf] border border-[#eeeae3]/20">
             <DialogHeader>
-              <DialogTitle className="text-white">Add Distribution Platform</DialogTitle>
+              <DialogTitle className="text-black">Add Distribution Platform</DialogTitle>
               <DialogDescription className="text-gray-400">
                 Configure a new platform for video distribution
               </DialogDescription>
@@ -171,12 +171,12 @@ export default function Distribution() {
             
             <div className="space-y-4">
               <div>
-                <Label htmlFor="platform-type" className="text-white">Platform Type</Label>
+                <Label htmlFor="platform-type" className="text-black">Platform Type</Label>
                 <Select 
                   value={newPlatform.platform} 
                   onValueChange={(value) => setNewPlatform({ ...newPlatform, platform: value })}
                 >
-                  <SelectTrigger data-testid="select-platform-type" className="bg-gray-900 border-[#eeeae3]/20 text-white">
+                  <SelectTrigger data-testid="select-platform-type" className="bg-gray-900 border-[#eeeae3]/20 text-black">
                     <SelectValue placeholder="Select platform" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-900 border-[#eeeae3]/20">
@@ -193,14 +193,14 @@ export default function Distribution() {
               </div>
               
               <div>
-                <Label htmlFor="platform-name" className="text-white">Display Name</Label>
+                <Label htmlFor="platform-name" className="text-black">Display Name</Label>
                 <Input
                   id="platform-name"
                   data-testid="input-platform-name"
                   value={newPlatform.platformName}
                   onChange={(e) => setNewPlatform({ ...newPlatform, platformName: e.target.value })}
                   placeholder="e.g., My YouTube Channel"
-                  className="bg-gray-900 border-[#eeeae3]/20 text-white"
+                  className="bg-gray-900 border-[#eeeae3]/20 text-black"
                 />
               </div>
             </div>
@@ -209,7 +209,7 @@ export default function Distribution() {
               <Button 
                 onClick={handleAddPlatform}
                 data-testid="button-save-platform"
-                className="bg-[#eeeae3] hover:bg-[#885646] text-black hover:text-white"
+                className="bg-[#eeeae3] hover:bg-[#885646] text-black hover:text-black"
                 disabled={addPlatformMutation.isPending}
               >
                 {addPlatformMutation.isPending ? "Adding..." : "Add Platform"}
@@ -220,9 +220,9 @@ export default function Distribution() {
       </div>
 
       {/* Distribution Platforms */}
-      <Card className="bg-black border border-[#eeeae3]/20">
+      <Card className="bg-[#dcd5cf] border border-[#eeeae3]/20">
         <CardHeader>
-          <CardTitle className="text-white flex items-center">
+          <CardTitle className="text-black flex items-center">
             <Share2 className="w-5 h-5 mr-2" />
             Connected Platforms
           </CardTitle>
@@ -244,11 +244,11 @@ export default function Distribution() {
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center space-x-2">
-                        <div className={`w-8 h-8 rounded-full ${PLATFORM_COLORS[platform.platform as keyof typeof PLATFORM_COLORS] || 'bg-gray-600'} flex items-center justify-center text-white text-sm`}>
+                        <div className={`w-8 h-8 rounded-full ${PLATFORM_COLORS[platform.platform as keyof typeof PLATFORM_COLORS] || 'bg-gray-600'} flex items-center justify-center text-black text-sm`}>
                           {PLATFORM_ICONS[platform.platform as keyof typeof PLATFORM_ICONS] || "⚡"}
                         </div>
                         <div>
-                          <p className="text-white font-medium">{platform.platformName}</p>
+                          <p className="text-black font-medium">{platform.platformName}</p>
                           <p className="text-gray-400 text-sm capitalize">{platform.platform}</p>
                         </div>
                       </div>
@@ -291,16 +291,16 @@ export default function Distribution() {
       </Card>
 
       {/* Video Selection for Distribution */}
-      <Card className="bg-black border border-[#eeeae3]/20">
+      <Card className="bg-[#dcd5cf] border border-[#eeeae3]/20">
         <CardHeader>
-          <CardTitle className="text-white">Select Video for Distribution</CardTitle>
+          <CardTitle className="text-black">Select Video for Distribution</CardTitle>
           <CardDescription className="text-gray-400">
             Choose a video to distribute across your connected platforms
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Select value={selectedVideo} onValueChange={setSelectedVideo}>
-            <SelectTrigger data-testid="select-video" className="bg-gray-900 border-[#eeeae3]/20 text-white">
+            <SelectTrigger data-testid="select-video" className="bg-gray-900 border-[#eeeae3]/20 text-black">
               <SelectValue placeholder="Select a video" />
             </SelectTrigger>
             <SelectContent className="bg-gray-900 border-[#eeeae3]/20">
@@ -316,9 +316,9 @@ export default function Distribution() {
 
       {/* Distribution Status */}
       {selectedVideo && (
-        <Card className="bg-black border border-[#eeeae3]/20">
+        <Card className="bg-[#dcd5cf] border border-[#eeeae3]/20">
           <CardHeader>
-            <CardTitle className="text-white">Distribution Status</CardTitle>
+            <CardTitle className="text-black">Distribution Status</CardTitle>
             <CardDescription className="text-gray-400">
               Track the distribution status of your selected video
             </CardDescription>
@@ -337,11 +337,11 @@ export default function Distribution() {
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-3">
-                            <div className={`w-8 h-8 rounded-full ${PLATFORM_COLORS[platform?.platform as keyof typeof PLATFORM_COLORS] || 'bg-gray-600'} flex items-center justify-center text-white text-sm`}>
+                            <div className={`w-8 h-8 rounded-full ${PLATFORM_COLORS[platform?.platform as keyof typeof PLATFORM_COLORS] || 'bg-gray-600'} flex items-center justify-center text-black text-sm`}>
                               {PLATFORM_ICONS[platform?.platform as keyof typeof PLATFORM_ICONS] || "⚡"}
                             </div>
                             <div>
-                              <p className="text-white font-medium">{platform?.platformName}</p>
+                              <p className="text-black font-medium">{platform?.platformName}</p>
                               <p className="text-gray-400 text-sm">
                                 {dist.distributionUrl ? (
                                   <a href={dist.distributionUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#eeeae3] flex items-center">
@@ -383,9 +383,9 @@ export default function Distribution() {
       )}
 
       {/* Performance Overview */}
-      <Card className="bg-black border border-[#eeeae3]/20">
+      <Card className="bg-[#dcd5cf] border border-[#eeeae3]/20">
         <CardHeader>
-          <CardTitle className="text-white flex items-center">
+          <CardTitle className="text-black flex items-center">
             <BarChart3 className="w-5 h-5 mr-2" />
             Syndication Performance
           </CardTitle>
@@ -402,25 +402,25 @@ export default function Distribution() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-gray-900 p-4 rounded-lg">
                 <p className="text-gray-400 text-sm">Total Views</p>
-                <p className="text-white text-2xl font-bold">
+                <p className="text-black text-2xl font-bold">
                   {Array.isArray(performance) ? performance.reduce((sum: number, p: any) => sum + (p.views || 0), 0).toLocaleString() : '0'}
                 </p>
               </div>
               <div className="bg-gray-900 p-4 rounded-lg">
                 <p className="text-gray-400 text-sm">Total Likes</p>
-                <p className="text-white text-2xl font-bold">
+                <p className="text-black text-2xl font-bold">
                   {Array.isArray(performance) ? performance.reduce((sum: number, p: any) => sum + (p.likes || 0), 0).toLocaleString() : '0'}
                 </p>
               </div>
               <div className="bg-gray-900 p-4 rounded-lg">
                 <p className="text-gray-400 text-sm">Click-Throughs</p>
-                <p className="text-white text-2xl font-bold">
+                <p className="text-black text-2xl font-bold">
                   {Array.isArray(performance) ? performance.reduce((sum: number, p: any) => sum + (p.clickThroughs || 0), 0).toLocaleString() : '0'}
                 </p>
               </div>
               <div className="bg-gray-900 p-4 rounded-lg">
                 <p className="text-gray-400 text-sm">Total Revenue</p>
-                <p className="text-white text-2xl font-bold">
+                <p className="text-black text-2xl font-bold">
                   ${Array.isArray(performance) ? performance.reduce((sum: number, p: any) => sum + (p.revenue || 0), 0).toFixed(2) : '0.00'}
                 </p>
               </div>

@@ -111,11 +111,11 @@ export default function MediaLibrary() {
   ) : [];
 
   return (
-    <div className="min-h-screen bg-black text-white p-8">
+    <div className="min-h-screen bg-[#dcd5cf] text-black p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-heading font-bold text-white mb-2">Media Library</h1>
+          <h1 className="text-3xl font-heading font-bold text-black mb-2">Media Library</h1>
           <p className="text-gray-300">
             Expand your reach by adding videos to our Media Library for external publishers. 
             Gain access to a wider audience and increase your affiliate commissions.

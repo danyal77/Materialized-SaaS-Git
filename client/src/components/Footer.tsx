@@ -107,17 +107,17 @@ export function Footer() {
     : faqData.filter(faq => faq.category === selectedCategory);
 
   return (
-    <footer className="bg-black text-white mt-20">
+    <footer className="bg-[#dcd5cf] text-black mt-20">
       <div className="max-w-7xl mx-auto px-6 py-12">
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Company Info */}
           <div className="space-y-4">
-            <h3 className="text-xl font-heading font-bold text-white">Materialized</h3>
-            <p className="text-gray-300 text-sm">
+            <h3 className="text-xl font-heading font-bold text-black">Materialized</h3>
+            <p className="text-gray-700 text-sm">
               Transforming video commerce through AI-powered product recognition and ethical sourcing verification.
             </p>
-            <div className="space-y-2 text-sm text-gray-300">
+            <div className="space-y-2 text-sm text-gray-700">
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#404040]" />
                 <span>hello@materialized.com</span>
@@ -131,11 +131,11 @@ export function Footer() {
 
           {/* Corporate */}
           <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-white flex items-center gap-2">
+            <h4 className="font-heading font-semibold text-black flex items-center gap-2">
               <Building className="w-4 h-4 text-[#404040]" />
               Corporate
             </h4>
-            <ul className="space-y-2 text-sm text-gray-300">
+            <ul className="space-y-2 text-sm text-gray-700">
               <li><Link href="/about" className="hover:text-[#404040] transition-colors">About Us</Link></li>
               <li><Link href="/careers" className="hover:text-[#404040] transition-colors">Careers</Link></li>
               <li><Link href="/press" className="hover:text-[#404040] transition-colors">Press Kit</Link></li>
@@ -146,11 +146,11 @@ export function Footer() {
 
           {/* Mission & Values */}
           <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-white flex items-center gap-2">
+            <h4 className="font-heading font-semibold text-black flex items-center gap-2">
               <Heart className="w-4 h-4 text-[#404040]" />
               Mission & Impact
             </h4>
-            <ul className="space-y-2 text-sm text-gray-300">
+            <ul className="space-y-2 text-sm text-gray-700">
               <li><Link href="/mission" className="hover:text-[#404040] transition-colors">Our Mission</Link></li>
               <li><Link href="/social-impact" className="hover:text-[#404040] transition-colors">Social Impact</Link></li>
               <li><Link href="/sustainability" className="hover:text-[#404040] transition-colors">Sustainability</Link></li>
@@ -161,11 +161,11 @@ export function Footer() {
 
           {/* Support */}
           <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-white flex items-center gap-2">
+            <h4 className="font-heading font-semibold text-black flex items-center gap-2">
               <Users className="w-4 h-4 text-[#404040]" />
               Support
             </h4>
-            <ul className="space-y-2 text-sm text-gray-300">
+            <ul className="space-y-2 text-sm text-gray-700">
               <li><Link href="/help" className="hover:text-[#404040] transition-colors">Help Center</Link></li>
               <li><Link href="/documentation" className="hover:text-[#404040] transition-colors">Documentation</Link></li>
               <li><Link href="/contact" className="hover:text-[#404040] transition-colors">Contact Support</Link></li>
@@ -177,7 +177,7 @@ export function Footer() {
         {/* FAQ Section */}
         <div className="border-t border-gray-700 pt-8 mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-heading font-bold text-white flex items-center gap-2">
+            <h3 className="text-xl font-heading font-bold text-black flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-[#404040]" />
               Frequently Asked Questions
             </h3>
@@ -241,7 +241,7 @@ export function Footer() {
                   </div>
                 </button>
                 {expandedFAQ === faq.id && (
-                  <div className="p-4 pt-0 text-gray-300 text-sm" data-testid={`faq-answer-${faq.id}`}>
+                  <div className="p-4 pt-0 text-gray-700 text-sm" data-testid={`faq-answer-${faq.id}`}>
                     {faq.answer}
                   </div>
                 )}
@@ -257,22 +257,22 @@ export function Footer() {
               <Leaf className="w-6 h-6 text-[#404040]" />
               <h3 className="text-xl font-heading font-bold text-white">Ethical Sourcing Commitment</h3>
             </div>
-            <p className="text-gray-300 mb-4">
+            <p className="text-gray-700 mb-4">
               All brands on our platform undergo rigorous verification to ensure ethical sourcing practices. 
               We mandate transparency in supply chains and sustainable production methods.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                <span className="text-gray-300">Fair Labor Practices</span>
+                <span className="text-gray-700">Fair Labor Practices</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                <span className="text-gray-300">Sustainable Materials</span>
+                <span className="text-gray-700">Sustainable Materials</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                <span className="text-gray-300">Supply Chain Transparency</span>
+                <span className="text-gray-700">Supply Chain Transparency</span>
               </div>
             </div>
           </div>
