@@ -156,7 +156,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               {user.plan}
             </Badge>
             <Link href="/subscription">
-              <Button variant="ghost" size="sm" className="text-xs text-gray-600 hover:text-black p-1">
+              <Button variant="ghost" size="sm" className="text-xs text-gray-600 hover:text-[#885646] hover:bg-[#885646]/10 p-1">
                 Upgrade
               </Button>
             </Link>
@@ -199,8 +199,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                     <Link key={item.name} href={item.href}>
                       <Button
                         variant="ghost"
-                        className={`w-full justify-start p-3 hover:bg-black/10 transition-colors ${
-                          isActive ? 'bg-[#885646]/20 text-black border-r-2 border-[#885646]' : 'text-gray-700 hover:text-black'
+                        className={`w-full justify-start p-3 hover:bg-[#885646]/10 transition-colors ${
+                          isActive ? 'bg-[#885646]/20 text-black border-r-2 border-[#885646]' : 'text-gray-700 hover:text-[#885646]'
                         } ${isCollapsed ? 'px-3' : ''}`}
                         data-testid={`sidebar-nav-${item.name.toLowerCase().replace(' ', '-')}`}
                       >
