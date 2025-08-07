@@ -13,6 +13,9 @@ import {
   type Charity, type InsertCharity,
   type UserCharityCommitment, type InsertUserCharityCommitment,
   type CharityDonation, type InsertCharityDonation,
+  type DistributionPlatform, type InsertDistributionPlatform,
+  type VideoDistribution, type InsertVideoDistribution,
+  type SyndicationAnalytics, type InsertSyndicationAnalytics,
   type UpdateUserProfile
 } from "@shared/schema";
 import { randomUUID } from "crypto";
@@ -101,6 +104,22 @@ export interface IStorage {
   // Media Library Analytics
   trackMediaLibraryEvent(analytics: InsertMediaLibraryAnalytics): Promise<MediaLibraryAnalytics>;
   getMediaLibraryAnalytics(entryId: string): Promise<MediaLibraryAnalytics[]>;
+
+  // Video Distribution and Syndication
+  getDistributionPlatforms(userId: string): Promise<DistributionPlatform[]>;
+  getDistributionPlatform(id: string): Promise<DistributionPlatform | undefined>;
+  createDistributionPlatform(platform: InsertDistributionPlatform & { userId: string }): Promise<DistributionPlatform>;
+  updateDistributionPlatform(id: string, updates: Partial<DistributionPlatform>): Promise<DistributionPlatform | undefined>;
+  deleteDistributionPlatform(id: string): Promise<boolean>;
+  
+  getVideoDistributions(videoId: string): Promise<VideoDistribution[]>;
+  createVideoDistribution(distribution: InsertVideoDistribution): Promise<VideoDistribution>;
+  updateVideoDistribution(id: string, updates: Partial<VideoDistribution>): Promise<VideoDistribution | undefined>;
+  deleteVideoDistribution(id: string): Promise<boolean>;
+  
+  getSyndicationAnalytics(videoDistributionId: string): Promise<SyndicationAnalytics[]>;
+  createSyndicationAnalytics(analytics: InsertSyndicationAnalytics): Promise<SyndicationAnalytics>;
+  getSyndicationPerformance(userId: string, timeRange: "day" | "week" | "month"): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -118,6 +137,9 @@ export class MemStorage implements IStorage {
   private charities: Map<string, Charity> = new Map();
   private userCharityCommitments: Map<string, UserCharityCommitment> = new Map();
   private charityDonations: Map<string, CharityDonation> = new Map();
+  private distributionPlatforms: Map<string, DistributionPlatform> = new Map();
+  private videoDistributions: Map<string, VideoDistribution> = new Map();
+  private syndicationAnalytics: Map<string, SyndicationAnalytics> = new Map();
 
   constructor() {
     this.initializeSampleData();
@@ -1341,6 +1363,142 @@ export class MemStorage implements IStorage {
     for (const userData of sampleUsers) {
       await this.createUser(userData);
     }
+  }
+
+  // Video Distribution and Syndication Methods
+  async getDistributionPlatforms(userId: string): Promise<DistributionPlatform[]> {
+    return Array.from(this.distributionPlatforms.values())
+      .filter(platform => platform.userId === userId);
+  }
+
+  async getDistributionPlatform(id: string): Promise<DistributionPlatform | undefined> {
+    return this.distributionPlatforms.get(id);
+  }
+
+  async createDistributionPlatform(platform: InsertDistributionPlatform & { userId: string }): Promise<DistributionPlatform> {
+    const newPlatform: DistributionPlatform = {
+      id: randomUUID(),
+      ...platform,
+      lastSyncedAt: null,
+      createdAt: new Date(),
+    };
+    this.distributionPlatforms.set(newPlatform.id, newPlatform);
+    return newPlatform;
+  }
+
+  async updateDistributionPlatform(id: string, updates: Partial<DistributionPlatform>): Promise<DistributionPlatform | undefined> {
+    const platform = this.distributionPlatforms.get(id);
+    if (!platform) return undefined;
+    
+    const updatedPlatform = { ...platform, ...updates };
+    this.distributionPlatforms.set(id, updatedPlatform);
+    return updatedPlatform;
+  }
+
+  async deleteDistributionPlatform(id: string): Promise<boolean> {
+    return this.distributionPlatforms.delete(id);
+  }
+
+  async getVideoDistributions(videoId: string): Promise<VideoDistribution[]> {
+    return Array.from(this.videoDistributions.values())
+      .filter(distribution => distribution.videoId === videoId);
+  }
+
+  async createVideoDistribution(distribution: InsertVideoDistribution): Promise<VideoDistribution> {
+    const newDistribution: VideoDistribution = {
+      id: randomUUID(),
+      ...distribution,
+      uploadedAt: null,
+      lastUpdatedAt: new Date(),
+      createdAt: new Date(),
+    };
+    this.videoDistributions.set(newDistribution.id, newDistribution);
+    return newDistribution;
+  }
+
+  async updateVideoDistribution(id: string, updates: Partial<VideoDistribution>): Promise<VideoDistribution | undefined> {
+    const distribution = this.videoDistributions.get(id);
+    if (!distribution) return undefined;
+    
+    const updatedDistribution = { ...distribution, ...updates, lastUpdatedAt: new Date() };
+    this.videoDistributions.set(id, updatedDistribution);
+    return updatedDistribution;
+  }
+
+  async deleteVideoDistribution(id: string): Promise<boolean> {
+    return this.videoDistributions.delete(id);
+  }
+
+  async getSyndicationAnalytics(videoDistributionId: string): Promise<SyndicationAnalytics[]> {
+    return Array.from(this.syndicationAnalytics.values())
+      .filter(analytics => analytics.videoDistributionId === videoDistributionId)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }
+
+  async createSyndicationAnalytics(analytics: InsertSyndicationAnalytics): Promise<SyndicationAnalytics> {
+    const newAnalytics: SyndicationAnalytics = {
+      id: randomUUID(),
+      ...analytics,
+      createdAt: new Date(),
+    };
+    this.syndicationAnalytics.set(newAnalytics.id, newAnalytics);
+    return newAnalytics;
+  }
+
+  async getSyndicationPerformance(userId: string, timeRange: "day" | "week" | "month"): Promise<any[]> {
+    const userPlatforms = Array.from(this.distributionPlatforms.values())
+      .filter(platform => platform.userId === userId);
+    
+    const userDistributions = Array.from(this.videoDistributions.values())
+      .filter(dist => userPlatforms.some(p => p.id === dist.platformId));
+
+    const allAnalytics = Array.from(this.syndicationAnalytics.values())
+      .filter(analytics => userDistributions.some(d => d.id === analytics.videoDistributionId));
+
+    // Group analytics by platform and date range
+    const now = new Date();
+    let startDate = new Date();
+    
+    switch (timeRange) {
+      case "day":
+        startDate.setDate(now.getDate() - 7);
+        break;
+      case "week":
+        startDate.setDate(now.getDate() - 30);
+        break;
+      case "month":
+        startDate.setMonth(now.getMonth() - 6);
+        break;
+    }
+
+    const performance = allAnalytics
+      .filter(analytics => new Date(analytics.date) >= startDate)
+      .reduce((acc, analytics) => {
+        const key = `${analytics.platform}-${analytics.date.toDateString()}`;
+        if (!acc[key]) {
+          acc[key] = {
+            platform: analytics.platform,
+            date: analytics.date,
+            views: 0,
+            likes: 0,
+            shares: 0,
+            comments: 0,
+            clickThroughs: 0,
+            conversions: 0,
+            revenue: 0
+          };
+        }
+        acc[key].views += analytics.views || 0;
+        acc[key].likes += analytics.likes || 0;
+        acc[key].shares += analytics.shares || 0;
+        acc[key].comments += analytics.comments || 0;
+        acc[key].clickThroughs += analytics.clickThroughs || 0;
+        acc[key].conversions += analytics.conversions || 0;
+        acc[key].revenue += Number(analytics.revenue) || 0;
+        return acc;
+      }, {} as any);
+    
+    return Object.values(performance);
   }
 }
 

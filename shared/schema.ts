@@ -47,6 +47,10 @@ export const videos = pgTable("videos", {
   aiAnalysis: jsonb("ai_analysis"), // OpenAI Vision results
   views: integer("views").default(0),
   carouselConfig: jsonb("carousel_config"), // Carousel configuration settings
+  // Video distribution fields
+  distributionSettings: jsonb("distribution_settings"), // Platform-specific settings
+  syncStatus: text("sync_status").default("pending"), // pending, syncing, synced, failed
+  lastSyncedAt: timestamp("last_synced_at"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -109,8 +113,53 @@ export const analytics = pgTable("analytics", {
   videoId: varchar("video_id").notNull().references(() => videos.id),
   eventType: text("event_type").notNull(), // view, click, purchase, product_click, product_conversion
   productId: varchar("product_id").references(() => products.id),
+  platform: text("platform"), // youtube, tiktok, instagram, website, etc.
   metadata: jsonb("metadata"),
   timestamp: timestamp("timestamp").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Video Distribution Platforms
+export const distributionPlatforms = pgTable("distribution_platforms", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  platform: text("platform").notNull(), // youtube, tiktok, instagram, facebook, twitter, linkedin
+  platformName: text("platform_name").notNull(),
+  isActive: boolean("is_active").default(true),
+  credentials: jsonb("credentials"), // API keys, tokens, etc. (encrypted)
+  settings: jsonb("settings"), // Platform-specific settings
+  lastSyncedAt: timestamp("last_synced_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Video Distribution Records
+export const videoDistributions = pgTable("video_distributions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  videoId: varchar("video_id").notNull().references(() => videos.id),
+  platformId: varchar("platform_id").notNull().references(() => distributionPlatforms.id),
+  platformVideoId: text("platform_video_id"), // External platform's video ID
+  status: text("status").notNull().default("pending"), // pending, uploading, uploaded, failed, removed
+  distributionUrl: text("distribution_url"), // URL on the external platform
+  metadata: jsonb("metadata"), // Platform-specific data (view counts, likes, etc.)
+  errorMessage: text("error_message"),
+  uploadedAt: timestamp("uploaded_at"),
+  lastUpdatedAt: timestamp("last_updated_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Syndication Analytics
+export const syndicationAnalytics = pgTable("syndication_analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  videoDistributionId: varchar("video_distribution_id").notNull().references(() => videoDistributions.id),
+  platform: text("platform").notNull(),
+  views: integer("views").default(0),
+  likes: integer("likes").default(0),
+  shares: integer("shares").default(0),
+  comments: integer("comments").default(0),
+  clickThroughs: integer("click_throughs").default(0), // Clicks to product pages
+  conversions: integer("conversions").default(0), // Actual purchases
+  revenue: decimal("revenue", { precision: 10, scale: 2 }).default("0"),
+  date: timestamp("date").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -438,3 +487,44 @@ export type UserCharityCommitment = typeof userCharityCommitments.$inferSelect;
 
 export type InsertCharityDonation = z.infer<typeof insertCharityDonationSchema>;
 export type CharityDonation = typeof charityDonations.$inferSelect;
+
+// Video Distribution and Syndication schemas
+export const insertDistributionPlatformSchema = createInsertSchema(distributionPlatforms).pick({
+  platform: true,
+  platformName: true,
+  credentials: true,
+  settings: true,
+});
+
+export const insertVideoDistributionSchema = createInsertSchema(videoDistributions).pick({
+  videoId: true,
+  platformId: true,
+  platformVideoId: true,
+  status: true,
+  distributionUrl: true,
+  metadata: true,
+  errorMessage: true,
+});
+
+export const insertSyndicationAnalyticsSchema = createInsertSchema(syndicationAnalytics).pick({
+  videoDistributionId: true,
+  platform: true,
+  views: true,
+  likes: true,
+  shares: true,
+  comments: true,
+  clickThroughs: true,
+  conversions: true,
+  revenue: true,
+  date: true,
+});
+
+// Distribution and Syndication types
+export type InsertDistributionPlatform = z.infer<typeof insertDistributionPlatformSchema>;
+export type DistributionPlatform = typeof distributionPlatforms.$inferSelect;
+
+export type InsertVideoDistribution = z.infer<typeof insertVideoDistributionSchema>;
+export type VideoDistribution = typeof videoDistributions.$inferSelect;
+
+export type InsertSyndicationAnalytics = z.infer<typeof insertSyndicationAnalyticsSchema>;
+export type SyndicationAnalytics = typeof syndicationAnalytics.$inferSelect;

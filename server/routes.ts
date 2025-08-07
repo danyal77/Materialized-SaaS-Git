@@ -18,6 +18,9 @@ import {
   insertCharitySchema,
   insertUserCharityCommitmentSchema,
   insertCharityDonationSchema,
+  insertDistributionPlatformSchema,
+  insertVideoDistributionSchema,
+  insertSyndicationAnalyticsSchema,
   updateUserProfileSchema
 } from "@shared/schema";
 import multer from "multer";
@@ -1006,6 +1009,147 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error creating account:", error);
       res.status(500).json({ message: error.message || "Failed to create account" });
+    }
+  });
+
+  // Video Distribution and Syndication Routes
+  app.get("/api/distribution/platforms", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const platforms = await storage.getDistributionPlatforms(userId);
+      res.json(platforms);
+    } catch (error) {
+      console.error("Error fetching distribution platforms:", error);
+      res.status(500).json({ error: "Failed to fetch platforms" });
+    }
+  });
+
+  app.post("/api/distribution/platforms", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const validatedData = insertDistributionPlatformSchema.parse(req.body);
+      const platform = await storage.createDistributionPlatform({
+        ...validatedData,
+        userId
+      });
+      res.json(platform);
+    } catch (error) {
+      console.error("Error creating distribution platform:", error);
+      res.status(500).json({ error: "Failed to create platform" });
+    }
+  });
+
+  app.put("/api/distribution/platforms/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const platform = await storage.updateDistributionPlatform(id, updates);
+      
+      if (!platform) {
+        return res.status(404).json({ error: "Platform not found" });
+      }
+      
+      res.json(platform);
+    } catch (error) {
+      console.error("Error updating distribution platform:", error);
+      res.status(500).json({ error: "Failed to update platform" });
+    }
+  });
+
+  app.delete("/api/distribution/platforms/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteDistributionPlatform(id);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Platform not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting distribution platform:", error);
+      res.status(500).json({ error: "Failed to delete platform" });
+    }
+  });
+
+  app.get("/api/videos/:videoId/distributions", async (req, res) => {
+    try {
+      const { videoId } = req.params;
+      const distributions = await storage.getVideoDistributions(videoId);
+      res.json(distributions);
+    } catch (error) {
+      console.error("Error fetching video distributions:", error);
+      res.status(500).json({ error: "Failed to fetch distributions" });
+    }
+  });
+
+  app.post("/api/videos/:videoId/distributions", async (req, res) => {
+    try {
+      const { videoId } = req.params;
+      const validatedData = insertVideoDistributionSchema.parse({
+        ...req.body,
+        videoId
+      });
+      const distribution = await storage.createVideoDistribution(validatedData);
+      res.json(distribution);
+    } catch (error) {
+      console.error("Error creating video distribution:", error);
+      res.status(500).json({ error: "Failed to create distribution" });
+    }
+  });
+
+  app.put("/api/distributions/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const distribution = await storage.updateVideoDistribution(id, updates);
+      
+      if (!distribution) {
+        return res.status(404).json({ error: "Distribution not found" });
+      }
+      
+      res.json(distribution);
+    } catch (error) {
+      console.error("Error updating video distribution:", error);
+      res.status(500).json({ error: "Failed to update distribution" });
+    }
+  });
+
+  app.get("/api/distributions/:distributionId/analytics", async (req, res) => {
+    try {
+      const { distributionId } = req.params;
+      const analytics = await storage.getSyndicationAnalytics(distributionId);
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching syndication analytics:", error);
+      res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
+  app.post("/api/distributions/:distributionId/analytics", async (req, res) => {
+    try {
+      const { distributionId } = req.params;
+      const validatedData = insertSyndicationAnalyticsSchema.parse({
+        ...req.body,
+        videoDistributionId: distributionId
+      });
+      const analytics = await storage.createSyndicationAnalytics(validatedData);
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error creating syndication analytics:", error);
+      res.status(500).json({ error: "Failed to create analytics" });
+    }
+  });
+
+  app.get("/api/syndication/performance", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const timeRange = req.query.timeRange as "day" | "week" | "month" || "week";
+      const performance = await storage.getSyndicationPerformance(userId, timeRange);
+      res.json(performance);
+    } catch (error) {
+      console.error("Error fetching syndication performance:", error);
+      res.status(500).json({ error: "Failed to fetch performance data" });
     }
   });
 
