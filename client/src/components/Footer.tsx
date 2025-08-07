@@ -186,7 +186,7 @@ export function Footer() {
                 variant={selectedCategory === "all" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("all")}
-                className="bg-brand-brown hover:bg-button-hover text-black border-brand-brown"
+                className="bg-[#885646] hover:bg-[#6d4237] text-white border-[#885646]"
               >
                 All
               </Button>
@@ -194,7 +194,7 @@ export function Footer() {
                 variant={selectedCategory === "video" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("video")}
-                className="bg-brand-brown hover:bg-button-hover text-black border-brand-brown"
+                className="bg-[#885646] hover:bg-[#6d4237] text-white border-[#885646]"
               >
                 Video
               </Button>
@@ -202,7 +202,7 @@ export function Footer() {
                 variant={selectedCategory === "inventory" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("inventory")}
-                className="bg-brand-brown hover:bg-button-hover text-black border-brand-brown"
+                className="bg-[#885646] hover:bg-[#6d4237] text-white border-[#885646]"
               >
                 Inventory
               </Button>
@@ -210,7 +210,7 @@ export function Footer() {
                 variant={selectedCategory === "api" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("api")}
-                className="bg-brand-brown hover:bg-button-hover text-black border-brand-brown"
+                className="bg-[#885646] hover:bg-[#6d4237] text-white border-[#885646]"
               >
                 API
               </Button>
