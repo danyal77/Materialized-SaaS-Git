@@ -1,4 +1,5 @@
-import Header from "@/components/Header";
+import { useState } from "react";
+import { Sidebar, MobileHeader } from "@/components/Sidebar";
 import { Footer } from "@/components/Footer";
 
 interface LayoutProps {
@@ -6,13 +7,30 @@ interface LayoutProps {
 }
 
 export default function Layout({ children }: LayoutProps) {
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Header />
-      <main className="flex-1">
-        {children}
-      </main>
-      <Footer />
+    <div className="min-h-screen bg-black flex">
+      {/* Desktop Sidebar */}
+      <div className="hidden md:block">
+        <Sidebar 
+          isCollapsed={isSidebarCollapsed} 
+          onToggle={() => setIsSidebarCollapsed(!isSidebarCollapsed)} 
+        />
+      </div>
+
+      {/* Mobile Header */}
+      <MobileHeader />
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-h-screen">
+        <main className="flex-1 overflow-y-auto bg-black">
+          <div className={`transition-all duration-300 ${isSidebarCollapsed ? 'ml-0' : 'ml-0'}`}>
+            {children}
+          </div>
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

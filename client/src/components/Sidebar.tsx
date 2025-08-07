@@ -1,0 +1,303 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { 
+  Home, Video, Package, BarChart3, Share2, Code, Users, Library, Heart, 
+  UserCircle, Database, Search, Settings, LogOut, ChevronLeft, ChevronRight,
+  Bell, HelpCircle, Monitor, Menu
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import materializedLogoPath from "@assets/Materialized Logo full_1754573617663.png";
+
+const navigation = [
+  { name: "Dashboard", href: "/", icon: Home, category: "main" },
+  { name: "Video Library", href: "/videos", icon: Video, category: "content" },
+  { name: "Products", href: "/products", icon: Package, category: "content" },
+  { name: "Analytics", href: "/analytics", icon: BarChart3, category: "analytics" },
+  { name: "CRM Analytics", href: "/crm-analytics", icon: Database, category: "analytics" },
+  { name: "Affiliates", href: "/affiliates", icon: Share2, category: "marketing" },
+  { name: "Distribution", href: "/distribution", icon: Monitor, category: "marketing" },
+  { name: "Embed Generator", href: "/embed", icon: Code, category: "tools" },
+  { name: "Media Library", href: "/media-library", icon: Library, category: "tools" },
+  { name: "Charity Donations", href: "/charity-donations", icon: Heart, category: "social" },
+];
+
+const categories = {
+  main: "Overview",
+  content: "Content Management", 
+  analytics: "Analytics & Insights",
+  marketing: "Marketing & Distribution",
+  tools: "Tools & Utilities",
+  social: "Social Impact"
+};
+
+interface SidebarProps {
+  isCollapsed: boolean;
+  onToggle: () => void;
+}
+
+export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
+  const [location] = useLocation();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Mock user data - in production this would come from auth context
+  const user = {
+    name: "Admin User",
+    email: "admin@materialized.com",
+    avatar: "",
+    role: "Administrator",
+    plan: "Enterprise"
+  };
+
+  const filteredNavigation = navigation.filter(item =>
+    item.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const groupedNavigation = filteredNavigation.reduce((acc, item) => {
+    if (!acc[item.category]) {
+      acc[item.category] = [];
+    }
+    acc[item.category].push(item);
+    return acc;
+  }, {} as Record<string, typeof navigation>);
+
+  return (
+    <div className={`bg-black border-r border-[#eeeae3]/20 flex flex-col h-screen transition-all duration-300 ${
+      isCollapsed ? 'w-16' : 'w-64'
+    }`}>
+      {/* Logo and Toggle */}
+      <div className="p-4 flex items-center justify-between border-b border-[#eeeae3]/20">
+        {!isCollapsed && (
+          <Link href="/">
+            <div className="flex items-center cursor-pointer" data-testid="sidebar-logo">
+              <img 
+                src={materializedLogoPath} 
+                alt="Materialized" 
+                className="h-8 w-auto"
+              />
+            </div>
+          </Link>
+        )}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onToggle}
+          className="text-white hover:bg-[#eeeae3]/10 p-2"
+          data-testid="sidebar-toggle"
+        >
+          {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        </Button>
+      </div>
+
+      {/* User Profile Section */}
+      <div className="p-4 border-b border-[#eeeae3]/20">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button 
+              variant="ghost" 
+              className="w-full justify-start p-2 hover:bg-[#eeeae3]/10"
+              data-testid="user-profile-dropdown"
+            >
+              <div className="flex items-center space-x-3">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={user.avatar} alt={user.name} />
+                  <AvatarFallback className="bg-[#885646] text-white">
+                    {user.name.split(' ').map(n => n[0]).join('')}
+                  </AvatarFallback>
+                </Avatar>
+                {!isCollapsed && (
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white font-medium text-sm truncate">{user.name}</p>
+                    <p className="text-gray-400 text-xs truncate">{user.role}</p>
+                  </div>
+                )}
+              </div>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-56 bg-gray-900 border-[#eeeae3]/20" align="start">
+            <DropdownMenuLabel className="text-white">My Account</DropdownMenuLabel>
+            <DropdownMenuSeparator className="bg-[#eeeae3]/20" />
+            <DropdownMenuItem className="text-gray-300 hover:text-white hover:bg-[#eeeae3]/10">
+              <UserCircle className="mr-2 h-4 w-4" />
+              <Link href="/profile" className="flex-1">Edit Profile</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="text-gray-300 hover:text-white hover:bg-[#eeeae3]/10">
+              <Settings className="mr-2 h-4 w-4" />
+              <span>Account Settings</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="text-gray-300 hover:text-white hover:bg-[#eeeae3]/10">
+              <Bell className="mr-2 h-4 w-4" />
+              <span>Notifications</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="text-gray-300 hover:text-white hover:bg-[#eeeae3]/10">
+              <HelpCircle className="mr-2 h-4 w-4" />
+              <span>Help & Support</span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className="bg-[#eeeae3]/20" />
+            <DropdownMenuItem className="text-red-400 hover:text-red-300 hover:bg-red-500/10">
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Logout</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {!isCollapsed && (
+          <div className="mt-2 flex items-center justify-between">
+            <Badge variant="secondary" className="bg-[#885646] text-white text-xs">
+              {user.plan}
+            </Badge>
+            <Link href="/subscription">
+              <Button variant="ghost" size="sm" className="text-xs text-gray-400 hover:text-white p-1">
+                Upgrade
+              </Button>
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Search Bar */}
+      {!isCollapsed && (
+        <div className="p-4 border-b border-[#eeeae3]/20">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Input
+              placeholder="Search menu..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-gray-900 border-[#eeeae3]/20 text-white placeholder-gray-400 focus:ring-[#885646] focus:border-[#885646]"
+              data-testid="sidebar-search"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto p-4">
+        <div className="space-y-6">
+          {Object.entries(groupedNavigation).map(([category, items]) => (
+            <div key={category}>
+              {!isCollapsed && (
+                <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-3">
+                  {categories[category as keyof typeof categories]}
+                </h3>
+              )}
+              <div className="space-y-1">
+                {items.map((item) => {
+                  const isActive = location === item.href;
+                  const Icon = item.icon;
+                  
+                  return (
+                    <Link key={item.name} href={item.href}>
+                      <Button
+                        variant="ghost"
+                        className={`w-full justify-start p-3 hover:bg-[#eeeae3]/10 transition-colors ${
+                          isActive ? 'bg-[#885646]/20 text-[#eeeae3] border-r-2 border-[#885646]' : 'text-gray-300 hover:text-white'
+                        } ${isCollapsed ? 'px-3' : ''}`}
+                        data-testid={`sidebar-nav-${item.name.toLowerCase().replace(' ', '-')}`}
+                      >
+                        <Icon className={`h-4 w-4 ${isCollapsed ? '' : 'mr-3'}`} />
+                        {!isCollapsed && (
+                          <span className="font-medium">{item.name}</span>
+                        )}
+                      </Button>
+                    </Link>
+                  );
+                })}
+              </div>
+              {!isCollapsed && <Separator className="bg-[#eeeae3]/10 mt-4" />}
+            </div>
+          ))}
+        </div>
+      </nav>
+
+      {/* Footer Actions */}
+      <div className="p-4 border-t border-[#eeeae3]/20">
+        {!isCollapsed && (
+          <div className="space-y-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full border-[#885646]/50 text-[#885646] hover:bg-[#885646] hover:text-white"
+              data-testid="sidebar-help"
+            >
+              <HelpCircle className="w-4 h-4 mr-2" />
+              Help Center
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Mobile Sidebar Overlay
+interface MobileSidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
+  if (!isOpen) return null;
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div 
+        className="fixed inset-0 bg-black/50 z-40 md:hidden"
+        onClick={onClose}
+        data-testid="mobile-sidebar-backdrop"
+      />
+      
+      {/* Sidebar */}
+      <div className="fixed left-0 top-0 z-50 h-full md:hidden">
+        <Sidebar isCollapsed={false} onToggle={onClose} />
+      </div>
+    </>
+  );
+}
+
+// Mobile Header for small screens
+export function MobileHeader() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  return (
+    <>
+      <header className="bg-black border-b border-[#eeeae3]/20 md:hidden">
+        <div className="flex items-center justify-between p-4">
+          <Link href="/">
+            <img 
+              src={materializedLogoPath} 
+              alt="Materialized" 
+              className="h-8 w-auto"
+            />
+          </Link>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="text-white"
+            data-testid="mobile-menu-button"
+          >
+            <Menu className="w-6 h-6" />
+          </Button>
+        </div>
+      </header>
+      
+      <MobileSidebar 
+        isOpen={isMobileMenuOpen} 
+        onClose={() => setIsMobileMenuOpen(false)} 
+      />
+    </>
+  );
+}
