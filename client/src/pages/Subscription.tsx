@@ -207,7 +207,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
     <div className="min-h-screen bg-black p-6" data-testid="subscription-page">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-white mb-4">
+          <h1 className="text-4xl font-heading font-bold text-white mb-4">
             Choose Your {userType === "brand" ? "Brand" : "Creator"} Plan
           </h1>
           <p className="text-lg text-gray-300">

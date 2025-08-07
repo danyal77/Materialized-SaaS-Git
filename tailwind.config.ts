@@ -71,6 +71,7 @@ export default {
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
         aileron: ["Aileron", "sans-serif"],
+        heading: ["SCR-N Five", "Aileron", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {

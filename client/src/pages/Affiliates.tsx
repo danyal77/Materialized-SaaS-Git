@@ -147,7 +147,7 @@ export default function Affiliates() {
                 className="w-10 h-10"
                 data-testid="logo"
               />
-              <span className="text-xl font-semibold text-gray-900">MATERIALIZED</span>
+              <span className="text-xl font-heading font-semibold text-gray-900">MATERIALIZED</span>
             </Link>
             
             <div className="hidden md:flex space-x-6">
@@ -167,7 +167,7 @@ export default function Affiliates() {
         {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900" data-testid="page-title">Affiliate Partners</h1>
+            <h1 className="text-3xl font-heading font-bold text-gray-900" data-testid="page-title">Affiliate Partners</h1>
             <p className="text-gray-600">Manage commission tiers and track performance</p>
           </div>
           

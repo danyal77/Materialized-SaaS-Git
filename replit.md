@@ -15,11 +15,12 @@ The frontend is built using **React 18** with **TypeScript** and utilizes **Vite
 
 - **UI Components**: Utilizes **shadcn/ui** components built on top of **Radix UI** primitives for consistent design
 - **Styling**: **Tailwind CSS** with custom CSS variables for theming and responsive design
+- **Typography**: **SCR-N Five** font for all headings across the platform with fallback to Aileron
 - **State Management**: **React Query** (@tanstack/react-query) for server state management and caching
 - **Routing**: **Wouter** for lightweight client-side routing
 - **File Uploads**: **Uppy** integration for handling video file uploads with progress tracking
 
-The frontend is organized into distinct pages (Dashboard, VideoLibrary, ProductInventory, Analytics, Affiliates, EmbedGenerator) with reusable components for video players, product overlays, and analytics charts.
+The frontend is organized into distinct pages (Dashboard, VideoLibrary, ProductInventory, Analytics, Affiliates, EmbedGenerator, MediaLibrary) with reusable components for video players, product overlays, and analytics charts. Typography uses SCR-N Five font for all headings across the platform.
 
 ### Backend Architecture
 The backend follows a **Node.js Express** architecture with TypeScript support:
@@ -45,4 +46,4 @@ The current implementation uses a mock authentication system with placeholder us
 - **Neon Database**: Serverless PostgreSQL for reliable data persistence
 - **Uppy**: Client-side file upload handling with progress tracking and resumable uploads
 
-The system architecture emphasizes modularity, type safety, and scalability, with clear separation of concerns between frontend and backend components. The AI integration enables automated product detection, while the affiliate system supports monetization through commission tracking and analytics.
+The system architecture emphasizes modularity, type safety, and scalability, with clear separation of concerns between frontend and backend components. The AI integration enables automated product detection, while the affiliate system supports monetization through commission tracking and analytics. The visual design features a cohesive typography system using SCR-N Five for headings and maintains the brand color scheme with black backgrounds, white text, #885646 iconography, and #dcd5cf/#eeeae3 section highlights.

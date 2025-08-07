@@ -138,7 +138,7 @@ export default function EmbedGenerator() {
                 className="w-10 h-10"
                 data-testid="logo"
               />
-              <span className="text-xl font-semibold text-gray-900">MATERIALIZED</span>
+              <span className="text-xl font-heading font-semibold text-gray-900">MATERIALIZED</span>
             </Link>
             
             <div className="hidden md:flex space-x-6">
@@ -157,7 +157,7 @@ export default function EmbedGenerator() {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900" data-testid="page-title">Embed Code Generator</h1>
+          <h1 className="text-3xl font-heading font-bold text-gray-900" data-testid="page-title">Embed Code Generator</h1>
           <p className="text-gray-600">Generate branded embed codes for your video commerce content</p>
         </div>
 
