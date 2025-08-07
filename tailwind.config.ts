@@ -67,10 +67,10 @@ export default {
         "brand-lighter": "var(--brand-lighter)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
+        sans: ["Aileron", "Inter", "var(--font-sans)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
-        aileron: ["Inter", "sans-serif"], // Using Inter as Aileron substitute
+        aileron: ["Aileron", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {
