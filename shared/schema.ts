@@ -41,6 +41,9 @@ export const products = pgTable("products", {
   price: decimal("price", { precision: 10, scale: 2 }).notNull(),
   imageUrl: text("image_url"),
   category: text("category"),
+  productType: text("product_type"), // dress, shirt, skirt, shorts, sweater, etc.
+  color: text("color"), // black, white, red, blue, green, etc.
+  style: text("style"), // casual, formal, business, vintage, modern, etc.
   isActive: boolean("is_active").default(true),
   externalId: text("external_id"), // for API integration
   affiliateUrl: text("affiliate_url"),
@@ -170,6 +173,9 @@ export const insertProductSchema = createInsertSchema(products).pick({
   price: true,
   imageUrl: true,
   category: true,
+  productType: true,
+  color: true,
+  style: true,
   affiliateUrl: true,
 });
 

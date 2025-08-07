@@ -28,6 +28,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   Dialog,
   DialogContent,
@@ -46,6 +52,11 @@ export default function ProductInventory() {
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [productTypeFilter, setProductTypeFilter] = useState("all");
+  const [colorFilter, setColorFilter] = useState("all");
+  const [styleFilter, setStyleFilter] = useState("all");
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
+  const [showFilters, setShowFilters] = useState(false);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -56,6 +67,9 @@ export default function ProductInventory() {
     price: "",
     imageUrl: "",
     category: "",
+    productType: "",
+    color: "",
+    style: "",
     affiliateUrl: "",
   });
   
@@ -85,6 +99,9 @@ export default function ProductInventory() {
         price: "",
         imageUrl: "",
         category: "",
+        productType: "",
+        color: "",
+        style: "",
         affiliateUrl: "",
       });
       toast({
@@ -136,7 +153,19 @@ export default function ProductInventory() {
                            (statusFilter === "active" && product.isActive) ||
                            (statusFilter === "inactive" && !product.isActive);
       
-      return matchesSearch && matchesCategory && matchesStatus;
+      // Additional ecommerce filters
+      const matchesProductType = productTypeFilter === "all" || 
+                                 (product.productType && product.productType === productTypeFilter);
+      const matchesColor = colorFilter === "all" || 
+                          (product.color && product.color === colorFilter);
+      const matchesStyle = styleFilter === "all" || 
+                          (product.style && product.style === styleFilter);
+      
+      const productPrice = parseFloat(product.price) || 0;
+      const matchesPrice = productPrice >= priceRange[0] && productPrice <= priceRange[1];
+      
+      return matchesSearch && matchesCategory && matchesStatus && 
+             matchesProductType && matchesColor && matchesStyle && matchesPrice;
     })
     .sort((a: Product, b: Product) => {
       const dateA = new Date(a.createdAt || '').getTime();
@@ -145,6 +174,18 @@ export default function ProductInventory() {
     });
 
   const categories = [...new Set(products?.map((p: Product) => p.category).filter(Boolean))] || [];
+  const productTypes = [...new Set(products?.map((p: Product) => p.productType).filter(Boolean))] || [];
+  const colors = [...new Set(products?.map((p: Product) => p.color).filter(Boolean))] || [];
+  const styles = [...new Set(products?.map((p: Product) => p.style).filter(Boolean))] || [];
+  
+  // Predefined options for dropdowns
+  const defaultProductTypes = ['dress', 'shirt', 'skirt', 'shorts', 'sweater', 'jacket', 'pants', 'blouse', 'hoodie', 'cardigan'];
+  const defaultColors = ['black', 'white', 'red', 'blue', 'green', 'yellow', 'pink', 'purple', 'gray', 'brown', 'navy', 'beige'];
+  const defaultStyles = ['casual', 'formal', 'business', 'vintage', 'modern', 'bohemian', 'minimalist', 'classic', 'trendy', 'elegant'];
+  
+  const allProductTypes = [...new Set([...productTypes, ...defaultProductTypes])].sort();
+  const allColors = [...new Set([...colors, ...defaultColors])].sort();
+  const allStyles = [...new Set([...styles, ...defaultStyles])].sort();
 
   const handleCreateProduct = () => {
     if (!newProduct.title || !newProduct.price) {
@@ -162,6 +203,9 @@ export default function ProductInventory() {
       price: newProduct.price,
       imageUrl: newProduct.imageUrl,
       category: newProduct.category,
+      productType: newProduct.productType,
+      color: newProduct.color,
+      style: newProduct.style,
       affiliateUrl: newProduct.affiliateUrl,
     });
   };
@@ -236,6 +280,57 @@ export default function ProductInventory() {
                     />
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="productType" className="text-right">Product Type</Label>
+                    <Select value={newProduct.productType || ""} onValueChange={(value) => setNewProduct({ ...newProduct, productType: value })}>
+                      <SelectTrigger className="col-span-3" data-testid="select-product-type">
+                        <SelectValue placeholder="Select type..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allProductTypes.map((type) => (
+                          <SelectItem key={type} value={type}>
+                            {type.charAt(0).toUpperCase() + type.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="color" className="text-right">Color</Label>
+                    <Select value={newProduct.color || ""} onValueChange={(value) => setNewProduct({ ...newProduct, color: value })}>
+                      <SelectTrigger className="col-span-3" data-testid="select-product-color">
+                        <SelectValue placeholder="Select color..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allColors.map((color) => (
+                          <SelectItem key={color} value={color}>
+                            <div className="flex items-center gap-2">
+                              <div 
+                                className="w-3 h-3 rounded-full border border-gray-300"
+                                style={{ backgroundColor: color === 'navy' ? '#000080' : color }}
+                              />
+                              {color.charAt(0).toUpperCase() + color.slice(1)}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="style" className="text-right">Style</Label>
+                    <Select value={newProduct.style || ""} onValueChange={(value) => setNewProduct({ ...newProduct, style: value })}>
+                      <SelectTrigger className="col-span-3" data-testid="select-product-style">
+                        <SelectValue placeholder="Select style..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allStyles.map((style) => (
+                          <SelectItem key={style} value={style}>
+                            {style.charAt(0).toUpperCase() + style.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="imageUrl" className="text-right">Image URL</Label>
                     <Input
                       id="imageUrl"
@@ -286,8 +381,8 @@ export default function ProductInventory() {
           </div>
         </div>
 
-        {/* Search and Filters */}
-        <Card className="mb-8">
+        {/* Search and Basic Filters */}
+        <Card className="mb-6">
           <CardContent className="p-6">
             <div className="flex items-center justify-between space-x-4">
               <div className="flex items-center space-x-4 flex-1">
@@ -324,6 +419,16 @@ export default function ProductInventory() {
                     <SelectItem value="inactive">Inactive</SelectItem>
                   </SelectContent>
                 </Select>
+
+                <Button
+                  variant="outline"
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="flex items-center gap-2"
+                  data-testid="toggle-filters"
+                >
+                  <Filter className="h-4 w-4" />
+                  Advanced Filters
+                </Button>
 
                 <div className="flex items-center space-x-2">
                   <Calendar className="h-4 w-4 text-gray-500" />
@@ -375,6 +480,116 @@ export default function ProductInventory() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Advanced E-commerce Filters */}
+        <Collapsible open={showFilters} onOpenChange={setShowFilters}>
+          <CollapsibleContent>
+            <Card className="mb-6">
+              <CardContent className="p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {/* Product Type Filter */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Product Type</Label>
+                    <Select value={productTypeFilter} onValueChange={setProductTypeFilter}>
+                      <SelectTrigger data-testid="filter-product-type">
+                        <SelectValue placeholder="All Types" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Types</SelectItem>
+                        {allProductTypes.map((type) => (
+                          <SelectItem key={type} value={type}>
+                            {type.charAt(0).toUpperCase() + type.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Color Filter */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Color</Label>
+                    <Select value={colorFilter} onValueChange={setColorFilter}>
+                      <SelectTrigger data-testid="filter-color">
+                        <SelectValue placeholder="All Colors" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Colors</SelectItem>
+                        {allColors.map((color) => (
+                          <SelectItem key={color} value={color}>
+                            <div className="flex items-center gap-2">
+                              <div 
+                                className="w-3 h-3 rounded-full border border-gray-300"
+                                style={{ backgroundColor: color === 'navy' ? '#000080' : color }}
+                              />
+                              {color.charAt(0).toUpperCase() + color.slice(1)}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Style Filter */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Style</Label>
+                    <Select value={styleFilter} onValueChange={setStyleFilter}>
+                      <SelectTrigger data-testid="filter-style">
+                        <SelectValue placeholder="All Styles" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Styles</SelectItem>
+                        {allStyles.map((style) => (
+                          <SelectItem key={style} value={style}>
+                            {style.charAt(0).toUpperCase() + style.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Price Range Filter */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">
+                      Price Range: ${priceRange[0]} - ${priceRange[1]}
+                    </Label>
+                    <div className="px-2">
+                      <Slider
+                        value={priceRange}
+                        onValueChange={(value) => setPriceRange([value[0], value[1]])}
+                        max={1000}
+                        min={0}
+                        step={10}
+                        className="w-full"
+                        data-testid="price-range-slider"
+                      />
+                    </div>
+                    <div className="flex justify-between text-xs text-gray-500">
+                      <span>$0</span>
+                      <span>$1000+</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clear Filters */}
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setProductTypeFilter("all");
+                      setColorFilter("all");
+                      setStyleFilter("all");
+                      setPriceRange([0, 1000]);
+                    }}
+                    data-testid="clear-filters"
+                  >
+                    Clear All Filters
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </CollapsibleContent>
+        </Collapsible>
 
         {/* Products Grid */}
         {filteredAndSortedProducts.length === 0 ? (
@@ -438,10 +653,33 @@ export default function ProductInventory() {
                         <span className="text-lg font-semibold text-brand-brown" data-testid="product-price">
                           ${product.price}
                         </span>
-                    {product.category && (
-                      <Badge variant="secondary" className="text-xs" data-testid="product-category">
-                        {product.category}
-                      </Badge>
+                        {product.category && (
+                          <Badge variant="secondary" className="text-xs" data-testid="product-category">
+                            {product.category}
+                          </Badge>
+                        )}
+                      </div>
+                      
+                      {/* E-commerce attributes */}
+                      <div className="flex flex-wrap gap-1 mb-3">
+                        {product.productType && (
+                          <Badge variant="outline" className="text-xs" data-testid="product-type">
+                            {product.productType}
+                          </Badge>
+                        )}
+                        {product.color && (
+                          <Badge variant="outline" className="text-xs flex items-center gap-1" data-testid="product-color">
+                            <div 
+                              className="w-2 h-2 rounded-full"
+                              style={{ backgroundColor: product.color === 'navy' ? '#000080' : product.color }}
+                            />
+                            {product.color}
+                          </Badge>
+                        )}
+                        {product.style && (
+                          <Badge variant="outline" className="text-xs" data-testid="product-style">
+                            {product.style}
+                          </Badge>
                         )}
                       </div>
                       
