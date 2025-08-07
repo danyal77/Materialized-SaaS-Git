@@ -229,7 +229,7 @@ export default function CharityDonations() {
                   <Label htmlFor="percentage-slider">
                     Percentage of gross sales to donate
                   </Label>
-                  <span className="text-lg font-bold text-brand-brown">
+                  <span className="text-lg font-bold text-gray-900 dark:text-white">
                     {donationPercentage[0]}%
                   </span>
                 </div>
