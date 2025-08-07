@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { useState } from "react";
 import { 
   Upload, 
   Video, 
@@ -23,6 +24,8 @@ import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
 
 export default function Dashboard() {
+  const [dashboardTimeRange, setDashboardTimeRange] = useState<"today" | "week" | "month" | "history">("week");
+
   const { data: analytics, isLoading } = useQuery({
     queryKey: ['/api/analytics/dashboard'],
   });
@@ -31,7 +34,12 @@ export default function Dashboard() {
     queryKey: ['/api/videos'],
   });
 
-  // Get top performing videos for different time ranges
+  // Get top performing videos based on selected time range
+  const { data: topVideosSelected } = useQuery({
+    queryKey: ['/api/analytics/performance', dashboardTimeRange === 'today' ? 'hour' : dashboardTimeRange === 'history' ? 'month' : dashboardTimeRange],
+  });
+
+  // Get top performing videos for different time ranges (for individual cards)
   const { data: topVideosHourly } = useQuery({
     queryKey: ['/api/analytics/performance/hour'],
   });
@@ -261,7 +269,83 @@ export default function Dashboard() {
 
           {/* Time-Based Performance Analytics */}
           <div className="mb-8">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6">Video Performance by Time Period</h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold text-gray-900">Video Performance by Time Period</h2>
+              <div className="flex gap-2">
+                <Button
+                  variant={dashboardTimeRange === "today" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setDashboardTimeRange("today")}
+                  className={dashboardTimeRange === "today" ? "bg-brand-brown text-white" : "border-brand-brown text-brand-brown"}
+                  data-testid="dashboard-filter-today"
+                >
+                  Today
+                </Button>
+                <Button
+                  variant={dashboardTimeRange === "week" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setDashboardTimeRange("week")}
+                  className={dashboardTimeRange === "week" ? "bg-brand-brown text-white" : "border-brand-brown text-brand-brown"}
+                  data-testid="dashboard-filter-week"
+                >
+                  This Week
+                </Button>
+                <Button
+                  variant={dashboardTimeRange === "month" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setDashboardTimeRange("month")}
+                  className={dashboardTimeRange === "month" ? "bg-brand-brown text-white" : "border-brand-brown text-brand-brown"}
+                  data-testid="dashboard-filter-month"
+                >
+                  This Month
+                </Button>
+                <Button
+                  variant={dashboardTimeRange === "history" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setDashboardTimeRange("history")}
+                  className={dashboardTimeRange === "history" ? "bg-brand-brown text-white" : "border-brand-brown text-brand-brown"}
+                  data-testid="dashboard-filter-history"
+                >
+                  Search History
+                </Button>
+              </div>
+            </div>
+            {/* Main Performance Display */}
+            <Card data-testid="performance-main" className="mb-6">
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <TrendingUp className="text-brand-brown mr-2 h-5 w-5" />
+                  Top Performing Videos ({dashboardTimeRange === 'today' ? 'Today' : dashboardTimeRange === 'week' ? 'This Week' : dashboardTimeRange === 'month' ? 'This Month' : 'Search History'})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {topVideosSelected && topVideosSelected.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {topVideosSelected.slice(0, 6).map((video: any, index: number) => (
+                      <div key={video.videoId} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border">
+                        <div className="flex items-center gap-3">
+                          <span className="text-lg font-bold text-brand-brown">#{index + 1}</span>
+                          <div>
+                            <p className="font-medium text-gray-900 truncate max-w-[150px]">
+                              {video.video?.title || `Video ${video.videoId}`}
+                            </p>
+                            <p className="text-sm text-gray-500">{video.views} views • {video.clicks} clicks</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-gray-900">${video.revenue.toFixed(0)}</p>
+                          <p className="text-sm text-gray-500">{(video.conversionRate * 100).toFixed(1)}%</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-center py-8 text-gray-500">No performance data available for this time period.</p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Individual Time Period Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
               {/* Hourly Performance */}
               <Card data-testid="performance-hourly">

@@ -25,6 +25,7 @@ import AnalyticsChart from "@/components/AnalyticsChart";
 export default function Analytics() {
   const [selectedVideoId, setSelectedVideoId] = useState<string>("");
   const [timeRange, setTimeRange] = useState<"hour" | "day" | "week" | "month">("day");
+  const [topVideosTimeRange, setTopVideosTimeRange] = useState<"today" | "week" | "month" | "history">("week");
 
   const { data: videos } = useQuery({
     queryKey: ['/api/videos'],
@@ -34,9 +35,9 @@ export default function Analytics() {
     queryKey: ['/api/analytics/dashboard'],
   });
 
-  // Get top performing videos by time range
+  // Get top performing videos by selected time range
   const { data: topVideos } = useQuery({
-    queryKey: ['/api/analytics/performance', timeRange],
+    queryKey: ['/api/analytics/performance', topVideosTimeRange === 'today' ? 'hour' : topVideosTimeRange === 'history' ? 'month' : topVideosTimeRange],
   });
 
   // Get popular products for selected video
@@ -105,7 +106,7 @@ export default function Analytics() {
                   <Eye className="h-4 w-4 text-[#885646]" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{analytics?.totalVideos || 0}</div>
+                  <div className="text-2xl font-bold">{(analytics as any)?.totalVideos || 0}</div>
                   <p className="text-xs text-gray-600">Active videos</p>
                 </CardContent>
               </Card>
@@ -116,7 +117,7 @@ export default function Analytics() {
                   <BarChart3 className="h-4 w-4 text-[#885646]" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{analytics?.totalViews?.toLocaleString() || 0}</div>
+                  <div className="text-2xl font-bold">{(analytics as any)?.totalViews?.toLocaleString() || 0}</div>
                   <p className="text-xs text-gray-600">All time views</p>
                 </CardContent>
               </Card>
@@ -127,7 +128,7 @@ export default function Analytics() {
                   <DollarSign className="h-4 w-4 text-[#885646]" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">${analytics?.totalRevenue?.toFixed(2) || '0.00'}</div>
+                  <div className="text-2xl font-bold">${(analytics as any)?.totalRevenue?.toFixed(2) || '0.00'}</div>
                   <p className="text-xs text-gray-600">Total earnings</p>
                 </CardContent>
               </Card>
@@ -138,7 +139,7 @@ export default function Analytics() {
                   <Package className="h-4 w-4 text-[#885646]" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{analytics?.totalProducts || 0}</div>
+                  <div className="text-2xl font-bold">{(analytics as any)?.totalProducts || 0}</div>
                   <p className="text-xs text-gray-600">In catalog</p>
                 </CardContent>
               </Card>
@@ -147,15 +148,55 @@ export default function Analytics() {
             {/* Top Performing Videos */}
             <Card className="bg-[#eeeae3] text-black">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-[#885646]" />
-                  Top Performing Videos ({timeRange})
-                </CardTitle>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <Trophy className="h-5 w-5 text-[#885646]" />
+                    Top Performing Videos
+                  </CardTitle>
+                  <div className="flex gap-2">
+                    <Button
+                      variant={topVideosTimeRange === "today" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setTopVideosTimeRange("today")}
+                      className={topVideosTimeRange === "today" ? "bg-[#885646] text-white" : "border-[#885646] text-[#885646]"}
+                      data-testid="filter-today"
+                    >
+                      Today
+                    </Button>
+                    <Button
+                      variant={topVideosTimeRange === "week" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setTopVideosTimeRange("week")}
+                      className={topVideosTimeRange === "week" ? "bg-[#885646] text-white" : "border-[#885646] text-[#885646]"}
+                      data-testid="filter-week"
+                    >
+                      This Week
+                    </Button>
+                    <Button
+                      variant={topVideosTimeRange === "month" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setTopVideosTimeRange("month")}
+                      className={topVideosTimeRange === "month" ? "bg-[#885646] text-white" : "border-[#885646] text-[#885646]"}
+                      data-testid="filter-month"
+                    >
+                      This Month
+                    </Button>
+                    <Button
+                      variant={topVideosTimeRange === "history" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setTopVideosTimeRange("history")}
+                      className={topVideosTimeRange === "history" ? "bg-[#885646] text-white" : "border-[#885646] text-[#885646]"}
+                      data-testid="filter-history"
+                    >
+                      Search History
+                    </Button>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
-                {topVideos && topVideos.length > 0 ? (
+                {topVideos && (topVideos as any).length > 0 ? (
                   <div className="space-y-4">
-                    {topVideos.slice(0, 5).map((video: any, index: number) => (
+                    {(topVideos as any).slice(0, 5).map((video: any, index: number) => (
                       <div key={video.videoId} className="flex items-center justify-between p-4 bg-white rounded-lg border">
                         <div className="flex items-center gap-4">
                           <Badge variant="secondary" className="bg-[#885646] text-white">
@@ -217,20 +258,21 @@ export default function Analytics() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {videoPerformance && videoPerformance.length > 0 ? (
+                    {videoPerformance && (videoPerformance as any).length > 0 ? (
                       <AnalyticsChart 
+                        title="Video Performance Over Time"
                         data={{
-                          labels: videoPerformance.map((p: any) => p.period),
+                          labels: (videoPerformance as any).map((p: any) => p.period),
                           datasets: [
                             {
                               label: 'Views',
-                              data: videoPerformance.map((p: any) => p.views),
+                              data: (videoPerformance as any).map((p: any) => p.views),
                               borderColor: '#885646',
                               backgroundColor: 'rgba(136, 86, 70, 0.1)',
                             },
                             {
                               label: 'Clicks',
-                              data: videoPerformance.map((p: any) => p.clicks),
+                              data: (videoPerformance as any).map((p: any) => p.clicks),
                               borderColor: '#dcd5cf',
                               backgroundColor: 'rgba(220, 213, 207, 0.1)',
                             }
@@ -265,9 +307,9 @@ export default function Analytics() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {popularProductsClicks && popularProductsClicks.length > 0 ? (
+                    {popularProductsClicks && (popularProductsClicks as any).length > 0 ? (
                       <div className="space-y-3">
-                        {popularProductsClicks.slice(0, 5).map((item: any, index: number) => (
+                        {(popularProductsClicks as any).slice(0, 5).map((item: any, index: number) => (
                           <div key={item.productId} className="flex items-center justify-between p-3 bg-white rounded-lg border">
                             <div className="flex items-center gap-3">
                               <Badge variant="secondary" className="bg-[#885646] text-white">
@@ -297,9 +339,9 @@ export default function Analytics() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {popularProductsSales && popularProductsSales.length > 0 ? (
+                    {popularProductsSales && (popularProductsSales as any).length > 0 ? (
                       <div className="space-y-3">
-                        {popularProductsSales.slice(0, 5).map((item: any, index: number) => (
+                        {(popularProductsSales as any).slice(0, 5).map((item: any, index: number) => (
                           <div key={item.productId} className="flex items-center justify-between p-3 bg-white rounded-lg border">
                             <div className="flex items-center gap-3">
                               <Badge variant="secondary" className="bg-[#885646] text-white">
