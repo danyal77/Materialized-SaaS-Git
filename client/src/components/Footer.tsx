@@ -119,11 +119,11 @@ export function Footer() {
             </p>
             <div className="space-y-2 text-sm text-gray-300">
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#885646]" />
+                <Mail className="w-4 h-4 text-[#404040]" />
                 <span>hello@materialized.com</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#885646]" />
+                <Phone className="w-4 h-4 text-[#404040]" />
                 <span>1-800-MATERIAL</span>
               </div>
             </div>
@@ -132,44 +132,44 @@ export function Footer() {
           {/* Corporate */}
           <div className="space-y-4">
             <h4 className="font-heading font-semibold text-white flex items-center gap-2">
-              <Building className="w-4 h-4 text-[#885646]" />
+              <Building className="w-4 h-4 text-[#404040]" />
               Corporate
             </h4>
             <ul className="space-y-2 text-sm text-gray-300">
-              <li><Link href="/about" className="hover:text-[#885646] transition-colors">About Us</Link></li>
-              <li><Link href="/careers" className="hover:text-[#885646] transition-colors">Careers</Link></li>
-              <li><Link href="/press" className="hover:text-[#885646] transition-colors">Press Kit</Link></li>
-              <li><Link href="/investors" className="hover:text-[#885646] transition-colors">Investors</Link></li>
-              <li><Link href="/legal" className="hover:text-[#885646] transition-colors">Legal</Link></li>
+              <li><Link href="/about" className="hover:text-[#404040] transition-colors">About Us</Link></li>
+              <li><Link href="/careers" className="hover:text-[#404040] transition-colors">Careers</Link></li>
+              <li><Link href="/press" className="hover:text-[#404040] transition-colors">Press Kit</Link></li>
+              <li><Link href="/investors" className="hover:text-[#404040] transition-colors">Investors</Link></li>
+              <li><Link href="/legal" className="hover:text-[#404040] transition-colors">Legal</Link></li>
             </ul>
           </div>
 
           {/* Mission & Values */}
           <div className="space-y-4">
             <h4 className="font-heading font-semibold text-white flex items-center gap-2">
-              <Heart className="w-4 h-4 text-[#885646]" />
+              <Heart className="w-4 h-4 text-[#404040]" />
               Mission & Impact
             </h4>
             <ul className="space-y-2 text-sm text-gray-300">
-              <li><Link href="/mission" className="hover:text-[#885646] transition-colors">Our Mission</Link></li>
-              <li><Link href="/social-impact" className="hover:text-[#885646] transition-colors">Social Impact</Link></li>
-              <li><Link href="/sustainability" className="hover:text-[#885646] transition-colors">Sustainability</Link></li>
-              <li><Link href="/ethical-sourcing" className="hover:text-[#885646] transition-colors">Ethical Sourcing</Link></li>
-              <li><Link href="/community" className="hover:text-[#885646] transition-colors">Community</Link></li>
+              <li><Link href="/mission" className="hover:text-[#404040] transition-colors">Our Mission</Link></li>
+              <li><Link href="/social-impact" className="hover:text-[#404040] transition-colors">Social Impact</Link></li>
+              <li><Link href="/sustainability" className="hover:text-[#404040] transition-colors">Sustainability</Link></li>
+              <li><Link href="/ethical-sourcing" className="hover:text-[#404040] transition-colors">Ethical Sourcing</Link></li>
+              <li><Link href="/community" className="hover:text-[#404040] transition-colors">Community</Link></li>
             </ul>
           </div>
 
           {/* Support */}
           <div className="space-y-4">
             <h4 className="font-heading font-semibold text-white flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#885646]" />
+              <Users className="w-4 h-4 text-[#404040]" />
               Support
             </h4>
             <ul className="space-y-2 text-sm text-gray-300">
-              <li><Link href="/help" className="hover:text-[#885646] transition-colors">Help Center</Link></li>
-              <li><Link href="/documentation" className="hover:text-[#885646] transition-colors">Documentation</Link></li>
-              <li><Link href="/contact" className="hover:text-[#885646] transition-colors">Contact Support</Link></li>
-              <li><Link href="/status" className="hover:text-[#885646] transition-colors">System Status</Link></li>
+              <li><Link href="/help" className="hover:text-[#404040] transition-colors">Help Center</Link></li>
+              <li><Link href="/documentation" className="hover:text-[#404040] transition-colors">Documentation</Link></li>
+              <li><Link href="/contact" className="hover:text-[#404040] transition-colors">Contact Support</Link></li>
+              <li><Link href="/status" className="hover:text-[#404040] transition-colors">System Status</Link></li>
             </ul>
           </div>
         </div>
@@ -178,7 +178,7 @@ export function Footer() {
         <div className="border-t border-gray-700 pt-8 mb-8">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-heading font-bold text-white flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-[#885646]" />
+              <HelpCircle className="w-5 h-5 text-[#404040]" />
               Frequently Asked Questions
             </h3>
             <div className="flex gap-2">
@@ -186,7 +186,7 @@ export function Footer() {
                 variant={selectedCategory === "all" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("all")}
-                className="bg-[#885646] hover:bg-[#6d4237] text-white border-[#885646]"
+                className="bg-[#404040] hover:bg-[#303030] text-white border-[#404040]"
               >
                 All
               </Button>
@@ -194,7 +194,7 @@ export function Footer() {
                 variant={selectedCategory === "video" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("video")}
-                className="bg-[#885646] hover:bg-[#6d4237] text-white border-[#885646]"
+                className="bg-[#404040] hover:bg-[#303030] text-white border-[#404040]"
               >
                 Video
               </Button>
@@ -202,7 +202,7 @@ export function Footer() {
                 variant={selectedCategory === "inventory" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("inventory")}
-                className="bg-[#885646] hover:bg-[#6d4237] text-white border-[#885646]"
+                className="bg-[#404040] hover:bg-[#303030] text-white border-[#404040]"
               >
                 Inventory
               </Button>
@@ -210,7 +210,7 @@ export function Footer() {
                 variant={selectedCategory === "api" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("api")}
-                className="bg-[#885646] hover:bg-[#6d4237] text-white border-[#885646]"
+                className="bg-[#404040] hover:bg-[#303030] text-white border-[#404040]"
               >
                 API
               </Button>
@@ -230,13 +230,13 @@ export function Footer() {
                 >
                   <span className="font-medium text-white pr-4">{faq.question}</span>
                   <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="bg-[#885646] text-white capitalize">
+                    <Badge variant="secondary" className="bg-[#404040] text-white capitalize">
                       {faq.category}
                     </Badge>
                     {expandedFAQ === faq.id ? (
-                      <ChevronUp className="w-5 h-5 text-[#885646] flex-shrink-0" />
+                      <ChevronUp className="w-5 h-5 text-[#404040] flex-shrink-0" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-[#885646] flex-shrink-0" />
+                      <ChevronDown className="w-5 h-5 text-[#404040] flex-shrink-0" />
                     )}
                   </div>
                 </button>
@@ -252,9 +252,9 @@ export function Footer() {
 
         {/* Ethical Sourcing Notice */}
         <div className="border-t border-gray-700 pt-8 mb-8">
-          <div className="bg-gradient-to-r from-[#885646]/10 to-[#6d4237]/10 p-6 rounded-lg border border-[#885646]/20">
+          <div className="bg-gradient-to-r from-[#404040]/10 to-[#303030]/10 p-6 rounded-lg border border-[#404040]/20">
             <div className="flex items-center gap-3 mb-4">
-              <Leaf className="w-6 h-6 text-[#885646]" />
+              <Leaf className="w-6 h-6 text-[#404040]" />
               <h3 className="text-xl font-heading font-bold text-white">Ethical Sourcing Commitment</h3>
             </div>
             <p className="text-gray-300 mb-4">
@@ -263,15 +263,15 @@ export function Footer() {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
                 <span className="text-gray-300">Fair Labor Practices</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
                 <span className="text-gray-300">Sustainable Materials</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
+                <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
                 <span className="text-gray-300">Supply Chain Transparency</span>
               </div>
             </div>
@@ -289,21 +289,21 @@ export function Footer() {
         {!showChatbot ? (
           <Button
             onClick={() => setShowChatbot(true)}
-            className="bg-[#885646] hover:bg-[#6d4237] text-white rounded-full p-4 shadow-lg"
+            className="bg-[#404040] hover:bg-[#303030] text-white rounded-full p-4 shadow-lg"
             data-testid="chatbot-toggle"
           >
             <MessageCircle className="w-6 h-6" />
           </Button>
         ) : (
-          <Card className="w-80 max-h-96 bg-white border-[#885646]">
-            <CardHeader className="bg-[#885646] text-white p-4">
+          <Card className="w-80 max-h-96 bg-white border-[#404040]">
+            <CardHeader className="bg-[#404040] text-white p-4">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-heading">AI Assistant</CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowChatbot(false)}
-                  className="text-white hover:bg-[#6d4237] p-1"
+                  className="text-white hover:bg-[#303030] p-1"
                   data-testid="chatbot-close"
                 >
                   <X className="w-4 h-4" />
@@ -321,7 +321,7 @@ export function Footer() {
                     <div
                       className={`max-w-[80%] p-2 rounded-lg text-sm ${
                         msg.type === "user"
-                          ? "bg-[#885646] text-white"
+                          ? "bg-[#404040] text-white"
                           : "bg-gray-100 text-black"
                       }`}
                     >
@@ -345,7 +345,7 @@ export function Footer() {
                   <Button
                     onClick={handleSendMessage}
                     size="sm"
-                    className="bg-[#885646] hover:bg-[#6d4237] text-white"
+                    className="bg-[#404040] hover:bg-[#303030] text-white"
                     data-testid="chatbot-send"
                   >
                     <Send className="w-4 h-4" />
