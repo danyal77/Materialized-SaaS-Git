@@ -1,10 +1,32 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Aileron:wght@100;200;300;400;500;600;700;800;900&display=swap');
-/* SCR-N Five font - add as custom font */
+
+/* SCR-N Five font - using proper web font URLs */
 @font-face {
   font-family: 'SCR-N Five';
-  src: url('https://fonts.cdnfonts.com/css/scrn-five') format('woff2');
-  font-weight: 400 700;
+  src: url('https://fonts.cdnfonts.com/s/86748/SCRN%20Five%20Black.woff') format('woff');
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SCR-N Five';
+  src: url('https://fonts.cdnfonts.com/s/86748/SCRN%20Five%20Bold.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SCR-N Five';
+  src: url('https://fonts.cdnfonts.com/s/86748/SCRN%20Five%20SemiBold.woff') format('woff');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SCR-N Five';
+  src: url('https://fonts.cdnfonts.com/s/86748/SCRN%20Five%20Regular.woff') format('woff');
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -132,33 +154,45 @@
   /* Heading typography with SCR-N Five */
   h1, h2, h3, h4, h5, h6,
   .heading-1, .heading-2, .heading-3, .heading-4, .heading-5, .heading-6 {
-    font-family: var(--font-heading);
-    font-weight: 600;
+    font-family: 'SCR-N Five', 'Aileron', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-weight: 700;
     letter-spacing: -0.025em;
+    font-feature-settings: "kern" 1, "liga" 1;
   }
 
   h1, .heading-1 {
-    @apply text-4xl lg:text-5xl font-bold;
+    @apply text-4xl lg:text-5xl font-black;
+    font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
   }
 
   h2, .heading-2 {
-    @apply text-3xl lg:text-4xl font-semibold;
+    @apply text-3xl lg:text-4xl font-black;
+    font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
   }
 
   h3, .heading-3 {
-    @apply text-2xl lg:text-3xl font-semibold;
+    @apply text-2xl lg:text-3xl font-black;
+    font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
   }
 
   h4, .heading-4 {
-    @apply text-xl lg:text-2xl font-medium;
+    @apply text-xl lg:text-2xl font-bold;
+    font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
   }
 
   h5, .heading-5 {
-    @apply text-lg lg:text-xl font-medium;
+    @apply text-lg lg:text-xl font-bold;
+    font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
   }
 
   h6, .heading-6 {
-    @apply text-base lg:text-lg font-medium;
+    @apply text-base lg:text-lg font-bold;
+    font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
+  }
+
+  /* Font heading utility class */
+  .font-heading {
+    font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
   }
 
   /* Materialized branded button styles */

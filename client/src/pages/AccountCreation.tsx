@@ -225,7 +225,7 @@ export default function AccountCreation() {
         {step === 'profile' && (
           <div>
             <div className="text-center mb-8">
-              <h1 className="text-4xl font-heading font-bold text-gray-900 mb-4" data-testid="page-title">
+              <h1 className="text-4xl font-heading font-black text-gray-900 mb-4" data-testid="page-title" style={{ fontFamily: "'SCR-N Five', 'Aileron', sans-serif" }}>
                 Choose Your Profile
               </h1>
               <p className="text-xl text-gray-600 max-w-2xl mx-auto">
@@ -279,7 +279,7 @@ export default function AccountCreation() {
         {step === 'details' && selectedProfileData && (
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-8">
-              <h1 className="text-4xl font-heading font-bold text-gray-900 mb-4">
+              <h1 className="text-4xl font-heading font-black text-gray-900 mb-4" style={{ fontFamily: "'SCR-N Five', 'Aileron', sans-serif" }}>
                 Business Details
               </h1>
               <p className="text-xl text-gray-600">
@@ -377,7 +377,7 @@ export default function AccountCreation() {
         {step === 'subscription' && (
           <div>
             <div className="text-center mb-8">
-              <h1 className="text-4xl font-heading font-bold text-gray-900 mb-4">
+              <h1 className="text-4xl font-heading font-black text-gray-900 mb-4" style={{ fontFamily: "'SCR-N Five', 'Aileron', sans-serif" }}>
                 Choose Your Plan
               </h1>
               <p className="text-xl text-gray-600">
@@ -445,7 +445,7 @@ export default function AccountCreation() {
         {step === 'oauth' && (
           <div className="max-w-md mx-auto">
             <div className="text-center mb-8">
-              <h1 className="text-4xl font-heading font-bold text-gray-900 mb-4">
+              <h1 className="text-4xl font-heading font-black text-gray-900 mb-4" style={{ fontFamily: "'SCR-N Five', 'Aileron', sans-serif" }}>
                 Create Your Account
               </h1>
               <p className="text-xl text-gray-600">

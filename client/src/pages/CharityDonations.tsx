@@ -174,7 +174,7 @@ export default function CharityDonations() {
       <div className="p-8">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-heading font-bold text-gray-900" data-testid="page-title">
+            <h1 className="text-3xl font-heading font-black text-gray-900" data-testid="page-title" style={{ fontFamily: "'SCR-N Five', 'Aileron', sans-serif" }}>
               Charity Donations
             </h1>
             <p className="text-gray-600 mt-2">
