@@ -152,13 +152,13 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
         {!isCollapsed && (
           <div className="mt-2 flex items-center justify-between">
-            <Badge variant="secondary" className="bg-[#885646] text-white text-xs">
+            <Badge variant="secondary" className="bg-[#404040] text-white text-xs">
               {user.plan}
             </Badge>
             <Link href="/subscription">
               <Button 
                 variant="outline" 
-                className="border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white text-xs rounded-[50px] h-8 px-3"
+                className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white text-xs rounded-[50px] h-8 px-3"
               >
                 Upgrade
               </Button>
@@ -176,7 +176,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               placeholder="Search menu..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-white border-gray-300 text-black placeholder-gray-500 focus:ring-[#885646] focus:border-[#885646]"
+              className="pl-10 bg-white border-gray-300 text-black placeholder-gray-500 focus:ring-[#404040] focus:border-[#404040]"
               data-testid="sidebar-search"
             />
           </div>
@@ -202,8 +202,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                     <Link key={item.name} href={item.href}>
                       <Button
                         variant="ghost"
-                        className={`w-full justify-start p-3 hover:bg-[#885646]/10 transition-colors ${
-                          isActive ? 'bg-[#885646]/20 text-black border-r-2 border-[#885646]' : 'text-gray-700 hover:text-[#885646]'
+                        className={`w-full justify-start p-3 hover:bg-[#404040]/10 transition-colors ${
+                          isActive ? 'bg-[#404040]/20 text-black border-r-2 border-[#404040]' : 'text-gray-700 hover:text-[#404040]'
                         } ${isCollapsed ? 'px-3' : ''}`}
                         data-testid={`sidebar-nav-${item.name.toLowerCase().replace(' ', '-')}`}
                       >
@@ -229,7 +229,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <Button
               variant="outline"
               size="sm"
-              className="w-full border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white"
+              className="w-full border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white"
               data-testid="sidebar-help"
             >
               <HelpCircle className="w-4 h-4 mr-2" />

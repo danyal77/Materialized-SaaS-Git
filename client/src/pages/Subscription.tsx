@@ -97,7 +97,7 @@ const CheckoutForm = ({ planId, userType }: { planId: string; userType: string }
         <Button 
           type="submit" 
           disabled={!stripe || isProcessing}
-          className="flex-1 bg-[#885646] hover:bg-[#7a4d3c] text-white"
+          className="flex-1 bg-[#404040] hover:bg-[#7a4d3c] text-white"
           data-testid="button-submit-payment"
         >
           {isProcessing ? "Processing..." : "Subscribe Now"}
@@ -105,7 +105,7 @@ const CheckoutForm = ({ planId, userType }: { planId: string; userType: string }
         <Button 
           type="button" 
           variant="outline"
-          className="text-black border-[#885646]"
+          className="text-black border-[#404040]"
           data-testid="button-google-pay"
         >
           <Smartphone className="w-4 h-4 mr-2" />
@@ -114,7 +114,7 @@ const CheckoutForm = ({ planId, userType }: { planId: string; userType: string }
         <Button 
           type="button" 
           variant="outline"
-          className="text-black border-[#885646]"
+          className="text-black border-[#404040]"
           data-testid="button-apple-pay"
         >
           <Play className="w-4 h-4 mr-2" />
@@ -233,7 +233,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
             <Card 
               key={plan.id} 
               className={`bg-section-contrast border transition-all duration-300 hover:scale-105 ${
-                selectedPlan === plan.id ? 'border-[#885646] shadow-lg' : 'border-black'
+                selectedPlan === plan.id ? 'border-[#404040] shadow-lg' : 'border-black'
               }`}
             >
               <CardHeader className="text-center">
@@ -248,14 +248,14 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
                 <CardTitle className="text-2xl font-bold text-black">
                   {plan.name}
                 </CardTitle>
-                <div className="text-3xl font-bold text-[#885646]">
+                <div className="text-3xl font-bold text-[#404040]">
                   ${plan.price}
                   <span className="text-lg text-gray-600">
                     /{plan.billingCycle === "yearly" ? "year" : "month"}
                   </span>
                 </div>
                 {plan.billingCycle === "yearly" && (
-                  <Badge className="bg-[#885646] text-white">
+                  <Badge className="bg-[#404040] text-white">
                     Save 20%
                   </Badge>
                 )}
@@ -274,8 +274,8 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
                   disabled={createSubscriptionMutation.isPending && selectedPlan === plan.id}
                   className={`w-full ${
                     plan.tier === "premium" 
-                      ? "bg-[#885646] hover:bg-[#7a4d3c] text-white" 
-                      : "bg-white text-[#885646] border border-[#885646] hover:bg-[#f5f5f5]"
+                      ? "bg-[#404040] hover:bg-[#303030] text-white" 
+                      : "bg-white text-[#404040] border border-[#404040] hover:bg-[#f5f5f5]"
                   }`}
                   data-testid={`button-select-${plan.tier}`}
                 >
@@ -291,10 +291,10 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
 
         {/* Payment Form */}
         {selectedPlan && clientSecret && stripePromise && (
-          <Card className="bg-[#dcd5cf] border-[#885646] max-w-md mx-auto">
+          <Card className="bg-[#dcd5cf] border-[#404040] max-w-md mx-auto">
             <CardHeader>
               <CardTitle className="text-black flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-[#885646]" />
+                <CreditCard className="w-5 h-5 text-[#404040]" />
                 Complete Your Subscription
               </CardTitle>
             </CardHeader>
@@ -306,7 +306,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
                   appearance: {
                     theme: 'flat',
                     variables: {
-                      colorPrimary: '#885646',
+                      colorPrimary: '#404040',
                       colorBackground: '#ffffff',
                       colorText: '#000000',
                     },
@@ -319,55 +319,55 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
           </Card>
         )}
 
-        <Separator className="my-12 bg-[#885646]" />
+        <Separator className="my-12 bg-[#404040]" />
 
         {/* User Type Access Information */}
         <div className={`grid grid-cols-1 ${userType === "distributor" ? "md:grid-cols-1" : "md:grid-cols-2"} gap-8`}>
-          <Card className="bg-section-contrast border-[#885646]">
+          <Card className="bg-section-contrast border-[#404040]">
             <CardHeader>
               <CardTitle className="text-black flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-[#885646]" />
+                <ShoppingBag className="w-5 h-5 text-[#404040]" />
                 Brand/Retailer Access
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <div className="flex items-center gap-2 text-black">
-                <Video className="w-4 h-4 text-[#885646]" />
+                <Video className="w-4 h-4 text-[#404040]" />
                 <span>Video Library Management</span>
               </div>
               <div className="flex items-center gap-2 text-black">
-                <BarChart3 className="w-4 h-4 text-[#885646]" />
+                <BarChart3 className="w-4 h-4 text-[#404040]" />
                 <span>Analytics Dashboard</span>
               </div>
               <div className="flex items-center gap-2 text-black">
-                <ShoppingBag className="w-4 h-4 text-[#885646]" />
+                <ShoppingBag className="w-4 h-4 text-[#404040]" />
                 <span>Product Inventory</span>
               </div>
               <div className="flex items-center gap-2 text-black">
-                <Users className="w-4 h-4 text-[#885646]" />
+                <Users className="w-4 h-4 text-[#404040]" />
                 <span>Affiliate Management</span>
               </div>
               <div className="flex items-center gap-2 text-black">
-                <Palette className="w-4 h-4 text-[#885646]" />
+                <Palette className="w-4 h-4 text-[#404040]" />
                 <span>Carousel Customization</span>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-section-contrast border-[#885646]">
+          <Card className="bg-section-contrast border-[#404040]">
             <CardHeader>
               <CardTitle className="text-black flex items-center gap-2">
-                <Users className="w-5 h-5 text-[#885646]" />
+                <Users className="w-5 h-5 text-[#404040]" />
                 Creator/Filmmaker Access
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <div className="flex items-center gap-2 text-black">
-                <Video className="w-4 h-4 text-[#885646]" />
+                <Video className="w-4 h-4 text-[#404040]" />
                 <span>Video Library Management</span>
               </div>
               <div className="flex items-center gap-2 text-black">
-                <BarChart3 className="w-4 h-4 text-[#885646]" />
+                <BarChart3 className="w-4 h-4 text-[#404040]" />
                 <span>Analytics Dashboard</span>
               </div>
               <div className="flex items-center gap-2 text-gray-400">
@@ -379,35 +379,35 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
                 <span>Affiliate Management (Not Available)</span>
               </div>
               <div className="flex items-center gap-2 text-black">
-                <Palette className="w-4 h-4 text-[#885646]" />
+                <Palette className="w-4 h-4 text-[#404040]" />
                 <span>Basic Carousel Customization</span>
               </div>
             </CardContent>
           </Card>
 
           {userType === "distributor" && (
-            <Card className="bg-section-contrast border-[#885646] md:col-span-2">
+            <Card className="bg-section-contrast border-[#404040] md:col-span-2">
               <CardHeader>
                 <CardTitle className="text-black flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-[#885646]" />
+                  <CreditCard className="w-5 h-5 text-[#404040]" />
                   Publisher/Distributor Access
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 <div className="flex items-center gap-2 text-black">
-                  <Video className="w-4 h-4 text-[#885646]" />
+                  <Video className="w-4 h-4 text-[#404040]" />
                   <span>Video Playlist Management (up to plan limit)</span>
                 </div>
                 <div className="flex items-center gap-2 text-black">
-                  <BarChart3 className="w-4 h-4 text-[#885646]" />
+                  <BarChart3 className="w-4 h-4 text-[#404040]" />
                   <span>Advanced Analytics Dashboard</span>
                 </div>
                 <div className="flex items-center gap-2 text-black">
-                  <CreditCard className="w-4 h-4 text-[#885646]" />
+                  <CreditCard className="w-4 h-4 text-[#404040]" />
                   <span>Sales Royalties (1.5% - 2% based on plan)</span>
                 </div>
                 <div className="flex items-center gap-2 text-black">
-                  <Users className="w-4 h-4 text-[#885646]" />
+                  <Users className="w-4 h-4 text-[#404040]" />
                   <span>Distribution Network Access</span>
                 </div>
                 <div className="flex items-center gap-2 text-gray-400">
