@@ -22,7 +22,7 @@ export default function SubscriptionSelector() {
       id: "brand",
       title: "Brand & Retailer",
       subtitle: "For businesses selling products",
-      icon: <ShoppingBag className="w-8 h-8 text-[#885646]" />,
+      icon: <ShoppingBag className="w-8 h-8 text-[#404040]" />,
       pricing: "Starting at $79.99/month",
       badge: "Most Popular",
       badgeColor: "bg-green-500",
@@ -40,7 +40,7 @@ export default function SubscriptionSelector() {
       id: "creator",
       title: "Creator & Filmmaker",
       subtitle: "For content creators and filmmakers",
-      icon: <Video className="w-8 h-8 text-[#885646]" />,
+      icon: <Video className="w-8 h-8 text-[#404040]" />,
       pricing: "$29.99/month",
       badge: "Creator Focused",
       badgeColor: "bg-blue-500",
@@ -58,7 +58,7 @@ export default function SubscriptionSelector() {
       id: "distributor",
       title: "Publisher & Distributor",
       subtitle: "For video distribution and royalties",
-      icon: <Building2 className="w-8 h-8 text-[#885646]" />,
+      icon: <Building2 className="w-8 h-8 text-[#404040]" />,
       pricing: "Starting at $450/month",
       badge: "Enterprise",
       badgeColor: "bg-purple-500",
@@ -105,7 +105,7 @@ export default function SubscriptionSelector() {
             {userTypes.map((userType) => (
               <Card 
                 key={userType.id}
-                className="bg-section-contrast border-2 border-gray-200 hover:border-[#885646] transition-all duration-300 hover:scale-105 relative overflow-hidden"
+                className="bg-section-contrast border-2 border-gray-200 hover:border-[#404040] transition-all duration-300 hover:scale-105 relative overflow-hidden"
                 data-testid={`card-${userType.id}`}
               >
                 {userType.badge && (
@@ -128,7 +128,7 @@ export default function SubscriptionSelector() {
                   <p className="text-gray-600 mb-4">
                     {userType.subtitle}
                   </p>
-                  <div className="text-2xl font-bold text-[#885646]">
+                  <div className="text-2xl font-bold text-[#404040]">
                     {userType.pricing}
                   </div>
                 </CardHeader>
@@ -144,13 +144,13 @@ export default function SubscriptionSelector() {
                       {userType.features.map((feature, index) => (
                         <li key={index} className="flex items-start gap-2 text-sm text-gray-700">
                           <div className="flex-shrink-0 mt-1">
-                            {feature.includes("video") && <Video className="w-4 h-4 text-[#885646]" />}
-                            {feature.includes("analytics") && <BarChart3 className="w-4 h-4 text-[#885646]" />}
-                            {feature.includes("product") || feature.includes("inventory") ? <ShoppingBag className="w-4 h-4 text-[#885646]" /> : null}
-                            {feature.includes("affiliate") && <Users className="w-4 h-4 text-[#885646]" />}
-                            {feature.includes("royalties") && <CreditCard className="w-4 h-4 text-[#885646]" />}
+                            {feature.includes("video") && <Video className="w-4 h-4 text-[#404040]" />}
+                            {feature.includes("analytics") && <BarChart3 className="w-4 h-4 text-[#404040]" />}
+                            {feature.includes("product") || feature.includes("inventory") ? <ShoppingBag className="w-4 h-4 text-[#404040]" /> : null}
+                            {feature.includes("affiliate") && <Users className="w-4 h-4 text-[#404040]" />}
+                            {feature.includes("royalties") && <CreditCard className="w-4 h-4 text-[#404040]" />}
                             {!feature.includes("video") && !feature.includes("analytics") && !feature.includes("product") && !feature.includes("inventory") && !feature.includes("affiliate") && !feature.includes("royalties") && (
-                              <Crown className="w-4 h-4 text-[#885646]" />
+                              <Crown className="w-4 h-4 text-[#404040]" />
                             )}
                           </div>
                           <span>{feature}</span>

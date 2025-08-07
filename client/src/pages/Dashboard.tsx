@@ -155,9 +155,9 @@ export default function Dashboard() {
 
         {/* Subscription Onboarding Card */}
         <div className="mb-8">
-          <Card className="border-2 border-[#885646] bg-gradient-to-r from-[#eeeae3] to-[#dcd5cf]">
+          <Card className="border-2 border-[#404040] bg-gradient-to-r from-[#eeeae3] to-[#dcd5cf]">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[#885646]">
+              <CardTitle className="flex items-center gap-2 text-[#404040]">
                 <Users className="w-6 h-6" />
                 Choose Your Subscription Plan
               </CardTitle>
@@ -173,7 +173,7 @@ export default function Dashboard() {
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Brand & Retailer</h4>
                   <p className="text-sm text-gray-600 mb-2">Product inventory & affiliates</p>
-                  <p className="text-lg font-bold text-[#885646]">$79.99 - $1,250/mo</p>
+                  <p className="text-lg font-bold text-[#404040]">$79.99 - $1,250/mo</p>
                 </div>
                 <div className="text-center p-4 bg-white rounded-lg border">
                   <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -181,7 +181,7 @@ export default function Dashboard() {
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Creator & Filmmaker</h4>
                   <p className="text-sm text-gray-600 mb-2">Video tools & analytics</p>
-                  <p className="text-lg font-bold text-[#885646]">$29.99/mo</p>
+                  <p className="text-lg font-bold text-[#404040]">$29.99/mo</p>
                 </div>
                 <div className="text-center p-4 bg-white rounded-lg border">
                   <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -189,7 +189,7 @@ export default function Dashboard() {
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Publisher & Distributor</h4>
                   <p className="text-sm text-gray-600 mb-2">Distribution & royalties</p>
-                  <p className="text-lg font-bold text-[#885646]">$450 - $8,990/mo</p>
+                  <p className="text-lg font-bold text-[#404040]">$450 - $8,990/mo</p>
                 </div>
               </div>
               <div className="flex justify-center">

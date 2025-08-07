@@ -110,7 +110,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               <div className="flex items-center space-x-3">
                 <Avatar className="h-8 w-8">
                   <AvatarImage src={user.avatar} alt={user.name} />
-                  <AvatarFallback className="bg-[#885646] text-white">
+                  <AvatarFallback className="bg-[#404040] text-white">
                     {user.name.split(' ').map(n => n[0]).join('')}
                   </AvatarFallback>
                 </Avatar>
