@@ -120,7 +120,7 @@ export function Footer() {
             <div className="space-y-2 text-sm text-gray-700">
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#404040]" />
-                <span>hello@materialized.com</span>
+                <span>get@materialized.io</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#404040]" />
