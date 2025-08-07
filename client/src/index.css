@@ -9,8 +9,8 @@
 /* 3D Glass M Logo Cursor */
 .chrome-ball-cursor {
   position: fixed;
-  width: 32px;
-  height: 32px;
+  width: 96px;
+  height: 96px;
   pointer-events: none;
   z-index: 9999;
   transform: translate(-50%, -50%);
