@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { ObjectUploader } from "@/components/ObjectUploader";
+import YouTubeVideoPlayer from "@/components/YouTubeVideoPlayer";
 import type { UploadResult } from "@uppy/core";
 import { useState } from "react";
 
@@ -321,6 +322,45 @@ export default function Dashboard() {
             </Card>
           </div>
         )}
+
+        {/* Video of the Week */}
+        <div className="mb-8">
+          <Card data-testid="video-of-the-week-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Video className="h-5 w-5 text-brand-brown" />
+                Video of the Week - AI Product Recognition Demo
+              </CardTitle>
+              <p className="text-gray-600 text-sm mt-1">
+                See how our AI automatically identifies and highlights products in videos with interactive shopping overlays
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <YouTubeVideoPlayer 
+                  videoId="BWnpMM0sHUc"
+                  title="Featured Demo Video"
+                  showProductOverlays={true}
+                  className="max-w-4xl mx-auto"
+                />
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-1">AI Product Detection</h4>
+                      <p className="text-sm text-gray-600">
+                        Watch how products are automatically detected and made interactive. 
+                        Click on the highlighted products to see the shopping experience in action.
+                      </p>
+                    </div>
+                    <Badge className="bg-green-100 text-green-800 text-xs px-2 py-1">
+                      Live Demo
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
