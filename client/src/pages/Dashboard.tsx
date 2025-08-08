@@ -19,6 +19,7 @@ import {
 import { Link } from "wouter";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import YouTubeVideoPlayer from "@/components/YouTubeVideoPlayer";
+import SuperyachtFashionVideo from "@/components/SuperyachtFashionVideo";
 import type { UploadResult } from "@uppy/core";
 import { useState } from "react";
 
@@ -323,8 +324,49 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Video of the Week */}
-        <div className="mb-8">
+        {/* Featured Videos */}
+        <div className="mb-8 space-y-8">
+          {/* Superyacht Luxury Fashion Video */}
+          <Card data-testid="superyacht-fashion-video-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Video className="h-5 w-5 text-brand-brown" />
+                Featured: Superyacht Luxury Fashion Experience
+              </CardTitle>
+              <p className="text-gray-600 text-sm mt-1">
+                Discover luxury fashion and yacht charters directly from lifestyle content. Click on highlighted items to purchase or book.
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <SuperyachtFashionVideo className="max-w-4xl mx-auto" />
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-gray-50 rounded-lg p-4">
+                  <div className="text-center">
+                    <h5 className="font-medium text-gray-900 mb-1">Designer Swimwear</h5>
+                    <p className="text-xs text-gray-600">La Perla One-Piece</p>
+                    <p className="text-sm font-bold text-green-600">$485</p>
+                  </div>
+                  <div className="text-center">
+                    <h5 className="font-medium text-gray-900 mb-1">Fine Jewelry</h5>
+                    <p className="text-xs text-gray-600">Mikimoto Pearl Earrings</p>
+                    <p className="text-sm font-bold text-green-600">$1,850</p>
+                  </div>
+                  <div className="text-center">
+                    <h5 className="font-medium text-gray-900 mb-1">Resort Fashion</h5>
+                    <p className="text-xs text-gray-600">Zimmermann Silk Dress</p>
+                    <p className="text-sm font-bold text-green-600">$795</p>
+                  </div>
+                  <div className="text-center">
+                    <h5 className="font-medium text-gray-900 mb-1">Yacht Charter</h5>
+                    <p className="text-xs text-gray-600">150ft Superyacht</p>
+                    <p className="text-sm font-bold text-blue-600">$45,000/week</p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Video of the Week */}
           <Card data-testid="video-of-the-week-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
