@@ -120,7 +120,7 @@ export default function SubscriptionSelector() {
         "Basic carousel customization",
         "Revenue tracking"
       ],
-      description: "Designed for individual creators and filmmakers who want to showcase their work and track performance.",
+      description: "Designed for individual creators and filmmakers who want to generate a higher sales volume from shoppable videos.",
       route: "/subscription/creator"
     }
   ];
