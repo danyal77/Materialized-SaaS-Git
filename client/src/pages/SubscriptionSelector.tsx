@@ -196,7 +196,7 @@ export default function SubscriptionSelector() {
                     </div>
                   </div>
                   <CardTitle className="text-2xl font-heading font-bold text-gray-900 mb-2">
-                    {userType.id === "brand" ? "Creators" : userType.title}
+                    {userType.id === "brand" ? "Brands" : userType.title}
                   </CardTitle>
                   <p className="text-gray-600 mb-4">
                     {userType.subtitle}
