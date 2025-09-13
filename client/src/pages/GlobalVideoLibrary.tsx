@@ -83,6 +83,8 @@ export default function GlobalVideoLibrary() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedVideos, setSelectedVideos] = useState<string[]>([]);
   const [selectedHashtags, setSelectedHashtags] = useState<string[]>([]);
+  const [favoritedVideos, setFavoritedVideos] = useState<string[]>([]);
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [showPlaylistCreator, setShowPlaylistCreator] = useState(false);
   const [playlistName, setPlaylistName] = useState('');
   const [playlistDescription, setPlaylistDescription] = useState('');
@@ -167,6 +169,23 @@ export default function GlobalVideoLibrary() {
     engagement: 87.5
   };
 
+  // Load favorites from localStorage on component mount
+  useEffect(() => {
+    const savedFavorites = localStorage.getItem('favoritedVideos');
+    if (savedFavorites) {
+      try {
+        setFavoritedVideos(JSON.parse(savedFavorites));
+      } catch (error) {
+        console.error('Failed to parse saved favorites:', error);
+      }
+    }
+  }, []);
+
+  // Save favorites to localStorage whenever favorites change
+  useEffect(() => {
+    localStorage.setItem('favoritedVideos', JSON.stringify(favoritedVideos));
+  }, [favoritedVideos]);
+
   // Event handlers
   const handleSearch = (query: string) => {
     setSearchQuery(query);
@@ -235,6 +254,29 @@ export default function GlobalVideoLibrary() {
     }
   };
 
+  // Favorites handlers
+  const handleToggleFavorite = (videoId: string) => {
+    setFavoritedVideos(prev => {
+      const isFavorited = prev.includes(videoId);
+      if (isFavorited) {
+        return prev.filter(id => id !== videoId);
+      } else {
+        return [...prev, videoId];
+      }
+    });
+    
+    toast({
+      title: favoritedVideos.includes(videoId) ? "Removed from Favorites" : "Added to Favorites",
+      description: favoritedVideos.includes(videoId) 
+        ? "Video removed from your favorites list."
+        : "Video saved to your favorites for easy access."
+    });
+  };
+
+  const handleToggleFavoritesFilter = () => {
+    setShowFavoritesOnly(!showFavoritesOnly);
+  };
+
   // Fetch user's own videos for import functionality
   const { data: userVideos = [] } = useQuery<Video[]>({
     queryKey: ['/api/videos'],
@@ -245,7 +287,7 @@ export default function GlobalVideoLibrary() {
     },
   });
 
-  // Filter videos based on search and category
+  // Filter videos based on search, category, hashtags, and favorites
   const filteredVideos = mockVideos.filter(video => {
     const matchesSearch = video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          video.creator.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -253,8 +295,9 @@ export default function GlobalVideoLibrary() {
     const matchesCategory = selectedCategory === 'all' || video.category === selectedCategory;
     const matchesHashtags = selectedHashtags.length === 0 || 
                            selectedHashtags.some(tag => video.hashtags.includes(tag));
+    const matchesFavorites = !showFavoritesOnly || favoritedVideos.includes(video.id);
     
-    return matchesSearch && matchesCategory && matchesHashtags;
+    return matchesSearch && matchesCategory && matchesHashtags && matchesFavorites;
   });
 
   return (
@@ -479,6 +522,36 @@ export default function GlobalVideoLibrary() {
                   </Button>
                 </div>
 
+                {/* Favorites Filter Toggle */}
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-4">
+                    <Button
+                      variant={showFavoritesOnly ? "default" : "outline"}
+                      size="sm"
+                      onClick={handleToggleFavoritesFilter}
+                      className={`flex items-center gap-2 ${showFavoritesOnly ? 'bg-red-500 hover:bg-red-600 text-white' : 'hover:bg-red-50 hover:text-red-600 border-red-200'}`}
+                      data-testid="favorites-filter-btn"
+                    >
+                      <Heart className={`w-4 h-4 ${showFavoritesOnly ? 'fill-current' : ''}`} />
+                      {showFavoritesOnly ? 'Show All Videos' : 'Show Favorites Only'}
+                      {favoritedVideos.length > 0 && (
+                        <Badge 
+                          variant="secondary" 
+                          className={`ml-1 ${showFavoritesOnly ? 'bg-red-400 text-red-900' : 'bg-red-100 text-red-700'}`}
+                        >
+                          {favoritedVideos.length}
+                        </Badge>
+                      )}
+                    </Button>
+                    {showFavoritesOnly && (
+                      <div className="text-sm text-gray-600 flex items-center gap-1">
+                        <Heart className="w-4 h-4 text-red-500 fill-current" />
+                        Showing {filteredVideos.length} favorite video{filteredVideos.length !== 1 ? 's' : ''}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 {/* Filter Tabs */}
                 <Tabs defaultValue="categories" className="w-full">
                   <TabsList className="grid w-full grid-cols-3">
@@ -601,10 +674,17 @@ export default function GlobalVideoLibrary() {
         {/* Results Summary */}
         <div className="flex items-center justify-between mb-6">
           <div className="text-gray-600">
-            Found {filteredVideos.length} videos
+            Found {filteredVideos.length} video{filteredVideos.length !== 1 ? 's' : ''}
             {selectedCategory !== 'all' && ` in ${categories.find(c => c.id === selectedCategory)?.name}`}
             {selectedHashtags.length > 0 && ` with hashtags: ${selectedHashtags.join(', ')}`}
+            {showFavoritesOnly && ' in your favorites'}
           </div>
+          {favoritedVideos.length > 0 && !showFavoritesOnly && (
+            <div className="text-sm text-gray-500 flex items-center gap-1">
+              <Heart className="w-4 h-4 text-red-500 fill-current" />
+              {favoritedVideos.length} video{favoritedVideos.length !== 1 ? 's' : ''} favorited
+            </div>
+          )}
         </div>
 
         {/* Loading State */}
@@ -630,6 +710,26 @@ export default function GlobalVideoLibrary() {
           </div>
         )}
 
+        {/* No Favorites State */}
+        {filteredVideos.length === 0 && showFavoritesOnly && favoritedVideos.length === 0 && (
+          <div className="text-center py-12">
+            <Heart className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <div className="text-gray-500 text-lg mb-2">No Favorite Videos Yet</div>
+            <div className="text-gray-400 text-sm">
+              Click the heart icon on any video to add it to your favorites.
+            </div>
+          </div>
+        )}
+
+        {/* Empty Favorites Filter State */}
+        {filteredVideos.length === 0 && showFavoritesOnly && favoritedVideos.length > 0 && (
+          <div className="text-center py-12">
+            <div className="text-gray-500">
+              No favorite videos match your current filters. Try adjusting your search or category selection.
+            </div>
+          </div>
+        )}
+
         {/* Video Grid/List */}
         {filteredVideos.length > 0 && (
           <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6' : 'space-y-4'}>
@@ -640,6 +740,8 @@ export default function GlobalVideoLibrary() {
                   video={video}
                   isSelected={selectedVideos.includes(video.id)}
                   onSelect={handleVideoSelect}
+                  isFavorited={favoritedVideos.includes(video.id)}
+                  onToggleFavorite={handleToggleFavorite}
                 />
               ) : (
                 <VideoListItem
@@ -647,6 +749,8 @@ export default function GlobalVideoLibrary() {
                   video={video}
                   isSelected={selectedVideos.includes(video.id)}
                   onSelect={handleVideoSelect}
+                  isFavorited={favoritedVideos.includes(video.id)}
+                  onToggleFavorite={handleToggleFavorite}
                 />
               )
             ))}
@@ -751,11 +855,15 @@ export default function GlobalVideoLibrary() {
 function VideoCard({ 
   video, 
   isSelected, 
-  onSelect 
+  onSelect,
+  isFavorited,
+  onToggleFavorite
 }: { 
   video: Video; 
   isSelected: boolean; 
-  onSelect: (id: string) => void; 
+  onSelect: (id: string) => void;
+  isFavorited: boolean;
+  onToggleFavorite: (id: string) => void;
 }) {
   return (
     <Card className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${isSelected ? 'ring-2 ring-blue-500' : ''}`}>
@@ -768,6 +876,27 @@ function VideoCard({
         <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
           {video.duration}
         </div>
+        
+        {/* Favorite Heart Icon */}
+        <Button
+          size="sm"
+          variant="secondary"
+          className="absolute top-2 right-14 bg-white/90 hover:bg-white p-2 transition-all duration-200 hover:scale-110"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorite(video.id);
+          }}
+          data-testid={`favorite-video-${video.id}`}
+        >
+          <Heart 
+            className={`w-4 h-4 transition-all duration-200 ${
+              isFavorited 
+                ? 'text-red-500 fill-current' 
+                : 'text-gray-600 hover:text-red-500'
+            }`} 
+          />
+        </Button>
+        
         <Button
           size="sm"
           variant={isSelected ? "default" : "secondary"}
@@ -831,11 +960,15 @@ function VideoCard({
 function VideoListItem({ 
   video, 
   isSelected, 
-  onSelect 
+  onSelect,
+  isFavorited,
+  onToggleFavorite
 }: { 
   video: Video; 
   isSelected: boolean; 
-  onSelect: (id: string) => void; 
+  onSelect: (id: string) => void;
+  isFavorited: boolean;
+  onToggleFavorite: (id: string) => void;
 }) {
   return (
     <Card className={`cursor-pointer transition-all duration-200 hover:shadow-md ${isSelected ? 'ring-2 ring-blue-500' : ''}`}>
@@ -855,18 +988,40 @@ function VideoListItem({
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between mb-2">
               <h3 className="font-semibold text-lg line-clamp-2 flex-1 mr-4">{video.title}</h3>
-              <Button
-                size="sm"
-                variant={isSelected ? "default" : "outline"}
-                className={`ml-4 ${isSelected ? 'bg-blue-600 hover:bg-blue-700' : ''}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelect(video.id);
-                }}
-                data-testid={`select-video-${video.id}`}
-              >
-                {isSelected ? '✓ Selected' : '+ Select'}
-              </Button>
+              <div className="flex items-center gap-2">
+                {/* Favorite Heart Icon */}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="p-2 hover:bg-red-50 transition-all duration-200 hover:scale-110"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleFavorite(video.id);
+                  }}
+                  data-testid={`favorite-video-${video.id}`}
+                >
+                  <Heart 
+                    className={`w-5 h-5 transition-all duration-200 ${
+                      isFavorited 
+                        ? 'text-red-500 fill-current' 
+                        : 'text-gray-400 hover:text-red-500'
+                    }`} 
+                  />
+                </Button>
+                
+                <Button
+                  size="sm"
+                  variant={isSelected ? "default" : "outline"}
+                  className={`ml-2 ${isSelected ? 'bg-blue-600 hover:bg-blue-700' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelect(video.id);
+                  }}
+                  data-testid={`select-video-${video.id}`}
+                >
+                  {isSelected ? '✓ Selected' : '+ Select'}
+                </Button>
+              </div>
             </div>
             
             <p className="text-gray-600 mb-2">{video.creator}</p>
