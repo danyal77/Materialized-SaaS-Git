@@ -189,7 +189,7 @@ export default function Dashboard() {
                     <BarChart3 className="w-6 h-6 text-purple-600" />
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Publisher & Distributor</h4>
-                  <p className="text-sm text-gray-600 mb-2">Distribution & royalties</p>
+                  <p className="text-sm text-gray-600 mb-2">Curate your video playlist & generate royalties</p>
                   <p className="text-lg font-bold text-[#404040]">$450 - $8,990/mo</p>
                 </div>
               </div>
