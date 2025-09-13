@@ -138,10 +138,10 @@ export default function SubscriptionSelector() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h1 className="lg:text-5xl font-black text-gray-900 mb-4 text-[24px]" data-testid="page-title">
-              Choose Your Plan Type
+              Choose Your User Profile Type
             </h1>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Select the subscription type that best fits your business needs. Each plan is tailored for specific use cases and includes different features.
+              Select the user profile type that best fits your business model. Each profile type is tailored for specific use cases and includes different features.
             </p>
             {/* Payment Toggle */}
             <div className="mt-8 mb-8">
@@ -261,7 +261,7 @@ export default function SubscriptionSelector() {
                       onClick={() => handleSelectUserType(userType.route)}
                       data-testid={`select-${userType.id}`}
                     >
-                      <span>Choose {selectedPayment === 'monthly' ? 'Monthly' : 'Annual'} Plan</span>
+                      <span>Choose {selectedPayment === 'monthly' ? 'Monthly' : 'Annual'} Subscription</span>
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </div>
