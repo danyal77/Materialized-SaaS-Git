@@ -65,7 +65,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   const filteredNavigation = navigation
     .filter(item => {
-      // Hide Products menu item for Creator users
+      // Show Products menu item for Brand users, hide for Creator users
       if (item.name === "Products" && user.userType === "creator") {
         return false;
       }
