@@ -16,6 +16,8 @@ import {
   type DistributionPlatform, type InsertDistributionPlatform,
   type VideoDistribution, type InsertVideoDistribution,
   type SyndicationAnalytics, type InsertSyndicationAnalytics,
+  type ProductUrl, type InsertProductUrl,
+  type UserCommissionTracking, type InsertUserCommissionTracking,
   type UpdateUserProfile
 } from "@shared/schema";
 import { randomUUID } from "crypto";
@@ -152,6 +154,24 @@ export interface IStorage {
   getSyndicationAnalytics(videoDistributionId: string): Promise<SyndicationAnalytics[]>;
   createSyndicationAnalytics(analytics: InsertSyndicationAnalytics): Promise<SyndicationAnalytics>;
   getSyndicationPerformance(userId: string, timeRange: "day" | "week" | "month"): Promise<any[]>;
+
+  // Product URLs and UTM Tracking
+  getProductUrls(productId: string, userId?: string): Promise<ProductUrl[]>;
+  getProductUrl(id: string): Promise<ProductUrl | undefined>;
+  createProductUrl(productUrl: InsertProductUrl): Promise<ProductUrl>;
+  updateProductUrl(id: string, updates: Partial<ProductUrl>): Promise<ProductUrl | undefined>;
+  deleteProductUrl(id: string): Promise<boolean>;
+  updateProductUrlStats(id: string, clicks: number, conversions: number, revenue: string): Promise<ProductUrl | undefined>;
+  
+  // User Commission Tracking
+  getUserCommissionTracking(userId: string): Promise<UserCommissionTracking | undefined>;
+  getUserCommissionTrackingByUtmSource(utmSource: string): Promise<UserCommissionTracking | undefined>;
+  createUserCommissionTracking(tracking: InsertUserCommissionTracking): Promise<UserCommissionTracking>;
+  updateUserCommissionTracking(userId: string, updates: Partial<UserCommissionTracking>): Promise<UserCommissionTracking | undefined>;
+  updateCommissionStats(userId: string, clicks: number, conversions: number, revenue: string, commission: string): Promise<UserCommissionTracking | undefined>;
+  
+  // UTM Attribution and Lookup
+  resolveUserFromUtmSource(utmSource: string): Promise<{ userId: string; commissionRate: string } | null>;
 }
 
 export class MemStorage implements IStorage {
@@ -172,6 +192,8 @@ export class MemStorage implements IStorage {
   private distributionPlatforms: Map<string, DistributionPlatform> = new Map();
   private videoDistributions: Map<string, VideoDistribution> = new Map();
   private syndicationAnalytics: Map<string, SyndicationAnalytics> = new Map();
+  private productUrls: Map<string, ProductUrl> = new Map();
+  private userCommissionTracking: Map<string, UserCommissionTracking> = new Map();
 
   constructor() {
     this.initializeSampleData();
@@ -515,6 +537,8 @@ export class MemStorage implements IStorage {
       duration: 180,
       views: 1250,
       aiAnalysis: null,
+      hashtags: ["demo", "products", "showcase"],
+      hashtagMetadata: null,
       thumbnailPath: null,
       carouselConfig: {},
       distributionSettings: null,
@@ -534,6 +558,8 @@ export class MemStorage implements IStorage {
       duration: 240,
       views: 890,
       aiAnalysis: null,
+      hashtags: ["fashion", "collection", "2024", "style"],
+      hashtagMetadata: null,
       thumbnailPath: null,
       carouselConfig: {},
       distributionSettings: null,
@@ -553,6 +579,8 @@ export class MemStorage implements IStorage {
       duration: 300,
       views: 2100,
       aiAnalysis: null,
+      hashtags: ["tech", "review", "gadgets", "electronics"],
+      hashtagMetadata: null,
       thumbnailPath: null,
       carouselConfig: {},
       distributionSettings: null,
@@ -745,7 +773,11 @@ export class MemStorage implements IStorage {
       }
     }
     
-    return results.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return results.sort((a, b) => {
+      const aTime = a.createdAt ? a.createdAt.getTime() : 0;
+      const bTime = b.createdAt ? b.createdAt.getTime() : 0;
+      return bTime - aTime;
+    });
   }
 
   async createVideo(video: InsertVideo & { userId: string }): Promise<Video> {
@@ -754,6 +786,8 @@ export class MemStorage implements IStorage {
       ...video,
       id,
       description: video.description ?? null,
+      hashtags: video.hashtags ?? [],
+      hashtagMetadata: null,
       status: "processing",
       views: 0,
       aiAnalysis: null,
@@ -830,7 +864,9 @@ export class MemStorage implements IStorage {
       if (aMatchCount !== bMatchCount) return bMatchCount - aMatchCount;
       
       // Then by creation date
-      return b.createdAt.getTime() - a.createdAt.getTime();
+      const aTime = a.createdAt ? a.createdAt.getTime() : 0;
+      const bTime = b.createdAt ? b.createdAt.getTime() : 0;
+      return bTime - aTime;
     });
     
     // Apply pagination
@@ -891,7 +927,7 @@ export class MemStorage implements IStorage {
     
     // Get recent videos from user
     const recentVideos = Array.from(this.videos.values()).filter(video => 
-      video.userId === userId && video.createdAt >= cutoffDate
+      video.userId === userId && video.createdAt && video.createdAt >= cutoffDate
     );
     
     // Count hashtag frequencies
@@ -963,7 +999,9 @@ export class MemStorage implements IStorage {
       const aScore = (a.hashtags?.length || 0) * 2 + (a.views || 0) * 0.1;
       const bScore = (b.hashtags?.length || 0) * 2 + (b.views || 0) * 0.1;
       if (aScore !== bScore) return bScore - aScore;
-      return b.createdAt.getTime() - a.createdAt.getTime();
+      const aTime = a.createdAt ? a.createdAt.getTime() : 0;
+      const bTime = b.createdAt ? b.createdAt.getTime() : 0;
+      return bTime - aTime;
     });
     
     // Apply pagination
@@ -1829,6 +1867,147 @@ export class MemStorage implements IStorage {
       }, {} as any);
     
     return Object.values(performance);
+  }
+
+  // Product URLs and UTM Tracking Methods
+  async getProductUrls(productId: string, userId?: string): Promise<ProductUrl[]> {
+    return Array.from(this.productUrls.values())
+      .filter(url => url.productId === productId && (!userId || url.userId === userId));
+  }
+
+  async getProductUrl(id: string): Promise<ProductUrl | undefined> {
+    return this.productUrls.get(id);
+  }
+
+  async createProductUrl(productUrl: InsertProductUrl): Promise<ProductUrl> {
+    // Check for existing URL with same productId, userId, and urlType (unique constraint)
+    const existing = Array.from(this.productUrls.values())
+      .find(url => url.productId === productUrl.productId && 
+                   url.userId === productUrl.userId && 
+                   url.urlType === productUrl.urlType);
+    
+    if (existing) {
+      throw new Error(`A ${productUrl.urlType} URL already exists for this product and user combination`);
+    }
+
+    const newProductUrl: ProductUrl = {
+      id: randomUUID(),
+      ...productUrl,
+      isActive: true,
+      clicks: 0,
+      conversions: 0,
+      revenue: "0",
+      utmTerm: productUrl.utmTerm ?? null,
+      utmContent: productUrl.utmContent ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.productUrls.set(newProductUrl.id, newProductUrl);
+    return newProductUrl;
+  }
+
+  async updateProductUrl(id: string, updates: Partial<ProductUrl>): Promise<ProductUrl | undefined> {
+    const productUrl = this.productUrls.get(id);
+    if (!productUrl) return undefined;
+    
+    const updatedUrl = { ...productUrl, ...updates, updatedAt: new Date() };
+    this.productUrls.set(id, updatedUrl);
+    return updatedUrl;
+  }
+
+  async deleteProductUrl(id: string): Promise<boolean> {
+    return this.productUrls.delete(id);
+  }
+
+  async updateProductUrlStats(id: string, clicks: number, conversions: number, revenue: string): Promise<ProductUrl | undefined> {
+    const productUrl = this.productUrls.get(id);
+    if (!productUrl) return undefined;
+    
+    const updatedUrl = { 
+      ...productUrl, 
+      clicks: (productUrl.clicks || 0) + clicks,
+      conversions: (productUrl.conversions || 0) + conversions,
+      revenue: (parseFloat(productUrl.revenue || "0") + parseFloat(revenue)).toString(),
+      updatedAt: new Date() 
+    };
+    this.productUrls.set(id, updatedUrl);
+    return updatedUrl;
+  }
+
+  // User Commission Tracking Methods
+  async getUserCommissionTracking(userId: string): Promise<UserCommissionTracking | undefined> {
+    return Array.from(this.userCommissionTracking.values())
+      .find(tracking => tracking.userId === userId);
+  }
+
+  async getUserCommissionTrackingByUtmSource(utmSource: string): Promise<UserCommissionTracking | undefined> {
+    return Array.from(this.userCommissionTracking.values())
+      .find(tracking => tracking.defaultUtmSource === utmSource);
+  }
+
+  async createUserCommissionTracking(tracking: InsertUserCommissionTracking): Promise<UserCommissionTracking> {
+    // Check for existing tracking for this user
+    const existingByUserId = await this.getUserCommissionTracking(tracking.userId);
+    if (existingByUserId) {
+      throw new Error(`Commission tracking already exists for user ${tracking.userId}`);
+    }
+
+    // Check for existing defaultUtmSource (must be unique)
+    const existingByUtmSource = await this.getUserCommissionTrackingByUtmSource(tracking.defaultUtmSource);
+    if (existingByUtmSource) {
+      throw new Error(`UTM source ${tracking.defaultUtmSource} is already in use`);
+    }
+
+    const newTracking: UserCommissionTracking = {
+      id: randomUUID(),
+      ...tracking,
+      commissionRate: tracking.commissionRate || "0.1000", // 10% default
+      totalClicks: 0,
+      totalConversions: 0,
+      totalRevenue: "0",
+      totalCommissionEarned: "0",
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.userCommissionTracking.set(newTracking.id, newTracking);
+    return newTracking;
+  }
+
+  async updateUserCommissionTracking(userId: string, updates: Partial<UserCommissionTracking>): Promise<UserCommissionTracking | undefined> {
+    const tracking = await this.getUserCommissionTracking(userId);
+    if (!tracking) return undefined;
+    
+    const updatedTracking = { ...tracking, ...updates, updatedAt: new Date() };
+    this.userCommissionTracking.set(tracking.id, updatedTracking);
+    return updatedTracking;
+  }
+
+  async updateCommissionStats(userId: string, clicks: number, conversions: number, revenue: string, commission: string): Promise<UserCommissionTracking | undefined> {
+    const tracking = await this.getUserCommissionTracking(userId);
+    if (!tracking) return undefined;
+    
+    const updatedTracking = { 
+      ...tracking, 
+      totalClicks: (tracking.totalClicks || 0) + clicks,
+      totalConversions: (tracking.totalConversions || 0) + conversions,
+      totalRevenue: (parseFloat(tracking.totalRevenue || "0") + parseFloat(revenue)).toString(),
+      totalCommissionEarned: (parseFloat(tracking.totalCommissionEarned || "0") + parseFloat(commission)).toString(),
+      updatedAt: new Date() 
+    };
+    this.userCommissionTracking.set(tracking.id, updatedTracking);
+    return updatedTracking;
+  }
+
+  // UTM Attribution and Lookup
+  async resolveUserFromUtmSource(utmSource: string): Promise<{ userId: string; commissionRate: string } | null> {
+    const tracking = await this.getUserCommissionTrackingByUtmSource(utmSource);
+    if (!tracking || !tracking.isActive) return null;
+    
+    return {
+      userId: tracking.userId,
+      commissionRate: tracking.commissionRate || "0.1000"
+    };
   }
 }
 

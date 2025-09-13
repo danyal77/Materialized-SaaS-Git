@@ -15,7 +15,11 @@ import {
   List,
   Calendar,
   SortAsc,
-  SortDesc
+  SortDesc,
+  Link2,
+  Copy,
+  ExternalLink,
+  BarChart3
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,7 +50,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import type { Product, InsertProduct } from "@shared/schema";
+import type { Product, InsertProduct, ProductUrl } from "@shared/schema";
 
 export default function ProductInventory() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -61,6 +65,8 @@ export default function ProductInventory() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
+  const [urlManagementProduct, setUrlManagementProduct] = useState<Product | null>(null);
+  const [isUrlManagementOpen, setIsUrlManagementOpen] = useState(false);
   const [newProduct, setNewProduct] = useState<Partial<InsertProduct>>({
     title: "",
     description: "",
@@ -76,7 +82,7 @@ export default function ProductInventory() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: products, isLoading } = useQuery({
+  const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ['/api/products'],
   });
 
@@ -144,7 +150,7 @@ export default function ProductInventory() {
     },
   });
 
-  const filteredAndSortedProducts = (products || [])
+  const filteredAndSortedProducts = products
     .filter((product: Product) => {
       const matchesSearch = product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            (product.description || '').toLowerCase().includes(searchTerm.toLowerCase());
@@ -173,19 +179,19 @@ export default function ProductInventory() {
       return sortBy === 'newest' ? dateB - dateA : dateA - dateB;
     });
 
-  const categories = [...new Set(products?.map((p: Product) => p.category).filter(Boolean))] || [];
-  const productTypes = [...new Set(products?.map((p: Product) => p.productType).filter(Boolean))] || [];
-  const colors = [...new Set(products?.map((p: Product) => p.color).filter(Boolean))] || [];
-  const styles = [...new Set(products?.map((p: Product) => p.style).filter(Boolean))] || [];
+  const categories = Array.from(new Set(products.map((p: Product) => p.category).filter(Boolean)));
+  const productTypes = Array.from(new Set(products.map((p: Product) => p.productType).filter(Boolean)));
+  const colors = Array.from(new Set(products.map((p: Product) => p.color).filter(Boolean)));
+  const styles = Array.from(new Set(products.map((p: Product) => p.style).filter(Boolean)));
   
   // Predefined options for dropdowns
   const defaultProductTypes = ['dress', 'shirt', 'skirt', 'shorts', 'sweater', 'jacket', 'pants', 'blouse', 'hoodie', 'cardigan'];
   const defaultColors = ['black', 'white', 'red', 'blue', 'green', 'yellow', 'pink', 'purple', 'gray', 'brown', 'navy', 'beige'];
   const defaultStyles = ['casual', 'formal', 'business', 'vintage', 'modern', 'bohemian', 'minimalist', 'classic', 'trendy', 'elegant'];
   
-  const allProductTypes = [...new Set([...productTypes, ...defaultProductTypes])].sort();
-  const allColors = [...new Set([...colors, ...defaultColors])].sort();
-  const allStyles = [...new Set([...styles, ...defaultStyles])].sort();
+  const allProductTypes = Array.from(new Set([...productTypes, ...defaultProductTypes])).sort();
+  const allColors = Array.from(new Set([...colors, ...defaultColors])).sort();
+  const allStyles = Array.from(new Set([...styles, ...defaultStyles])).sort();
 
   const handleCreateProduct = () => {
     if (!newProduct.title || !newProduct.price) {
@@ -273,7 +279,7 @@ export default function ProductInventory() {
                     <Label htmlFor="category" className="text-right">Category</Label>
                     <Input
                       id="category"
-                      value={newProduct.category}
+                      value={newProduct.category || ""}
                       onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
                       className="col-span-3"
                       data-testid="input-product-category"
@@ -334,7 +340,7 @@ export default function ProductInventory() {
                     <Label htmlFor="imageUrl" className="text-right">Image URL</Label>
                     <Input
                       id="imageUrl"
-                      value={newProduct.imageUrl}
+                      value={newProduct.imageUrl || ""}
                       onChange={(e) => setNewProduct({ ...newProduct, imageUrl: e.target.value })}
                       className="col-span-3"
                       data-testid="input-product-image"
@@ -344,7 +350,7 @@ export default function ProductInventory() {
                     <Label htmlFor="description" className="text-right pt-2">Description</Label>
                     <Textarea
                       id="description"
-                      value={newProduct.description}
+                      value={newProduct.description || ""}
                       onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
                       className="col-span-3"
                       data-testid="input-product-description"
@@ -354,7 +360,7 @@ export default function ProductInventory() {
                     <Label htmlFor="affiliateUrl" className="text-right">Affiliate URL</Label>
                     <Input
                       id="affiliateUrl"
-                      value={newProduct.affiliateUrl}
+                      value={newProduct.affiliateUrl || ""}
                       onChange={(e) => setNewProduct({ ...newProduct, affiliateUrl: e.target.value })}
                       className="col-span-3"
                       data-testid="input-product-affiliate"
@@ -689,6 +695,19 @@ export default function ProductInventory() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8"
+                            onClick={() => {
+                              setUrlManagementProduct(product);
+                              setIsUrlManagementOpen(true);
+                            }}
+                            title="Manage URLs"
+                            data-testid={`button-urls-${product.id}`}
+                          >
+                            <Link2 className="h-4 w-4 text-gray-400 hover:text-brand-brown" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
                             data-testid={`button-edit-${product.id}`}
                           >
                             <Edit className="h-4 w-4 text-gray-400 hover:text-brand-brown" />
@@ -724,7 +743,340 @@ export default function ProductInventory() {
             ))}
           </div>
         )}
+
+        {/* URL Management Modal */}
+        <URLManagementModal 
+          product={urlManagementProduct}
+          isOpen={isUrlManagementOpen}
+          onOpenChange={setIsUrlManagementOpen}
+        />
       </div>
     </div>
+  );
+}
+
+// URL Management Modal Component
+function URLManagementModal({ 
+  product, 
+  isOpen, 
+  onOpenChange 
+}: { 
+  product: Product | null; 
+  isOpen: boolean; 
+  onOpenChange: (open: boolean) => void; 
+}) {
+  const [newUrl, setNewUrl] = useState({
+    urlType: "",
+    baseUrl: "",
+    customCampaign: "",
+    term: "",
+    content: ""
+  });
+  const [editingUrl, setEditingUrl] = useState<ProductUrl | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch product URLs
+  const { data: productUrls = [], isLoading: loadingUrls } = useQuery<ProductUrl[]>({
+    queryKey: ['/api/products', product?.id, 'urls'],
+    enabled: !!product?.id && isOpen,
+  });
+
+  // Create URL mutation
+  const createUrlMutation = useMutation({
+    mutationFn: async (urlData: any) => {
+      const response = await fetch(`/api/products/${product!.id}/urls`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(urlData),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to create URL');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/products', product?.id, 'urls'] });
+      setNewUrl({ urlType: "", baseUrl: "", customCampaign: "", term: "", content: "" });
+      toast({ title: "URL created", description: "Product URL has been successfully created." });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to create URL", 
+        variant: "destructive" 
+      });
+    },
+  });
+
+  // Update URL mutation
+  const updateUrlMutation = useMutation({
+    mutationFn: async ({ urlId, updates }: { urlId: string; updates: any }) => {
+      const response = await fetch(`/api/products/${product!.id}/urls/${urlId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates),
+      });
+      if (!response.ok) throw new Error('Failed to update URL');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/products', product?.id, 'urls'] });
+      setEditingUrl(null);
+      toast({ title: "URL updated", description: "Product URL has been successfully updated." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update URL", variant: "destructive" });
+    },
+  });
+
+  // Delete URL mutation
+  const deleteUrlMutation = useMutation({
+    mutationFn: async (urlId: string) => {
+      const response = await fetch(`/api/products/${product!.id}/urls/${urlId}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) throw new Error('Failed to delete URL');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/products', product?.id, 'urls'] });
+      toast({ title: "URL deleted", description: "Product URL has been successfully deleted." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete URL", variant: "destructive" });
+    },
+  });
+
+  const urlTypes = [
+    { value: "purchase", label: "Purchase", description: "Direct purchase link" },
+    { value: "affiliate", label: "Affiliate", description: "Affiliate marketing link" },
+    { value: "direct", label: "Direct", description: "Brand direct link" },
+    { value: "compare", label: "Compare", description: "Price comparison link" },
+    { value: "review", label: "Review", description: "Product review link" }
+  ];
+
+  const handleCreateUrl = () => {
+    if (!newUrl.urlType || !newUrl.baseUrl) {
+      toast({
+        title: "Validation Error",
+        description: "Please select a URL type and enter a base URL.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createUrlMutation.mutate({
+      urlType: newUrl.urlType,
+      baseUrl: newUrl.baseUrl,
+      customCampaign: newUrl.customCampaign || undefined,
+      term: newUrl.term || undefined,
+      content: newUrl.content || undefined
+    });
+  };
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: "Copied!", description: "URL copied to clipboard" });
+    } catch (err) {
+      toast({ title: "Failed to copy", description: "Could not copy to clipboard", variant: "destructive" });
+    }
+  };
+
+  if (!product) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Link2 className="h-5 w-5" />
+            Manage URLs - {product.title}
+          </DialogTitle>
+          <DialogDescription>
+            Manage product URLs with automatic UTM tracking for commission attribution
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Existing URLs List */}
+          <div>
+            <h3 className="text-lg font-medium mb-4">Current URLs</h3>
+            {loadingUrls ? (
+              <div className="flex items-center justify-center py-8" data-testid="loading-urls">
+                Loading URLs...
+              </div>
+            ) : !productUrls || productUrls.length === 0 ? (
+              <div className="text-center py-8 text-gray-500" data-testid="no-urls">
+                No URLs configured for this product
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {productUrls.map((url: ProductUrl) => (
+                  <Card key={url.id} className="p-4">
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Badge variant="outline" data-testid={`url-type-${url.id}`}>
+                              {url.urlType.charAt(0).toUpperCase() + url.urlType.slice(1)}
+                            </Badge>
+                            {!url.isActive && (
+                              <Badge variant="secondary">Inactive</Badge>
+                            )}
+                          </div>
+                          <div className="text-sm space-y-1">
+                            <div><strong>Base URL:</strong> {url.baseUrl}</div>
+                            <div className="flex items-center gap-2">
+                              <strong>Tracking URL:</strong> 
+                              <code className="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
+                                {url.fullUrl.length > 60 ? url.fullUrl.substring(0, 60) + '...' : url.fullUrl}
+                              </code>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => copyToClipboard(url.fullUrl)}
+                                data-testid={`copy-url-${url.id}`}
+                              >
+                                <Copy className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setEditingUrl(url)}
+                            data-testid={`edit-url-${url.id}`}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => deleteUrlMutation.mutate(url.id)}
+                            disabled={deleteUrlMutation.isPending}
+                            data-testid={`delete-url-${url.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      {/* UTM Parameters Display */}
+                      <div className="text-xs text-gray-600 bg-gray-50 dark:bg-gray-900 p-3 rounded">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                          <div><strong>Source:</strong> {url.utmSource}</div>
+                          <div><strong>Medium:</strong> {url.utmMedium}</div>
+                          <div><strong>Campaign:</strong> {url.utmCampaign}</div>
+                          {url.utmTerm && <div><strong>Term:</strong> {url.utmTerm}</div>}
+                          {url.utmContent && <div><strong>Content:</strong> {url.utmContent}</div>}
+                        </div>
+                      </div>
+
+                      {/* Analytics Display */}
+                      <div className="flex items-center gap-4 text-sm">
+                        <div className="flex items-center gap-1">
+                          <BarChart3 className="h-4 w-4 text-blue-500" />
+                          <span>{url.clicks || 0} clicks</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <ExternalLink className="h-4 w-4 text-green-500" />
+                          <span>{url.conversions || 0} conversions</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="text-brand-brown">${url.revenue || '0.00'} revenue</span>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Add New URL Form */}
+          <div>
+            <h3 className="text-lg font-medium mb-4">Add New URL</h3>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="urlType">URL Type *</Label>
+                  <Select value={newUrl.urlType} onValueChange={(value) => setNewUrl({ ...newUrl, urlType: value })}>
+                    <SelectTrigger data-testid="select-url-type">
+                      <SelectValue placeholder="Select URL type..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {urlTypes.map((type) => (
+                        <SelectItem key={type.value} value={type.value}>
+                          <div>
+                            <div className="font-medium">{type.label}</div>
+                            <div className="text-xs text-gray-500">{type.description}</div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="baseUrl">Base URL *</Label>
+                  <Input
+                    id="baseUrl"
+                    value={newUrl.baseUrl}
+                    onChange={(e) => setNewUrl({ ...newUrl, baseUrl: e.target.value })}
+                    placeholder="https://example.com/product"
+                    data-testid="input-base-url"
+                  />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="customCampaign">Custom Campaign</Label>
+                  <Input
+                    id="customCampaign"
+                    value={newUrl.customCampaign}
+                    onChange={(e) => setNewUrl({ ...newUrl, customCampaign: e.target.value })}
+                    placeholder="summer_sale"
+                    data-testid="input-campaign"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="term">Term</Label>
+                  <Input
+                    id="term"
+                    value={newUrl.term}
+                    onChange={(e) => setNewUrl({ ...newUrl, term: e.target.value })}
+                    placeholder="red_dress"
+                    data-testid="input-term"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="content">Content</Label>
+                  <Input
+                    id="content"
+                    value={newUrl.content}
+                    onChange={(e) => setNewUrl({ ...newUrl, content: e.target.value })}
+                    placeholder="video_overlay"
+                    data-testid="input-content"
+                  />
+                </div>
+              </div>
+
+              <Button 
+                onClick={handleCreateUrl}
+                disabled={createUrlMutation.isPending}
+                className="btn-materialized"
+                data-testid="button-create-url"
+              >
+                {createUrlMutation.isPending ? 'Creating...' : 'Create URL'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

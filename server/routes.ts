@@ -41,9 +41,21 @@ import {
   insertDistributionPlatformSchema,
   insertVideoDistributionSchema,
   insertSyndicationAnalyticsSchema,
+  insertProductUrlSchema,
+  insertUserCommissionTrackingSchema,
   updateUserProfileSchema,
   videoAIAnalysisSchema
 } from "@shared/schema";
+import {
+  generateTrackingUrl,
+  generateUserTrackingId,
+  createDefaultCommissionTracking,
+  validateTrackingUrl,
+  resolveUserFromUTMParams,
+  calculateCommission,
+  type GenerateUTMOptions,
+  type UTMParameters
+} from "@shared/utm-utils";
 import multer from "multer";
 import Stripe from "stripe";
 
@@ -125,7 +137,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Parse hashtags filter
       let hashtagsFilter: string[] = [];
       if (hashtags) {
-        hashtagsFilter = Array.isArray(hashtags) ? hashtags : [hashtags].filter(Boolean);
+        if (Array.isArray(hashtags)) {
+          hashtagsFilter = hashtags.map(h => String(h)).filter(Boolean);
+        } else {
+          hashtagsFilter = [String(hashtags)].filter(Boolean);
+        }
       }
       
       const videos = await storage.getVideosByUserId(userId, {
@@ -637,7 +653,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalFrames: frames.length,
         confidenceThreshold: options.confidenceThreshold,
         maxProductDuration: options.maxProductDuration,
-        inventoryItems: userInventory.length
+        inventoryItems: userInventory?.length || 0
       });
 
       // Process frames in smaller batches to avoid overwhelming the OpenAI API
@@ -716,7 +732,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (options.includeHashtagGeneration && results.length > 0) {
         try {
           // Find the result with the most comprehensive hashtag analysis
-          const resultWithHashtags = results.find(r => r.hashtagAnalysis?.hashtags?.length > 0);
+          // Note: hashtagAnalysis is not part of VideoAnalysisResult, handle gracefully
+          const resultWithHashtags = results.find(r => (r as any).hashtagAnalysis?.hashtags?.length > 0);
           
           if (resultWithHashtags?.hashtagAnalysis) {
             consolidatedHashtags = resultWithHashtags.hashtagAnalysis.hashtags;
@@ -727,7 +744,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               videoTitle: options.videoTitle,
               videoDescription: options.videoDescription,
               detectedProducts,
-              scene: comprehensiveAnalysis.dominantScene || "video content",
+              scene: (comprehensiveAnalysis as any).dominantScene || "video content",
               brandContext: options.brandContext,
               userInventory
             });
@@ -859,6 +876,390 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating product description:", error);
       res.status(500).json({ error: "Failed to generate product description" });
+    }
+  });
+
+  // Product URL Management Routes
+  app.get("/api/products/:productId/urls", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const { productId } = req.params;
+      
+      // Verify product exists and belongs to user
+      const product = await storage.getProduct(productId);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      if (product.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      const productUrls = await storage.getProductUrls(productId, userId);
+      res.json(productUrls);
+    } catch (error) {
+      console.error("Error fetching product URLs:", error);
+      res.status(500).json({ error: "Failed to fetch product URLs" });
+    }
+  });
+
+  app.post("/api/products/:productId/urls", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const { productId } = req.params;
+      
+      // Verify product exists and belongs to user
+      const product = await storage.getProduct(productId);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      if (product.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Get or create user commission tracking
+      let userTracking = await storage.getUserCommissionTracking(userId);
+      if (!userTracking) {
+        // Get user to determine type for default commission rate
+        const user = await storage.getUser(userId);
+        const userType = user?.userType === 'brand' ? 'brand' : 'creator';
+        
+        const defaultTracking = createDefaultCommissionTracking(userId, userType as any);
+        userTracking = await storage.createUserCommissionTracking(defaultTracking);
+      }
+      
+      const { urlType, baseUrl, customCampaign, term, content } = req.body;
+      
+      // Validate required fields
+      if (!urlType || !baseUrl) {
+        return res.status(400).json({ error: "urlType and baseUrl are required" });
+      }
+      
+      // Generate UTM tracking URL using utilities
+      const utmOptions: GenerateUTMOptions = {
+        userId,
+        productId,
+        urlType,
+        baseUrl,
+        userTrackingSource: userTracking.defaultUtmSource,
+        customCampaign,
+        term,
+        content
+      };
+      
+      const { utmParams, fullUrl } = generateTrackingUrl(utmOptions);
+      
+      // Create product URL entry
+      const productUrlData = {
+        productId,
+        userId,
+        urlType,
+        baseUrl,
+        utmSource: utmParams.source,
+        utmMedium: utmParams.medium,
+        utmCampaign: utmParams.campaign,
+        utmTerm: utmParams.term,
+        utmContent: utmParams.content,
+        fullUrl
+      };
+      
+      const validatedData = insertProductUrlSchema.parse(productUrlData);
+      const productUrl = await storage.createProductUrl(validatedData);
+      
+      res.status(201).json(productUrl);
+    } catch (error) {
+      console.error("Error creating product URL:", error);
+      if (error instanceof Error && error.message.includes("already exists")) {
+        res.status(409).json({ error: error.message });
+      } else {
+        res.status(400).json({ error: "Failed to create product URL" });
+      }
+    }
+  });
+
+  app.put("/api/products/:productId/urls/:urlId", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const { productId, urlId } = req.params;
+      
+      // Verify product exists and belongs to user
+      const product = await storage.getProduct(productId);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      if (product.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Verify product URL exists and belongs to this product/user
+      const existingUrl = await storage.getProductUrl(urlId);
+      if (!existingUrl) {
+        return res.status(404).json({ error: "Product URL not found" });
+      }
+      if (existingUrl.productId !== productId || existingUrl.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      const { baseUrl, isActive } = req.body;
+      let updates: any = { isActive };
+      
+      // If baseUrl is being updated, regenerate the full UTM URL
+      if (baseUrl && baseUrl !== existingUrl.baseUrl) {
+        const userTracking = await storage.getUserCommissionTracking(userId);
+        if (!userTracking) {
+          return res.status(400).json({ error: "User commission tracking not found" });
+        }
+        
+        const utmOptions: GenerateUTMOptions = {
+          userId,
+          productId,
+          urlType: existingUrl.urlType as any,
+          baseUrl,
+          userTrackingSource: userTracking.defaultUtmSource,
+          customCampaign: existingUrl.utmCampaign,
+          term: existingUrl.utmTerm || undefined,
+          content: existingUrl.utmContent || undefined
+        };
+        
+        const { fullUrl } = generateTrackingUrl(utmOptions);
+        updates = { ...updates, baseUrl, fullUrl };
+      }
+      
+      const productUrl = await storage.updateProductUrl(urlId, updates);
+      res.json(productUrl);
+    } catch (error) {
+      console.error("Error updating product URL:", error);
+      res.status(500).json({ error: "Failed to update product URL" });
+    }
+  });
+
+  app.delete("/api/products/:productId/urls/:urlId", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const { productId, urlId } = req.params;
+      
+      // Verify product exists and belongs to user
+      const product = await storage.getProduct(productId);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      if (product.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Verify product URL exists and belongs to this product/user
+      const existingUrl = await storage.getProductUrl(urlId);
+      if (!existingUrl) {
+        return res.status(404).json({ error: "Product URL not found" });
+      }
+      if (existingUrl.productId !== productId || existingUrl.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      const deleted = await storage.deleteProductUrl(urlId);
+      if (!deleted) {
+        return res.status(404).json({ error: "Product URL not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting product URL:", error);
+      res.status(500).json({ error: "Failed to delete product URL" });
+    }
+  });
+
+  // Commission Tracking Routes
+  app.post("/api/commission/track", async (req, res) => {
+    try {
+      const { utm_source, utm_medium, utm_campaign, utm_term, utm_content, eventType, saleAmount, productId } = req.body;
+      
+      if (!utm_source || !utm_medium || !utm_campaign || !eventType) {
+        return res.status(400).json({ error: "Required UTM parameters and eventType missing" });
+      }
+      
+      const utmParams: UTMParameters = {
+        source: utm_source,
+        medium: utm_medium,
+        campaign: utm_campaign,
+        term: utm_term,
+        content: utm_content
+      };
+      
+      // Validate UTM parameters
+      const validation = validateTrackingUrl(`https://example.com?${new URLSearchParams(utmParams as any).toString()}`);
+      if (!validation.isValid) {
+        return res.status(400).json({ error: "Invalid UTM parameters", details: validation.missingParams });
+      }
+      
+      // Resolve user from UTM source
+      const attribution = await resolveUserFromUTMParams(
+        utmParams, 
+        async (source: string) => {
+          const tracking = await storage.resolveUserFromUtmSource(source);
+          return tracking;
+        }
+      );
+      
+      if (!attribution.isEligible || !attribution.userId) {
+        return res.status(404).json({ error: "No eligible user found for tracking" });
+      }
+      
+      let responseData: any = { 
+        userId: attribution.userId, 
+        eventType, 
+        isEligible: attribution.isEligible 
+      };
+      
+      // Handle different event types
+      if (eventType === 'click') {
+        // Track click event
+        await storage.updateCommissionStats(attribution.userId, 1, 0, "0", "0");
+        
+        // Update product URL stats if productId provided
+        if (productId) {
+          const productUrls = await storage.getProductUrls(productId, attribution.userId);
+          const matchingUrl = productUrls.find(url => url.utmSource === utm_source);
+          if (matchingUrl) {
+            await storage.updateProductUrlStats(matchingUrl.id, 1, 0, "0");
+          }
+        }
+        
+        responseData.clicksTracked = 1;
+        
+      } else if (eventType === 'conversion' || eventType === 'purchase') {
+        if (!saleAmount || parseFloat(saleAmount) <= 0) {
+          return res.status(400).json({ error: "Valid saleAmount required for conversion events" });
+        }
+        
+        // Calculate commission
+        const commissionResult = calculateCommission(
+          parseFloat(saleAmount), 
+          attribution.commissionRate, 
+          utmParams
+        );
+        
+        if (!commissionResult.isEligible) {
+          return res.status(400).json({ error: commissionResult.reason });
+        }
+        
+        const commissionAmount = commissionResult.commissionAmount.toString();
+        
+        // Update commission tracking stats
+        await storage.updateCommissionStats(
+          attribution.userId, 
+          0, 
+          1, 
+          saleAmount, 
+          commissionAmount
+        );
+        
+        // Update product URL stats if productId provided
+        if (productId) {
+          const productUrls = await storage.getProductUrls(productId, attribution.userId);
+          const matchingUrl = productUrls.find(url => url.utmSource === utm_source);
+          if (matchingUrl) {
+            await storage.updateProductUrlStats(matchingUrl.id, 0, 1, saleAmount);
+          }
+        }
+        
+        // Create sale record
+        if (productId) {
+          const saleData = {
+            videoId: "", // Would need to be passed in if tracking video-specific conversions
+            productId,
+            amount: saleAmount,
+            commission: commissionAmount,
+            utmSource: utm_source,
+            utmMedium: utm_medium,
+            utmCampaign: utm_campaign
+          };
+          
+          try {
+            const validatedSale = insertSaleSchema.parse(saleData);
+            await storage.createSale(validatedSale);
+            responseData.saleRecorded = true;
+          } catch (saleError) {
+            console.error("Error creating sale record:", saleError);
+            // Don't fail the whole request for sale record issues
+          }
+        }
+        
+        responseData.saleAmount = saleAmount;
+        responseData.commissionAmount = commissionAmount;
+        responseData.conversionsTracked = 1;
+      }
+      
+      res.json(responseData);
+    } catch (error) {
+      console.error("Error tracking commission:", error);
+      res.status(500).json({ error: "Failed to track commission" });
+    }
+  });
+
+  app.get("/api/users/:userId/commission-tracking", async (req, res) => {
+    try {
+      const requestedUserId = req.params.userId;
+      const currentUserId = getCurrentUserId();
+      
+      // Users can only access their own commission tracking data
+      if (requestedUserId !== currentUserId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      const tracking = await storage.getUserCommissionTracking(requestedUserId);
+      if (!tracking) {
+        return res.status(404).json({ error: "Commission tracking not found" });
+      }
+      
+      res.json(tracking);
+    } catch (error) {
+      console.error("Error fetching commission tracking:", error);
+      res.status(500).json({ error: "Failed to fetch commission tracking" });
+    }
+  });
+
+  app.post("/api/users/:userId/commission-tracking", async (req, res) => {
+    try {
+      const userId = req.params.userId;
+      const currentUserId = getCurrentUserId();
+      
+      // Users can only create their own commission tracking
+      if (userId !== currentUserId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Check if tracking already exists
+      const existingTracking = await storage.getUserCommissionTracking(userId);
+      if (existingTracking) {
+        return res.status(409).json({ error: "Commission tracking already exists for this user" });
+      }
+      
+      const { commissionRate } = req.body;
+      
+      // Get user to determine default settings
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      const userType = user.userType === 'brand' ? 'brand' : 'creator';
+      const defaultTracking = createDefaultCommissionTracking(userId, userType as any);
+      
+      // Override with provided commission rate if specified
+      if (commissionRate) {
+        defaultTracking.commissionRate = commissionRate.toString();
+      }
+      
+      const validatedData = insertUserCommissionTrackingSchema.parse(defaultTracking);
+      const tracking = await storage.createUserCommissionTracking(validatedData);
+      
+      res.status(201).json(tracking);
+    } catch (error) {
+      console.error("Error creating commission tracking:", error);
+      if (error instanceof Error && (error.message.includes("already exists") || error.message.includes("already in use"))) {
+        res.status(409).json({ error: error.message });
+      } else {
+        res.status(400).json({ error: "Failed to create commission tracking" });
+      }
     }
   });
 
