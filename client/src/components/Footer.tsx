@@ -124,7 +124,7 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#404040]" />
-                <span>1-800-MATERIAL</span>
+                <span>(33)751-305-919</span>
               </div>
             </div>
           </div>
