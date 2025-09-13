@@ -82,6 +82,7 @@ export default function BrandKit() {
   const [carouselTransparent, setCarouselTransparent] = useState(false);
   const [carouselBorderWidth, setCarouselBorderWidth] = useState([1]);
   const [carouselBorderColor, setCarouselBorderColor] = useState('#e0e0e0');
+  const [carouselBorderEnabled, setCarouselBorderEnabled] = useState(true);
   const [carouselCornerRadius, setCarouselCornerRadius] = useState([12]);
   const [carouselSize, setCarouselSize] = useState([300]);
   const [carouselConstant, setCarouselConstant] = useState(false);
@@ -130,6 +131,7 @@ export default function BrandKit() {
       carousel: {
         position: carouselPosition,
         backgroundColor: carouselTransparent ? 'transparent' : carouselBackgroundColor,
+        borderEnabled: carouselBorderEnabled,
         borderWidth: carouselBorderWidth[0],
         borderColor: carouselBorderColor,
         cornerRadius: carouselCornerRadius[0],
@@ -688,6 +690,15 @@ export default function BrandKit() {
                             <Label htmlFor="carousel-transparent">Transparent Background</Label>
                           </div>
                           
+                          <div className="flex items-center space-x-2">
+                            <Switch
+                              id="carousel-border-enabled"
+                              checked={carouselBorderEnabled}
+                              onCheckedChange={setCarouselBorderEnabled}
+                            />
+                            <Label htmlFor="carousel-border-enabled">Show Border</Label>
+                          </div>
+                          
                           {!carouselTransparent && (
                             <div>
                               <Label htmlFor="carousel-bg-color">Background Color</Label>
@@ -709,40 +720,44 @@ export default function BrandKit() {
                             </div>
                           )}
                           
-                          <div>
-                            <Label htmlFor="carousel-border-width">Border Width (px)</Label>
-                            <Slider
-                              id="carousel-border-width"
-                              min={0}
-                              max={10}
-                              step={1}
-                              value={carouselBorderWidth}
-                              onValueChange={setCarouselBorderWidth}
-                              className="mt-2"
-                            />
-                            <span className="text-sm text-gray-500">{carouselBorderWidth[0]}px</span>
-                          </div>
+                          {carouselBorderEnabled && (
+                            <div>
+                              <Label htmlFor="carousel-border-width">Border Width (px)</Label>
+                              <Slider
+                                id="carousel-border-width"
+                                min={0}
+                                max={10}
+                                step={1}
+                                value={carouselBorderWidth}
+                                onValueChange={setCarouselBorderWidth}
+                                className="mt-2"
+                              />
+                              <span className="text-sm text-gray-500">{carouselBorderWidth[0]}px</span>
+                            </div>
+                          )}
                         </div>
                         
                         <div className="space-y-4">
-                          <div>
-                            <Label htmlFor="carousel-border-color">Border Color</Label>
-                            <div className="flex items-center gap-3 mt-2">
-                              <Input
-                                id="carousel-border-color"
-                                type="color"
-                                value={carouselBorderColor}
-                                onChange={(e) => setCarouselBorderColor(e.target.value)}
-                                className="w-16 h-10 p-1"
-                              />
-                              <Input
-                                value={carouselBorderColor}
-                                onChange={(e) => setCarouselBorderColor(e.target.value)}
-                                placeholder="#e0e0e0"
-                                className="flex-1"
-                              />
+                          {carouselBorderEnabled && (
+                            <div>
+                              <Label htmlFor="carousel-border-color">Border Color</Label>
+                              <div className="flex items-center gap-3 mt-2">
+                                <Input
+                                  id="carousel-border-color"
+                                  type="color"
+                                  value={carouselBorderColor}
+                                  onChange={(e) => setCarouselBorderColor(e.target.value)}
+                                  className="w-16 h-10 p-1"
+                                />
+                                <Input
+                                  value={carouselBorderColor}
+                                  onChange={(e) => setCarouselBorderColor(e.target.value)}
+                                  placeholder="#e0e0e0"
+                                  className="flex-1"
+                                />
+                              </div>
                             </div>
-                          </div>
+                          )}
                           
                           <div>
                             <Label htmlFor="carousel-corner-radius">Corner Radius (px)</Label>
@@ -852,7 +867,7 @@ export default function BrandKit() {
                           width: carouselPosition === 'left' || carouselPosition === 'right' ? '80px' : `${carouselSize[0]/4}px`,
                           height: carouselPosition === 'left' || carouselPosition === 'right' ? '120px' : '80px',
                           backgroundColor: carouselTransparent ? 'transparent' : carouselBackgroundColor,
-                          borderWidth: `${carouselBorderWidth[0]}px`,
+                          borderWidth: carouselBorderEnabled ? `${carouselBorderWidth[0]}px` : '0px',
                           borderColor: carouselBorderColor,
                           borderStyle: 'solid',
                           borderRadius: `${carouselCornerRadius[0]}px`
