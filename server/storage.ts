@@ -407,7 +407,7 @@ export class MemStorage implements IStorage {
       tier: "basic",
       price: "79.99",
       billingCycle: "monthly",
-      stripePriceId: null,
+      stripePriceId: "price_1S6xvjAHP4RXyQcao2p7jFmo",
       features: [
         "Unlimited videos",
         "Basic analytics",
@@ -427,7 +427,7 @@ export class MemStorage implements IStorage {
       tier: "premium",
       price: "450.00",
       billingCycle: "monthly",
-      stripePriceId: null,
+      stripePriceId: "price_1S6xvjAHP4RXyQcaPLf785pW",
       features: [
         "Unlimited videos",
         "Advanced analytics & reporting",
@@ -448,7 +448,7 @@ export class MemStorage implements IStorage {
       tier: "enterprise",
       price: "1250.00",
       billingCycle: "monthly",
-      stripePriceId: null,
+      stripePriceId: "price_1S6xvkAHP4RXyQcaln7guJMv",
       features: [
         "Everything in Premium",
         "API access",
@@ -470,7 +470,7 @@ export class MemStorage implements IStorage {
       tier: "basic",
       price: "29.99",
       billingCycle: "monthly",
-      stripePriceId: null,
+      stripePriceId: "price_1S6xvkAHP4RXyQcaIE6M7OZa",
       features: [
         "Unlimited videos",
         "Basic analytics",
@@ -490,7 +490,7 @@ export class MemStorage implements IStorage {
       tier: "basic",
       price: "450.00",
       billingCycle: "monthly",
-      stripePriceId: null,
+      stripePriceId: "price_1S6xvlAHP4RXyQca0Gl45Lt4",
       features: [
         "Up to 10 videos in playlist",
         "1.5% sales royalties",
@@ -509,7 +509,7 @@ export class MemStorage implements IStorage {
       tier: "premium",
       price: "2500.00",
       billingCycle: "monthly",
-      stripePriceId: null,
+      stripePriceId: "price_1S6xvlAHP4RXyQcaiclJaoBJ",
       features: [
         "Up to 50 videos in playlist",
         "1.5% sales royalties",
@@ -528,7 +528,7 @@ export class MemStorage implements IStorage {
       tier: "enterprise",
       price: "8990.00",
       billingCycle: "monthly",
-      stripePriceId: null,
+      stripePriceId: null, // No corresponding Stripe price created
       features: [
         "Up to 200 videos in playlist",
         "2% sales royalties",
