@@ -62,7 +62,7 @@ const faqData: FAQItem[] = [
   {
     id: "affiliate-commissions",
     question: "How are affiliate commissions calculated?",
-    answer: "Commissions are tiered: Bronze (2-5%), Silver (6-8%), Gold (9-12%). Rates depend on performance metrics, video engagement, and sales volume. Payments are processed monthly with detailed reporting available in your dashboard.",
+    answer: "Commission rates start at 5% for Creators and 3% for Publishers. Brands have ultimate control over the scale of commissions and can adjust rates based on performance metrics, video engagement, and sales volume. Payments are processed monthly with detailed reporting available in your dashboard.",
     category: "general"
   }
 ];
