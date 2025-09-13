@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, UserCheck, Building, Globe, DollarSign, TrendingUp } from "lucide-react";
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
+const COLORS = ['#404040', '#885646', '#6b5b73', '#8b7355', '#7a6b7a'];
 
 export default function CRMAnalytics() {
   const { data: analyticsData, isLoading } = useQuery({
@@ -14,16 +14,15 @@ export default function CRMAnalytics() {
     return <div className="flex items-center justify-center min-h-screen">Loading CRM analytics...</div>;
   }
 
-  const {
-    totalUsers = 0,
-    profileTypeSegmentation = {},
-    genderSegmentation = {},
-    industrySegmentation = {},
-    audienceSizeRanges = {},
-    revenueRanges = {},
-    averageAudienceSize = 0,
-    averageRevenue = 0
-  } = analyticsData || {};
+  const data = analyticsData as any || {};
+  const totalUsers = data.totalUsers || 0;
+  const profileTypeSegmentation = data.profileTypeSegmentation || {};
+  const genderSegmentation = data.genderSegmentation || {};
+  const industrySegmentation = data.industrySegmentation || {};
+  const audienceSizeRanges = data.audienceSizeRanges || {};
+  const revenueRanges = data.revenueRanges || {};
+  const averageAudienceSize = data.averageAudienceSize || 0;
+  const averageRevenue = data.averageRevenue || 0;
 
   // Format data for charts
   const profileTypeData = Object.entries(profileTypeSegmentation).map(([key, value]) => ({
@@ -54,7 +53,7 @@ export default function CRMAnalytics() {
     <div className="min-h-screen bg-section p-8">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-heading font-bold text-gray-900">CRM Analytics & User Insights</h1>
+          <h2 className="text-3xl lg:text-4xl font-black text-gray-900" style={{fontFamily: 'SCR-N Five, Aileron, sans-serif'}}>CRM Analytics & User Insights</h2>
           <p className="text-gray-600 mt-2">Comprehensive analysis of user demographics and business metrics</p>
         </div>
 
@@ -128,7 +127,7 @@ export default function CRMAnalytics() {
                     labelLine={false}
                     label={({ name, percentage }) => `${name} (${percentage}%)`}
                     outerRadius={80}
-                    fill="#8884d8"
+                    fill="#404040"
                     dataKey="value"
                   >
                     {profileTypeData.map((entry, index) => (
@@ -159,7 +158,7 @@ export default function CRMAnalytics() {
                   />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="value" fill="#8884d8" />
+                  <Bar dataKey="value" fill="#404040" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -177,7 +176,7 @@ export default function CRMAnalytics() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="value" fill="#00C49F" />
+                  <Bar dataKey="value" fill="#885646" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -195,7 +194,7 @@ export default function CRMAnalytics() {
                   <XAxis dataKey="name" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="value" fill="#FFBB28" />
+                  <Bar dataKey="value" fill="#6b5b73" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -218,7 +217,7 @@ export default function CRMAnalytics() {
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-gray-600" data-testid={`gender-${gender}-count`}>
-                        {count} users
+                        {String(count)} users
                       </span>
                       <span className="text-xs text-gray-500">
                         ({((count as number / totalUsers) * 100).toFixed(1)}%)
