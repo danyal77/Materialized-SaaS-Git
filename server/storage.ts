@@ -2551,7 +2551,8 @@ export class MemStorage implements IStorage {
       processedAt: null,
       processingResult: null,
       errorMessage: null,
-      createdAt: now
+      createdAt: now,
+      metadata: insertEvent.metadata || null
     };
     
     this.webhookEvents.set(insertEvent.stripeEventId, event);
@@ -2611,14 +2612,14 @@ export class MemStorage implements IStorage {
     const playlist: Playlist = {
       ...insertPlaylist,
       id,
-      videoCount: 0,
       totalViews: 0,
       totalClicks: 0,
       totalRevenue: "0.00",
       conversionRate: "0.0",
       avgEngagementRate: "0.0",
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
+      thumbnail: null
     };
 
     this.playlists.set(id, playlist);
@@ -2671,7 +2672,7 @@ export class MemStorage implements IStorage {
       clicks: 0,
       revenue: "0.00",
       engagementRate: "0.0",
-      createdAt: now
+      addedAt: now
     };
 
     this.playlistVideos.set(id, playlistVideo);
@@ -2681,7 +2682,6 @@ export class MemStorage implements IStorage {
     if (playlist) {
       const updatedPlaylist = { 
         ...playlist, 
-        videoCount: playlist.videoCount + 1,
         updatedAt: now
       };
       this.playlists.set(playlist.id, updatedPlaylist);
@@ -2704,7 +2704,6 @@ export class MemStorage implements IStorage {
     if (playlist) {
       const updatedPlaylist = { 
         ...playlist, 
-        videoCount: Math.max(0, playlist.videoCount - 1),
         updatedAt: new Date()
       };
       this.playlists.set(playlist.id, updatedPlaylist);
