@@ -161,6 +161,7 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id,
+      userType: insertUser.userType || "creator", // Provide default value
       subscriptionTier: null,
       subscriptionStatus: "inactive",
       stripeCustomerId: null,
@@ -305,6 +306,8 @@ export class MemStorage implements IStorage {
     const plan: SubscriptionPlan = {
       ...planData,
       id,
+      stripePriceId: planData.stripePriceId ?? null, // Ensure null instead of undefined
+      features: planData.features ?? {},
       isActive: true,
       createdAt: new Date()
     };
@@ -482,6 +485,9 @@ export class MemStorage implements IStorage {
       aiAnalysis: null,
       thumbnailPath: null,
       carouselConfig: {},
+      distributionSettings: null,
+      syncStatus: "pending",
+      lastSyncedAt: null,
       createdAt: new Date()
     };
 
@@ -498,6 +504,9 @@ export class MemStorage implements IStorage {
       aiAnalysis: null,
       thumbnailPath: null,
       carouselConfig: {},
+      distributionSettings: null,
+      syncStatus: "pending",
+      lastSyncedAt: null,
       createdAt: new Date()
     };
 
@@ -514,6 +523,9 @@ export class MemStorage implements IStorage {
       aiAnalysis: null,
       thumbnailPath: null,
       carouselConfig: {},
+      distributionSettings: null,
+      syncStatus: "pending",
+      lastSyncedAt: null,
       createdAt: new Date()
     };
 
@@ -525,39 +537,51 @@ export class MemStorage implements IStorage {
     const product1: Product = {
       id: randomUUID(),
       userId: "user1",
-      name: "Wireless Headphones",
+      title: "Wireless Headphones",
       description: "Premium wireless headphones",
       price: "199.99",
-      currency: "USD",
       imageUrl: "/products/headphones.jpg",
-      affiliateUrl: "https://example.com/headphones",
+      category: "electronics",
+      productType: "headphones",
+      color: "black",
+      style: "modern",
       isActive: true,
+      externalId: null,
+      affiliateUrl: "https://example.com/headphones",
       createdAt: new Date()
     };
 
     const product2: Product = {
       id: randomUUID(),
       userId: "user1",
-      name: "Smart Watch",
+      title: "Smart Watch",
       description: "Latest smartwatch with health tracking",
       price: "299.99",
-      currency: "USD",
       imageUrl: "/products/watch.jpg",
-      affiliateUrl: "https://example.com/watch", 
+      category: "electronics",
+      productType: "watch",
+      color: "silver",
+      style: "modern",
       isActive: true,
+      externalId: null,
+      affiliateUrl: "https://example.com/watch", 
       createdAt: new Date()
     };
 
     const product3: Product = {
       id: randomUUID(),
       userId: "user1",
-      name: "Running Shoes",
+      title: "Running Shoes",
       description: "Professional running shoes",
       price: "129.99",
-      currency: "USD",
       imageUrl: "/products/shoes.jpg",
-      affiliateUrl: "https://example.com/shoes",
+      category: "footwear",
+      productType: "shoes",
+      color: "white",
+      style: "athletic",
       isActive: true,
+      externalId: null,
+      affiliateUrl: "https://example.com/shoes",
       createdAt: new Date()
     };
 
@@ -579,6 +603,7 @@ export class MemStorage implements IStorage {
             videoId: video.id,
             eventType: "view",
             productId: null,
+            platform: "web",
             metadata: {},
             timestamp: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000),
             createdAt: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000)
@@ -595,6 +620,7 @@ export class MemStorage implements IStorage {
               videoId: video.id,
               eventType: "product_click",
               productId: product.id,
+              platform: "web",
               metadata: {},
               timestamp: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000),
               createdAt: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000)
@@ -610,6 +636,7 @@ export class MemStorage implements IStorage {
               videoId: video.id,
               eventType: "product_conversion",
               productId: product.id,
+              platform: "web",
               metadata: {},
               timestamp: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000),
               createdAt: new Date(date.getTime() + Math.random() * 24 * 60 * 60 * 1000)
@@ -650,12 +677,16 @@ export class MemStorage implements IStorage {
     const newVideo: Video = {
       ...video,
       id,
+      description: video.description ?? null,
       status: "processing",
       views: 0,
       aiAnalysis: null,
       duration: null,
       thumbnailPath: null,
       carouselConfig: null,
+      distributionSettings: null,
+      syncStatus: "pending",
+      lastSyncedAt: null,
       createdAt: new Date()
     };
     this.videos.set(id, newVideo);
@@ -689,6 +720,13 @@ export class MemStorage implements IStorage {
     const newProduct: Product = {
       ...product,
       id,
+      description: product.description ?? null,
+      imageUrl: product.imageUrl ?? null,
+      category: product.category ?? null,
+      productType: product.productType ?? null,
+      color: product.color ?? null,
+      style: product.style ?? null,
+      affiliateUrl: product.affiliateUrl ?? null,
       isActive: true,
       externalId: null,
       createdAt: new Date()
@@ -720,6 +758,8 @@ export class MemStorage implements IStorage {
     const newVideoProduct: VideoProduct = {
       ...videoProduct,
       id,
+      startTime: videoProduct.startTime ?? null,
+      endTime: videoProduct.endTime ?? null,
       clicks: 0
     };
     this.videoProducts.set(id, newVideoProduct);
@@ -785,6 +825,11 @@ export class MemStorage implements IStorage {
     const newSale: Sale = {
       ...sale,
       id,
+      affiliateId: sale.affiliateId ?? null,
+      commission: sale.commission ?? null,
+      utmSource: sale.utmSource ?? null,
+      utmMedium: sale.utmMedium ?? null,
+      utmCampaign: sale.utmCampaign ?? null,
       createdAt: new Date()
     };
     this.sales.set(id, newSale);
@@ -797,6 +842,10 @@ export class MemStorage implements IStorage {
     const newAnalytics: Analytics = {
       ...analytics,
       id,
+      timestamp: analytics.timestamp ?? new Date(),
+      productId: analytics.productId ?? null,
+      platform: "web", // Default platform value since it's required but not in InsertAnalytics
+      metadata: analytics.metadata ?? {},
       createdAt: new Date()
     };
     this.analytics.set(id, newAnalytics);
@@ -809,7 +858,7 @@ export class MemStorage implements IStorage {
 
   async getAnalyticsByDateRange(startDate: Date, endDate: Date): Promise<Analytics[]> {
     return Array.from(this.analytics.values()).filter(a => 
-      a.createdAt >= startDate && a.createdAt <= endDate
+      a.createdAt && a.createdAt >= startDate && a.createdAt <= endDate
     );
   }
 
@@ -886,7 +935,7 @@ export class MemStorage implements IStorage {
           // Calculate revenue from sales
           const sales = Array.from(this.sales.values()).filter(s => 
             s.videoId === event.videoId && 
-            s.createdAt.getTime() === event.timestamp?.getTime()
+            s.createdAt && s.createdAt.getTime() === event.timestamp?.getTime()
           );
           acc[key].revenue += sales.reduce((sum, sale) => sum + parseFloat(sale.amount), 0);
           break;
@@ -999,7 +1048,7 @@ export class MemStorage implements IStorage {
     }, {} as Record<string, any>);
 
     // Add revenue from sales
-    const sales = Array.from(this.sales.values()).filter(s => s.createdAt >= startDate);
+    const sales = Array.from(this.sales.values()).filter(s => s.createdAt && s.createdAt >= startDate);
     sales.forEach(sale => {
       if (videoMetrics[sale.videoId]) {
         videoMetrics[sale.videoId].revenue += parseFloat(sale.amount);
@@ -1379,6 +1428,9 @@ export class MemStorage implements IStorage {
     const newPlatform: DistributionPlatform = {
       id: randomUUID(),
       ...platform,
+      credentials: platform.credentials ?? {},
+      settings: platform.settings ?? {},
+      isActive: true,
       lastSyncedAt: null,
       createdAt: new Date(),
     };
@@ -1408,6 +1460,11 @@ export class MemStorage implements IStorage {
     const newDistribution: VideoDistribution = {
       id: randomUUID(),
       ...distribution,
+      status: distribution.status ?? "pending",
+      metadata: distribution.metadata ?? {},
+      platformVideoId: distribution.platformVideoId ?? null,
+      distributionUrl: distribution.distributionUrl ?? null,
+      errorMessage: distribution.errorMessage ?? null,
       uploadedAt: null,
       lastUpdatedAt: new Date(),
       createdAt: new Date(),
@@ -1439,6 +1496,13 @@ export class MemStorage implements IStorage {
     const newAnalytics: SyndicationAnalytics = {
       id: randomUUID(),
       ...analytics,
+      views: analytics.views ?? null,
+      conversions: analytics.conversions ?? null,
+      revenue: analytics.revenue ?? null,
+      likes: analytics.likes ?? null,
+      shares: analytics.shares ?? null,
+      comments: analytics.comments ?? null,
+      clickThroughs: analytics.clickThroughs ?? null,
       createdAt: new Date(),
     };
     this.syndicationAnalytics.set(newAnalytics.id, newAnalytics);

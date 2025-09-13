@@ -1,7 +1,23 @@
-import type { Express } from "express";
+import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
+
+// Extend Express Request interface to include multer file properties
+declare module 'express-serve-static-core' {
+  interface Request {
+    file?: Express.Multer.File;
+    files?: Express.Multer.File[] | { [fieldname: string]: Express.Multer.File[] };
+  }
+}
 import { storage } from "./storage";
-import { analyzeVideoFrame, generateProductDescription } from "./openai";
+import { 
+  analyzeVideoFrame, 
+  analyzeVideoFrameWithTiming, 
+  analyzeMultipleFrames,
+  detectSceneBoundaries,
+  generateProductDescription,
+  type MultiFrameAnalysisOptions,
+  type VideoAnalysisResult
+} from "./openai";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { 
   insertVideoSchema, 
@@ -28,10 +44,27 @@ import Stripe from "stripe";
 
 // Initialize Stripe
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2025-07-30.basil",
 }) : null;
 
 const upload = multer({ storage: multer.memoryStorage() });
+
+// In-memory job tracking for analysis progress
+interface AnalysisJob {
+  id: string;
+  videoId: string;
+  userId: string;
+  status: "queued" | "processing" | "completed" | "failed";
+  progress: number; // 0-100
+  startedAt: Date;
+  completedAt?: Date;
+  results?: VideoAnalysisResult[];
+  error?: string;
+  totalFrames?: number;
+  processedFrames?: number;
+}
+
+const analysisJobs = new Map<string, AnalysisJob>();
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Mock user authentication - in production, implement proper auth
@@ -108,6 +141,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = getCurrentUserId();
       const validatedData = insertVideoSchema.parse(req.body);
       const video = await storage.createVideo({ ...validatedData, userId });
+      
+      // Optional: Auto-trigger basic analysis if autoAnalyze flag is provided
+      const { autoAnalyze } = req.body;
+      if (autoAnalyze && video.status === "processing") {
+        // Set up for auto-analysis when video is ready
+        // This would typically be triggered by a separate video processing pipeline
+        console.log(`Auto-analysis enabled for video ${video.id}`);
+        
+        // In a real implementation, this would be triggered by video processing completion
+        // For now, we just log that auto-analysis is requested
+      }
+      
       res.status(201).json(video);
     } catch (error) {
       console.error("Error creating video:", error);
@@ -128,15 +173,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI analysis endpoint
+  // AI analysis endpoint (basic single frame)
   app.post("/api/videos/:id/analyze", upload.single("frame"), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No frame image provided" });
       }
 
+      const { timestamp = 0 } = req.body;
+      const userId = getCurrentUserId();
+      const userProducts = await storage.getProductsByUserId(userId);
+      
+      // Convert user products to inventory format for analysis
+      const userInventory = userProducts.map(product => ({
+        id: product.id,
+        title: product.title,
+        description: product.description || '',
+        price: product.price.toString(),
+        category: product.category || '',
+        productType: product.productType || '',
+        color: product.color || '',
+        style: product.style || '',
+        imageUrl: product.imageUrl || ''
+      }));
+
       const base64Image = req.file.buffer.toString('base64');
-      const analysis = await analyzeVideoFrame(base64Image);
+      const analysis = await analyzeVideoFrameWithTiming(
+        base64Image, 
+        parseFloat(timestamp), 
+        { 
+          userInventory,
+          confidenceThreshold: 0.7,
+          maxProductDuration: 10
+        }
+      );
       
       // Update video with AI analysis
       await storage.updateVideo(req.params.id, { 
@@ -150,6 +220,224 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to analyze video" });
     }
   });
+
+  // Enhanced multi-frame analysis endpoint
+  app.post("/api/videos/:id/analyze-enhanced", upload.array("frames", 50), async (req, res) => {
+    try {
+      const videoId = req.params.id;
+      const userId = getCurrentUserId();
+      const files = req.files as Express.Multer.File[];
+      
+      if (!files || files.length === 0) {
+        return res.status(400).json({ error: "No frame images provided" });
+      }
+
+      if (files.length > 50) {
+        return res.status(400).json({ error: "Too many frames. Maximum 50 frames allowed per request." });
+      }
+
+      const { 
+        confidenceThreshold = 0.7, 
+        maxProductDuration = 10, 
+        sceneChangeThreshold = 0.8 
+      } = req.body;
+
+      // Get user's product inventory for matching
+      const userProducts = await storage.getProductsByUserId(userId);
+      const userInventory = userProducts.map(product => ({
+        id: product.id,
+        title: product.title,
+        description: product.description || '',
+        price: product.price.toString(),
+        category: product.category || '',
+        productType: product.productType || '',
+        color: product.color || '',
+        style: product.style || '',
+        imageUrl: product.imageUrl || ''
+      }));
+
+      // Create analysis job for progress tracking
+      const jobId = `analysis_${videoId}_${Date.now()}`;
+      const job: AnalysisJob = {
+        id: jobId,
+        videoId,
+        userId,
+        status: "processing",
+        progress: 0,
+        startedAt: new Date(),
+        totalFrames: files.length,
+        processedFrames: 0
+      };
+      analysisJobs.set(jobId, job);
+
+      // Update video status to processing
+      await storage.updateVideo(videoId, { status: "processing" });
+
+      // Process frames asynchronously
+      processEnhancedAnalysis(jobId, files, userInventory, {
+        confidenceThreshold: parseFloat(confidenceThreshold),
+        maxProductDuration: parseFloat(maxProductDuration),
+        sceneChangeThreshold: parseFloat(sceneChangeThreshold)
+      });
+
+      res.json({ 
+        jobId, 
+        status: "processing", 
+        message: "Enhanced analysis started. Use /analyze-progress to track progress." 
+      });
+    } catch (error) {
+      console.error("Error starting enhanced analysis:", error);
+      res.status(500).json({ error: "Failed to start enhanced analysis" });
+    }
+  });
+
+  // Analysis progress tracking endpoint
+  app.get("/api/videos/:id/analyze-progress", async (req, res) => {
+    try {
+      const videoId = req.params.id;
+      
+      // Find active jobs for this video
+      const activeJobs = Array.from(analysisJobs.values()).filter(
+        job => job.videoId === videoId && job.status !== "completed" && job.status !== "failed"
+      );
+
+      if (activeJobs.length === 0) {
+        // Check if video has completed analysis
+        const video = await storage.getVideo(videoId);
+        if (video?.status === "ready" && video.aiAnalysis) {
+          return res.json({
+            status: "completed",
+            progress: 100,
+            results: video.aiAnalysis
+          });
+        }
+        
+        return res.json({
+          status: "idle",
+          progress: 0,
+          message: "No active analysis jobs found for this video"
+        });
+      }
+
+      const latestJob = activeJobs[activeJobs.length - 1];
+      res.json({
+        jobId: latestJob.id,
+        status: latestJob.status,
+        progress: latestJob.progress,
+        processedFrames: latestJob.processedFrames,
+        totalFrames: latestJob.totalFrames,
+        startedAt: latestJob.startedAt,
+        error: latestJob.error
+      });
+    } catch (error) {
+      console.error("Error getting analysis progress:", error);
+      res.status(500).json({ error: "Failed to get analysis progress" });
+    }
+  });
+
+  // Background processing function for enhanced analysis
+  async function processEnhancedAnalysis(
+    jobId: string,
+    files: Express.Multer.File[], 
+    userInventory: MultiFrameAnalysisOptions['userInventory'],
+    options: {
+      confidenceThreshold: number;
+      maxProductDuration: number; 
+      sceneChangeThreshold: number;
+    }
+  ) {
+    const job = analysisJobs.get(jobId);
+    if (!job) return;
+
+    try {
+      // Prepare frames data with timestamps
+      const frames = files.map((file, index) => {
+        // Extract timestamp from filename or use index-based timing
+        const timestampMatch = file.originalname.match(/(\d+(?:\.\d+)?)s/);
+        const timestamp = timestampMatch ? parseFloat(timestampMatch[1]) : index * 2; // Default 2s intervals
+        
+        return {
+          base64Image: file.buffer.toString('base64'),
+          timestamp
+        };
+      });
+
+      const analysisOptions: MultiFrameAnalysisOptions = {
+        frameTimestamps: frames.map(f => f.timestamp),
+        userInventory,
+        confidenceThreshold: options.confidenceThreshold,
+        maxProductDuration: options.maxProductDuration,
+        sceneChangeThreshold: options.sceneChangeThreshold
+      };
+
+      // Process frames in batches to avoid overwhelming the API
+      const batchSize = 5;
+      const results: VideoAnalysisResult[] = [];
+      
+      for (let i = 0; i < frames.length; i += batchSize) {
+        const batch = frames.slice(i, i + batchSize);
+        
+        try {
+          const batchResults = await analyzeMultipleFrames(batch, analysisOptions);
+          results.push(...batchResults);
+          
+          // Update job progress
+          job.processedFrames = Math.min(i + batch.length, frames.length);
+          job.progress = Math.round((job.processedFrames / frames.length) * 100);
+          analysisJobs.set(jobId, job);
+          
+        } catch (batchError) {
+          console.error(`Error processing batch ${i / batchSize + 1}:`, batchError);
+          // Continue with next batch on error
+        }
+      }
+
+      // Detect scene boundaries
+      const sceneChanges = await detectSceneBoundaries(results, options.sceneChangeThreshold);
+      
+      // Compile final analysis with scene changes
+      const finalAnalysis = {
+        multiFrameResults: results,
+        sceneChanges,
+        totalFrames: frames.length,
+        processedFrames: results.length,
+        analysisMetadata: {
+          confidenceThreshold: options.confidenceThreshold,
+          maxProductDuration: options.maxProductDuration,
+          sceneChangeThreshold: options.sceneChangeThreshold,
+          inventoryItemsMatched: results.reduce((sum, r) => 
+            sum + r.products.filter(p => p.inventoryMatch).length, 0
+          ),
+          totalProductsDetected: results.reduce((sum, r) => sum + r.products.length, 0)
+        }
+      };
+
+      // Update video with enhanced analysis results
+      await storage.updateVideo(job.videoId, {
+        aiAnalysis: finalAnalysis,
+        status: "ready"
+      });
+
+      // Mark job as completed
+      job.status = "completed";
+      job.progress = 100;
+      job.completedAt = new Date();
+      job.results = results;
+      analysisJobs.set(jobId, job);
+
+    } catch (error) {
+      console.error("Error in enhanced analysis processing:", error);
+      
+      // Mark job as failed
+      job.status = "failed";
+      job.error = error instanceof Error ? error.message : "Unknown error occurred";
+      job.completedAt = new Date();
+      analysisJobs.set(jobId, job);
+
+      // Update video status to error
+      await storage.updateVideo(job.videoId, { status: "error" });
+    }
+  }
 
   // Product routes
   app.get("/api/products", async (req, res) => {
@@ -268,8 +556,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (sale.affiliateId && sale.commission) {
         const affiliate = await storage.getAffiliate(sale.affiliateId);
         if (affiliate) {
-          const newTotalSales = (parseFloat(affiliate.totalSales) + parseFloat(sale.amount)).toString();
-          const newTotalCommission = (parseFloat(affiliate.totalCommission) + parseFloat(sale.commission)).toString();
+          const newTotalSales = (parseFloat(affiliate.totalSales || '0') + parseFloat(sale.amount)).toString();
+          const newTotalCommission = (parseFloat(affiliate.totalCommission || '0') + parseFloat(sale.commission || '0')).toString();
           await storage.updateAffiliate(sale.affiliateId, {
             totalSales: newTotalSales,
             totalCommission: newTotalCommission
@@ -318,7 +606,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const totalViews = videos.reduce((sum, video) => sum + (video.views || 0), 0);
       const totalProducts = products.filter(p => p.isActive).length;
       const totalAffiliates = affiliates.filter(a => a.isActive).length;
-      const totalRevenue = affiliates.reduce((sum, a) => sum + parseFloat(a.totalSales), 0);
+      const totalRevenue = affiliates.reduce((sum, a) => sum + parseFloat(a.totalSales || '0'), 0);
       
       // Calculate average CTR (simulated with mock data for now)
       const totalClicks = videos.reduce((sum, video) => sum + Math.floor((video.views || 0) * 0.035), 0); // 3.5% average CTR
@@ -614,7 +902,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         subscriptionId: subscription.id,
-        clientSecret: subscription.latest_invoice?.payment_intent?.client_secret,
+        clientSecret: (subscription.latest_invoice as any)?.payment_intent?.client_secret,
       });
     } catch (error) {
       console.error("Error creating subscription:", error);
@@ -817,7 +1105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Mark entry as paid and set highlight dates if applicable
         const updates: Partial<typeof entry> = { isPaid: true };
         
-        if (entry.highlightDuration > 0) {
+        if (entry.highlightDuration && entry.highlightDuration > 0) {
           const now = new Date();
           updates.highlightStartsAt = now;
           updates.highlightEndsAt = new Date(now.getTime() + entry.highlightDuration * 60 * 60 * 1000);
@@ -985,21 +1273,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         username: businessName.toLowerCase().replace(/\s+/g, '-'),
         email: `contact@${businessName.toLowerCase().replace(/\s+/g, '')}.com`, // Placeholder until OAuth
         password: "temp-password", // Will be replaced with OAuth
-        userType: profileType,
-        profileType: profileType === 'creator' ? 'content-creator' : 
-                    profileType === 'brand' ? 'brand-owner' : 'distributor',
-        businessName,
-        industry: industry || null,
-        websiteUrl: website || null,
-        // Set default demographic data
-        gender: null,
-        location: null,
-        country: null,
-        audienceSize: 0,
-        monthlyRevenueMedian: "0",
-        phoneNumber: null,
-        companySize: 1,
-        yearsInBusiness: 1
+        userType: profileType
       });
 
       // Log account creation for debugging
