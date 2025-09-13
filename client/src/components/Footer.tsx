@@ -136,7 +136,7 @@ export function Footer() {
               Corporate
             </h4>
             <ul className="space-y-2 text-sm text-gray-700">
-              <li><Link href="/about" className="hover:text-[#404040] transition-colors">About Us</Link></li>
+              <li><Link href="/about" className="hover:text-[#404040] transition-colors">About</Link></li>
               <li><Link href="/careers" className="hover:text-[#404040] transition-colors">Careers</Link></li>
               <li><Link href="/press" className="hover:text-[#404040] transition-colors">Press Kit</Link></li>
               <li><Link href="/investors" className="hover:text-[#404040] transition-colors">Investors</Link></li>
