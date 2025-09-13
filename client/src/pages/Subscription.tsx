@@ -209,8 +209,8 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-section p-6">
-        <div className="max-w-6xl mx-auto">
+      <div className="min-h-screen bg-section p-8">
+        <div className="max-w-7xl mx-auto">
           <div className="text-center mb-8">
             <div className="h-8 bg-[#ffffff] animate-pulse rounded mb-4" />
             <div className="h-4 bg-[#ffffff] animate-pulse rounded w-1/2 mx-auto" />
@@ -226,8 +226,8 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-section p-6" data-testid="subscription-page">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-section p-8" data-testid="subscription-page">
+      <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
           <h1 className="text-4xl lg:text-5xl font-black text-black mb-4">
             {userType === "brand" && "Brand & Retailer Plans"}

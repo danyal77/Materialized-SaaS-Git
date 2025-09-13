@@ -407,7 +407,7 @@ export default function Affiliates() {
   if (isLoadingAffiliates || isLoadingSettings) {
     return (
       <div className="min-h-screen bg-section">
-        <div className="max-w-7xl mx-auto px-6 py-8">
+        <div className="max-w-7xl mx-auto p-8">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-200 rounded w-1/4 mb-4"></div>
             <div className="h-4 bg-gray-200 rounded w-1/2 mb-8"></div>
@@ -430,7 +430,7 @@ export default function Affiliates() {
 
   return (
     <div className="min-h-screen bg-section">
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto p-8">
         {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
           <div>

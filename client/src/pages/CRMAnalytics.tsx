@@ -62,7 +62,7 @@ export default function CRMAnalytics() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+              <Users className="h-4 w-4 text-[#404040]" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" data-testid="metric-total-users">{totalUsers}</div>
@@ -73,7 +73,7 @@ export default function CRMAnalytics() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Avg. Audience Size</CardTitle>
-              <UserCheck className="h-4 w-4 text-muted-foreground" />
+              <UserCheck className="h-4 w-4 text-[#404040]" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" data-testid="metric-avg-audience">
@@ -86,7 +86,7 @@ export default function CRMAnalytics() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Avg. Monthly Revenue</CardTitle>
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
+              <DollarSign className="h-4 w-4 text-[#404040]" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" data-testid="metric-avg-revenue">
@@ -99,7 +99,7 @@ export default function CRMAnalytics() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Profile Completion</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              <TrendingUp className="h-4 w-4 text-[#404040]" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" data-testid="metric-profile-completion">

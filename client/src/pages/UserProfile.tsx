@@ -153,7 +153,7 @@ export default function UserProfile() {
 
   return (
     <div className="min-h-screen bg-section p-8">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl lg:text-5xl font-black text-gray-900">User Profile & CRM Data</h1>
           <p className="text-gray-600 mt-2">Complete your profile to help us provide better services and analytics</p>

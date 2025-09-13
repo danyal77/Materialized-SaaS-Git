@@ -257,7 +257,7 @@ export default function MediaLibrary() {
   // Render loading skeleton
   if (playlistsLoading) {
     return (
-      <div className="min-h-screen bg-[#dcd5cf] text-black p-8">
+      <div className="min-h-screen bg-section text-black p-8">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h1 className="text-4xl lg:text-5xl font-black text-black mb-2">My Playlists</h1>
@@ -314,7 +314,7 @@ export default function MediaLibrary() {
   // Render error state
   if (playlistsError) {
     return (
-      <div className="min-h-screen bg-[#dcd5cf] text-black p-8">
+      <div className="min-h-screen bg-section text-black p-8">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h1 className="text-4xl lg:text-5xl font-black text-black mb-2">My Playlists</h1>
@@ -343,7 +343,7 @@ export default function MediaLibrary() {
   }
 
   return (
-    <div className="min-h-screen bg-[#dcd5cf] text-black p-8">
+    <div className="min-h-screen bg-section text-black p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -382,7 +382,7 @@ export default function MediaLibrary() {
           <Card className="bg-gray-900 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
-                <Eye className="h-5 w-5 text-gray-400" />
+                <Eye className="h-5 w-5 text-[#404040]" />
                 <div>
                   <div className="text-2xl font-bold text-white" data-testid="stat-total-views">{totalViews.toLocaleString()}</div>
                   <div className="text-sm text-gray-400">Total Views</div>
@@ -394,7 +394,7 @@ export default function MediaLibrary() {
           <Card className="bg-gray-900 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
-                <DollarSign className="h-5 w-5 text-gray-400" />
+                <DollarSign className="h-5 w-5 text-[#404040]" />
                 <div>
                   <div className="text-2xl font-bold text-white" data-testid="stat-total-revenue">${totalRevenue.toFixed(2)}</div>
                   <div className="text-sm text-gray-400">Total Revenue</div>
@@ -406,7 +406,7 @@ export default function MediaLibrary() {
           <Card className="bg-gray-900 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
-                <TrendingUp className="h-5 w-5 text-gray-400" />
+                <TrendingUp className="h-5 w-5 text-[#404040]" />
                 <div>
                   <div className="text-2xl font-bold text-white" data-testid="stat-avg-conversion">{avgConversionRate.toFixed(1)}%</div>
                   <div className="text-sm text-gray-400">Avg. Conversion</div>

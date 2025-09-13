@@ -66,14 +66,14 @@ export default function Analytics() {
   }
 
   return (
-    <div className="min-h-screen bg-section text-black p-6">
+    <div className="min-h-screen bg-section text-black p-8">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
         <div className="flex justify-between items-center">
           <h1 className="text-4xl lg:text-5xl font-black text-black">Enhanced Video Analytics</h1>
           <div className="flex gap-4">
             <Select value={timeRange} onValueChange={(value) => setTimeRange(value as any)}>
-              <SelectTrigger className="w-32 bg-[#dcd5cf] text-black">
+              <SelectTrigger className="w-32 bg-white text-black">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -83,7 +83,7 @@ export default function Analytics() {
                 <SelectItem value="month">Monthly</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" className="flex items-center gap-2 border-[#885646] text-[#885646]">
+            <Button variant="outline" className="flex items-center gap-2 border-[#404040] text-[#404040]">
               <Filter className="w-4 h-4" />
               Export Data
             </Button>
@@ -91,7 +91,7 @@ export default function Analytics() {
         </div>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="bg-[#dcd5cf] text-black">
+          <TabsList className="bg-white text-black">
             <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
             <TabsTrigger value="video-performance" data-testid="tab-video-performance">Video Performance</TabsTrigger>
             <TabsTrigger value="product-insights" data-testid="tab-product-insights">Product Insights</TabsTrigger>
@@ -103,7 +103,7 @@ export default function Analytics() {
               <Card className="bg-[#eeeae3] text-black">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total Videos</CardTitle>
-                  <Eye className="h-4 w-4 text-[#885646]" />
+                  <Eye className="h-4 w-4 text-[#404040]" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{(analytics as any)?.totalVideos || 0}</div>
@@ -114,7 +114,7 @@ export default function Analytics() {
               <Card className="bg-[#eeeae3] text-black">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total Views</CardTitle>
-                  <BarChart3 className="h-4 w-4 text-[#885646]" />
+                  <BarChart3 className="h-4 w-4 text-[#404040]" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{(analytics as any)?.totalViews?.toLocaleString() || 0}</div>
@@ -125,7 +125,7 @@ export default function Analytics() {
               <Card className="bg-[#eeeae3] text-black">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-                  <DollarSign className="h-4 w-4 text-[#885646]" />
+                  <DollarSign className="h-4 w-4 text-[#404040]" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">${(analytics as any)?.totalRevenue?.toFixed(2) || '0.00'}</div>
@@ -136,7 +136,7 @@ export default function Analytics() {
               <Card className="bg-[#eeeae3] text-black">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Active Products</CardTitle>
-                  <Package className="h-4 w-4 text-[#885646]" />
+                  <Package className="h-4 w-4 text-[#404040]" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{(analytics as any)?.totalProducts || 0}</div>
