@@ -44,7 +44,13 @@ import {
   insertProductUrlSchema,
   insertUserCommissionTrackingSchema,
   updateUserProfileSchema,
-  videoAIAnalysisSchema
+  videoAIAnalysisSchema,
+  insertBrandCommissionSettingsSchema,
+  updateBrandCommissionSettingsSchema,
+  insertBrandAffiliateRelationshipSchema,
+  updateBrandAffiliateRelationshipSchema,
+  brandCommissionQuerySchema,
+  commissionRateInputSchema
 } from "@shared/schema";
 import {
   generateTrackingUrl,
@@ -2198,6 +2204,763 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching syndication performance:", error);
       res.status(500).json({ error: "Failed to fetch performance data" });
+    }
+  });
+
+  // ===== BRAND COMMISSION MANAGEMENT & AFFILIATE API ENDPOINTS =====
+  
+  // Brand Authorization Helper
+  const requireBrandUser = async (userId: string) => {
+    const user = await storage.getUser(userId);
+    if (!user) {
+      throw new Error("User not found");
+    }
+    
+    const isBrand = user.userType === "brand" || 
+                   user.profileType === "brand-retailer" || 
+                   (user.profileType && user.profileType.includes("brand"));
+    
+    if (!isBrand) {
+      throw new Error("Only Brand users can access this resource");
+    }
+    
+    return user;
+  };
+
+  // Utility Functions for Data Formatting
+  const formatAudienceSize = (size: number | null): string => {
+    if (!size || size === 0) return "0";
+    if (size < 1000) return size.toString();
+    if (size < 1000000) return `${(size / 1000).toFixed(size < 10000 ? 1 : 0)}K`;
+    return `${(size / 1000000).toFixed(size < 10000000 ? 1 : 0)}M`;
+  };
+
+  const extractInstagramHandle = (socialMediaHandles: any): string | null => {
+    if (!socialMediaHandles || typeof socialMediaHandles !== 'object') return null;
+    const instagram = socialMediaHandles.instagram || socialMediaHandles.Instagram;
+    if (!instagram) return null;
+    // Remove @ if present and extract handle
+    const handle = instagram.replace('@', '').trim();
+    return handle ? `@${handle}` : null;
+  };
+
+  const formatInstagramUrl = (handle: string | null): string | null => {
+    if (!handle) return null;
+    const cleanHandle = handle.replace('@', '');
+    return `https://instagram.com/${cleanHandle}`;
+  };
+
+  const formatCommissionRate = (decimalRate: string): number => {
+    return Math.round(parseFloat(decimalRate) * 100 * 100) / 100; // Convert to percentage with 2 decimals
+  };
+
+  // ===== BRAND COMMISSION SETTINGS MANAGEMENT =====
+
+  // GET /api/brand/commission-settings - Get Brand's default commission rates
+  app.get("/api/brand/commission-settings", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const settings = await storage.getBrandCommissionSettings(userId);
+      
+      if (!settings) {
+        // Return default structure if no settings exist
+        return res.json({
+          id: null,
+          brandUserId: userId,
+          defaultCreatorCommissionRate: "0.0500", // 5%
+          defaultPublisherCommissionRate: "0.0300", // 3%
+          isActive: true,
+          createdAt: null,
+          updatedAt: null,
+          // Formatted for UI
+          formatted: {
+            defaultCreatorCommissionRate: 5.00,
+            defaultPublisherCommissionRate: 3.00
+          }
+        });
+      }
+      
+      res.json({
+        ...settings,
+        formatted: {
+          defaultCreatorCommissionRate: formatCommissionRate(settings.defaultCreatorCommissionRate),
+          defaultPublisherCommissionRate: formatCommissionRate(settings.defaultPublisherCommissionRate)
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching brand commission settings:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can access commission settings." });
+      }
+      res.status(500).json({ error: "Failed to fetch commission settings" });
+    }
+  });
+
+  // POST /api/brand/commission-settings - Create/update Brand's default commission rates
+  app.post("/api/brand/commission-settings", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const validatedData = insertBrandCommissionSettingsSchema.parse({
+        ...req.body,
+        brandUserId: userId
+      });
+      
+      // Check if settings already exist
+      const existingSettings = await storage.getBrandCommissionSettings(userId);
+      
+      let settings;
+      if (existingSettings) {
+        // Update existing settings
+        settings = await storage.updateBrandCommissionSettings(userId, {
+          defaultCreatorCommissionRate: validatedData.defaultCreatorCommissionRate,
+          defaultPublisherCommissionRate: validatedData.defaultPublisherCommissionRate
+        });
+      } else {
+        // Create new settings
+        settings = await storage.createBrandCommissionSettings(validatedData);
+      }
+      
+      if (!settings) {
+        return res.status(500).json({ error: "Failed to save commission settings" });
+      }
+      
+      res.status(201).json({
+        ...settings,
+        formatted: {
+          defaultCreatorCommissionRate: formatCommissionRate(settings.defaultCreatorCommissionRate),
+          defaultPublisherCommissionRate: formatCommissionRate(settings.defaultPublisherCommissionRate)
+        }
+      });
+    } catch (error) {
+      console.error("Error creating/updating brand commission settings:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can manage commission settings." });
+      }
+      res.status(400).json({ error: "Failed to save commission settings" });
+    }
+  });
+
+  // PUT /api/brand/commission-settings - Update existing commission settings
+  app.put("/api/brand/commission-settings", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const validatedData = updateBrandCommissionSettingsSchema.parse(req.body);
+      
+      const settings = await storage.updateBrandCommissionSettings(userId, validatedData);
+      
+      if (!settings) {
+        return res.status(404).json({ error: "Commission settings not found" });
+      }
+      
+      res.json({
+        ...settings,
+        formatted: {
+          defaultCreatorCommissionRate: formatCommissionRate(settings.defaultCreatorCommissionRate),
+          defaultPublisherCommissionRate: formatCommissionRate(settings.defaultPublisherCommissionRate)
+        }
+      });
+    } catch (error) {
+      console.error("Error updating brand commission settings:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can update commission settings." });
+      }
+      res.status(400).json({ error: "Failed to update commission settings" });
+    }
+  });
+
+  // ===== BRAND AFFILIATE RELATIONSHIPS MANAGEMENT =====
+
+  // GET /api/brand/affiliates - Get all affiliates for current Brand with pagination/filtering
+  app.get("/api/brand/affiliates", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const {
+        affiliateType,
+        relationshipStatus,
+        limit = 20,
+        offset = 0,
+        search
+      } = req.query;
+      
+      const filters: any = {
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string)
+      };
+      
+      if (affiliateType && ["creator", "publisher"].includes(affiliateType as string)) {
+        filters.affiliateType = affiliateType as "creator" | "publisher";
+      }
+      
+      if (relationshipStatus && ["pending", "active", "inactive", "terminated"].includes(relationshipStatus as string)) {
+        filters.relationshipStatus = relationshipStatus as "pending" | "active" | "inactive" | "terminated";
+      }
+      
+      const relationships = await storage.getBrandAffiliateRelationships(userId, filters);
+      
+      // Enrich with affiliate user data and formatting
+      const enrichedRelationships = await Promise.all(
+        relationships.map(async (relationship) => {
+          const affiliateUser = await storage.getUser(relationship.affiliateUserId);
+          
+          if (!affiliateUser) {
+            return {
+              ...relationship,
+              affiliate: null,
+              formatted: {
+                commissionRate: relationship.customCommissionRate 
+                  ? formatCommissionRate(relationship.customCommissionRate)
+                  : null,
+                totalSales: parseFloat(relationship.totalSales || "0"),
+                totalCommissionEarned: parseFloat(relationship.totalCommissionEarned || "0")
+              }
+            };
+          }
+          
+          const instagramHandle = extractInstagramHandle(affiliateUser.socialMediaHandles);
+          
+          // Apply search filter if provided
+          if (search) {
+            const searchTerm = (search as string).toLowerCase();
+            const matchesSearch = 
+              affiliateUser.username.toLowerCase().includes(searchTerm) ||
+              (affiliateUser.businessName && affiliateUser.businessName.toLowerCase().includes(searchTerm)) ||
+              (instagramHandle && instagramHandle.toLowerCase().includes(searchTerm));
+            
+            if (!matchesSearch) return null;
+          }
+          
+          return {
+            ...relationship,
+            affiliate: {
+              id: affiliateUser.id,
+              username: affiliateUser.username,
+              businessName: affiliateUser.businessName,
+              industry: affiliateUser.industry,
+              location: affiliateUser.location,
+              country: affiliateUser.country,
+              audienceSize: affiliateUser.audienceSize,
+              contentCategories: affiliateUser.contentCategories,
+              socialMediaHandles: affiliateUser.socialMediaHandles,
+              profileType: affiliateUser.profileType,
+              userType: affiliateUser.userType,
+              createdAt: affiliateUser.createdAt
+            },
+            formatted: {
+              audienceSize: formatAudienceSize(affiliateUser.audienceSize),
+              instagramHandle,
+              instagramUrl: formatInstagramUrl(instagramHandle),
+              commissionRate: relationship.customCommissionRate 
+                ? formatCommissionRate(relationship.customCommissionRate)
+                : null,
+              totalSales: parseFloat(relationship.totalSales || "0"),
+              totalCommissionEarned: parseFloat(relationship.totalCommissionEarned || "0")
+            }
+          };
+        })
+      );
+      
+      // Filter out null results from search
+      const filteredRelationships = enrichedRelationships.filter(r => r !== null);
+      
+      res.json({
+        data: filteredRelationships,
+        pagination: {
+          limit: parseInt(limit as string),
+          offset: parseInt(offset as string),
+          total: filteredRelationships.length
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching brand affiliates:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can view affiliates." });
+      }
+      res.status(500).json({ error: "Failed to fetch brand affiliates" });
+    }
+  });
+
+  // POST /api/brand/affiliates - Add new affiliate relationship
+  app.post("/api/brand/affiliates", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const validatedData = insertBrandAffiliateRelationshipSchema.parse({
+        ...req.body,
+        brandUserId: userId
+      });
+      
+      // Check if relationship already exists
+      const existingRelationship = await storage.getBrandAffiliateRelationship(
+        userId, 
+        validatedData.affiliateUserId
+      );
+      
+      if (existingRelationship) {
+        return res.status(400).json({ 
+          error: "Affiliate relationship already exists",
+          existingRelationship: existingRelationship
+        });
+      }
+      
+      // Verify affiliate user exists and has correct type
+      const affiliateUser = await storage.getUser(validatedData.affiliateUserId);
+      if (!affiliateUser) {
+        return res.status(404).json({ error: "Affiliate user not found" });
+      }
+      
+      // Verify affiliate type matches user type
+      const expectedUserType = validatedData.affiliateType === "publisher" ? "creator" : "creator";
+      if (affiliateUser.userType !== expectedUserType && affiliateUser.userType !== validatedData.affiliateType) {
+        return res.status(400).json({ 
+          error: `User type mismatch. Expected ${validatedData.affiliateType} but user is ${affiliateUser.userType}` 
+        });
+      }
+      
+      const relationship = await storage.createBrandAffiliateRelationship(validatedData);
+      
+      if (!relationship) {
+        return res.status(500).json({ error: "Failed to create affiliate relationship" });
+      }
+      
+      res.status(201).json({
+        ...relationship,
+        formatted: {
+          commissionRate: relationship.customCommissionRate 
+            ? formatCommissionRate(relationship.customCommissionRate)
+            : null
+        }
+      });
+    } catch (error) {
+      console.error("Error creating brand affiliate relationship:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can add affiliates." });
+      }
+      res.status(400).json({ error: "Failed to create affiliate relationship" });
+    }
+  });
+
+  // PUT /api/brand/affiliates/:affiliateId - Update affiliate commission rate
+  app.put("/api/brand/affiliates/:affiliateId", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const { affiliateId } = req.params;
+      const validatedData = updateBrandAffiliateRelationshipSchema.parse(req.body);
+      
+      // Find the relationship by brand and affiliate user
+      const existingRelationship = await storage.getBrandAffiliateRelationship(userId, affiliateId);
+      
+      if (!existingRelationship) {
+        return res.status(404).json({ error: "Affiliate relationship not found" });
+      }
+      
+      const relationship = await storage.updateBrandAffiliateRelationship(
+        existingRelationship.id, 
+        validatedData
+      );
+      
+      if (!relationship) {
+        return res.status(500).json({ error: "Failed to update affiliate relationship" });
+      }
+      
+      res.json({
+        ...relationship,
+        formatted: {
+          commissionRate: relationship.customCommissionRate 
+            ? formatCommissionRate(relationship.customCommissionRate)
+            : null,
+          totalSales: parseFloat(relationship.totalSales || "0"),
+          totalCommissionEarned: parseFloat(relationship.totalCommissionEarned || "0")
+        }
+      });
+    } catch (error) {
+      console.error("Error updating brand affiliate relationship:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can update affiliates." });
+      }
+      res.status(400).json({ error: "Failed to update affiliate relationship" });
+    }
+  });
+
+  // DELETE /api/brand/affiliates/:affiliateId - Remove affiliate relationship
+  app.delete("/api/brand/affiliates/:affiliateId", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const { affiliateId } = req.params;
+      
+      // Find the relationship by brand and affiliate user
+      const existingRelationship = await storage.getBrandAffiliateRelationship(userId, affiliateId);
+      
+      if (!existingRelationship) {
+        return res.status(404).json({ error: "Affiliate relationship not found" });
+      }
+      
+      const deleted = await storage.deleteBrandAffiliateRelationship(existingRelationship.id);
+      
+      if (!deleted) {
+        return res.status(500).json({ error: "Failed to remove affiliate relationship" });
+      }
+      
+      res.json({ 
+        message: "Affiliate relationship removed successfully",
+        deletedRelationship: existingRelationship
+      });
+    } catch (error) {
+      console.error("Error removing brand affiliate relationship:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can remove affiliates." });
+      }
+      res.status(500).json({ error: "Failed to remove affiliate relationship" });
+    }
+  });
+
+  // ===== AFFILIATE DATA MANAGEMENT ENDPOINTS =====
+
+  // GET /api/affiliates/search - Search for potential affiliates (Creators/Publishers)
+  app.get("/api/affiliates/search", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const {
+        q: searchQuery = "",
+        userType = "",
+        industry = "",
+        location = "",
+        minAudienceSize = "0",
+        maxAudienceSize = "",
+        contentCategories = "",
+        limit = 20,
+        offset = 0
+      } = req.query;
+      
+      // This is a mock implementation - in real app, you'd have a proper search/filter system
+      // For now, we'll return mock affiliate data that matches the search criteria
+      
+      const mockAffiliates = [
+        {
+          id: "affiliate-1",
+          username: "fashion_creator_1",
+          businessName: "Style & Grace Studio",
+          userType: "creator",
+          profileType: "creator-filmmaker",
+          industry: "Fashion & Beauty",
+          location: "New York, NY",
+          country: "United States",
+          audienceSize: 150000,
+          monthlyRevenueMedian: "5000.00",
+          contentCategories: ["fashion", "beauty", "lifestyle"],
+          targetAudience: "Fashion-conscious women 18-35",
+          socialMediaHandles: {
+            instagram: "@fashion_creator_1",
+            youtube: "@FashionCreator1",
+            tiktok: "@fashioncreator1"
+          },
+          createdAt: new Date("2024-01-15"),
+          // Mock performance metrics
+          metrics: {
+            averageEngagementRate: 4.2,
+            totalVideosCreated: 45,
+            avgVideoViews: 25000,
+            collaborationHistory: 12
+          }
+        },
+        {
+          id: "affiliate-2", 
+          username: "tech_publisher_2",
+          businessName: "Tech Review Network",
+          userType: "creator",
+          profileType: "publisher-distributor",
+          industry: "Technology",
+          location: "San Francisco, CA",
+          country: "United States", 
+          audienceSize: 75000,
+          monthlyRevenueMedian: "8000.00",
+          contentCategories: ["tech", "reviews", "gadgets"],
+          targetAudience: "Tech enthusiasts and early adopters",
+          socialMediaHandles: {
+            instagram: "@tech_publisher_2",
+            youtube: "@TechPublisher2"
+          },
+          createdAt: new Date("2024-02-01"),
+          // Mock performance metrics
+          metrics: {
+            averageEngagementRate: 6.8,
+            totalVideosCreated: 78,
+            avgVideoViews: 18000,
+            collaborationHistory: 24
+          }
+        },
+        {
+          id: "affiliate-3",
+          username: "lifestyle_creator_3", 
+          businessName: "Wellness & Lifestyle Co",
+          userType: "creator",
+          profileType: "creator-filmmaker",
+          industry: "Health & Wellness",
+          location: "Los Angeles, CA",
+          country: "United States",
+          audienceSize: 320000,
+          monthlyRevenueMedian: "12000.00", 
+          contentCategories: ["wellness", "fitness", "lifestyle"],
+          targetAudience: "Health-conscious individuals 25-45",
+          socialMediaHandles: {
+            instagram: "@lifestyle_creator_3",
+            tiktok: "@lifestylecreator3"
+          },
+          createdAt: new Date("2024-01-10"),
+          // Mock performance metrics
+          metrics: {
+            averageEngagementRate: 5.1,
+            totalVideosCreated: 67,
+            avgVideoViews: 42000,
+            collaborationHistory: 18
+          }
+        }
+      ];
+      
+      // Apply filters
+      let filteredAffiliates = mockAffiliates.filter(affiliate => {
+        // Search query filter
+        if (searchQuery) {
+          const query = (searchQuery as string).toLowerCase();
+          const matches = 
+            affiliate.username.toLowerCase().includes(query) ||
+            (affiliate.businessName && affiliate.businessName.toLowerCase().includes(query)) ||
+            (affiliate.industry && affiliate.industry.toLowerCase().includes(query)) ||
+            affiliate.contentCategories.some(cat => cat.toLowerCase().includes(query));
+          if (!matches) return false;
+        }
+        
+        // User type filter
+        if (userType && userType !== affiliate.userType) {
+          return false;
+        }
+        
+        // Industry filter
+        if (industry && affiliate.industry && !affiliate.industry.toLowerCase().includes((industry as string).toLowerCase())) {
+          return false;
+        }
+        
+        // Location filter
+        if (location && affiliate.location && !affiliate.location.toLowerCase().includes((location as string).toLowerCase())) {
+          return false;
+        }
+        
+        // Audience size filters
+        const minAudience = parseInt(minAudienceSize as string) || 0;
+        const maxAudience = maxAudienceSize ? parseInt(maxAudienceSize as string) : Infinity;
+        
+        if (affiliate.audienceSize < minAudience || affiliate.audienceSize > maxAudience) {
+          return false;
+        }
+        
+        return true;
+      });
+      
+      // Apply pagination
+      const startIdx = parseInt(offset as string) || 0;
+      const limitNum = parseInt(limit as string) || 20;
+      const paginatedAffiliates = filteredAffiliates.slice(startIdx, startIdx + limitNum);
+      
+      // Format data for UI
+      const formattedAffiliates = paginatedAffiliates.map(affiliate => ({
+        ...affiliate,
+        formatted: {
+          audienceSize: formatAudienceSize(affiliate.audienceSize),
+          instagramHandle: extractInstagramHandle(affiliate.socialMediaHandles),
+          instagramUrl: formatInstagramUrl(extractInstagramHandle(affiliate.socialMediaHandles)),
+          monthlyRevenue: parseFloat(affiliate.monthlyRevenueMedian || "0"),
+          engagementRate: `${affiliate.metrics.averageEngagementRate}%`,
+          avgViews: formatAudienceSize(affiliate.metrics.avgVideoViews)
+        }
+      }));
+      
+      res.json({
+        data: formattedAffiliates,
+        pagination: {
+          limit: limitNum,
+          offset: startIdx,
+          total: filteredAffiliates.length,
+          hasMore: startIdx + limitNum < filteredAffiliates.length
+        }
+      });
+    } catch (error) {
+      console.error("Error searching affiliates:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can search affiliates." });
+      }
+      res.status(500).json({ error: "Failed to search affiliates" });
+    }
+  });
+
+  // GET /api/affiliates/:affiliateId/stats - Get affiliate performance statistics
+  app.get("/api/affiliates/:affiliateId/stats", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const { affiliateId } = req.params;
+      const { timeframe = "month" } = req.query;
+      
+      // Check if brand has relationship with this affiliate
+      const relationship = await storage.getBrandAffiliateRelationship(userId, affiliateId);
+      
+      if (!relationship) {
+        return res.status(404).json({ 
+          error: "Affiliate relationship not found or you don't have access to this affiliate's stats" 
+        });
+      }
+      
+      const affiliateUser = await storage.getUser(affiliateId);
+      if (!affiliateUser) {
+        return res.status(404).json({ error: "Affiliate user not found" });
+      }
+      
+      // Mock performance statistics - in real app, calculate from actual data
+      const mockStats = {
+        affiliate: {
+          id: affiliateUser.id,
+          username: affiliateUser.username,
+          businessName: affiliateUser.businessName,
+          audienceSize: affiliateUser.audienceSize
+        },
+        relationship: {
+          status: relationship.relationshipStatus,
+          partnershipStartedAt: relationship.partnershipStartedAt,
+          totalSales: relationship.totalSales,
+          totalCommissionEarned: relationship.totalCommissionEarned,
+          totalTransactions: relationship.totalTransactions,
+          lastSaleAt: relationship.lastSaleAt
+        },
+        performance: {
+          timeframe,
+          period: timeframe === "week" ? "Last 7 days" : timeframe === "month" ? "Last 30 days" : "Last 90 days",
+          metrics: {
+            totalClicks: Math.floor(Math.random() * 1000) + 200,
+            totalViews: Math.floor(Math.random() * 10000) + 2000,
+            conversionRate: (Math.random() * 3 + 1).toFixed(2), // 1-4%
+            avgOrderValue: (Math.random() * 200 + 50).toFixed(2), // $50-250
+            revenue: (Math.random() * 5000 + 1000).toFixed(2), // $1000-6000
+            commission: (Math.random() * 500 + 100).toFixed(2), // $100-600
+            topProducts: [
+              { id: "prod-1", name: "Designer Dress", sales: 12, revenue: "1200.00" },
+              { id: "prod-2", name: "Luxury Handbag", sales: 8, revenue: "2400.00" },
+              { id: "prod-3", name: "Silk Scarf", sales: 15, revenue: "900.00" }
+            ]
+          }
+        },
+        formatted: {
+          audienceSize: formatAudienceSize(affiliateUser.audienceSize),
+          totalSales: parseFloat(relationship.totalSales || "0"),
+          totalCommissionEarned: parseFloat(relationship.totalCommissionEarned || "0"),
+          conversionRate: `${(Math.random() * 3 + 1).toFixed(2)}%`,
+          commissionRate: relationship.customCommissionRate 
+            ? formatCommissionRate(relationship.customCommissionRate)
+            : null
+        }
+      };
+      
+      res.json(mockStats);
+    } catch (error) {
+      console.error("Error fetching affiliate stats:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can view affiliate stats." });
+      }
+      res.status(500).json({ error: "Failed to fetch affiliate statistics" });
+    }
+  });
+
+  // POST /api/affiliates/:affiliateId/invite - Send affiliate partnership invitation
+  app.post("/api/affiliates/:affiliateId/invite", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      await requireBrandUser(userId); // Brand authorization check
+      
+      const { affiliateId } = req.params;
+      const { message, customCommissionRate, affiliateType = "creator" } = req.body;
+      
+      // Validate affiliate user exists
+      const affiliateUser = await storage.getUser(affiliateId);
+      if (!affiliateUser) {
+        return res.status(404).json({ error: "Affiliate user not found" });
+      }
+      
+      // Check if relationship already exists
+      const existingRelationship = await storage.getBrandAffiliateRelationship(userId, affiliateId);
+      if (existingRelationship) {
+        return res.status(400).json({ 
+          error: "Partnership invitation already exists or relationship is already established",
+          existingRelationship
+        });
+      }
+      
+      // Validate commission rate if provided
+      let validatedCommissionRate = null;
+      if (customCommissionRate) {
+        const rateValidation = commissionRateInputSchema.safeParse({ percentage: customCommissionRate });
+        if (!rateValidation.success) {
+          return res.status(400).json({ 
+            error: "Invalid commission rate", 
+            details: rateValidation.error.issues 
+          });
+        }
+        validatedCommissionRate = rateValidation.data.percentage;
+      }
+      
+      // Create pending relationship (invitation)
+      const inviteData = {
+        brandUserId: userId,
+        affiliateUserId: affiliateId,
+        affiliateType: affiliateType as "creator" | "publisher",
+        customCommissionRate: validatedCommissionRate,
+        relationshipStatus: "pending" as const,
+        notes: message || `Partnership invitation from Brand ${userId}`
+      };
+      
+      const relationship = await storage.createBrandAffiliateRelationship(inviteData);
+      
+      if (!relationship) {
+        return res.status(500).json({ error: "Failed to send partnership invitation" });
+      }
+      
+      // In a real app, you would send an email/notification to the affiliate here
+      console.log(`Partnership invitation sent to affiliate ${affiliateId} from brand ${userId}`);
+      
+      res.status(201).json({
+        message: "Partnership invitation sent successfully",
+        invitation: {
+          ...relationship,
+          affiliate: {
+            id: affiliateUser.id,
+            username: affiliateUser.username,
+            businessName: affiliateUser.businessName
+          },
+          formatted: {
+            commissionRate: relationship.customCommissionRate 
+              ? formatCommissionRate(relationship.customCommissionRate)
+              : null
+          }
+        }
+      });
+    } catch (error) {
+      console.error("Error sending affiliate invitation:", error);
+      if (error.message === "Only Brand users can access this resource") {
+        return res.status(403).json({ error: "Access denied. Only Brand users can send invitations." });
+      }
+      res.status(400).json({ error: "Failed to send partnership invitation" });
     }
   });
 
