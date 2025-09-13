@@ -92,7 +92,7 @@ export default function SubscriptionSelector() {
       title: "Brand & Retailer",
       subtitle: "For businesses selling products",
       icon: <ShoppingBag className="w-8 h-8 text-[#404040]" />,
-      basePrice: 79.99,
+      basePrice: 250,
       badge: "Most Popular",
       badgeColor: "bg-green-500",
       features: [
@@ -110,7 +110,7 @@ export default function SubscriptionSelector() {
       title: "Creator & Filmmaker",
       subtitle: "For content creators and filmmakers",
       icon: <Video className="w-8 h-8 text-[#404040]" />,
-      basePrice: 29.99,
+      basePrice: 129,
       badge: "Creator Focused",
       badgeColor: "bg-blue-500",
       features: [
@@ -157,10 +157,10 @@ export default function SubscriptionSelector() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h1 className="lg:text-5xl font-black text-gray-900 mb-4 text-[24px]" data-testid="page-title">
-              Choose Your User Profile Type
+              Choose Your Profile Type
             </h1>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Select the user profile type that best fits your business model. Each profile type is tailored for specific use cases and includes different features.
+              Get started by selecting your User Profile that matches your business or personal needs.
             </p>
             {/* Payment Toggle */}
             <div className="mt-8 mb-8">
@@ -223,7 +223,7 @@ export default function SubscriptionSelector() {
                   <div className="space-y-2">
                     <div className="text-2xl font-bold text-[#404040]">
                       {userType.id === "brand" ? (
-                        "$249"
+                        "$250"
                       ) : userType.id === "creator" ? (
                         "$129"
                       ) : userType.id === "publisher" ? (

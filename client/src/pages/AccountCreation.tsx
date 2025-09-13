@@ -64,8 +64,8 @@ const SUBSCRIPTION_TIERS = [
   {
     id: "basic",
     name: "Basic",
-    creator_price: 29.99,
-    brand_price: 79.99,
+    creator_price: 129,
+    brand_price: 250,
     distributor_price: 450.00,
     features: [
       "Sales Reporting",
@@ -78,7 +78,7 @@ const SUBSCRIPTION_TIERS = [
   {
     id: "professional",
     name: "Professional",
-    creator_price: 29.99, // Creators only have one tier
+    creator_price: 129, // Creators only have one tier
     brand_price: 299.99,
     distributor_price: 1499.00,
     features: [
@@ -93,7 +93,7 @@ const SUBSCRIPTION_TIERS = [
   {
     id: "enterprise",
     name: "Enterprise",
-    creator_price: 29.99, // Creators only have one tier
+    creator_price: 129, // Creators only have one tier
     brand_price: 1250.00,
     distributor_price: 8990.00,
     features: [

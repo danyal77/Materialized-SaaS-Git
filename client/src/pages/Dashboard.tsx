@@ -280,12 +280,12 @@ export default function Dashboard() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-[#404040]">
                 <Users className="w-6 h-6" />
-                Choose Your Subscription Plan
+                Choose Your Profile Type
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-gray-700 mb-4">
-                Get started by selecting the subscription plan that matches your business needs:
+                Get started by selecting your User Profile that matches your business or personal needs:
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                 <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
@@ -294,7 +294,7 @@ export default function Dashboard() {
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Brands</h4>
                   <p className="text-sm text-gray-600 mb-2">Product inventory & influencer marketing</p>
-                  <p className="text-lg font-bold text-[#404040]">$79.99 - $1,250/mo</p>
+                  <p className="text-lg font-bold text-[#404040]">$250/mo</p>
                 </div>
                 <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
                   <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -302,7 +302,7 @@ export default function Dashboard() {
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Creators</h4>
                   <p className="text-sm text-gray-600 mb-2">Shopify your videos & earn commissions</p>
-                  <p className="text-lg font-bold text-[#404040]">$29.99/mo</p>
+                  <p className="text-lg font-bold text-[#404040]">$129/mo</p>
                 </div>
                 <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
                   <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -310,7 +310,7 @@ export default function Dashboard() {
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Publishers</h4>
                   <p className="text-sm text-gray-600 mb-2">Curate your video playlist & generate royalties</p>
-                  <p className="text-lg font-bold text-[#404040]">$450 - $8,990/mo</p>
+                  <p className="text-lg font-bold text-[#404040]">$499/mo</p>
                 </div>
               </div>
               <div className="flex justify-center">
