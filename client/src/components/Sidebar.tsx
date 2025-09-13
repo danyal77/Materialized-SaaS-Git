@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { 
   Home, Video, Package, BarChart3, Share2, Code, Users, Library, Heart, 
   UserCircle, Database, Search, Settings, LogOut, ChevronLeft, ChevronRight,
-  Bell, HelpCircle, Monitor, Menu, Globe, Palette
+  Bell, HelpCircle, Monitor, Menu, Globe, Palette, Gift
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import ReferralForm from "@/components/ReferralForm";
 import materializedLogoPath from "@assets/Materialized short logo_1754593436693.png";
 
 const navigation = [
@@ -52,6 +60,7 @@ interface SidebarProps {
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const [location] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
+  const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
 
   // Mock user data - in production this would come from auth context
   const user = {
@@ -245,9 +254,35 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               <HelpCircle className="w-4 h-4 mr-2" />
               Help Center
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white"
+              onClick={() => setIsReferralModalOpen(true)}
+              data-testid="sidebar-refer-friend"
+            >
+              <Gift className="w-4 h-4 mr-2" />
+              Refer a Friend
+            </Button>
           </div>
         )}
       </div>
+
+      {/* Referral Modal */}
+      <Dialog open={isReferralModalOpen} onOpenChange={setIsReferralModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Gift className="h-6 w-6 text-[#404040]" />
+              Refer a Friend
+            </DialogTitle>
+            <DialogDescription>
+              Share our platform with someone you know and receive a 10% discount on your next subscription when they sign up!
+            </DialogDescription>
+          </DialogHeader>
+          <ReferralForm onSuccess={() => setIsReferralModalOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

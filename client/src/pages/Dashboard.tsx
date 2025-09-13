@@ -14,8 +14,17 @@ import {
   Calendar,
   Filter,
   Heart,
-  Users
+  Users,
+  Gift
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import ReferralForm from "@/components/ReferralForm";
 import { Link } from "wouter";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import YouTubeVideoPlayer from "@/components/YouTubeVideoPlayer";
@@ -29,6 +38,7 @@ export default function Dashboard() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [showUploadProgress, setShowUploadProgress] = useState(false);
+  const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
 
   const { data: dashboardData, isLoading } = useQuery({
     queryKey: ['/api/analytics/dashboard'],
@@ -191,16 +201,16 @@ export default function Dashboard() {
     }
   };
 
-  const getSelectedData = () => {
+  const getSelectedData = (): any[] => {
     switch (selectedTimeFrame) {
       case 'today':
-        return topVideosHourly || [];
+        return (topVideosHourly as any[]) || [];
       case 'this week':
-        return topVideosWeekly || [];
+        return (topVideosWeekly as any[]) || [];
       case 'this month':
-        return topVideosMonthly || [];
+        return (topVideosMonthly as any[]) || [];
       default:
-        return topVideosWeekly || [];
+        return (topVideosWeekly as any[]) || [];
     }
   };
 
@@ -301,6 +311,38 @@ export default function Dashboard() {
                     Select Your Plan Type
                   </Button>
                 </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Referral Banner */}
+        <div className="mb-8">
+          <Card className="border-2 border-green-200 bg-gradient-to-r from-green-50 to-emerald-50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-green-800">
+                <Gift className="w-6 h-6" />
+                Refer Friends & Get Rewarded!
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-green-700 mb-2">
+                    Share the power of video commerce with your network and earn a 10% discount on your next subscription.
+                  </p>
+                  <p className="text-sm text-green-600">
+                    It's a win-win: they get an amazing platform, and you get rewarded for spreading the word!
+                  </p>
+                </div>
+                <Button 
+                  className="bg-green-600 hover:bg-green-700 text-white ml-4"
+                  onClick={() => setIsReferralModalOpen(true)}
+                  data-testid="button-refer-friends-dashboard"
+                >
+                  <Gift className="w-4 h-4 mr-2" />
+                  Refer Friends Now
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -584,6 +626,22 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Referral Modal */}
+        <Dialog open={isReferralModalOpen} onOpenChange={setIsReferralModalOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Gift className="h-6 w-6 text-[#404040]" />
+                Refer a Friend
+              </DialogTitle>
+              <DialogDescription>
+                Share our platform with someone you know and receive a 10% discount on your next subscription when they sign up!
+              </DialogDescription>
+            </DialogHeader>
+            <ReferralForm onSuccess={() => setIsReferralModalOpen(false)} />
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

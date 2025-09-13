@@ -13,7 +13,15 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { updateUserProfileSchema, type UpdateUserProfile, type User as UserType } from "@shared/schema";
-import { User, Users, MapPin, Building, Globe, Phone, Calendar, DollarSign } from "lucide-react";
+import { User, Users, MapPin, Building, Globe, Phone, Calendar, DollarSign, Gift } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import ReferralForm from "@/components/ReferralForm";
 
 const profileTypeOptions = [
   { value: "brand-retailer", label: "Brand & Retailer" },
@@ -67,6 +75,7 @@ export default function UserProfile() {
   const queryClient = useQueryClient();
   const [selectedContentCategories, setSelectedContentCategories] = useState<string[]>([]);
   const [selectedPrimaryGoals, setSelectedPrimaryGoals] = useState<string[]>([]);
+  const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
 
   const { data: currentUser, isLoading } = useQuery<UserType>({
     queryKey: ["/api/user/profile"],
@@ -150,7 +159,8 @@ export default function UserProfile() {
           <p className="text-gray-600 mt-2">Complete your profile to help us provide better services and analytics</p>
         </div>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           {/* Basic Profile Information */}
           <Card>
             <CardHeader>
@@ -404,8 +414,55 @@ export default function UserProfile() {
               {updateProfileMutation.isPending ? "Saving..." : "Save Profile"}
             </Button>
           </div>
-        </form>
+          </form>
+
+          {/* Referral Card */}
+          <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Gift className="w-5 h-5" />
+              Invite Friends & Earn Rewards
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-700 mb-2">
+                  Know someone who would benefit from our platform? Refer them and receive a 10% discount on your next subscription!
+                </p>
+                <p className="text-sm text-gray-500">
+                  You'll get your discount when they successfully sign up.
+                </p>
+              </div>
+              <Button 
+                className="btn-materialized ml-4"
+                onClick={() => setIsReferralModalOpen(true)}
+                data-testid="button-refer-friend-profile"
+              >
+                <Gift className="w-4 h-4 mr-2" />
+                Refer Friend
+              </Button>
+            </div>
+          </CardContent>
+          </Card>
+        </>
       </div>
+
+      {/* Referral Modal */}
+      <Dialog open={isReferralModalOpen} onOpenChange={setIsReferralModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Gift className="h-6 w-6 text-[#404040]" />
+              Refer a Friend
+            </DialogTitle>
+            <DialogDescription>
+              Share our platform with someone you know and receive a 10% discount on your next subscription when they sign up!
+            </DialogDescription>
+          </DialogHeader>
+          <ReferralForm onSuccess={() => setIsReferralModalOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
