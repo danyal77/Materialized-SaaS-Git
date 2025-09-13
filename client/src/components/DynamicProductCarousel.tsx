@@ -3,27 +3,22 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ShoppingCart, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import type { Video, Product } from "@shared/schema";
+import type { Video, Product, VideoAIAnalysis, DetectedProduct } from "@shared/schema";
 
-interface AIDetectedProduct {
-  productId: string;
-  firstSeenAt: number; // seconds
-  lastSeenAt: number; // seconds
-  confidence: number;
+// Use DetectedProduct from schema with additional display properties
+type AIDetectedProduct = DetectedProduct & {
+  firstSeenAt: number;
+  lastSeenAt: number;
   sceneId: string;
-  boundingBox?: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-}
+};
 
 interface DynamicProductCarouselProps {
   video: Video;
   currentTime: number;
   isVisible: boolean;
   onProductClick?: (productId: string) => void;
+  sceneChangeTriggered?: boolean;
+  currentScene?: string | null;
   className?: string;
 }
 
@@ -31,6 +26,8 @@ interface ProductDisplayState {
   productId: string;
   firstDisplayedAt: number;
   sceneId: string;
+  isRetracting?: boolean;
+  retractionStartedAt?: number;
 }
 
 export default function DynamicProductCarousel({
@@ -38,19 +35,35 @@ export default function DynamicProductCarousel({
   currentTime,
   isVisible,
   onProductClick,
+  sceneChangeTriggered = false,
+  currentScene = null,
   className = ""
 }: DynamicProductCarouselProps) {
   const [displayedProducts, setDisplayedProducts] = useState<ProductDisplayState[]>([]);
   const [currentSceneId, setCurrentSceneId] = useState<string>("");
   const [scrollPosition, setScrollPosition] = useState(0);
+  const [retractingProducts, setRetractingProducts] = useState<Set<string>>(new Set());
   const carouselRef = useRef<HTMLDivElement>(null);
+  const retractTimeoutRef = useRef<NodeJS.Timeout>();
   const MAX_DISPLAY_DURATION = 10; // 10 seconds
+  const RETRACTION_ANIMATION_DURATION = 500; // 500ms for smooth retraction
 
   // Parse AI analysis data - safely handle potentially missing or empty AI analysis
-  const aiProducts: AIDetectedProduct[] = (video.aiAnalysis as any)?.detectedProducts || [];
+  const aiAnalysis = video.aiAnalysis as VideoAIAnalysis | null;
+  const aiProducts: AIDetectedProduct[] = (aiAnalysis?.detectedProducts || []).map(product => ({
+    ...product,
+    firstSeenAt: product.firstSeenAt || 0,
+    lastSeenAt: product.lastSeenAt || 10,
+    sceneId: product.sceneContext || 'default_scene'
+  }));
 
   // Get currently visible products based on AI analysis and timing rules
   const getVisibleProducts = (): AIDetectedProduct[] => {
+    // If retraction is in progress, return empty array to trigger smooth fade-out
+    if (retractingProducts.size > 0) {
+      return [];
+    }
+    
     const currentProducts = aiProducts.filter(product => {
       // Check if product should be visible based on AI timing
       const isInTimeRange = currentTime >= product.firstSeenAt && currentTime <= product.lastSeenAt;
@@ -73,43 +86,103 @@ export default function DynamicProductCarousel({
 
   const visibleProducts = getVisibleProducts();
 
+  // Handle external scene changes from VideoPlayer
+  useEffect(() => {
+    if (sceneChangeTriggered && currentScene !== currentSceneId) {
+      console.log(`Scene change triggered in carousel: ${currentSceneId} -> ${currentScene}`);
+      
+      // Start retraction animation for all currently displayed products
+      const currentlyDisplayed = displayedProducts.map(dp => dp.productId);
+      if (currentlyDisplayed.length > 0) {
+        setRetractingProducts(new Set(currentlyDisplayed));
+        
+        // Track scene retraction analytics
+        fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            videoId: video.id,
+            eventType: 'scene_retraction',
+            metadata: { 
+              previousScene: currentSceneId,
+              newScene: currentScene,
+              retractedProductCount: currentlyDisplayed.length,
+              currentTime,
+              retractedProducts: currentlyDisplayed
+            }
+          })
+        });
+        
+        // Clear retraction state after animation
+        retractTimeoutRef.current = setTimeout(() => {
+          setRetractingProducts(new Set());
+          setDisplayedProducts([]);
+          setCurrentSceneId(currentScene || "");
+        }, RETRACTION_ANIMATION_DURATION);
+      } else {
+        setCurrentSceneId(currentScene || "");
+      }
+    }
+    
+    return () => {
+      if (retractTimeoutRef.current) {
+        clearTimeout(retractTimeoutRef.current);
+      }
+    };
+  }, [sceneChangeTriggered, currentScene, currentSceneId, displayedProducts, video.id, currentTime]);
+  
   // Handle scene changes and product display tracking
   useEffect(() => {
+    // Skip processing if retraction is in progress
+    if (retractingProducts.size > 0) return;
+    
     const currentProducts = aiProducts.filter(product => 
       currentTime >= product.firstSeenAt && currentTime <= product.lastSeenAt
     );
 
-    // Detect scene changes
+    // Detect scene changes (fallback for when VideoPlayer doesn't handle it)
     const newSceneIds = Array.from(new Set(currentProducts.map(p => p.sceneId)));
     const primarySceneId = newSceneIds[0] || "";
 
-    if (primarySceneId !== currentSceneId && primarySceneId) {
-      // Scene change detected - clear all displayed products
-      setDisplayedProducts([]);
-      setCurrentSceneId(primarySceneId);
+    if (primarySceneId !== currentSceneId && primarySceneId && !currentScene) {
+      // Scene change detected via internal logic - retract products smoothly
+      const currentlyDisplayed = displayedProducts.map(dp => dp.productId);
+      if (currentlyDisplayed.length > 0) {
+        setRetractingProducts(new Set(currentlyDisplayed));
+        
+        setTimeout(() => {
+          setRetractingProducts(new Set());
+          setDisplayedProducts([]);
+          setCurrentSceneId(primarySceneId);
+        }, RETRACTION_ANIMATION_DURATION);
+      } else {
+        setCurrentSceneId(primarySceneId);
+      }
     }
 
-    // Track new products that start displaying
-    currentProducts.forEach(product => {
-      const alreadyDisplayed = displayedProducts.find(dp => dp.productId === product.productId);
-      if (!alreadyDisplayed) {
-        setDisplayedProducts(prev => [...prev, {
-          productId: product.productId,
-          firstDisplayedAt: currentTime,
-          sceneId: product.sceneId
-        }]);
-      }
-    });
+    // Track new products that start displaying (only if not retracting)
+    if (retractingProducts.size === 0) {
+      currentProducts.forEach(product => {
+        const alreadyDisplayed = displayedProducts.find(dp => dp.productId === product.productId);
+        if (!alreadyDisplayed) {
+          setDisplayedProducts(prev => [...prev, {
+            productId: product.productId,
+            firstDisplayedAt: currentTime,
+            sceneId: product.sceneId
+          }]);
+        }
+      });
 
-    // Remove products that are no longer visible or exceeded display time
-    setDisplayedProducts(prev => prev.filter(displayState => {
-      const product = currentProducts.find(p => p.productId === displayState.productId);
-      if (!product) return false;
-      
-      const timeSinceFirstDisplay = currentTime - displayState.firstDisplayedAt;
-      return timeSinceFirstDisplay <= MAX_DISPLAY_DURATION;
-    }));
-  }, [currentTime, aiProducts, currentSceneId, displayedProducts]);
+      // Remove products that are no longer visible or exceeded display time
+      setDisplayedProducts(prev => prev.filter(displayState => {
+        const product = currentProducts.find(p => p.productId === displayState.productId);
+        if (!product) return false;
+        
+        const timeSinceFirstDisplay = currentTime - displayState.firstDisplayedAt;
+        return timeSinceFirstDisplay <= MAX_DISPLAY_DURATION;
+      }));
+    }
+  }, [currentTime, aiProducts, currentSceneId, displayedProducts, retractingProducts, currentScene]);
 
   // Fetch product details for visible products
   const productIds = visibleProducts.map(p => p.productId);
@@ -153,14 +226,16 @@ export default function DynamicProductCarousel({
     setScrollPosition(newPosition);
   };
 
-  // Don't render if no products or carousel is hidden
-  if (!isVisible || visibleProducts.length === 0 || products.length === 0) {
+  // Don't render if no products or carousel is hidden (but continue showing during retraction)
+  if (!isVisible || (visibleProducts.length === 0 && retractingProducts.size === 0) || products.length === 0) {
     return null;
   }
 
   return (
     <div 
-      className={`absolute bottom-20 left-0 right-0 z-10 transition-all duration-500 ease-in-out dynamic-carousel-mobile ${className}`}
+      className={`absolute bottom-20 left-0 right-0 z-10 transition-all duration-500 ease-in-out dynamic-carousel-mobile ${
+        retractingProducts.size > 0 ? 'animate-fade-out-down' : 'animate-fade-in-up'
+      } ${className}`}
       data-testid="dynamic-product-carousel"
     >
       {/* AI Detection Badge */}
@@ -217,7 +292,11 @@ export default function DynamicProductCarousel({
             return (
               <div
                 key={product.id}
-                className="flex-shrink-0 w-48 md:w-64 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-gray-200 overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 animate-slide-in carousel-product-card"
+                className={`flex-shrink-0 w-48 md:w-64 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-gray-200 overflow-hidden cursor-pointer transition-all duration-300 carousel-product-card ${
+                  retractingProducts.has(product.id) 
+                    ? 'opacity-0 scale-75 -translate-y-4' 
+                    : 'opacity-100 scale-100 translate-y-0 hover:scale-105 animate-slide-in'
+                }`}
                 style={{ scrollSnapAlign: 'start' }}
                 onClick={() => handleProductClick(product.id)}
                 data-testid={`carousel-product-${product.id}`}

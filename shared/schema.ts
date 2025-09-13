@@ -329,6 +329,78 @@ export type CarouselConfig = z.infer<typeof carouselConfigSchema>;
 
 export type UpdateUserProfile = z.infer<typeof updateUserProfileSchema>;
 
+// AI Video Analysis Types
+export const detectedProductSchema = z.object({
+  confidence: z.number().min(0).max(1),
+  boundingBox: z.object({
+    x: z.number(),
+    y: z.number(),
+    width: z.number(),
+    height: z.number(),
+  }),
+  description: z.string(),
+  suggestedTags: z.array(z.string()),
+  estimatedPrice: z.string().optional(),
+  productId: z.string(),
+  firstSeenAt: z.number().optional(),
+  lastSeenAt: z.number().optional(),
+  maxDisplayDuration: z.number().default(10),
+  sceneContext: z.string().optional(),
+  inventoryMatch: z.object({
+    productId: z.string(),
+    confidence: z.number(),
+    title: z.string(),
+    price: z.string(),
+  }).optional(),
+});
+
+export const sceneChangeSchema = z.object({
+  timestamp: z.number(),
+  previousScene: z.string(),
+  newScene: z.string(),
+  confidence: z.number().min(0).max(1),
+  sceneDescription: z.string(),
+  sceneId: z.string().optional(),
+});
+
+export const videoAnalysisResultSchema = z.object({
+  products: z.array(detectedProductSchema),
+  scene: z.string(),
+  suggestedOverlayPositions: z.array(z.object({
+    x: z.number(),
+    y: z.number(),
+    confidence: z.number(),
+  })),
+  totalProducts: z.number(),
+  sceneChanges: z.array(sceneChangeSchema).optional(),
+  frameTimestamp: z.number().optional(),
+  sceneId: z.string().optional(),
+  sceneConfidence: z.number().optional(),
+});
+
+export const videoAIAnalysisSchema = z.object({
+  multiFrameResults: z.array(videoAnalysisResultSchema).optional(),
+  detectedProducts: z.array(detectedProductSchema).optional(),
+  sceneChanges: z.array(sceneChangeSchema).optional(),
+  totalFrames: z.number().optional(),
+  processedFrames: z.number().optional(),
+  analysisMetadata: z.object({
+    confidenceThreshold: z.number().default(0.7),
+    maxProductDuration: z.number().default(10),
+    sceneChangeThreshold: z.number().default(0.8),
+    inventoryItemsMatched: z.number().default(0),
+    totalProductsDetected: z.number().default(0),
+    processingMethod: z.enum(['single_frame', 'multi_frame']).default('single_frame'),
+    analyzedAt: z.string().optional(),
+  }).optional(),
+});
+
+// Export AI Analysis types
+export type DetectedProduct = z.infer<typeof detectedProductSchema>;
+export type SceneChange = z.infer<typeof sceneChangeSchema>;
+export type VideoAnalysisResult = z.infer<typeof videoAnalysisResultSchema>;
+export type VideoAIAnalysis = z.infer<typeof videoAIAnalysisSchema>;
+
 // Media Library entries for external publishers
 export const mediaLibraryEntries = pgTable("media_library_entries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

@@ -1,9 +1,16 @@
-import { useState, useRef, useEffect } from "react";
-import { Play, Pause, Volume2, Maximize } from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Play, Pause, Volume2, Maximize, Grid3X3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ProductOverlay from "./ProductOverlay";
 import DynamicProductCarousel from "./DynamicProductCarousel";
-import type { Video, VideoProduct } from "@shared/schema";
+import FinalProductGrid from "./FinalProductGrid";
+import type { Video, VideoProduct, VideoAIAnalysis, SceneChange as SchemaSceneChange } from "@shared/schema";
+
+// Use SceneChange from schema but keep local alias for compatibility
+type SceneChange = SchemaSceneChange & {
+  sceneId: string;
+  description?: string;
+};
 
 interface VideoPlayerProps {
   video: Video;
@@ -11,6 +18,8 @@ interface VideoPlayerProps {
   onProductClick?: (productId: string) => void;
   showBranding?: boolean;
   showDynamicCarousel?: boolean;
+  showFinalGrid?: boolean;
+  enableSceneRetraction?: boolean;
   className?: string;
 }
 
@@ -20,30 +29,134 @@ export default function VideoPlayer({
   onProductClick, 
   showBranding = true,
   showDynamicCarousel = true,
+  showFinalGrid = true,
+  enableSceneRetraction = true,
   className = ""
 }: VideoPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [showControls, setShowControls] = useState(true);
+  const [currentScene, setCurrentScene] = useState<string | null>(null);
+  const [showProductGrid, setShowProductGrid] = useState(false);
+  const [isVideoEnded, setIsVideoEnded] = useState(false);
+  const [sceneChangeTriggered, setSceneChangeTriggered] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout>();
+  const lastSceneChangeRef = useRef<number>(0);
 
+  // Parse AI analysis data for scene changes
+  const aiAnalysis = video.aiAnalysis as VideoAIAnalysis | null;
+  const sceneChanges: SceneChange[] = (aiAnalysis?.sceneChanges || []).map(sc => ({
+    ...sc,
+    sceneId: sc.sceneId || `scene_${sc.timestamp}`,
+    description: sc.sceneDescription
+  }));
+  
+  // Detect scene changes based on current time
+  const detectSceneChange = useCallback((currentTime: number): string | null => {
+    if (!enableSceneRetraction || sceneChanges.length === 0) return null;
+    
+    // Find the current scene based on timestamp
+    const currentSceneData = sceneChanges.find((scene, index) => {
+      const nextScene = sceneChanges[index + 1];
+      return currentTime >= scene.timestamp && (!nextScene || currentTime < nextScene.timestamp);
+    });
+    
+    return currentSceneData ? currentSceneData.sceneId : null;
+  }, [sceneChanges, enableSceneRetraction]);
+  
+  // Handle scene change events
+  const handleSceneChange = useCallback((newSceneId: string | null, timestamp: number) => {
+    if (newSceneId !== currentScene) {
+      console.log(`Scene change detected: ${currentScene} -> ${newSceneId} at ${timestamp}s`);
+      
+      // Track scene change analytics
+      fetch('/api/analytics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          videoId: video.id,
+          eventType: 'scene_change',
+          metadata: { 
+            previousScene: currentScene,
+            newScene: newSceneId,
+            timestamp,
+            sceneChangeMethod: 'ai_analysis'
+          }
+        })
+      });
+      
+      setCurrentScene(newSceneId);
+      setSceneChangeTriggered(true);
+      lastSceneChangeRef.current = timestamp;
+      
+      // Reset scene change trigger after animation
+      setTimeout(() => setSceneChangeTriggered(false), 500);
+    }
+  }, [currentScene, video.id]);
+  
+  // Handle video end detection
+  const handleVideoEnd = useCallback(() => {
+    setIsVideoEnded(true);
+    setIsPlaying(false);
+    
+    // Show final product grid after a short delay
+    if (showFinalGrid) {
+      setTimeout(() => {
+        setShowProductGrid(true);
+        
+        // Track video completion analytics
+        fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            videoId: video.id,
+            eventType: 'video_completed',
+            metadata: { 
+              duration,
+              scenesWatched: sceneChanges.length,
+              finalGridShown: true
+            }
+          })
+        });
+      }, 1000);
+    }
+  }, [duration, sceneChanges.length, showFinalGrid, video.id]);
+  
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    const updateTime = () => setCurrentTime(video.currentTime);
+    const updateTime = () => {
+      const currentTime = video.currentTime;
+      setCurrentTime(currentTime);
+      
+      // Detect scene changes
+      const newScene = detectSceneChange(currentTime);
+      if (newScene !== currentScene) {
+        handleSceneChange(newScene, currentTime);
+      }
+      
+      // Check if video is near end (within 2 seconds)
+      if (duration > 0 && currentTime >= duration - 2 && !isVideoEnded) {
+        handleVideoEnd();
+      }
+    };
+    
     const updateDuration = () => setDuration(video.duration);
+    const handleEnded = () => handleVideoEnd();
 
     video.addEventListener('timeupdate', updateTime);
     video.addEventListener('loadedmetadata', updateDuration);
+    video.addEventListener('ended', handleEnded);
 
     return () => {
       video.removeEventListener('timeupdate', updateTime);
       video.removeEventListener('loadedmetadata', updateDuration);
+      video.removeEventListener('ended', handleEnded);
     };
-  }, []);
+  }, [currentScene, detectSceneChange, duration, handleSceneChange, handleVideoEnd, isVideoEnded]);
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -119,12 +232,49 @@ export default function VideoPlayer({
         <DynamicProductCarousel
           video={video}
           currentTime={currentTime}
-          isVisible={showControls}
+          isVisible={showControls && !isVideoEnded}
           onProductClick={onProductClick}
+          sceneChangeTriggered={sceneChangeTriggered}
+          currentScene={currentScene}
           className="animate-fade-in-carousel"
         />
       )}
+      
+      {/* Final Product Grid */}
+      {showProductGrid && (
+        <FinalProductGrid
+          video={video}
+          onProductClick={onProductClick}
+          onClose={() => setShowProductGrid(false)}
+          className={`transition-all duration-500 ${
+            showProductGrid ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
+        />
+      )}
 
+      {/* Scene Indicator (during scene changes) */}
+      {sceneChangeTriggered && currentScene && (
+        <div className="absolute top-4 left-4 bg-blue-500/90 backdrop-blur-sm rounded px-3 py-1 animate-pulse">
+          <span className="text-white text-xs font-medium">
+            Scene: {currentScene}
+          </span>
+        </div>
+      )}
+      
+      {/* Final Grid Toggle Button (when video is near end but grid not shown) */}
+      {isVideoEnded && !showProductGrid && (
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+          <Button
+            onClick={() => setShowProductGrid(true)}
+            className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold px-6 py-3 rounded-lg shadow-lg animate-pulse"
+            data-testid="button-show-products"
+          >
+            <Grid3X3 className="w-5 h-5 mr-2" />
+            View All Products ({aiAnalysis?.analysisMetadata?.totalProductsDetected || 0})
+          </Button>
+        </div>
+      )}
+      
       {/* Materialized Branding */}
       {showBranding && (
         <div className="absolute top-4 right-4 bg-black/80 backdrop-blur-sm rounded px-3 py-1">
@@ -167,6 +317,13 @@ export default function VideoPlayer({
             <span className="text-sm" data-testid="time-display">
               {formatTime(currentTime)} / {formatTime(duration)}
             </span>
+            
+            {/* Scene counter */}
+            {sceneChanges.length > 0 && (
+              <span className="text-xs text-gray-300 ml-2" data-testid="scene-counter">
+                Scene {sceneChanges.findIndex(s => s.sceneId === currentScene) + 1}/{sceneChanges.length}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center space-x-3">

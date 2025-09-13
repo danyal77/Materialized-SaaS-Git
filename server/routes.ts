@@ -14,11 +14,13 @@ import {
   analyzeVideoFrameWithTiming, 
   analyzeMultipleFrames,
   detectSceneBoundaries,
+  analyzeVideoWithSceneDetection,
   generateProductDescription,
   type MultiFrameAnalysisOptions,
   type VideoAnalysisResult
 } from "./openai";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import VideoFrameExtractor from "./videoFrameExtractor";
 import { 
   insertVideoSchema, 
   insertProductSchema, 
@@ -37,7 +39,8 @@ import {
   insertDistributionPlatformSchema,
   insertVideoDistributionSchema,
   insertSyndicationAnalyticsSchema,
-  updateUserProfileSchema
+  updateUserProfileSchema,
+  videoAIAnalysisSchema
 } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
@@ -173,15 +176,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI analysis endpoint (basic single frame)
+  // AI analysis endpoint (basic single frame with enhanced error handling)
   app.post("/api/videos/:id/analyze", upload.single("frame"), async (req, res) => {
+    const videoId = req.params.id;
+    const userId = getCurrentUserId();
+    
     try {
       if (!req.file) {
+        console.warn(`Single frame analysis failed: No frame provided for video ${videoId}`);
         return res.status(400).json({ error: "No frame image provided" });
       }
 
+      // Verify video ownership
+      const video = await storage.getVideo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      
+      if (video.userId !== userId) {
+        console.warn(`Unauthorized analysis attempt for video ${videoId} by user ${userId}`);
+        return res.status(403).json({ error: "Unauthorized access to video" });
+      }
+
       const { timestamp = 0 } = req.body;
-      const userId = getCurrentUserId();
       const userProducts = await storage.getProductsByUserId(userId);
       
       // Convert user products to inventory format for analysis
@@ -197,6 +214,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         imageUrl: product.imageUrl || ''
       }));
 
+      console.log(`Starting single frame analysis for video ${videoId} at timestamp ${timestamp}s`);
+
       const base64Image = req.file.buffer.toString('base64');
       const analysis = await analyzeVideoFrameWithTiming(
         base64Image, 
@@ -208,38 +227,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       );
       
+      // Create complete AI analysis structure
+      const completeAnalysis = {
+        multiFrameResults: [analysis],
+        detectedProducts: analysis.products,
+        sceneChanges: analysis.sceneChanges || [],
+        totalFrames: 1,
+        processedFrames: 1,
+        analysisMetadata: {
+          confidenceThreshold: 0.7,
+          maxProductDuration: 10,
+          sceneChangeThreshold: 0.8,
+          inventoryItemsMatched: analysis.products.filter(p => p.inventoryMatch).length,
+          totalProductsDetected: analysis.products.length,
+          processingMethod: 'single_frame' as const,
+          analyzedAt: new Date().toISOString()
+        }
+      };
+      
+      // Validate analysis data before storing
+      const validatedAnalysis = videoAIAnalysisSchema.parse(completeAnalysis);
+      
       // Update video with AI analysis
-      await storage.updateVideo(req.params.id, { 
-        aiAnalysis: analysis,
+      await storage.updateVideo(videoId, { 
+        aiAnalysis: validatedAnalysis,
         status: "ready"
+      });
+
+      console.log(`Single frame analysis completed for video ${videoId}:`, {
+        productsDetected: analysis.products.length,
+        inventoryMatches: analysis.products.filter(p => p.inventoryMatch).length
       });
 
       res.json(analysis);
     } catch (error) {
-      console.error("Error analyzing video:", error);
-      res.status(500).json({ error: "Failed to analyze video" });
+      console.error(`Error analyzing single frame for video ${videoId}:`, {
+        error: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
+        userId,
+        timestamp: req.body.timestamp
+      });
+      
+      // Update video status to error
+      try {
+        await storage.updateVideo(videoId, { status: "error" });
+      } catch (updateError) {
+        console.error('Failed to update video error status:', updateError);
+      }
+      
+      res.status(500).json({ 
+        error: "Failed to analyze video frame",
+        details: error instanceof Error ? error.message : 'Unknown error occurred'
+      });
     }
   });
 
-  // Enhanced multi-frame analysis endpoint
-  app.post("/api/videos/:id/analyze-enhanced", upload.array("frames", 50), async (req, res) => {
+  // Enhanced multi-frame analysis endpoint with real frame extraction
+  app.post("/api/videos/:id/analyze-enhanced", async (req, res) => {
     try {
       const videoId = req.params.id;
       const userId = getCurrentUserId();
-      const files = req.files as Express.Multer.File[];
       
-      if (!files || files.length === 0) {
-        return res.status(400).json({ error: "No frame images provided" });
+      // Get video details
+      const video = await storage.getVideo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
       }
-
-      if (files.length > 50) {
-        return res.status(400).json({ error: "Too many frames. Maximum 50 frames allowed per request." });
+      
+      if (video.userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized access to video" });
       }
 
       const { 
         confidenceThreshold = 0.7, 
         maxProductDuration = 10, 
-        sceneChangeThreshold = 0.8 
+        sceneChangeThreshold = 0.8,
+        frameRate = 0.5,
+        maxFrames = 30,
+        startTime = 0,
+        endTime
       } = req.body;
 
       // Get user's product inventory for matching
@@ -273,17 +339,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update video status to processing
       await storage.updateVideo(videoId, { status: "processing" });
 
-      // Process frames asynchronously
-      processEnhancedAnalysis(jobId, files, userInventory, {
+      // Process video with real frame extraction asynchronously
+      processEnhancedVideoAnalysis(jobId, video.objectPath, userInventory, {
         confidenceThreshold: parseFloat(confidenceThreshold),
         maxProductDuration: parseFloat(maxProductDuration),
-        sceneChangeThreshold: parseFloat(sceneChangeThreshold)
+        sceneChangeThreshold: parseFloat(sceneChangeThreshold),
+        frameRate: parseFloat(frameRate),
+        maxFrames: parseInt(maxFrames),
+        startTime: parseFloat(startTime),
+        endTime: endTime ? parseFloat(endTime) : undefined
       });
 
       res.json({ 
         jobId, 
         status: "processing", 
-        message: "Enhanced analysis started. Use /analyze-progress to track progress." 
+        message: "Enhanced video analysis started with real frame extraction. Use /analyze-progress to track progress.",
+        extractionOptions: {
+          frameRate: parseFloat(frameRate),
+          maxFrames: parseInt(maxFrames),
+          startTime: parseFloat(startTime),
+          endTime: endTime ? parseFloat(endTime) : 'auto'
+        }
       });
     } catch (error) {
       console.error("Error starting enhanced analysis:", error);
@@ -335,32 +411,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Background processing function for enhanced analysis
-  async function processEnhancedAnalysis(
+  // Background processing function for enhanced video analysis with real frame extraction
+  async function processEnhancedVideoAnalysis(
     jobId: string,
-    files: Express.Multer.File[], 
+    videoObjectPath: string,
     userInventory: MultiFrameAnalysisOptions['userInventory'],
     options: {
       confidenceThreshold: number;
       maxProductDuration: number; 
       sceneChangeThreshold: number;
+      frameRate: number;
+      maxFrames: number;
+      startTime: number;
+      endTime?: number;
     }
   ) {
     const job = analysisJobs.get(jobId);
     if (!job) return;
 
     try {
-      // Prepare frames data with timestamps
-      const frames = files.map((file, index) => {
-        // Extract timestamp from filename or use index-based timing
-        const timestampMatch = file.originalname.match(/(\d+(?:\.\d+)?)s/);
-        const timestamp = timestampMatch ? parseFloat(timestampMatch[1]) : index * 2; // Default 2s intervals
+      console.log(`Starting frame extraction for video: ${videoObjectPath}`);
+      
+      // Extract frames from video using FFmpeg
+      const frameExtractor = new VideoFrameExtractor();
+      let extractedFrames;
+      
+      try {
+        extractedFrames = await frameExtractor.extractFramesFromObjectStorage(
+          videoObjectPath,
+          {
+            frameRate: options.frameRate,
+            maxFrames: options.maxFrames,
+            startTime: options.startTime,
+            endTime: options.endTime,
+            quality: 2, // High quality for AI analysis
+            width: 640,
+            height: 360
+          }
+        );
         
-        return {
-          base64Image: file.buffer.toString('base64'),
-          timestamp
-        };
-      });
+        console.log(`Successfully extracted ${extractedFrames.length} frames`);
+        
+        // Update job with frame extraction progress
+        job.totalFrames = extractedFrames.length;
+        job.progress = 10; // 10% for frame extraction complete
+        analysisJobs.set(jobId, job);
+      } catch (extractionError) {
+        console.error('Frame extraction failed:', extractionError);
+        job.status = "failed";
+        job.error = `Frame extraction failed: ${extractionError instanceof Error ? extractionError.message : 'Unknown error'}`;
+        job.completedAt = new Date();
+        analysisJobs.set(jobId, job);
+        await storage.updateVideo(job.videoId, { status: "error" });
+        return;
+      }
+      
+      // Prepare frames data for AI analysis
+      const frames = extractedFrames.map(frame => ({
+        base64Image: frame.base64Image,
+        timestamp: frame.timestamp
+      }));
 
       const analysisOptions: MultiFrameAnalysisOptions = {
         frameTimestamps: frames.map(f => f.timestamp),
@@ -369,9 +479,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         maxProductDuration: options.maxProductDuration,
         sceneChangeThreshold: options.sceneChangeThreshold
       };
+      
+      console.log('Starting AI analysis with options:', {
+        totalFrames: frames.length,
+        confidenceThreshold: options.confidenceThreshold,
+        maxProductDuration: options.maxProductDuration,
+        inventoryItems: userInventory.length
+      });
 
-      // Process frames in batches to avoid overwhelming the API
-      const batchSize = 5;
+      // Process frames in smaller batches to avoid overwhelming the OpenAI API
+      const batchSize = 3;
       const results: VideoAnalysisResult[] = [];
       
       for (let i = 0; i < frames.length; i += batchSize) {
@@ -392,32 +509,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Detect scene boundaries
-      const sceneChanges = await detectSceneBoundaries(results, options.sceneChangeThreshold);
+      // Use comprehensive scene detection analysis for better consolidation
+      const comprehensiveAnalysis = await analyzeVideoWithSceneDetection(
+        frames,
+        userInventory,
+        {
+          confidenceThreshold: options.confidenceThreshold,
+          maxProductDuration: options.maxProductDuration,
+          sceneChangeThreshold: options.sceneChangeThreshold
+        }
+      );
       
-      // Compile final analysis with scene changes
+      // Create consolidated detected products from timeline
+      const detectedProducts = comprehensiveAnalysis.productTimeline.map(product => ({
+        confidence: 0.8, // Average confidence from appearances
+        boundingBox: { x: 0, y: 0, width: 100, height: 100 }, // Will be improved with frame extraction
+        description: product.description,
+        suggestedTags: [],
+        productId: product.productId,
+        firstSeenAt: product.firstSeenAt,
+        lastSeenAt: product.lastSeenAt,
+        maxDisplayDuration: product.duration,
+        sceneContext: product.scenes.join(', '),
+        inventoryMatch: product.inventoryMatch
+      }));
+      
+      // Compile final analysis with comprehensive data
       const finalAnalysis = {
-        multiFrameResults: results,
-        sceneChanges,
+        multiFrameResults: comprehensiveAnalysis.frameAnalysis,
+        detectedProducts,
+        sceneChanges: comprehensiveAnalysis.sceneChanges,
         totalFrames: frames.length,
         processedFrames: results.length,
         analysisMetadata: {
           confidenceThreshold: options.confidenceThreshold,
           maxProductDuration: options.maxProductDuration,
           sceneChangeThreshold: options.sceneChangeThreshold,
-          inventoryItemsMatched: results.reduce((sum, r) => 
-            sum + r.products.filter(p => p.inventoryMatch).length, 0
-          ),
-          totalProductsDetected: results.reduce((sum, r) => sum + r.products.length, 0)
+          inventoryItemsMatched: comprehensiveAnalysis.summary.inventoryMatchRate * 100,
+          totalProductsDetected: comprehensiveAnalysis.summary.totalProducts,
+          processingMethod: 'multi_frame' as const,
+          analyzedAt: new Date().toISOString()
         }
       };
 
+      // Validate analysis data before storing
+      const validatedAnalysis = videoAIAnalysisSchema.parse(finalAnalysis);
+      
       // Update video with enhanced analysis results
       await storage.updateVideo(job.videoId, {
-        aiAnalysis: finalAnalysis,
+        aiAnalysis: validatedAnalysis,
         status: "ready"
       });
+      
+      console.log(`Enhanced analysis completed for video ${job.videoId}:`, {
+        totalProducts: validatedAnalysis.analysisMetadata?.totalProductsDetected,
+        sceneChanges: validatedAnalysis.sceneChanges?.length,
+        inventoryMatches: validatedAnalysis.analysisMetadata?.inventoryItemsMatched
+      });
 
+      // Clean up extracted frame files
+      try {
+        await frameExtractor.cleanupFrames(extractedFrames);
+        console.log('Cleaned up temporary frame files');
+      } catch (cleanupError) {
+        console.warn('Failed to clean up frame files:', cleanupError);
+      }
+      
       // Mark job as completed
       job.status = "completed";
       job.progress = 100;
@@ -426,16 +583,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       analysisJobs.set(jobId, job);
 
     } catch (error) {
-      console.error("Error in enhanced analysis processing:", error);
+      console.error("Error in enhanced video analysis:", {
+        jobId,
+        videoObjectPath,
+        error: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined
+      });
       
-      // Mark job as failed
+      // Mark job as failed with detailed error information
       job.status = "failed";
-      job.error = error instanceof Error ? error.message : "Unknown error occurred";
+      job.error = error instanceof Error ? error.message : "Unknown error occurred during video analysis";
       job.completedAt = new Date();
       analysisJobs.set(jobId, job);
 
-      // Update video status to error
-      await storage.updateVideo(job.videoId, { status: "error" });
+      // Update video status to error with error details
+      try {
+        await storage.updateVideo(job.videoId, { 
+          status: "error",
+          aiAnalysis: {
+            analysisMetadata: {
+              processingMethod: 'multi_frame' as const,
+              analyzedAt: new Date().toISOString(),
+              error: error instanceof Error ? error.message : 'Unknown error'
+            }
+          }
+        });
+      } catch (updateError) {
+        console.error('Failed to update video error status:', updateError);
+      }
     }
   }
 

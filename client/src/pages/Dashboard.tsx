@@ -19,11 +19,16 @@ import {
 import { Link } from "wouter";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import YouTubeVideoPlayer from "@/components/YouTubeVideoPlayer";
+import EnhancedUploadProgress from "@/components/EnhancedUploadProgress";
 import type { UploadResult } from "@uppy/core";
 import { useState } from "react";
 
 export default function Dashboard() {
   const [selectedTimeFrame, setSelectedTimeFrame] = useState('week');
+  const [uploadingVideoId, setUploadingVideoId] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [showUploadProgress, setShowUploadProgress] = useState(false);
 
   const { data: dashboardData, isLoading } = useQuery({
     queryKey: ['/api/analytics/dashboard'],
@@ -68,6 +73,10 @@ export default function Dashboard() {
   }) as { data: any };
 
   const handleFileUpload = async () => {
+    setIsUploading(true);
+    setUploadProgress(0);
+    setShowUploadProgress(true);
+    
     const response = await fetch('/api/objects/upload', {
       method: 'POST',
     });
@@ -75,32 +84,110 @@ export default function Dashboard() {
     return {
       method: 'PUT' as const,
       url: uploadURL,
+      onProgress: (progress: number) => {
+        setUploadProgress(progress);
+      }
     };
   };
 
-  const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    setIsUploading(false);
+    setUploadProgress(100);
+    
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
       
-      // Create video record
-      fetch('/api/videos', {
+      try {
+        // Create video record
+        const videoResponse = await fetch('/api/videos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: uploadedFile.name || 'Untitled Video',
+            filename: uploadedFile.name || 'unknown',
+            objectPath: uploadedFile.uploadURL || '',
+            autoAnalyze: true // Enable auto-analysis
+          })
+        });
+        
+        const video = await videoResponse.json();
+        setUploadingVideoId(video.id);
+        
+        // Complete upload
+        await fetch('/api/videos/upload-complete', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            videoURL: uploadedFile.uploadURL
+          })
+        });
+        
+        // Trigger enhanced AI analysis automatically
+        await triggerEnhancedAnalysis(video.id);
+        
+      } catch (error) {
+        console.error('Error processing upload:', error);
+        setShowUploadProgress(false);
+      }
+    }
+  };
+  
+  const triggerEnhancedAnalysis = async (videoId: string) => {
+    try {
+      // For demo purposes, we'll simulate frame extraction
+      // In a real implementation, this would extract frames from the uploaded video
+      const simulatedFrames = generateSimulatedFrames();
+      
+      const formData = new FormData();
+      simulatedFrames.forEach((frameData, index) => {
+        const blob = new Blob([frameData], { type: 'image/jpeg' });
+        formData.append('frames', blob, `frame_${index * 2}s.jpg`);
+      });
+      
+      // Set analysis parameters
+      formData.append('confidenceThreshold', '0.7');
+      formData.append('maxProductDuration', '10');
+      formData.append('sceneChangeThreshold', '0.8');
+      
+      // Start enhanced analysis
+      const response = await fetch(`/api/videos/${videoId}/analyze-enhanced`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: uploadedFile.name || 'Untitled Video',
-          filename: uploadedFile.name || 'unknown',
-          objectPath: uploadedFile.uploadURL || '',
-        })
+        body: formData
       });
-
-      // Complete upload
-      fetch('/api/videos/upload-complete', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          videoURL: uploadedFile.uploadURL
-        })
-      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to start enhanced analysis');
+      }
+      
+      const result = await response.json();
+      console.log('Enhanced analysis started:', result);
+      
+    } catch (error) {
+      console.error('Error starting enhanced analysis:', error);
+    }
+  };
+  
+  // Generate simulated frame data for demo (in production, extract from actual video)
+  const generateSimulatedFrames = () => {
+    const frames = [];
+    // Create 10 simulated frame data blobs (representing 20 seconds of video at 2s intervals)
+    for (let i = 0; i < 10; i++) {
+      // This would be actual frame data in production
+      const simulatedFrameData = new Uint8Array(1024); // Simulated image data
+      frames.push(simulatedFrameData);
+    }
+    return frames;
+  };
+  
+  const handleAnalysisComplete = (results: any) => {
+    console.log('Analysis completed with results:', results);
+    // Refresh videos list to show updated analysis
+    window.location.reload();
+  };
+  
+  const handleRetryAnalysis = () => {
+    if (uploadingVideoId) {
+      triggerEnhancedAnalysis(uploadingVideoId);
     }
   };
 
@@ -153,6 +240,20 @@ export default function Dashboard() {
             </ObjectUploader>
           </div>
         </div>
+        
+        {/* Enhanced Upload Progress */}
+        {showUploadProgress && (
+          <div className="mb-8">
+            <EnhancedUploadProgress
+              videoId={uploadingVideoId}
+              isUploading={isUploading}
+              uploadProgress={uploadProgress}
+              onComplete={handleAnalysisComplete}
+              onRetry={handleRetryAnalysis}
+              className="shadow-lg"
+            />
+          </div>
+        )}
 
         {/* Subscription Onboarding Card */}
         <div className="mb-8">
