@@ -265,10 +265,10 @@ export default function GlobalVideoLibrary() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-3xl lg:text-4xl font-black text-gray-900 flex items-center gap-3" style={{fontFamily: 'SCR-N Five, Aileron, sans-serif'}}>
+              <h1 className="text-3xl lg:text-4xl font-black text-gray-900 flex items-center gap-3">
                 <Globe className="w-8 h-8 text-[#404040]" />
                 Global Video Library
-              </h2>
+              </h1>
               <p className="text-gray-600 mt-2">Discover and curate a video playlist from creators worldwide. Filter by category, select content for your audience & generate a new revenue stream.</p>
             </div>
             

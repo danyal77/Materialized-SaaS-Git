@@ -53,7 +53,7 @@ export default function CRMAnalytics() {
     <div className="min-h-screen bg-section p-8">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h2 className="text-3xl lg:text-4xl font-black text-gray-900" style={{fontFamily: 'SCR-N Five, Aileron, sans-serif'}}>CRM Analytics & User Insights</h2>
+          <h1 className="text-3xl lg:text-4xl font-black text-gray-900">CRM Analytics & User Insights</h1>
           <p className="text-gray-600 mt-2">Comprehensive analysis of user demographics and business metrics</p>
         </div>
 
