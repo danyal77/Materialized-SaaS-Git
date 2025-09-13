@@ -137,10 +137,9 @@ export default function ReferralForm({ onSuccess }: ReferralFormProps) {
               name="referredFullName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name *</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Enter their full name"
+                      placeholder="Full Name"
                       data-testid="input-full-name"
                       {...field}
                     />
@@ -156,11 +155,10 @@ export default function ReferralForm({ onSuccess }: ReferralFormProps) {
               name="referredEmail"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address *</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
-                      placeholder="Enter their email address"
+                      placeholder="Email"
                       data-testid="input-email"
                       {...field}
                     />
@@ -176,7 +174,6 @@ export default function ReferralForm({ onSuccess }: ReferralFormProps) {
               name="referredCountry"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Country of Origin *</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -184,7 +181,7 @@ export default function ReferralForm({ onSuccess }: ReferralFormProps) {
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select country" />
+                        <SelectValue placeholder="Origin" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent className="max-h-60">
@@ -206,10 +203,9 @@ export default function ReferralForm({ onSuccess }: ReferralFormProps) {
               name="referredInstagramHandle"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Instagram Handle *</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="@username"
+                      placeholder="@Username"
                       data-testid="input-instagram"
                       {...field}
                       onChange={(e) => handleInstagramChange(e.target.value)}
@@ -226,7 +222,6 @@ export default function ReferralForm({ onSuccess }: ReferralFormProps) {
               name="referredProfileType"
               render={({ field }) => (
                 <FormItem className="space-y-4">
-                  <FormLabel>Profile Type *</FormLabel>
                   <FormControl>
                     <RadioGroup
                       onValueChange={field.onChange}
