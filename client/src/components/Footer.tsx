@@ -131,8 +131,7 @@ export function Footer() {
 
           {/* Corporate */}
           <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-black flex items-center gap-2">
-              <Building className="w-4 h-4 text-[#404040]" />
+            <h4 className="font-heading font-semibold text-black">
               Corporate
             </h4>
             <ul className="space-y-2 text-sm text-gray-700">
@@ -146,8 +145,7 @@ export function Footer() {
 
           {/* Mission & Values */}
           <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-black flex items-center gap-2">
-              <Heart className="w-4 h-4 text-[#404040]" />
+            <h4 className="font-heading font-semibold text-black">
               Mission & Impact
             </h4>
             <ul className="space-y-2 text-sm text-gray-700">
@@ -161,8 +159,7 @@ export function Footer() {
 
           {/* Support */}
           <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-black flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#404040]" />
+            <h4 className="font-heading font-semibold text-black">
               Support
             </h4>
             <ul className="space-y-2 text-sm text-gray-700">
