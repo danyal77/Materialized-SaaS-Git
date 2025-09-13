@@ -15,7 +15,11 @@ import {
   Filter,
   Heart,
   Users,
-  Gift
+  Gift,
+  UserCheck,
+  Percent,
+  ArrowUpRight,
+  ArrowDownRight
 } from "lucide-react";
 import {
   Dialog,
@@ -81,6 +85,11 @@ export default function Dashboard() {
   const { data: contributionsTotal } = useQuery({
     queryKey: ["/api/user/charity-contributions-total"],
   }) as { data: any };
+
+  // Referral analytics data
+  const { data: referralAnalytics, isLoading: isReferralLoading } = useQuery({
+    queryKey: ["/api/referrals/analytics"],
+  }) as { data: any, isLoading: boolean };
 
   const handleFileUpload = async () => {
     setIsUploading(true);
@@ -316,34 +325,181 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Referral Banner */}
+        {/* Referral Analytics Section */}
         <div className="mb-8">
-          <Card className="border-2 border-green-200 bg-gradient-to-r from-green-50 to-emerald-50">
+          <Card className="border-2 border-[#404040] bg-gradient-to-r from-[#eeeae3] to-[#dcd5cf]">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-green-800">
-                <Gift className="w-6 h-6" />
-                Refer Friends & Get Rewarded!
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-green-700 mb-2">
-                    Share the power of video commerce with your network and earn a 10% discount on your next subscription.
-                  </p>
-                  <p className="text-sm text-green-600">
-                    It's a win-win: they get an amazing platform, and you get rewarded for spreading the word!
-                  </p>
-                </div>
+                <CardTitle className="flex items-center gap-2 text-[#404040]">
+                  <Gift className="w-6 h-6" />
+                  Referral Program Analytics
+                </CardTitle>
                 <Button 
-                  className="bg-green-600 hover:bg-green-700 text-white ml-4"
+                  className="bg-[#404040] hover:bg-[#303030] text-white"
                   onClick={() => setIsReferralModalOpen(true)}
-                  data-testid="button-refer-friends-dashboard"
+                  data-testid="button-refer-friends-analytics"
                 >
                   <Gift className="w-4 h-4 mr-2" />
-                  Refer Friends Now
+                  Refer Friends
                 </Button>
               </div>
+              <p className="text-gray-700 text-sm mt-2">
+                Track your referral success and earnings from sharing our platform
+              </p>
+            </CardHeader>
+            <CardContent>
+              {isReferralLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i} className="bg-white rounded-lg p-4 animate-pulse" data-testid="referral-loading-card">
+                      <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                      <div className="h-8 bg-gray-200 rounded mb-1"></div>
+                      <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                    </div>
+                  ))}
+                </div>
+              ) : referralAnalytics ? (
+                <>
+                  {/* Referral Metrics Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div className="bg-white rounded-lg p-4 border border-gray-200" data-testid="referral-total-card">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                          <UserCheck className="w-4 h-4 text-blue-600" />
+                        </div>
+                        <Badge className="bg-blue-100 text-blue-800 text-xs">Total</Badge>
+                      </div>
+                      <div className="text-2xl font-bold text-[#404040]" data-testid="total-referrals-count">
+                        {referralAnalytics.totalReferrals || 0}
+                      </div>
+                      <p className="text-xs text-gray-600">People Referred</p>
+                    </div>
+
+                    <div className="bg-white rounded-lg p-4 border border-gray-200" data-testid="referral-conversions-card">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                          <Users className="w-4 h-4 text-green-600" />
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {referralAnalytics.conversionRate >= 0 ? (
+                            <ArrowUpRight className="w-3 h-3 text-green-500" />
+                          ) : (
+                            <ArrowDownRight className="w-3 h-3 text-red-500" />
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-2xl font-bold text-green-600" data-testid="converted-referrals-count">
+                        {referralAnalytics.subscribedReferrals || 0}
+                      </div>
+                      <p className="text-xs text-gray-600">Converted to Subscribers</p>
+                    </div>
+
+                    <div className="bg-white rounded-lg p-4 border border-gray-200" data-testid="referral-earnings-card">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                          <DollarSign className="w-4 h-4 text-yellow-600" />
+                        </div>
+                        <Badge className="bg-yellow-100 text-yellow-800 text-xs">Earned</Badge>
+                      </div>
+                      <div className="text-2xl font-bold text-yellow-600" data-testid="total-discount-earned">
+                        ${(referralAnalytics.totalDiscountEarned || 0).toFixed(2)}
+                      </div>
+                      <p className="text-xs text-gray-600">Total Discount Value</p>
+                    </div>
+
+                    <div className="bg-white rounded-lg p-4 border border-gray-200" data-testid="referral-conversion-rate-card">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                          <Percent className="w-4 h-4 text-purple-600" />
+                        </div>
+                        <Badge 
+                          className={`text-xs ${
+                            (referralAnalytics.conversionRate || 0) >= 20 
+                              ? 'bg-green-100 text-green-800' 
+                              : (referralAnalytics.conversionRate || 0) >= 10
+                              ? 'bg-yellow-100 text-yellow-800'
+                              : 'bg-gray-100 text-gray-800'
+                          }`}
+                        >
+                          {(referralAnalytics.conversionRate || 0) >= 20 ? 'Excellent' : 
+                           (referralAnalytics.conversionRate || 0) >= 10 ? 'Good' : 'Growing'}
+                        </Badge>
+                      </div>
+                      <div className="text-2xl font-bold text-purple-600" data-testid="conversion-rate-percentage">
+                        {(referralAnalytics.conversionRate || 0).toFixed(1)}%
+                      </div>
+                      <p className="text-xs text-gray-600">Conversion Rate</p>
+                    </div>
+                  </div>
+
+                  {/* Additional Referral Insights */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="bg-white rounded-lg p-4 border border-gray-200">
+                      <h4 className="font-semibold text-[#404040] mb-3 flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4" />
+                        Monthly Savings Potential
+                      </h4>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Current Month Discount</span>
+                          <span className="font-semibold text-green-600" data-testid="monthly-discount-amount">
+                            ${((referralAnalytics.totalDiscountEarned || 0) * 0.1).toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Potential Annual Savings</span>
+                          <span className="font-semibold text-[#404040]">
+                            ${((referralAnalytics.totalDiscountEarned || 0) * 1.2).toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-lg p-4 border border-gray-200">
+                      <h4 className="font-semibold text-[#404040] mb-3 flex items-center gap-2">
+                        <Gift className="w-4 h-4" />
+                        Referral Performance
+                      </h4>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Success Rate</span>
+                          <div className="flex items-center gap-2">
+                            <div className="w-20 h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div 
+                                className="h-full bg-green-500 transition-all duration-300"
+                                style={{ width: `${Math.min((referralAnalytics.conversionRate || 0), 100)}%` }}
+                              ></div>
+                            </div>
+                            <span className="text-xs font-medium">{(referralAnalytics.conversionRate || 0).toFixed(1)}%</span>
+                          </div>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Next Reward At</span>
+                          <span className="text-xs text-[#404040] font-medium">
+                            {Math.max(0, 5 - (referralAnalytics.subscribedReferrals || 0))} more conversions
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="text-center py-8" data-testid="referral-no-data">
+                  <Gift className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Start Your Referral Journey</h3>
+                  <p className="text-gray-500 mb-4">
+                    Share our platform with friends and earn a 10% discount on your next subscription for each successful referral.
+                  </p>
+                  <Button 
+                    className="bg-[#404040] hover:bg-[#303030] text-white"
+                    onClick={() => setIsReferralModalOpen(true)}
+                    data-testid="button-start-referring"
+                  >
+                    <Gift className="w-4 h-4 mr-2" />
+                    Send Your First Referral
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

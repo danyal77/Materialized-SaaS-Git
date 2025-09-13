@@ -21,6 +21,7 @@ import {
   type BrandCommissionSettings, type InsertBrandCommissionSettings,
   type BrandAffiliateRelationship, type InsertBrandAffiliateRelationship,
   type Referral, type InsertReferral,
+  type WebhookEvent, type InsertWebhookEvent,
   type UpdateUserProfile
 } from "@shared/schema";
 import { randomUUID } from "crypto";
@@ -239,6 +240,12 @@ export interface IStorage {
     discountAmount: string;
     discountPercentage: number;
   } | null>;
+
+  // Webhook Event Tracking for idempotency
+  createWebhookEvent(event: InsertWebhookEvent): Promise<WebhookEvent>;
+  getWebhookEvent(stripeEventId: string): Promise<WebhookEvent | undefined>;
+  markWebhookEventProcessed(stripeEventId: string, result: "success" | "error" | "skipped", errorMessage?: string): Promise<WebhookEvent | undefined>;
+  isWebhookEventProcessed(stripeEventId: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -264,6 +271,7 @@ export class MemStorage implements IStorage {
   private brandCommissionSettings: Map<string, BrandCommissionSettings> = new Map();
   private brandAffiliateRelationships: Map<string, BrandAffiliateRelationship> = new Map();
   private referrals: Map<string, Referral> = new Map();
+  private webhookEvents: Map<string, WebhookEvent> = new Map();
 
   constructor() {
     this.initializeSampleData();
@@ -2514,6 +2522,59 @@ export class MemStorage implements IStorage {
       discountAmount,
       discountPercentage
     };
+  }
+
+  // Webhook Event Tracking Implementation
+  async createWebhookEvent(insertEvent: InsertWebhookEvent): Promise<WebhookEvent> {
+    const id = randomUUID();
+    const now = new Date();
+    const event: WebhookEvent = {
+      ...insertEvent,
+      id,
+      processed: false,
+      processedAt: null,
+      processingResult: null,
+      errorMessage: null,
+      createdAt: now
+    };
+    
+    this.webhookEvents.set(insertEvent.stripeEventId, event);
+    console.log(`[WEBHOOK] Created webhook event record for ${insertEvent.stripeEventId} (${insertEvent.eventType})`);
+    
+    return event;
+  }
+
+  async getWebhookEvent(stripeEventId: string): Promise<WebhookEvent | undefined> {
+    return this.webhookEvents.get(stripeEventId);
+  }
+
+  async markWebhookEventProcessed(
+    stripeEventId: string, 
+    result: "success" | "error" | "skipped", 
+    errorMessage?: string
+  ): Promise<WebhookEvent | undefined> {
+    const event = this.webhookEvents.get(stripeEventId);
+    if (!event) {
+      return undefined;
+    }
+
+    const updatedEvent: WebhookEvent = {
+      ...event,
+      processed: true,
+      processedAt: new Date(),
+      processingResult: result,
+      errorMessage: errorMessage || null
+    };
+
+    this.webhookEvents.set(stripeEventId, updatedEvent);
+    console.log(`[WEBHOOK] Marked event ${stripeEventId} as processed with result: ${result}`, errorMessage ? { error: errorMessage } : {});
+    
+    return updatedEvent;
+  }
+
+  async isWebhookEventProcessed(stripeEventId: string): Promise<boolean> {
+    const event = this.webhookEvents.get(stripeEventId);
+    return event?.processed === true;
   }
 }
 

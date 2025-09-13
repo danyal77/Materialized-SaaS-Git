@@ -70,7 +70,7 @@ import Stripe from "stripe";
 
 // Initialize Stripe
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-07-30.basil",
+  apiVersion: "2023-10-16",
 }) : null;
 
 const upload = multer({ storage: multer.memoryStorage() });
@@ -93,27 +93,21 @@ function generateDiscountCode(referrerUserId: string): string {
 }
 
 /**
- * Calculate pro-rata discount amount based on subscription details
+ * Calculate 10% discount amount for referral rewards
+ * For both monthly and annual subscriptions, apply 10% off the full billing amount
  */
-function calculateProRataDiscount(subscriptionAmount: number, billingCycle: "monthly" | "annual"): number {
+function calculateReferralDiscount(subscriptionAmount: number, billingCycle: "monthly" | "annual"): number {
   const discountPercentage = 0.10; // 10%
   
-  if (billingCycle === "annual") {
-    // For annual subscriptions, apply 10% of monthly equivalent
-    const monthlyAmount = subscriptionAmount / 12;
-    return Math.round(monthlyAmount * discountPercentage * 100) / 100;
-  } else {
-    // For monthly subscriptions, apply 10% of full amount
-    return Math.round(subscriptionAmount * discountPercentage * 100) / 100;
-  }
+  // Apply 10% off the full amount for both monthly and annual subscriptions
+  return Math.round(subscriptionAmount * discountPercentage * 100) / 100;
 }
 
 /**
- * Create a Stripe coupon for referral discount
+ * Create a Stripe coupon for referral discount using percentage-based discount for multi-currency compatibility
  */
 async function createStripeReferralCoupon(
-  referrerUserId: string,
-  discountAmount: number
+  referrerUserId: string
 ): Promise<{ couponId: string; expiresAt: Date }> {
   if (!stripe) {
     throw new Error("Stripe is not configured");
@@ -126,8 +120,7 @@ async function createStripeReferralCoupon(
   try {
     const coupon = await stripe.coupons.create({
       id: couponCode,
-      amount_off: Math.round(discountAmount * 100), // Stripe expects cents
-      currency: 'usd',
+      percent_off: 10, // 10% off - works with any currency
       duration: 'once',
       max_redemptions: 1,
       expires_at: Math.floor(expiresAt.getTime() / 1000), // Unix timestamp
@@ -139,7 +132,7 @@ async function createStripeReferralCoupon(
       }
     });
 
-    console.log(`[REFERRAL DISCOUNT] Created Stripe coupon ${coupon.id} for referrer ${referrerUserId}`);
+    console.log(`[REFERRAL DISCOUNT] Created Stripe percentage-based coupon ${coupon.id} for referrer ${referrerUserId}`);
     
     return {
       couponId: coupon.id,
@@ -152,39 +145,54 @@ async function createStripeReferralCoupon(
 }
 
 /**
- * Apply referral discount to a customer's next invoice
+ * Apply referral discount to a customer's next subscription invoice using stripeCustomerId
+ * This provides more reliable application than email-based lookup
  */
 async function applyReferralDiscount(
-  customerEmail: string,
+  stripeCustomerId: string,
   couponId: string
-): Promise<boolean> {
+): Promise<{ success: boolean; appliedToCustomer: boolean; appliedToSubscription?: string }> {
   if (!stripe) {
     throw new Error("Stripe is not configured");
   }
 
   try {
-    // Find customer by email
-    const customers = await stripe.customers.list({
-      email: customerEmail,
+    // Verify customer exists
+    const customer = await stripe.customers.retrieve(stripeCustomerId);
+    if (!customer || customer.deleted) {
+      console.warn(`[REFERRAL DISCOUNT] Customer not found: ${stripeCustomerId}`);
+      return { success: false, appliedToCustomer: false };
+    }
+
+    // Try to apply to active subscriptions first (more targeted)
+    const subscriptions = await stripe.subscriptions.list({
+      customer: stripeCustomerId,
+      status: 'active',
       limit: 1
     });
 
-    if (customers.data.length === 0) {
-      console.warn(`[REFERRAL DISCOUNT] Customer not found for email: ${customerEmail}`);
-      return false;
-    }
+    if (subscriptions.data.length > 0) {
+      const subscription = subscriptions.data[0];
+      
+      // Apply coupon to the subscription directly
+      await stripe.subscriptions.update(subscription.id, {
+        coupon: couponId
+      });
 
-    const customer = customers.data[0];
+      console.log(`[REFERRAL DISCOUNT] Applied coupon ${couponId} to subscription ${subscription.id} for customer ${stripeCustomerId}`);
+      return { success: true, appliedToCustomer: false, appliedToSubscription: subscription.id };
+    }
     
-    // Apply coupon to customer account
-    await stripe.customers.update(customer.id, {
+    // Fallback: Apply coupon to customer account for future subscriptions
+    await stripe.customers.update(stripeCustomerId, {
       coupon: couponId
     });
 
-    console.log(`[REFERRAL DISCOUNT] Applied coupon ${couponId} to customer ${customer.id} (${customerEmail})`);
-    return true;
+    console.log(`[REFERRAL DISCOUNT] Applied coupon ${couponId} to customer ${stripeCustomerId} for future billing`);
+    return { success: true, appliedToCustomer: true };
+    
   } catch (error) {
-    console.error(`[REFERRAL DISCOUNT] Failed to apply coupon ${couponId} to customer ${customerEmail}:`, error);
+    console.error(`[REFERRAL DISCOUNT] Failed to apply coupon ${couponId} to customer ${stripeCustomerId}:`, error);
     throw error;
   }
 }
@@ -213,27 +221,26 @@ async function processAutomaticReferralConversion(
       return;
     }
 
-    // Calculate discount amount
-    const discountAmount = calculateProRataDiscount(subscriptionAmount, billingCycle);
+    // Calculate discount amount (for logging purposes)
+    const discountAmount = calculateReferralDiscount(subscriptionAmount, billingCycle);
     
     // Get referrer user information
     const referrerUser = await storage.getUser(referral.referrerUserId);
-    if (!referrerUser || !referrerUser.email) {
-      console.error(`[REFERRAL CONVERSION] Referrer user not found or missing email: ${referral.referrerUserId}`);
+    if (!referrerUser || !referrerUser.stripeCustomerId) {
+      console.error(`[REFERRAL CONVERSION] Referrer user not found or missing Stripe customer ID: ${referral.referrerUserId}`);
       return;
     }
 
     // Create Stripe coupon for referrer
     const { couponId, expiresAt } = await createStripeReferralCoupon(
-      referral.referrerUserId,
-      discountAmount
+      referral.referrerUserId
     );
 
-    // Apply discount to referrer's account
-    const discountApplied = await applyReferralDiscount(referrerUser.email, couponId);
+    // Apply discount to referrer's account using their Stripe customer ID
+    const discountResult = await applyReferralDiscount(referrerUser.stripeCustomerId, couponId);
 
-    if (discountApplied) {
-      // Update referral record with conversion data
+    if (discountResult.success) {
+      // Update referral record with conversion data, including actual Stripe application results
       const conversionResult = await storage.processReferralConversion(referral.id, {
         subscriptionId,
         subscriptionTier: billingCycle === "annual" ? "premium-annual" : "premium-monthly",
@@ -246,14 +253,19 @@ async function processAutomaticReferralConversion(
         console.log(`[REFERRAL CONVERSION] Successfully processed automatic conversion for referral ${referral.id}:`, {
           referrerUserId: referral.referrerUserId,
           referrerEmail: referrerUser.email,
+          referrerStripeCustomerId: referrerUser.stripeCustomerId,
           referredEmail: customerEmail,
           subscriptionId,
           discountAmount,
-          couponId
+          couponId,
+          discountApplicationMethod: discountResult.appliedToSubscription ? 'subscription' : 'customer',
+          appliedToSubscription: discountResult.appliedToSubscription
         });
       } else {
         console.error(`[REFERRAL CONVERSION] Failed to update referral record ${referral.id}`);
       }
+    } else {
+      console.error(`[REFERRAL CONVERSION] Failed to apply discount for referral ${referral.id}: discount application unsuccessful`);
     }
   } catch (error) {
     console.error(`[REFERRAL CONVERSION] Error processing automatic conversion for ${customerEmail}:`, error);
@@ -276,6 +288,29 @@ interface AnalysisJob {
 }
 
 const analysisJobs = new Map<string, AnalysisJob>();
+
+// Webhook event tracking for idempotency
+interface ProcessedWebhookEvent {
+  eventId: string;
+  eventType: string;
+  processedAt: Date;
+  customerId?: string;
+  subscriptionId?: string;
+  result: "success" | "error" | "skipped";
+  errorMessage?: string;
+}
+
+const processedWebhookEvents = new Map<string, ProcessedWebhookEvent>();
+
+// Clean up old webhook events (prevent memory leaks)
+setInterval(() => {
+  const cutoffTime = new Date(Date.now() - 24 * 60 * 60 * 1000); // 24 hours ago
+  for (const [eventId, event] of processedWebhookEvents.entries()) {
+    if (event.processedAt < cutoffTime) {
+      processedWebhookEvents.delete(eventId);
+    }
+  }
+}, 60 * 60 * 1000); // Run cleanup every hour
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Enhanced user authentication with role simulation for development
@@ -3942,10 +3977,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stripe Webhook Handler for Automatic Referral Conversions
+  // Stripe Webhook Handler with Enhanced Security and Idempotency
+  // Note: This endpoint requires raw body parsing for signature verification
   app.post("/api/stripe/webhooks", async (req, res) => {
     const sig = req.headers['stripe-signature'] as string;
     
+    // Security validations
     if (!stripe) {
       console.error("[STRIPE WEBHOOK] Stripe not configured");
       return res.status(500).json({ error: "Stripe not configured" });
@@ -3956,17 +3993,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({ error: "Webhook secret not configured" });
     }
 
+    if (!sig) {
+      console.error("[STRIPE WEBHOOK] Missing Stripe signature header");
+      return res.status(400).json({ error: "Missing signature header" });
+    }
+
     let event: any;
 
     try {
-      // Verify webhook signature
+      // Verify webhook signature for authenticity
       event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
     } catch (err: any) {
       console.error(`[STRIPE WEBHOOK] Signature verification failed:`, err.message);
       return res.status(400).send(`Webhook signature verification failed: ${err.message}`);
     }
 
-    console.log(`[STRIPE WEBHOOK] Received event: ${event.type}`);
+    // Idempotency check - prevent duplicate processing
+    const existingEvent = processedWebhookEvents.get(event.id);
+    if (existingEvent) {
+      console.log(`[STRIPE WEBHOOK] Event ${event.id} already processed at ${existingEvent.processedAt}`);
+      return res.json({ received: true, status: "already_processed", processedAt: existingEvent.processedAt });
+    }
+
+    console.log(`[STRIPE WEBHOOK] Processing new event: ${event.type} (ID: ${event.id})`);
+
+    let processingResult: ProcessedWebhookEvent = {
+      eventId: event.id,
+      eventType: event.type,
+      processedAt: new Date(),
+      result: "error"
+    };
 
     try {
       // Handle subscription creation and payment success events
@@ -3974,21 +4030,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         case 'customer.subscription.created':
         case 'invoice.payment_succeeded':
           await handleSubscriptionEvent(event);
+          processingResult.result = "success";
+          processingResult.customerId = event.data.object.customer;
+          processingResult.subscriptionId = event.data.object.id || event.data.object.subscription;
           break;
           
         case 'customer.subscription.updated':
           // Handle subscription updates that might affect referral rewards
           await handleSubscriptionUpdate(event);
+          processingResult.result = "success";
+          processingResult.customerId = event.data.object.customer;
+          processingResult.subscriptionId = event.data.object.id;
           break;
 
         default:
           console.log(`[STRIPE WEBHOOK] Unhandled event type: ${event.type}`);
+          processingResult.result = "skipped";
       }
 
-      res.json({ received: true });
-    } catch (error) {
-      console.error(`[STRIPE WEBHOOK] Error handling ${event.type}:`, error);
-      res.status(500).json({ error: "Webhook handling failed" });
+      // Store successful processing for idempotency
+      processedWebhookEvents.set(event.id, processingResult);
+      
+      console.log(`[STRIPE WEBHOOK] Successfully processed event ${event.id} (${event.type})`);
+      res.json({ received: true, status: "processed", eventId: event.id });
+      
+    } catch (error: any) {
+      processingResult.result = "error";
+      processingResult.errorMessage = error.message;
+      
+      // Still store the error for idempotency (prevent retrying immediately)
+      processedWebhookEvents.set(event.id, processingResult);
+      
+      console.error(`[STRIPE WEBHOOK] Error handling ${event.type} (${event.id}):`, error);
+      res.status(500).json({ error: "Webhook handling failed", eventId: event.id });
     }
   });
 

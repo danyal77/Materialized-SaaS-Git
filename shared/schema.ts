@@ -944,3 +944,30 @@ export type UpdateBrandAffiliateRelationship = z.infer<typeof updateBrandAffilia
 
 export type CommissionRateInput = z.infer<typeof commissionRateInputSchema>;
 export type BrandCommissionQuery = z.infer<typeof brandCommissionQuerySchema>;
+
+// Webhook Events for idempotency and audit trail
+export const webhookEvents = pgTable("webhook_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  stripeEventId: text("stripe_event_id").notNull().unique(),
+  eventType: text("event_type").notNull(), // customer.subscription.created, invoice.payment_succeeded, etc.
+  processed: boolean("processed").default(false),
+  processedAt: timestamp("processed_at"),
+  customerId: text("customer_id"), // Stripe customer ID
+  subscriptionId: text("subscription_id"), // Stripe subscription ID  
+  metadata: jsonb("metadata"), // Additional event data
+  processingResult: text("processing_result"), // success, error, skipped
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Webhook Events insert schema
+export const insertWebhookEventSchema = createInsertSchema(webhookEvents).pick({
+  stripeEventId: true,
+  eventType: true,
+  customerId: true,
+  subscriptionId: true,
+  metadata: true,
+});
+
+export type InsertWebhookEvent = z.infer<typeof insertWebhookEventSchema>;
+export type WebhookEvent = typeof webhookEvents.$inferSelect;
