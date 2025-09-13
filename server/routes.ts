@@ -75,6 +75,191 @@ const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SEC
 
 const upload = multer({ storage: multer.memoryStorage() });
 
+// Stripe Referral Discount Management Functions
+interface ReferralDiscountResult {
+  couponId: string;
+  discountAmount: number;
+  discountPercentage: number;
+  expiresAt: Date;
+}
+
+/**
+ * Generate a unique discount code for referral rewards
+ */
+function generateDiscountCode(referrerUserId: string): string {
+  const timestamp = Date.now();
+  const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
+  return `REF10_${referrerUserId.slice(-8)}_${timestamp}_${randomSuffix}`;
+}
+
+/**
+ * Calculate pro-rata discount amount based on subscription details
+ */
+function calculateProRataDiscount(subscriptionAmount: number, billingCycle: "monthly" | "annual"): number {
+  const discountPercentage = 0.10; // 10%
+  
+  if (billingCycle === "annual") {
+    // For annual subscriptions, apply 10% of monthly equivalent
+    const monthlyAmount = subscriptionAmount / 12;
+    return Math.round(monthlyAmount * discountPercentage * 100) / 100;
+  } else {
+    // For monthly subscriptions, apply 10% of full amount
+    return Math.round(subscriptionAmount * discountPercentage * 100) / 100;
+  }
+}
+
+/**
+ * Create a Stripe coupon for referral discount
+ */
+async function createStripeReferralCoupon(
+  referrerUserId: string,
+  discountAmount: number
+): Promise<{ couponId: string; expiresAt: Date }> {
+  if (!stripe) {
+    throw new Error("Stripe is not configured");
+  }
+
+  const couponCode = generateDiscountCode(referrerUserId);
+  const expiresAt = new Date();
+  expiresAt.setDate(expiresAt.getDate() + 30); // 30 day expiration
+
+  try {
+    const coupon = await stripe.coupons.create({
+      id: couponCode,
+      amount_off: Math.round(discountAmount * 100), // Stripe expects cents
+      currency: 'usd',
+      duration: 'once',
+      max_redemptions: 1,
+      expires_at: Math.floor(expiresAt.getTime() / 1000), // Unix timestamp
+      name: `Referral Reward - 10% Off`,
+      metadata: {
+        referrerUserId,
+        discountType: 'referral_reward',
+        discountPercentage: '10'
+      }
+    });
+
+    console.log(`[REFERRAL DISCOUNT] Created Stripe coupon ${coupon.id} for referrer ${referrerUserId}`);
+    
+    return {
+      couponId: coupon.id,
+      expiresAt
+    };
+  } catch (error) {
+    console.error(`[REFERRAL DISCOUNT] Failed to create Stripe coupon for referrer ${referrerUserId}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Apply referral discount to a customer's next invoice
+ */
+async function applyReferralDiscount(
+  customerEmail: string,
+  couponId: string
+): Promise<boolean> {
+  if (!stripe) {
+    throw new Error("Stripe is not configured");
+  }
+
+  try {
+    // Find customer by email
+    const customers = await stripe.customers.list({
+      email: customerEmail,
+      limit: 1
+    });
+
+    if (customers.data.length === 0) {
+      console.warn(`[REFERRAL DISCOUNT] Customer not found for email: ${customerEmail}`);
+      return false;
+    }
+
+    const customer = customers.data[0];
+    
+    // Apply coupon to customer account
+    await stripe.customers.update(customer.id, {
+      coupon: couponId
+    });
+
+    console.log(`[REFERRAL DISCOUNT] Applied coupon ${couponId} to customer ${customer.id} (${customerEmail})`);
+    return true;
+  } catch (error) {
+    console.error(`[REFERRAL DISCOUNT] Failed to apply coupon ${couponId} to customer ${customerEmail}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Process automatic referral conversion when subscription is created
+ */
+async function processAutomaticReferralConversion(
+  customerEmail: string,
+  subscriptionId: string,
+  subscriptionAmount: number,
+  billingCycle: "monthly" | "annual"
+): Promise<void> {
+  try {
+    // Find pending referral by email
+    const referral = await storage.getReferralByEmail(customerEmail);
+    if (!referral || referral.status !== "pending") {
+      console.log(`[REFERRAL CONVERSION] No pending referral found for ${customerEmail}`);
+      return;
+    }
+
+    // Check if referral has expired
+    if (referral.expiresAt && new Date() > new Date(referral.expiresAt)) {
+      await storage.updateReferralStatus(referral.id, "expired");
+      console.log(`[REFERRAL CONVERSION] Referral ${referral.id} expired, not processing conversion`);
+      return;
+    }
+
+    // Calculate discount amount
+    const discountAmount = calculateProRataDiscount(subscriptionAmount, billingCycle);
+    
+    // Get referrer user information
+    const referrerUser = await storage.getUser(referral.referrerUserId);
+    if (!referrerUser || !referrerUser.email) {
+      console.error(`[REFERRAL CONVERSION] Referrer user not found or missing email: ${referral.referrerUserId}`);
+      return;
+    }
+
+    // Create Stripe coupon for referrer
+    const { couponId, expiresAt } = await createStripeReferralCoupon(
+      referral.referrerUserId,
+      discountAmount
+    );
+
+    // Apply discount to referrer's account
+    const discountApplied = await applyReferralDiscount(referrerUser.email, couponId);
+
+    if (discountApplied) {
+      // Update referral record with conversion data
+      const conversionResult = await storage.processReferralConversion(referral.id, {
+        subscriptionId,
+        subscriptionTier: billingCycle === "annual" ? "premium-annual" : "premium-monthly",
+        subscriptionAmount: subscriptionAmount.toFixed(2),
+        stripeDiscountId: couponId,
+        discountAmount: discountAmount.toFixed(2)
+      });
+
+      if (conversionResult) {
+        console.log(`[REFERRAL CONVERSION] Successfully processed automatic conversion for referral ${referral.id}:`, {
+          referrerUserId: referral.referrerUserId,
+          referrerEmail: referrerUser.email,
+          referredEmail: customerEmail,
+          subscriptionId,
+          discountAmount,
+          couponId
+        });
+      } else {
+        console.error(`[REFERRAL CONVERSION] Failed to update referral record ${referral.id}`);
+      }
+    }
+  } catch (error) {
+    console.error(`[REFERRAL CONVERSION] Error processing automatic conversion for ${customerEmail}:`, error);
+  }
+}
+
 // In-memory job tracking for analysis progress
 interface AnalysisJob {
   id: string;
@@ -3533,6 +3718,342 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // GET /api/referrals/analytics - Detailed referral analytics  
+  app.get("/api/referrals/analytics", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      
+      const analytics = await storage.getReferralAnalytics(userId);
+      
+      res.json({
+        success: true,
+        analytics: {
+          overview: {
+            totalReferrals: analytics.totalReferrals,
+            pendingReferrals: analytics.pendingReferrals,
+            subscribedReferrals: analytics.subscribedReferrals,
+            expiredReferrals: analytics.expiredReferrals,
+            conversionRate: Math.round(analytics.conversionRate * 100) / 100, // Round to 2 decimal places
+            totalDiscountEarned: `$${analytics.totalDiscountEarned}`
+          },
+          trends: {
+            monthlyData: analytics.monthlyTrends.map(trend => ({
+              ...trend,
+              discountEarned: `$${trend.discountEarned}`,
+              conversionRate: trend.referrals > 0 
+                ? Math.round((trend.conversions / trend.referrals) * 100 * 100) / 100 
+                : 0
+            }))
+          },
+          recentActivity: analytics.recentActivity.map(referral => ({
+            id: referral.id,
+            referredFullName: referral.referredFullName,
+            referredEmail: referral.referredEmail,
+            referredCountry: referral.referredCountry,
+            referredProfileType: referral.referredProfileType,
+            status: referral.status,
+            discountApplied: referral.discountApplied,
+            referralReward: referral.referralReward ? `$${referral.referralReward}` : null,
+            createdAt: referral.createdAt,
+            subscribedAt: referral.subscribedAt
+          }))
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching referral analytics:", error);
+      res.status(500).json({ 
+        error: "Internal server error",
+        message: "Failed to fetch referral analytics. Please try again."
+      });
+    }
+  });
+
+  // PATCH /api/referrals/:id/convert - Convert referral to subscription with discount
+  app.patch("/api/referrals/:id/convert", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { subscriptionId, subscriptionTier, subscriptionAmount } = req.body;
+      
+      // Validate required fields
+      if (!subscriptionId || !subscriptionTier || !subscriptionAmount) {
+        return res.status(400).json({ 
+          error: "Missing required fields",
+          message: "subscriptionId, subscriptionTier, and subscriptionAmount are required for conversion."
+        });
+      }
+      
+      // Validate subscription amount is a valid number
+      const amount = parseFloat(subscriptionAmount);
+      if (isNaN(amount) || amount <= 0) {
+        return res.status(400).json({ 
+          error: "Invalid subscription amount",
+          message: "subscriptionAmount must be a valid positive number."
+        });
+      }
+      
+      // Check if referral exists and is eligible for conversion
+      const existingReferral = await storage.getReferral(id);
+      if (!existingReferral) {
+        return res.status(404).json({ 
+          error: "Referral not found",
+          message: "The specified referral does not exist."
+        });
+      }
+      
+      if (existingReferral.status !== "pending") {
+        return res.status(400).json({ 
+          error: "Referral not eligible",
+          message: `Referral is already ${existingReferral.status}. Only pending referrals can be converted.`
+        });
+      }
+      
+      // Check if referral has expired
+      if (existingReferral.expiresAt && new Date() > new Date(existingReferral.expiresAt)) {
+        // Auto-expire the referral
+        await storage.updateReferralStatus(id, "expired");
+        return res.status(400).json({ 
+          error: "Referral expired",
+          message: "This referral has expired and cannot be converted."
+        });
+      }
+      
+      // Process the conversion
+      const conversionResult = await storage.processReferralConversion(id, {
+        subscriptionId,
+        subscriptionTier,
+        subscriptionAmount: amount.toFixed(2)
+      });
+      
+      if (!conversionResult) {
+        return res.status(500).json({ 
+          error: "Conversion failed",
+          message: "Failed to process referral conversion."
+        });
+      }
+      
+      // Get referrer user information for response
+      const referrerUser = await storage.getUser(existingReferral.referrerUserId);
+      
+      res.json({
+        success: true,
+        message: "Referral converted successfully! Discount applied to referrer's account.",
+        conversion: {
+          referral: {
+            id: conversionResult.referral.id,
+            referrerUserId: conversionResult.referral.referrerUserId,
+            referredFullName: conversionResult.referral.referredFullName,
+            referredEmail: conversionResult.referral.referredEmail,
+            status: conversionResult.referral.status,
+            subscribedAt: conversionResult.referral.subscribedAt,
+            discountApplied: conversionResult.referral.discountApplied,
+            discountAppliedAt: conversionResult.referral.discountAppliedAt
+          },
+          discount: {
+            percentage: conversionResult.discountPercentage,
+            amount: `$${conversionResult.discountAmount}`,
+            appliedTo: referrerUser?.email || "referrer account"
+          },
+          subscription: {
+            id: subscriptionId,
+            tier: subscriptionTier,
+            originalAmount: `$${amount.toFixed(2)}`
+          }
+        }
+      });
+      
+      // Log successful conversion for monitoring
+      console.log(`[REFERRAL CONVERSION] Successfully converted referral ${id}:`, {
+        referrerUserId: existingReferral.referrerUserId,
+        referrerEmail: referrerUser?.email,
+        referredEmail: existingReferral.referredEmail,
+        subscriptionTier,
+        discountAmount: conversionResult.discountAmount,
+        subscriptionId
+      });
+      
+    } catch (error) {
+      console.error("Error converting referral:", error);
+      
+      // Handle validation errors  
+      if (error instanceof Error && error.name === "ZodError") {
+        return res.status(400).json({ 
+          error: "Validation failed",
+          message: "Please check your input and try again.",
+          details: (error as any).issues
+        });
+      }
+      
+      res.status(500).json({ 
+        error: "Internal server error",
+        message: "Failed to convert referral. Please try again."
+      });
+    }
+  });
+
+  // GET /api/referrals/:id - Get specific referral details
+  app.get("/api/referrals/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const userId = getCurrentUserId(req);
+      
+      const referral = await storage.getReferral(id);
+      if (!referral) {
+        return res.status(404).json({ 
+          error: "Referral not found",
+          message: "The specified referral does not exist."
+        });
+      }
+      
+      // Ensure user can only access their own referrals
+      if (referral.referrerUserId !== userId) {
+        return res.status(403).json({ 
+          error: "Access denied",
+          message: "You can only access your own referrals."
+        });
+      }
+      
+      res.json({
+        success: true,
+        referral: {
+          id: referral.id,
+          referredFullName: referral.referredFullName,
+          referredEmail: referral.referredEmail,
+          referredCountry: referral.referredCountry,
+          referredInstagramHandle: referral.referredInstagramHandle,
+          referredProfileType: referral.referredProfileType,
+          status: referral.status,
+          subscriptionId: referral.subscriptionId,
+          discountApplied: referral.discountApplied,
+          stripeDiscountId: referral.stripeDiscountId,
+          referralReward: referral.referralReward ? `$${referral.referralReward}` : null,
+          expiresAt: referral.expiresAt,
+          subscribedAt: referral.subscribedAt,
+          discountAppliedAt: referral.discountAppliedAt,
+          createdAt: referral.createdAt
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching referral details:", error);
+      res.status(500).json({ 
+        error: "Internal server error",
+        message: "Failed to fetch referral details. Please try again."
+      });
+    }
+  });
+
+  // Stripe Webhook Handler for Automatic Referral Conversions
+  app.post("/api/stripe/webhooks", async (req, res) => {
+    const sig = req.headers['stripe-signature'] as string;
+    
+    if (!stripe) {
+      console.error("[STRIPE WEBHOOK] Stripe not configured");
+      return res.status(500).json({ error: "Stripe not configured" });
+    }
+
+    if (!process.env.STRIPE_WEBHOOK_SECRET) {
+      console.error("[STRIPE WEBHOOK] Webhook secret not configured");
+      return res.status(500).json({ error: "Webhook secret not configured" });
+    }
+
+    let event: any;
+
+    try {
+      // Verify webhook signature
+      event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+    } catch (err: any) {
+      console.error(`[STRIPE WEBHOOK] Signature verification failed:`, err.message);
+      return res.status(400).send(`Webhook signature verification failed: ${err.message}`);
+    }
+
+    console.log(`[STRIPE WEBHOOK] Received event: ${event.type}`);
+
+    try {
+      // Handle subscription creation and payment success events
+      switch (event.type) {
+        case 'customer.subscription.created':
+        case 'invoice.payment_succeeded':
+          await handleSubscriptionEvent(event);
+          break;
+          
+        case 'customer.subscription.updated':
+          // Handle subscription updates that might affect referral rewards
+          await handleSubscriptionUpdate(event);
+          break;
+
+        default:
+          console.log(`[STRIPE WEBHOOK] Unhandled event type: ${event.type}`);
+      }
+
+      res.json({ received: true });
+    } catch (error) {
+      console.error(`[STRIPE WEBHOOK] Error handling ${event.type}:`, error);
+      res.status(500).json({ error: "Webhook handling failed" });
+    }
+  });
+
+  // Helper function to handle subscription events
+  async function handleSubscriptionEvent(event: any) {
+    try {
+      const subscription = event.data.object;
+      
+      // Skip if not a paid subscription
+      if (subscription.status !== 'active' && subscription.status !== 'trialing') {
+        console.log(`[STRIPE WEBHOOK] Skipping subscription ${subscription.id} with status: ${subscription.status}`);
+        return;
+      }
+
+      // Get customer information
+      const customer = await stripe?.customers.retrieve(subscription.customer);
+      if (!customer || !customer.email) {
+        console.log(`[STRIPE WEBHOOK] Customer not found or missing email for subscription: ${subscription.id}`);
+        return;
+      }
+
+      const customerEmail = customer.email;
+      
+      // Extract subscription details
+      const subscriptionAmount = subscription.items.data[0]?.price?.unit_amount / 100; // Convert from cents
+      const billingCycle = subscription.items.data[0]?.price?.recurring?.interval === 'year' ? 'annual' : 'monthly';
+      
+      console.log(`[STRIPE WEBHOOK] Processing subscription for ${customerEmail}:`, {
+        subscriptionId: subscription.id,
+        amount: subscriptionAmount,
+        billingCycle,
+        status: subscription.status
+      });
+
+      // Process automatic referral conversion
+      await processAutomaticReferralConversion(
+        customerEmail,
+        subscription.id,
+        subscriptionAmount,
+        billingCycle
+      );
+
+    } catch (error) {
+      console.error(`[STRIPE WEBHOOK] Error in handleSubscriptionEvent:`, error);
+      throw error;
+    }
+  }
+
+  // Helper function to handle subscription updates
+  async function handleSubscriptionUpdate(event: any) {
+    try {
+      const subscription = event.data.object;
+      const previousAttributes = event.data.previous_attributes;
+      
+      // Check if subscription was reactivated or status changed to active
+      if (previousAttributes?.status && subscription.status === 'active') {
+        console.log(`[STRIPE WEBHOOK] Subscription reactivated: ${subscription.id}`);
+        await handleSubscriptionEvent(event);
+      }
+      
+    } catch (error) {
+      console.error(`[STRIPE WEBHOOK] Error in handleSubscriptionUpdate:`, error);
+      throw error;
+    }
+  }
 
   const httpServer = createServer(app);
   return httpServer;

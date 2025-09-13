@@ -207,7 +207,38 @@ export interface IStorage {
   }): Promise<Referral[]>;
   getReferral(id: string): Promise<Referral | undefined>;
   updateReferralStatus(id: string, status: "pending" | "subscribed" | "expired", subscriptionId?: string): Promise<Referral | undefined>;
+  getReferralByEmail(referredEmail: string): Promise<Referral | undefined>;
   getReferralByEmailAndReferrer(referrerUserId: string, referredEmail: string): Promise<Referral | undefined>;
+  
+  // Referral Analytics
+  getReferralAnalytics(userId: string): Promise<{
+    totalReferrals: number;
+    pendingReferrals: number;
+    subscribedReferrals: number;
+    expiredReferrals: number;
+    totalDiscountEarned: string;
+    conversionRate: number;
+    monthlyTrends: Array<{
+      month: string;
+      referrals: number;
+      conversions: number;
+      discountEarned: string;
+    }>;
+    recentActivity: Referral[];
+  }>;
+  
+  // Referral Conversion Processing
+  processReferralConversion(referralId: string, subscriptionData: {
+    subscriptionId: string;
+    subscriptionTier: string;
+    subscriptionAmount: string;
+    stripeDiscountId?: string;
+    discountAmount?: string;
+  }): Promise<{
+    referral: Referral;
+    discountAmount: string;
+    discountPercentage: number;
+  } | null>;
 }
 
 export class MemStorage implements IStorage {
@@ -2336,10 +2367,153 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
+  async getReferralByEmail(referredEmail: string): Promise<Referral | undefined> {
+    return Array.from(this.referrals.values()).find(
+      r => r.referredEmail === referredEmail && r.status === "pending"
+    );
+  }
+
   async getReferralByEmailAndReferrer(referrerUserId: string, referredEmail: string): Promise<Referral | undefined> {
     return Array.from(this.referrals.values()).find(
       r => r.referrerUserId === referrerUserId && r.referredEmail === referredEmail
     );
+  }
+
+  // Referral Analytics Implementation
+  async getReferralAnalytics(userId: string): Promise<{
+    totalReferrals: number;
+    pendingReferrals: number;
+    subscribedReferrals: number;
+    expiredReferrals: number;
+    totalDiscountEarned: string;
+    conversionRate: number;
+    monthlyTrends: Array<{
+      month: string;
+      referrals: number;
+      conversions: number;
+      discountEarned: string;
+    }>;
+    recentActivity: Referral[];
+  }> {
+    const userReferrals = Array.from(this.referrals.values())
+      .filter(r => r.referrerUserId === userId);
+    
+    // Basic counts
+    const totalReferrals = userReferrals.length;
+    const pendingReferrals = userReferrals.filter(r => r.status === "pending").length;
+    const subscribedReferrals = userReferrals.filter(r => r.status === "subscribed").length;
+    const expiredReferrals = userReferrals.filter(r => r.status === "expired").length;
+    
+    // Calculate total discount earned
+    const totalDiscountEarned = userReferrals
+      .filter(r => r.referralReward)
+      .reduce((total, r) => total + parseFloat(r.referralReward || '0'), 0)
+      .toFixed(2);
+    
+    // Conversion rate
+    const conversionRate = totalReferrals > 0 ? (subscribedReferrals / totalReferrals) * 100 : 0;
+    
+    // Monthly trends for the last 6 months
+    const now = new Date();
+    const monthlyTrends = [];
+    
+    for (let i = 5; i >= 0; i--) {
+      const targetDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const monthStart = new Date(targetDate.getFullYear(), targetDate.getMonth(), 1);
+      const monthEnd = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0);
+      
+      const monthReferrals = userReferrals.filter(r => {
+        if (!r.createdAt) return false;
+        const createdAt = new Date(r.createdAt);
+        return createdAt >= monthStart && createdAt <= monthEnd;
+      });
+      
+      const monthConversions = monthReferrals.filter(r => r.status === "subscribed");
+      const monthDiscountEarned = monthReferrals
+        .filter(r => r.referralReward)
+        .reduce((total, r) => total + parseFloat(r.referralReward || '0'), 0);
+      
+      monthlyTrends.push({
+        month: targetDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
+        referrals: monthReferrals.length,
+        conversions: monthConversions.length,
+        discountEarned: monthDiscountEarned.toFixed(2)
+      });
+    }
+    
+    // Recent activity (last 10 referrals)
+    const recentActivity = userReferrals
+      .sort((a, b) => {
+        const aTime = a.createdAt?.getTime() || 0;
+        const bTime = b.createdAt?.getTime() || 0;
+        return bTime - aTime;
+      })
+      .slice(0, 10);
+    
+    return {
+      totalReferrals,
+      pendingReferrals,
+      subscribedReferrals,
+      expiredReferrals,
+      totalDiscountEarned,
+      conversionRate,
+      monthlyTrends,
+      recentActivity
+    };
+  }
+
+  // Referral Conversion Processing Implementation
+  async processReferralConversion(referralId: string, subscriptionData: {
+    subscriptionId: string;
+    subscriptionTier: string;
+    subscriptionAmount: string;
+    stripeDiscountId?: string;
+    discountAmount?: string;
+  }): Promise<{
+    referral: Referral;
+    discountAmount: string;
+    discountPercentage: number;
+  } | null> {
+    const referral = this.referrals.get(referralId);
+    if (!referral || referral.status !== "pending") {
+      return null;
+    }
+
+    // Use provided discount amount or calculate 10% discount on subscription amount
+    const subscriptionAmount = parseFloat(subscriptionData.subscriptionAmount);
+    const discountPercentage = 10;
+    const discountAmount = subscriptionData.discountAmount || 
+      (subscriptionAmount * discountPercentage / 100).toFixed(2);
+
+    // Update referral with conversion data
+    const now = new Date();
+    const updatedReferral: Referral = {
+      ...referral,
+      status: "subscribed",
+      subscriptionId: subscriptionData.subscriptionId,
+      subscribedAt: now,
+      discountApplied: true,
+      discountAppliedAt: now,
+      referralReward: discountAmount,
+      stripeDiscountId: subscriptionData.stripeDiscountId || referral.stripeDiscountId
+    };
+
+    this.referrals.set(referralId, updatedReferral);
+    
+    console.log(`[REFERRAL] Processed conversion for referral ${referralId}:`, {
+      referrerUserId: referral.referrerUserId,
+      subscriptionTier: subscriptionData.subscriptionTier,
+      discountAmount,
+      discountPercentage,
+      stripeDiscountId: subscriptionData.stripeDiscountId,
+      isAutomaticConversion: !!subscriptionData.stripeDiscountId
+    });
+
+    return {
+      referral: updatedReferral,
+      discountAmount,
+      discountPercentage
+    };
   }
 }
 
