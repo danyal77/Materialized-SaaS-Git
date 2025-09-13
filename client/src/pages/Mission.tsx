@@ -7,7 +7,7 @@ export default function Mission() {
       <div className="max-w-4xl mx-auto">
         {/* Hero Section */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-heading font-bold text-black mb-4">Our Mission</h1>
+          <h1 className="text-4xl lg:text-5xl font-black text-black mb-4">Our Mission</h1>
           <p className="text-lg text-gray-700 max-w-2xl mx-auto">
             Transforming commerce through ethical video experiences that connect conscious consumers with verified sustainable brands.
           </p>

@@ -157,7 +157,7 @@ export default function EmbedGenerator() {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-heading font-bold text-gray-900" data-testid="page-title">Embed Code Generator</h1>
+          <h1 className="text-4xl lg:text-5xl font-black text-gray-900" data-testid="page-title">Embed Code Generator</h1>
           <p className="text-gray-600">Generate branded embed codes for your video commerce content</p>
         </div>
 

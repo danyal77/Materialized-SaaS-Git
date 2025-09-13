@@ -146,7 +146,7 @@ export default function Distribution() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-black" style={{ fontFamily: "'SCR-N Five', Aileron, sans-serif" }}>
+          <h1 className="text-4xl lg:text-5xl font-black text-black">
             Video Distribution & Syndication
           </h1>
           <p className="text-gray-400 mt-1">

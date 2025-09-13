@@ -32,7 +32,7 @@ export default function SocialImpact() {
       <div className="max-w-6xl mx-auto">
         {/* Hero Section */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-heading font-bold text-black mb-4">Social Impact</h1>
+          <h1 className="text-4xl lg:text-5xl font-black text-black mb-4">Social Impact</h1>
           <p className="text-lg text-gray-700 max-w-3xl mx-auto">
             Creating positive change in communities worldwide through ethical commerce and sustainable partnerships.
           </p>

@@ -308,7 +308,7 @@ export default function ProductInventory() {
         {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-4xl lg:text-5xl font-black text-gray-900" data-testid="page-title" style={{fontFamily: 'SCR-N Five, Aileron, sans-serif'}}>Product Inventory</h1>
+            <h1 className="text-4xl lg:text-5xl font-black text-gray-900" data-testid="page-title">Product Inventory</h1>
             <p className="text-gray-600">Manage products available for video overlays</p>
           </div>
           

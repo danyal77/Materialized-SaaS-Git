@@ -137,7 +137,7 @@ export default function SubscriptionSelector() {
       <div className="p-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h1 className="text-4xl font-heading font-bold text-gray-900 mb-4" data-testid="page-title">
+            <h1 className="text-4xl lg:text-5xl font-black text-gray-900 mb-4" data-testid="page-title">
               Choose Your Plan Type
             </h1>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
