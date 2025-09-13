@@ -670,6 +670,43 @@ export type VideoDistribution = typeof videoDistributions.$inferSelect;
 export type InsertSyndicationAnalytics = z.infer<typeof insertSyndicationAnalyticsSchema>;
 export type SyndicationAnalytics = typeof syndicationAnalytics.$inferSelect;
 
+// Brand Commission Settings - For Brands to set default rates
+export const brandCommissionSettings = pgTable("brand_commission_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  brandUserId: varchar("brand_user_id").notNull().references(() => users.id),
+  defaultCreatorCommissionRate: decimal("default_creator_commission_rate", { precision: 5, scale: 4 }).notNull(), // 0.0100 to 0.5000 (1% to 50%)
+  defaultPublisherCommissionRate: decimal("default_publisher_commission_rate", { precision: 5, scale: 4 }).notNull(), // 0.0100 to 0.5000 (1% to 50%)
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  // One active setting per brand
+  uniqueBrandSettings: uniqueIndex('brand_commission_settings_unique').on(table.brandUserId)
+}));
+
+// Brand Affiliate Relationships - For tracking partnerships and commission overrides
+export const brandAffiliateRelationships = pgTable("brand_affiliate_relationships", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  brandUserId: varchar("brand_user_id").notNull().references(() => users.id),
+  affiliateUserId: varchar("affiliate_user_id").notNull().references(() => users.id),
+  affiliateType: text("affiliate_type").notNull(), // "creator" or "publisher"
+  customCommissionRate: decimal("custom_commission_rate", { precision: 5, scale: 4 }), // Optional override rate
+  relationshipStatus: text("relationship_status").notNull().default("pending"), // "pending", "active", "inactive", "terminated"
+  totalSales: decimal("total_sales", { precision: 12, scale: 2 }).default("0"),
+  totalCommissionEarned: decimal("total_commission_earned", { precision: 12, scale: 2 }).default("0"),
+  totalTransactions: integer("total_transactions").default(0),
+  lastSaleAt: timestamp("last_sale_at"),
+  partnershipStartedAt: timestamp("partnership_started_at"),
+  notes: text("notes"), // Brand notes about the affiliate
+  contractUrl: text("contract_url"), // Optional contract document URL
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  // Prevent duplicate brand-affiliate relationships
+  uniqueBrandAffiliate: uniqueIndex('brand_affiliate_relationship_unique').on(table.brandUserId, table.affiliateUserId)
+}));
+
 // Global Video Library Imports - For creators importing videos for $49
 export const globalVideoImports = pgTable("global_video_imports", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -690,3 +727,157 @@ export const insertGlobalVideoImportSchema = createInsertSchema(globalVideoImpor
 
 export type InsertGlobalVideoImport = z.infer<typeof insertGlobalVideoImportSchema>;
 export type GlobalVideoImport = typeof globalVideoImports.$inferSelect;
+
+// Utility Functions for Brand Commission Management
+
+/**
+ * Format audience size numbers to abbreviated strings
+ * @param audienceSize - Number of followers/subscribers
+ * @returns Formatted string (e.g., "15K", "1.5M", "2.3B")
+ */
+export function formatAudienceSize(audienceSize: number | null | undefined): string {
+  if (!audienceSize || audienceSize === 0) return "0";
+  
+  if (audienceSize < 1000) {
+    return audienceSize.toString();
+  } else if (audienceSize < 1000000) {
+    const formatted = (audienceSize / 1000).toFixed(1);
+    return `${formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted}K`;
+  } else if (audienceSize < 1000000000) {
+    const formatted = (audienceSize / 1000000).toFixed(1);
+    return `${formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted}M`;
+  } else {
+    const formatted = (audienceSize / 1000000000).toFixed(1);
+    return `${formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted}B`;
+  }
+}
+
+/**
+ * Extract Instagram handle from socialMediaHandles JSON
+ * @param socialMediaHandles - JSON object with social media handles
+ * @returns Instagram handle without @ symbol, or null if not found
+ */
+export function extractInstagramHandle(socialMediaHandles: any): string | null {
+  if (!socialMediaHandles || typeof socialMediaHandles !== 'object') {
+    return null;
+  }
+  
+  const handle = socialMediaHandles.instagram || socialMediaHandles.Instagram;
+  if (!handle || typeof handle !== 'string') {
+    return null;
+  }
+  
+  // Remove @ symbol if present and trim whitespace
+  return handle.replace('@', '').trim() || null;
+}
+
+/**
+ * Validate commission rate is within allowed range (1% to 50%)
+ * @param rate - Commission rate as decimal (0.01 to 0.50)
+ * @returns Boolean indicating if rate is valid
+ */
+export function isValidCommissionRate(rate: number): boolean {
+  return rate >= 0.01 && rate <= 0.50;
+}
+
+/**
+ * Convert percentage to decimal for database storage
+ * @param percentage - Percentage value (1 to 50)
+ * @returns Decimal value (0.01 to 0.50)
+ */
+export function percentageToDecimal(percentage: number): number {
+  return percentage / 100;
+}
+
+/**
+ * Convert decimal to percentage for display
+ * @param decimal - Decimal value (0.01 to 0.50)
+ * @returns Percentage value (1 to 50)
+ */
+export function decimalToPercentage(decimal: number): number {
+  return decimal * 100;
+}
+
+// Brand Commission Management Zod Schemas
+
+// Commission rate validation schema (1% to 50%)
+export const commissionRateSchema = z.number()
+  .min(0.01, "Commission rate must be at least 1%")
+  .max(0.50, "Commission rate cannot exceed 50%")
+  .refine(
+    (rate) => isValidCommissionRate(rate), 
+    "Commission rate must be between 1% and 50%"
+  );
+
+// Brand Commission Settings insert schema
+export const insertBrandCommissionSettingsSchema = createInsertSchema(brandCommissionSettings).pick({
+  brandUserId: true,
+  defaultCreatorCommissionRate: true,
+  defaultPublisherCommissionRate: true,
+}).extend({
+  defaultCreatorCommissionRate: commissionRateSchema,
+  defaultPublisherCommissionRate: commissionRateSchema,
+});
+
+// Brand Affiliate Relationships insert schema
+export const insertBrandAffiliateRelationshipSchema = createInsertSchema(brandAffiliateRelationships).pick({
+  brandUserId: true,
+  affiliateUserId: true,
+  affiliateType: true,
+  customCommissionRate: true,
+  relationshipStatus: true,
+  notes: true,
+  contractUrl: true,
+}).extend({
+  affiliateType: z.enum(["creator", "publisher"]),
+  relationshipStatus: z.enum(["pending", "active", "inactive", "terminated"]).default("pending"),
+  customCommissionRate: commissionRateSchema.optional(),
+  notes: z.string().max(1000, "Notes cannot exceed 1000 characters").optional(),
+  contractUrl: z.string().url("Contract URL must be a valid URL").optional(),
+});
+
+// Update Brand Commission Settings schema
+export const updateBrandCommissionSettingsSchema = z.object({
+  defaultCreatorCommissionRate: commissionRateSchema.optional(),
+  defaultPublisherCommissionRate: commissionRateSchema.optional(),
+});
+
+// Update Brand Affiliate Relationship schema
+export const updateBrandAffiliateRelationshipSchema = z.object({
+  customCommissionRate: commissionRateSchema.optional(),
+  relationshipStatus: z.enum(["pending", "active", "inactive", "terminated"]).optional(),
+  notes: z.string().max(1000, "Notes cannot exceed 1000 characters").optional(),
+  contractUrl: z.string().url("Contract URL must be a valid URL").optional(),
+});
+
+// Commission rate input schema for forms (accepts percentage, converts to decimal)
+export const commissionRateInputSchema = z.object({
+  percentage: z.number()
+    .min(1, "Commission rate must be at least 1%")
+    .max(50, "Commission rate cannot exceed 50%")
+    .transform(percentageToDecimal),
+});
+
+// Brand commission dashboard query schema
+export const brandCommissionQuerySchema = z.object({
+  brandUserId: z.string().uuid("Brand user ID must be a valid UUID"),
+  affiliateType: z.enum(["creator", "publisher"]).optional(),
+  relationshipStatus: z.enum(["pending", "active", "inactive", "terminated"]).optional(),
+  dateFrom: z.string().datetime().optional(),
+  dateTo: z.string().datetime().optional(),
+  limit: z.number().min(1).max(100).default(20),
+  offset: z.number().min(0).default(0),
+});
+
+// Types for Brand Commission Management
+export type InsertBrandCommissionSettings = z.infer<typeof insertBrandCommissionSettingsSchema>;
+export type BrandCommissionSettings = typeof brandCommissionSettings.$inferSelect;
+
+export type InsertBrandAffiliateRelationship = z.infer<typeof insertBrandAffiliateRelationshipSchema>;
+export type BrandAffiliateRelationship = typeof brandAffiliateRelationships.$inferSelect;
+
+export type UpdateBrandCommissionSettings = z.infer<typeof updateBrandCommissionSettingsSchema>;
+export type UpdateBrandAffiliateRelationship = z.infer<typeof updateBrandAffiliateRelationshipSchema>;
+
+export type CommissionRateInput = z.infer<typeof commissionRateInputSchema>;
+export type BrandCommissionQuery = z.infer<typeof brandCommissionQuerySchema>;

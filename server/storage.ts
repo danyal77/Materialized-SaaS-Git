@@ -18,6 +18,8 @@ import {
   type SyndicationAnalytics, type InsertSyndicationAnalytics,
   type ProductUrl, type InsertProductUrl,
   type UserCommissionTracking, type InsertUserCommissionTracking,
+  type BrandCommissionSettings, type InsertBrandCommissionSettings,
+  type BrandAffiliateRelationship, type InsertBrandAffiliateRelationship,
   type UpdateUserProfile
 } from "@shared/schema";
 import { randomUUID } from "crypto";
@@ -172,6 +174,28 @@ export interface IStorage {
   
   // UTM Attribution and Lookup
   resolveUserFromUtmSource(utmSource: string): Promise<{ userId: string; commissionRate: string } | null>;
+  
+  // Brand Commission Management
+  getBrandCommissionSettings(brandUserId: string): Promise<BrandCommissionSettings | undefined>;
+  createBrandCommissionSettings(settings: InsertBrandCommissionSettings): Promise<BrandCommissionSettings>;
+  updateBrandCommissionSettings(brandUserId: string, updates: Partial<BrandCommissionSettings>): Promise<BrandCommissionSettings | undefined>;
+  deleteBrandCommissionSettings(brandUserId: string): Promise<boolean>;
+  
+  // Brand Affiliate Relationships
+  getBrandAffiliateRelationships(brandUserId: string, filters?: {
+    affiliateType?: "creator" | "publisher";
+    relationshipStatus?: "pending" | "active" | "inactive" | "terminated";
+    limit?: number;
+    offset?: number;
+  }): Promise<BrandAffiliateRelationship[]>;
+  getBrandAffiliateRelationship(brandUserId: string, affiliateUserId: string): Promise<BrandAffiliateRelationship | undefined>;
+  createBrandAffiliateRelationship(relationship: InsertBrandAffiliateRelationship): Promise<BrandAffiliateRelationship>;
+  updateBrandAffiliateRelationship(id: string, updates: Partial<BrandAffiliateRelationship>): Promise<BrandAffiliateRelationship | undefined>;
+  deleteBrandAffiliateRelationship(id: string): Promise<boolean>;
+  updateBrandAffiliateStats(id: string, salesAmount: string, commissionAmount: string): Promise<BrandAffiliateRelationship | undefined>;
+  
+  // Commission Rate Resolution for Brand Affiliates
+  getEffectiveCommissionRate(brandUserId: string, affiliateUserId: string, affiliateType: "creator" | "publisher"): Promise<number | null>;
 }
 
 export class MemStorage implements IStorage {
@@ -194,6 +218,8 @@ export class MemStorage implements IStorage {
   private syndicationAnalytics: Map<string, SyndicationAnalytics> = new Map();
   private productUrls: Map<string, ProductUrl> = new Map();
   private userCommissionTracking: Map<string, UserCommissionTracking> = new Map();
+  private brandCommissionSettings: Map<string, BrandCommissionSettings> = new Map();
+  private brandAffiliateRelationships: Map<string, BrandAffiliateRelationship> = new Map();
 
   constructor() {
     this.initializeSampleData();
@@ -2008,6 +2034,166 @@ export class MemStorage implements IStorage {
       userId: tracking.userId,
       commissionRate: tracking.commissionRate || "0.1000"
     };
+  }
+
+  // Brand Commission Management Implementation
+  async getBrandCommissionSettings(brandUserId: string): Promise<BrandCommissionSettings | undefined> {
+    return Array.from(this.brandCommissionSettings.values())
+      .find(settings => settings.brandUserId === brandUserId && settings.isActive);
+  }
+
+  async createBrandCommissionSettings(insertSettings: InsertBrandCommissionSettings): Promise<BrandCommissionSettings> {
+    const id = randomUUID();
+    const settings: BrandCommissionSettings = {
+      ...insertSettings,
+      id,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.brandCommissionSettings.set(id, settings);
+    return settings;
+  }
+
+  async updateBrandCommissionSettings(brandUserId: string, updates: Partial<BrandCommissionSettings>): Promise<BrandCommissionSettings | undefined> {
+    const existing = await this.getBrandCommissionSettings(brandUserId);
+    if (!existing) return undefined;
+
+    const updated: BrandCommissionSettings = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.brandCommissionSettings.set(existing.id, updated);
+    return updated;
+  }
+
+  async deleteBrandCommissionSettings(brandUserId: string): Promise<boolean> {
+    const existing = await this.getBrandCommissionSettings(brandUserId);
+    if (!existing) return false;
+
+    this.brandCommissionSettings.delete(existing.id);
+    return true;
+  }
+
+  // Brand Affiliate Relationships Implementation
+  async getBrandAffiliateRelationships(brandUserId: string, filters?: {
+    affiliateType?: "creator" | "publisher";
+    relationshipStatus?: "pending" | "active" | "inactive" | "terminated";
+    limit?: number;
+    offset?: number;
+  }): Promise<BrandAffiliateRelationship[]> {
+    let relationships = Array.from(this.brandAffiliateRelationships.values())
+      .filter(r => r.brandUserId === brandUserId && r.isActive);
+
+    // Apply filters
+    if (filters?.affiliateType) {
+      relationships = relationships.filter(r => r.affiliateType === filters.affiliateType);
+    }
+    if (filters?.relationshipStatus) {
+      relationships = relationships.filter(r => r.relationshipStatus === filters.relationshipStatus);
+    }
+
+    // Apply pagination
+    const offset = filters?.offset || 0;
+    const limit = filters?.limit || 20;
+    
+    return relationships
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(offset, offset + limit);
+  }
+
+  async getBrandAffiliateRelationship(brandUserId: string, affiliateUserId: string): Promise<BrandAffiliateRelationship | undefined> {
+    return Array.from(this.brandAffiliateRelationships.values())
+      .find(r => r.brandUserId === brandUserId && r.affiliateUserId === affiliateUserId && r.isActive);
+  }
+
+  async createBrandAffiliateRelationship(insertRelationship: InsertBrandAffiliateRelationship): Promise<BrandAffiliateRelationship> {
+    const id = randomUUID();
+    const relationship: BrandAffiliateRelationship = {
+      ...insertRelationship,
+      id,
+      customCommissionRate: insertRelationship.customCommissionRate || null,
+      relationshipStatus: insertRelationship.relationshipStatus || "pending",
+      totalSales: "0",
+      totalCommissionEarned: "0",
+      totalTransactions: 0,
+      lastSaleAt: null,
+      partnershipStartedAt: insertRelationship.relationshipStatus === "active" ? new Date() : null,
+      notes: insertRelationship.notes || null,
+      contractUrl: insertRelationship.contractUrl || null,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.brandAffiliateRelationships.set(id, relationship);
+    return relationship;
+  }
+
+  async updateBrandAffiliateRelationship(id: string, updates: Partial<BrandAffiliateRelationship>): Promise<BrandAffiliateRelationship | undefined> {
+    const existing = this.brandAffiliateRelationships.get(id);
+    if (!existing) return undefined;
+
+    // If status is changing to active and partnershipStartedAt is not set, set it now
+    if (updates.relationshipStatus === "active" && !existing.partnershipStartedAt) {
+      updates.partnershipStartedAt = new Date();
+    }
+
+    const updated: BrandAffiliateRelationship = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.brandAffiliateRelationships.set(id, updated);
+    return updated;
+  }
+
+  async deleteBrandAffiliateRelationship(id: string): Promise<boolean> {
+    return this.brandAffiliateRelationships.delete(id);
+  }
+
+  async updateBrandAffiliateStats(id: string, salesAmount: string, commissionAmount: string): Promise<BrandAffiliateRelationship | undefined> {
+    const existing = this.brandAffiliateRelationships.get(id);
+    if (!existing) return undefined;
+
+    const currentSales = parseFloat(existing.totalSales);
+    const currentCommission = parseFloat(existing.totalCommissionEarned);
+    const addedSales = parseFloat(salesAmount);
+    const addedCommission = parseFloat(commissionAmount);
+
+    const updated: BrandAffiliateRelationship = {
+      ...existing,
+      totalSales: (currentSales + addedSales).toFixed(2),
+      totalCommissionEarned: (currentCommission + addedCommission).toFixed(2),
+      totalTransactions: existing.totalTransactions + 1,
+      lastSaleAt: new Date(),
+      updatedAt: new Date()
+    };
+    
+    this.brandAffiliateRelationships.set(id, updated);
+    return updated;
+  }
+
+  // Commission Rate Resolution for Brand Affiliates
+  async getEffectiveCommissionRate(brandUserId: string, affiliateUserId: string, affiliateType: "creator" | "publisher"): Promise<number | null> {
+    // First check if there's a specific relationship with custom rate
+    const relationship = await this.getBrandAffiliateRelationship(brandUserId, affiliateUserId);
+    
+    if (relationship?.customCommissionRate) {
+      return parseFloat(relationship.customCommissionRate);
+    }
+
+    // Fall back to brand's default rate for this affiliate type
+    const brandSettings = await this.getBrandCommissionSettings(brandUserId);
+    if (!brandSettings) return null;
+
+    if (affiliateType === "creator") {
+      return parseFloat(brandSettings.defaultCreatorCommissionRate);
+    } else if (affiliateType === "publisher") {
+      return parseFloat(brandSettings.defaultPublisherCommissionRate);
+    }
+
+    return null;
   }
 }
 
