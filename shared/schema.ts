@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, decimal, boolean, timestamp, jsonb, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, decimal, boolean, timestamp, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -149,6 +149,33 @@ export const sales = pgTable("sales", {
   utmCampaign: text("utm_campaign"),
   createdAt: timestamp("created_at").defaultNow(),
 });
+
+// Referral system for tracking user referrals with 10% discount rewards
+export const referrals = pgTable("referrals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  referrerUserId: varchar("referrer_user_id").notNull().references(() => users.id, { onDelete: "cascade" }), // User making the referral
+  referredFullName: text("referred_full_name").notNull(), // Full name of referred person
+  referredEmail: text("referred_email").notNull(), // Email of referred person - must be unique per referrer
+  referredCountry: text("referred_country").notNull(), // Country of origin
+  referredInstagramHandle: text("referred_instagram_handle").notNull(), // Instagram handle
+  referredProfileType: text("referred_profile_type").notNull(), // "creator", "brand", or "publisher"
+  status: text("status").notNull().default("pending"), // "pending", "subscribed", "expired" - controlled by server
+  subscriptionId: text("subscription_id"), // Stripe subscription ID when they subscribe
+  discountApplied: boolean("discount_applied").default(false), // Whether 10% discount was applied to referrer
+  stripeDiscountId: text("stripe_discount_id"), // Stripe discount/coupon ID for tracking
+  referralReward: decimal("referral_reward", { precision: 10, scale: 2 }), // Amount saved by referrer
+  expiresAt: timestamp("expires_at"), // When referral link expires - set by server
+  subscribedAt: timestamp("subscribed_at"), // When referred person subscribed
+  discountAppliedAt: timestamp("discount_applied_at"), // When discount was applied
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  // Prevent duplicate referrals from same user to same email
+  uniqueReferrerEmail: uniqueIndex('referrals_referrer_email_unique').on(table.referrerUserId, table.referredEmail),
+  // Index for lookup performance
+  referrerUserIdIdx: index('referrals_referrer_user_id_idx').on(table.referrerUserId),
+  // Index for filtering by status
+  statusIdx: index('referrals_status_idx').on(table.status),
+}));
 
 export const analytics = pgTable("analytics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -355,6 +382,27 @@ export const insertAnalyticsSchema = createInsertSchema(analytics).pick({
   timestamp: true,
 });
 
+export const insertReferralSchema = createInsertSchema(referrals).pick({
+  referrerUserId: true,
+  referredFullName: true,
+  referredEmail: true,
+  referredCountry: true,
+  referredInstagramHandle: true,
+  referredProfileType: true,
+}).extend({
+  // Enhanced validation for email field
+  referredEmail: z.string().email("Please enter a valid email address"),
+  // Enum validation for profile type
+  referredProfileType: z.enum(["creator", "brand", "publisher"], {
+    errorMap: () => ({ message: "Profile type must be creator, brand, or publisher" })
+  }),
+  // Ensure Instagram handle starts with @
+  referredInstagramHandle: z.string().min(1, "Instagram handle is required").refine(
+    (val) => val.startsWith("@"),
+    { message: "Instagram handle must start with @" }
+  ),
+});
+
 // CRM Profile Update Schema
 export const updateUserProfileSchema = createInsertSchema(users).pick({
   profileType: true,
@@ -393,6 +441,9 @@ export type Affiliate = typeof affiliates.$inferSelect;
 
 export type InsertSale = z.infer<typeof insertSaleSchema>;
 export type Sale = typeof sales.$inferSelect;
+
+export type InsertReferral = z.infer<typeof insertReferralSchema>;
+export type Referral = typeof referrals.$inferSelect;
 
 export type InsertAnalytics = z.infer<typeof insertAnalyticsSchema>;
 export type Analytics = typeof analytics.$inferSelect;
