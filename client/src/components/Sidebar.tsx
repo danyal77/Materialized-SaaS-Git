@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { 
   Home, Video, Package, BarChart3, Share2, Code, Users, Library, Heart, 
   UserCircle, Database, Search, Settings, LogOut, ChevronLeft, ChevronRight,
-  Bell, HelpCircle, Monitor, Menu
+  Bell, HelpCircle, Monitor, Menu, Globe
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import materializedLogoPath from "@assets/Materialized short logo_1754593436693.
 const navigation = [
   { name: "Dashboard", href: "/", icon: Home, category: "main" },
   { name: "Video Library", href: "/videos", icon: Video, category: "content" },
+  { name: "Global Video Library", href: "/global-videos", icon: Globe, category: "content" },
   { name: "Products", href: "/products", icon: Package, category: "content" },
   { name: "Analytics", href: "/analytics", icon: BarChart3, category: "analytics" },
   { name: "CRM Analytics", href: "/crm-analytics", icon: Database, category: "analytics" },
