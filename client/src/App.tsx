@@ -24,6 +24,7 @@ import Distribution from "@/pages/Distribution";
 import SubscriptionSelector from "@/pages/SubscriptionSelector";
 import NotFound from "@/pages/not-found";
 import UserProfile from "@/pages/UserProfile";
+import ProfileEdit from "@/pages/ProfileEdit";
 import CRMAnalytics from "@/pages/CRMAnalytics";
 import AccountCreation from "@/pages/AccountCreation";
 
@@ -42,7 +43,7 @@ function Router() {
         <Route path="/subscription" component={SubscriptionSelector} />
         <Route path="/subscription/brand">{() => <Subscription userType="brand" />}</Route>
         <Route path="/subscription/creator">{() => <Subscription userType="creator" />}</Route>
-        <Route path="/subscription/distributor">{() => <Subscription userType="distributor" />}</Route>
+        <Route path="/subscription/publisher">{() => <Subscription userType="publisher" />}</Route>
         <Route path="/media-library" component={MediaLibrary} />
         <Route path="/mission" component={Mission} />
         <Route path="/social-impact" component={SocialImpact} />
@@ -50,6 +51,7 @@ function Router() {
         <Route path="/charity-donations" component={CharityDonations} />
         <Route path="/distribution" component={Distribution} />
         <Route path="/profile" component={UserProfile} />
+        <Route path="/profile/edit" component={ProfileEdit} />
         <Route path="/crm-analytics" component={CRMAnalytics} />
         <Route path="/account/create" component={AccountCreation} />
         <Route component={NotFound} />

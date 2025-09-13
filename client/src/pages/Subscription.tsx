@@ -29,7 +29,7 @@ const stripePromise = import.meta.env.VITE_STRIPE_PUBLIC_KEY
   : null;
 
 interface SubscriptionPageProps {
-  userType: "brand" | "creator" | "distributor";
+  userType: "brand" | "creator" | "publisher";
 }
 
 const CheckoutForm = ({ planId, userType }: { planId: string; userType: string }) => {
@@ -219,12 +219,12 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
           <h1 className="text-4xl lg:text-5xl font-black text-black mb-4">
             {userType === "brand" && "Brand & Retailer Plans"}
             {userType === "creator" && "Creator & Filmmaker Plans"} 
-            {userType === "distributor" && "Publisher & Distributor Plans"}
+            {userType === "publisher" && "Publisher & Media Plans"}
           </h1>
           <p className="text-lg text-gray-700">
             {userType === "brand" && "Unlock powerful tools for inventory management and video commerce"}
             {userType === "creator" && "Access analytics and video tools to grow your creative business"}
-            {userType === "distributor" && "Distribute video content and earn royalties from sales"}
+            {userType === "publisher" && "Manage multiple brands and distribute content at enterprise scale"}
           </p>
         </div>
 
@@ -322,7 +322,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
         <Separator className="my-12 bg-[#404040]" />
 
         {/* User Type Access Information */}
-        <div className={`grid grid-cols-1 ${userType === "distributor" ? "md:grid-cols-1" : "md:grid-cols-2"} gap-8`}>
+        <div className={`grid grid-cols-1 ${userType === "publisher" ? "md:grid-cols-1" : "md:grid-cols-2"} gap-8`}>
           <Card className="bg-[#ffffff] border-[#404040]">
             <CardHeader>
               <CardTitle className="text-black flex items-center gap-2">
@@ -385,7 +385,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
             </CardContent>
           </Card>
 
-          {userType === "distributor" && (
+          {userType === "publisher" && (
             <Card className="bg-[#ffffff] border-[#404040] md:col-span-2">
               <CardHeader>
                 <CardTitle className="text-black flex items-center gap-2">

@@ -55,12 +55,12 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   // Mock user data - in production this would come from auth context
   const user = {
-    name: "Creator User",
-    email: "creator@materialized.com",
+    name: "Brand Manager",
+    email: "brand@materialized.com",
     avatar: "",
-    role: "Content Creator",
-    plan: "Creator",
-    userType: "creator" // "creator" or "brand"
+    role: "Brand Administrator",
+    plan: "Enterprise",
+    userType: "brand" // "creator" or "brand" or "publisher"
   };
 
   const filteredNavigation = navigation
@@ -138,7 +138,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <DropdownMenuSeparator className="bg-gray-200" />
             <DropdownMenuItem className="text-gray-700 hover:text-black hover:bg-gray-100">
               <UserCircle className="mr-2 h-4 w-4" />
-              <Link href="/profile" className="flex-1">Edit Profile</Link>
+              <Link href="/profile/edit" className="flex-1">Edit Profile</Link>
             </DropdownMenuItem>
             <DropdownMenuItem className="text-gray-700 hover:text-black hover:bg-gray-100">
               <Settings className="mr-2 h-4 w-4" />

@@ -122,6 +122,25 @@ export default function SubscriptionSelector() {
       ],
       description: "Designed for individual creators and filmmakers who want to generate a higher sales volume from shoppable videos.",
       route: "/subscription/creator"
+    },
+    {
+      id: "publisher",
+      title: "Publisher & Media",
+      subtitle: "For publishers and media companies",
+      icon: <Building2 className="w-8 h-8 text-[#404040]" />,
+      basePrice: 499,
+      badge: "Enterprise",
+      badgeColor: "bg-purple-600",
+      features: [
+        "White-label platform access",
+        "Multi-brand management",
+        "Advanced API integrations",
+        "Custom domain hosting",
+        "Enterprise analytics suite",
+        "Priority support & onboarding"
+      ],
+      description: "Designed for publishers, media companies, and enterprises managing multiple brands with advanced distribution needs.",
+      route: "/subscription/publisher"
     }
   ];
 
@@ -174,7 +193,7 @@ export default function SubscriptionSelector() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12 max-w-6xl mx-auto">
             {userTypes.map((userType) => (
               <Card 
                 key={userType.id}
@@ -207,6 +226,8 @@ export default function SubscriptionSelector() {
                         "$249"
                       ) : userType.id === "creator" ? (
                         "$129"
+                      ) : userType.id === "publisher" ? (
+                        "$499"
                       ) : selectedPayment === 'monthly' ? (
                         `$${userType.basePrice}/month`
                       ) : (
