@@ -259,16 +259,16 @@ export default function GlobalVideoLibrary() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-[#eeeae3] to-[#dcd5cf]">
       <div className="p-6">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
+              <h2 className="text-3xl lg:text-4xl font-black text-gray-900 flex items-center gap-3" style={{fontFamily: 'SCR-N Five, Aileron, sans-serif'}}>
                 <Globe className="w-8 h-8 text-[#404040]" />
                 Global Video Library
-              </h1>
+              </h2>
               <p className="text-gray-600 mt-2">
                 Discover and curate videos from creators worldwide. Filter by category and create custom playlists.
               </p>
