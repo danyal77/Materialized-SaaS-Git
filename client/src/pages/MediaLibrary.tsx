@@ -187,14 +187,26 @@ export default function MediaLibrary() {
     return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
 
-  const getPerformanceBadge = (playlist: Playlist) => {
-    const conversionRate = parseDecimal(playlist.conversionRate);
-    if (conversionRate >= 8) {
-      return <Badge className="bg-green-600 text-white" data-testid={`badge-high-performer-${playlist.id}`}>High Performer</Badge>;
-    } else if (conversionRate >= 5) {
-      return <Badge className="bg-yellow-600 text-white" data-testid={`badge-good-performer-${playlist.id}`}>Good Performer</Badge>;
-    }
-    return <Badge variant="outline" data-testid={`badge-needs-optimization-${playlist.id}`}>Needs Optimization</Badge>;
+  const getPublishDateBadge = (playlist: Playlist) => {
+    const publishDate = playlist.createdAt ? new Date(playlist.createdAt) : null;
+    if (!publishDate) return null;
+    
+    const formatDate = (date: Date) => {
+      return date.toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric', 
+        year: 'numeric' 
+      });
+    };
+    
+    return (
+      <Badge 
+        className="bg-gray-700 text-gray-200 border-gray-600" 
+        data-testid={`badge-publish-date-${playlist.id}`}
+      >
+        Published {formatDate(publishDate)}
+      </Badge>
+    );
   };
 
   const openPlaylistDetail = (playlist: Playlist) => {
@@ -435,7 +447,7 @@ export default function MediaLibrary() {
                     data-testid={`img-playlist-thumbnail-${playlist.id}`}
                   />
                   <div className="absolute top-4 right-4">
-                    {getPerformanceBadge(playlist)}
+                    {getPublishDateBadge(playlist)}
                   </div>
                   <div className="absolute bottom-4 right-4 bg-black bg-opacity-75 px-2 py-1 rounded text-white text-sm" data-testid={`text-video-count-${playlist.id}`}>
                     {playlist.videoCount || 0} videos
