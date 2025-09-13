@@ -32,6 +32,7 @@ export const users = pgTable("users", {
   phoneNumber: text("phone_number"), // Contact phone number
   companySize: text("company_size"), // '1-10', '11-50', '51-200', '201-1000', '1000+'
   yearsInBusiness: integer("years_in_business"), // Number of years in business
+  avatarUrl: text("avatar_url"), // Profile avatar image URL
 });
 
 export const videos = pgTable("videos", {
@@ -405,6 +406,7 @@ export const insertReferralSchema = createInsertSchema(referrals).pick({
 
 // CRM Profile Update Schema
 export const updateUserProfileSchema = createInsertSchema(users).pick({
+  username: true,
   profileType: true,
   gender: true,
   location: true,
@@ -421,6 +423,7 @@ export const updateUserProfileSchema = createInsertSchema(users).pick({
   phoneNumber: true,
   companySize: true,
   yearsInBusiness: true,
+  avatarUrl: true,
 });
 
 // Types

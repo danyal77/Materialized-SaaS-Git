@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { 
   Home, Video, Package, BarChart3, Share2, Code, Users, Library, Heart, 
   UserCircle, Database, Search, Settings, LogOut, ChevronLeft, ChevronRight,
-  Bell, HelpCircle, Monitor, Menu, Globe, Palette, Gift
+  Bell, HelpCircle, Monitor, Menu, Globe, Palette, Gift, CreditCard
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,7 @@ const navigation = [
   { name: "Brand Kit", href: "/brand-kit", icon: Palette, category: "tools" },
   { name: "Embed Generator", href: "/embed", icon: Code, category: "tools" },
   { name: "Media Library", href: "/media-library", icon: Library, category: "tools" },
+  { name: "Profile Settings", href: "/profile/settings", icon: CreditCard, category: "account" },
   { name: "Charity Donations", href: "/charity-donations", icon: Heart, category: "social" },
 ];
 
@@ -49,6 +50,7 @@ const categories = {
   analytics: "Analytics & Insights",
   marketing: "Marketing & Distribution",
   tools: "Tools & Utilities",
+  account: "Account & Settings",
   social: "Social Impact"
 };
 
@@ -151,7 +153,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             </DropdownMenuItem>
             <DropdownMenuItem className="text-gray-700 hover:text-black hover:bg-gray-100">
               <Settings className="mr-2 h-4 w-4" />
-              <span>Account Settings</span>
+              <Link href="/profile/settings" className="flex-1">Profile Settings</Link>
             </DropdownMenuItem>
             <DropdownMenuItem className="text-gray-700 hover:text-black hover:bg-gray-100">
               <Bell className="mr-2 h-4 w-4" />

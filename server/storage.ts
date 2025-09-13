@@ -334,6 +334,7 @@ export class MemStorage implements IStorage {
       phoneNumber: null,
       companySize: null,
       yearsInBusiness: null,
+      avatarUrl: null,
     };
     this.users.set(id, user);
     return user;

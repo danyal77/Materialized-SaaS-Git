@@ -1,6 +1,7 @@
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { UserProvider } from "./contexts/UserContext";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Footer } from "@/components/Footer";
@@ -25,6 +26,7 @@ import SubscriptionSelector from "@/pages/SubscriptionSelector";
 import NotFound from "@/pages/not-found";
 import UserProfile from "@/pages/UserProfile";
 import ProfileEdit from "@/pages/ProfileEdit";
+import ProfileSettings from "@/pages/ProfileSettings";
 import CRMAnalytics from "@/pages/CRMAnalytics";
 import AccountCreation from "@/pages/AccountCreation";
 
@@ -52,6 +54,7 @@ function Router() {
         <Route path="/distribution" component={Distribution} />
         <Route path="/profile" component={UserProfile} />
         <Route path="/profile/edit" component={ProfileEdit} />
+        <Route path="/profile/settings" component={ProfileSettings} />
         <Route path="/crm-analytics" component={CRMAnalytics} />
         <Route path="/account/create" component={AccountCreation} />
         <Route component={NotFound} />
@@ -63,11 +66,13 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-        <ChromeBallCursor />
-      </TooltipProvider>
+      <UserProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+          <ChromeBallCursor />
+        </TooltipProvider>
+      </UserProvider>
     </QueryClientProvider>
   );
 }

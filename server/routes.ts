@@ -362,10 +362,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   };
 
-  // CRM Profile routes
+  // Current User Profile routes
+  app.get("/api/profile/current", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      // Remove sensitive information before sending to client
+      const { password, stripeCustomerId, stripeSubscriptionId, ...safeUser } = user;
+      res.json(safeUser);
+    } catch (error) {
+      console.error("Error fetching current user:", error);
+      res.status(500).json({ error: "Failed to fetch user profile" });
+    }
+  });
+
+  // Profile Update
   app.put("/api/profile", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
+      const userId = getCurrentUserId(req);
       const validatedData = updateUserProfileSchema.parse(req.body);
       const user = await storage.updateUserProfile(userId, validatedData);
       
@@ -373,10 +392,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
       
-      res.json(user);
+      // Remove sensitive information before sending to client
+      const { password, stripeCustomerId, stripeSubscriptionId, ...safeUser } = user;
+      res.json(safeUser);
     } catch (error) {
       console.error("Error updating profile:", error);
       res.status(500).json({ error: "Failed to update profile" });
+    }
+  });
+
+  // Avatar Upload
+  app.post("/api/profile/avatar", upload.single("avatar"), async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      
+      if (!req.file) {
+        return res.status(400).json({ error: "No avatar file provided" });
+      }
+
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+      if (!allowedTypes.includes(req.file.mimetype)) {
+        return res.status(400).json({ 
+          error: "Invalid file type. Only JPEG, PNG, WebP, and GIF images are allowed." 
+        });
+      }
+
+      // Validate file size (5MB max)
+      const maxSize = 5 * 1024 * 1024; // 5MB
+      if (req.file.size > maxSize) {
+        return res.status(400).json({ 
+          error: "File too large. Maximum size is 5MB." 
+        });
+      }
+
+      try {
+        // Upload to object storage
+        const objectStorage = ObjectStorageService.getInstance();
+        const avatarPath = `avatars/${userId}/${Date.now()}-${req.file.originalname}`;
+        
+        await objectStorage.uploadObject(
+          avatarPath,
+          req.file.buffer,
+          req.file.mimetype
+        );
+
+        // Generate the avatar URL
+        const avatarUrl = `/api/object-storage/${avatarPath}`;
+        
+        // Update user profile with avatar URL
+        const updatedUser = await storage.updateUserProfile(userId, { avatarUrl });
+        
+        if (!updatedUser) {
+          return res.status(404).json({ error: "User not found" });
+        }
+
+        console.log(`Avatar uploaded successfully for user ${userId}: ${avatarUrl}`);
+        res.json({ avatarUrl, message: "Avatar uploaded successfully" });
+        
+      } catch (storageError) {
+        console.error("Object storage error:", storageError);
+        res.status(500).json({ error: "Failed to upload avatar to storage" });
+      }
+    } catch (error) {
+      console.error("Error uploading avatar:", error);
+      res.status(500).json({ error: "Failed to upload avatar" });
     }
   });
 
@@ -4241,6 +4321,426 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error removing video from playlist:", error);
       res.status(500).json({ error: "Failed to remove video from playlist" });
+    }
+  });
+
+  // ========================================
+  // PROFILE SETTINGS API ENDPOINTS
+  // ========================================
+
+  // Payment Methods Management
+  app.get("/api/payment-methods", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      
+      if (!user || !user.stripeCustomerId) {
+        return res.json([]);
+      }
+
+      const paymentMethods = await stripe.paymentMethods.list({
+        customer: user.stripeCustomerId,
+        type: 'card',
+      });
+
+      const customer = await stripe.customers.retrieve(user.stripeCustomerId);
+      const defaultPaymentMethodId = (customer as any).invoice_settings?.default_payment_method;
+
+      const formattedMethods = paymentMethods.data.map(pm => ({
+        id: pm.id,
+        type: pm.type,
+        brand: pm.card?.brand,
+        last4: pm.card?.last4,
+        exp_month: pm.card?.exp_month,
+        exp_year: pm.card?.exp_year,
+        isDefault: pm.id === defaultPaymentMethodId
+      }));
+
+      res.json(formattedMethods);
+    } catch (error) {
+      console.error("Error fetching payment methods:", error);
+      res.status(500).json({ error: "Failed to fetch payment methods" });
+    }
+  });
+
+  app.post("/api/payment-methods", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      const { payment_method_id } = req.body;
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Create or get Stripe customer
+      let stripeCustomerId = user.stripeCustomerId;
+      if (!stripeCustomerId) {
+        const customer = await stripe.customers.create({
+          email: user.email,
+          name: user.username,
+        });
+        stripeCustomerId = customer.id;
+        await storage.updateUser(userId, { stripeCustomerId });
+      }
+
+      // Attach payment method to customer
+      await stripe.paymentMethods.attach(payment_method_id, {
+        customer: stripeCustomerId,
+      });
+
+      res.json({ success: true, message: "Payment method added successfully" });
+    } catch (error) {
+      console.error("Error adding payment method:", error);
+      res.status(500).json({ error: "Failed to add payment method" });
+    }
+  });
+
+  app.delete("/api/payment-methods/:id", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const paymentMethodId = req.params.id;
+      await stripe.paymentMethods.detach(paymentMethodId);
+      res.json({ success: true, message: "Payment method removed successfully" });
+    } catch (error) {
+      console.error("Error removing payment method:", error);
+      res.status(500).json({ error: "Failed to remove payment method" });
+    }
+  });
+
+  app.put("/api/payment-methods/:id/default", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      const paymentMethodId = req.params.id;
+      
+      if (!user || !user.stripeCustomerId) {
+        return res.status(404).json({ error: "Customer not found" });
+      }
+
+      await stripe.customers.update(user.stripeCustomerId, {
+        invoice_settings: {
+          default_payment_method: paymentMethodId,
+        },
+      });
+
+      res.json({ success: true, message: "Default payment method updated" });
+    } catch (error) {
+      console.error("Error setting default payment method:", error);
+      res.status(500).json({ error: "Failed to set default payment method" });
+    }
+  });
+
+  // Subscription Management
+  app.get("/api/subscription/current", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Mock subscription data - in production this would come from Stripe
+      const subscriptionData = {
+        currentPlan: user.userType || "creator",
+        planName: user.userType === "brand" ? "Brand" : user.userType === "publisher" ? "Publisher" : "Creator",
+        price: user.userType === "brand" ? 249 : user.userType === "publisher" ? 499 : 129,
+        billingCycle: "monthly",
+        nextBilling: user.subscriptionEndsAt || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        status: user.subscriptionStatus || "active",
+        features: user.userType === "brand" ? [
+          "Unlimited video uploads",
+          "Advanced analytics", 
+          "Product integration",
+          "Affiliate management",
+          "Priority support"
+        ] : user.userType === "publisher" ? [
+          "Everything in Brand",
+          "White-label solutions",
+          "API access",
+          "Custom integrations",
+          "Dedicated account manager"
+        ] : [
+          "Up to 50 video uploads",
+          "Basic analytics",
+          "Content creation tools",
+          "Community support"
+        ]
+      };
+
+      res.json(subscriptionData);
+    } catch (error) {
+      console.error("Error fetching subscription:", error);
+      res.status(500).json({ error: "Failed to fetch subscription details" });
+    }
+  });
+
+  app.post("/api/subscription/change-plan", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      const { newPlan } = req.body; // "creator", "brand", or "publisher"
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Update user's plan
+      await storage.updateUser(userId, { userType: newPlan });
+      
+      res.json({ success: true, message: "Subscription plan updated successfully" });
+    } catch (error) {
+      console.error("Error changing subscription plan:", error);
+      res.status(500).json({ error: "Failed to change subscription plan" });
+    }
+  });
+
+  app.post("/api/subscription/cancel", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      if (user.stripeSubscriptionId) {
+        await stripe.subscriptions.update(user.stripeSubscriptionId, {
+          cancel_at_period_end: true,
+        });
+      }
+
+      await storage.updateUser(userId, { subscriptionStatus: "cancelled" });
+      
+      res.json({ success: true, message: "Subscription cancelled successfully" });
+    } catch (error) {
+      console.error("Error cancelling subscription:", error);
+      res.status(500).json({ error: "Failed to cancel subscription" });
+    }
+  });
+
+  // Payout History
+  app.get("/api/payouts", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { status, search, limit = 50, offset = 0 } = req.query;
+      
+      // Mock payout data - in production this would come from database
+      let mockPayouts = [
+        {
+          id: "payout_1",
+          amount: 125.50,
+          date: "2025-01-08",
+          status: "completed",
+          description: "Affiliate commission - Q4 2024",
+          method: "Stripe Transfer"
+        },
+        {
+          id: "payout_2", 
+          amount: 89.25,
+          date: "2024-12-15",
+          status: "completed",
+          description: "Referral bonus",
+          method: "Stripe Transfer"
+        },
+        {
+          id: "payout_3",
+          amount: 234.75,
+          date: "2024-11-30",
+          status: "completed", 
+          description: "Affiliate commission - Q3 2024",
+          method: "Stripe Transfer"
+        },
+        {
+          id: "payout_4",
+          amount: 67.80,
+          date: "2024-11-01",
+          status: "pending",
+          description: "Video monetization",
+          method: "Stripe Transfer"
+        }
+      ];
+
+      // Apply filters
+      if (status && status !== 'all') {
+        mockPayouts = mockPayouts.filter(payout => payout.status === status);
+      }
+
+      if (search) {
+        mockPayouts = mockPayouts.filter(payout => 
+          payout.description.toLowerCase().includes((search as string).toLowerCase())
+        );
+      }
+
+      // Apply pagination
+      const startIndex = parseInt(offset as string);
+      const endIndex = startIndex + parseInt(limit as string);
+      const paginatedPayouts = mockPayouts.slice(startIndex, endIndex);
+
+      res.json({
+        payouts: paginatedPayouts,
+        total: mockPayouts.length,
+        hasMore: endIndex < mockPayouts.length
+      });
+    } catch (error) {
+      console.error("Error fetching payouts:", error);
+      res.status(500).json({ error: "Failed to fetch payout history" });
+    }
+  });
+
+  app.get("/api/payouts/summary", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      
+      // Mock earnings summary - in production this would come from database
+      const summary = {
+        totalEarnings: 517.30,
+        thisMonth: 125.50,
+        lastMonth: 234.75,
+        pending: 67.80,
+        payoutCount: 4
+      };
+
+      res.json(summary);
+    } catch (error) {
+      console.error("Error fetching payout summary:", error);
+      res.status(500).json({ error: "Failed to fetch earnings summary" });
+    }
+  });
+
+  // Account Management
+  app.post("/api/account/logout", async (req, res) => {
+    try {
+      // In a real app, this would invalidate sessions, clear cookies, etc.
+      // For now, just return success
+      res.json({ success: true, message: "Logged out successfully" });
+    } catch (error) {
+      console.error("Error during logout:", error);
+      res.status(500).json({ error: "Failed to logout" });
+    }
+  });
+
+  app.post("/api/account/export", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Get user's data
+      const videos = await storage.getVideosByUserId(userId);
+      const products = await storage.getProductsByUserId(userId);
+      const affiliates = await storage.getAffiliatesByUserId(userId);
+
+      const exportData = {
+        user: {
+          id: user.id,
+          username: user.username,
+          email: user.email,
+          userType: user.userType,
+          createdAt: user.createdAt
+        },
+        videos: videos.map(v => ({
+          id: v.id,
+          title: v.title,
+          description: v.description,
+          createdAt: v.createdAt
+        })),
+        products: products.map(p => ({
+          id: p.id,
+          title: p.title,
+          description: p.description,
+          price: p.price,
+          createdAt: p.createdAt
+        })),
+        affiliates: affiliates.map(a => ({
+          id: a.id,
+          name: a.name,
+          email: a.email,
+          commissionRate: a.commissionRate,
+          createdAt: a.createdAt
+        })),
+        exportedAt: new Date().toISOString()
+      };
+
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="user-data-${userId}.json"`);
+      res.json(exportData);
+    } catch (error) {
+      console.error("Error exporting user data:", error);
+      res.status(500).json({ error: "Failed to export user data" });
+    }
+  });
+
+  app.delete("/api/account", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Cancel Stripe subscription if exists
+      if (stripe && user.stripeSubscriptionId) {
+        try {
+          await stripe.subscriptions.cancel(user.stripeSubscriptionId);
+        } catch (stripeError) {
+          console.error("Error cancelling Stripe subscription:", stripeError);
+        }
+      }
+
+      // Delete user's videos
+      const videos = await storage.getVideosByUserId(userId);
+      for (const video of videos) {
+        await storage.deleteVideo(video.id);
+      }
+
+      // Delete user's products  
+      const products = await storage.getProductsByUserId(userId);
+      for (const product of products) {
+        await storage.deleteProduct(product.id);
+      }
+
+      // Delete user's affiliates
+      const affiliates = await storage.getAffiliatesByUserId(userId);
+      for (const affiliate of affiliates) {
+        await storage.deleteAffiliate(affiliate.id);
+      }
+
+      // Finally delete the user
+      await storage.deleteUser(userId);
+
+      res.json({ success: true, message: "Account deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      res.status(500).json({ error: "Failed to delete account" });
     }
   });
 
