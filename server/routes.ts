@@ -24,6 +24,7 @@ import {
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import VideoFrameExtractor from "./videoFrameExtractor";
 import { 
+  type User,
   insertVideoSchema, 
   insertProductSchema, 
   insertAffiliateSchema,
@@ -2661,7 +2662,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error fetching brand commission settings:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can access commission settings." });
       }
       res.status(500).json({ error: "Failed to fetch commission settings" });
@@ -2687,8 +2688,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (existingSettings) {
         // Update existing settings
         settings = await storage.updateBrandCommissionSettings(userId, {
-          defaultCreatorCommissionRate: validatedData.defaultCreatorCommissionRate,
-          defaultPublisherCommissionRate: validatedData.defaultPublisherCommissionRate
+          defaultCreatorCommissionRate: validatedData.defaultCreatorCommissionRate?.toString(),
+          defaultPublisherCommissionRate: validatedData.defaultPublisherCommissionRate?.toString()
         });
       } else {
         // Create new settings
@@ -2708,7 +2709,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error creating/updating brand commission settings:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can manage commission settings." });
       }
       res.status(400).json({ error: "Failed to save commission settings" });
@@ -2724,7 +2725,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { userId } = brandAuth;
       const validatedData = updateBrandCommissionSettingsSchema.parse(req.body);
       
-      const settings = await storage.updateBrandCommissionSettings(userId, validatedData);
+      // Convert number values to strings for storage
+      const storageData = {
+        ...validatedData,
+        defaultCreatorCommissionRate: validatedData.defaultCreatorCommissionRate?.toString(),
+        defaultPublisherCommissionRate: validatedData.defaultPublisherCommissionRate?.toString()
+      };
+      const settings = await storage.updateBrandCommissionSettings(userId, storageData);
       
       if (!settings) {
         return res.status(404).json({ error: "Commission settings not found" });
@@ -2739,7 +2746,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error updating brand commission settings:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can update commission settings." });
       }
       res.status(400).json({ error: "Failed to update commission settings" });
@@ -2853,7 +2860,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error fetching brand affiliates:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can view affiliates." });
       }
       res.status(500).json({ error: "Failed to fetch brand affiliates" });
@@ -2915,7 +2922,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error creating brand affiliate relationship:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can add affiliates." });
       }
       res.status(400).json({ error: "Failed to create affiliate relationship" });
@@ -2939,9 +2946,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Affiliate relationship not found" });
       }
       
+      // Convert commission rate to string if it's a number
+      const storageData = {
+        ...validatedData,
+        customCommissionRate: validatedData.customCommissionRate 
+          ? (typeof validatedData.customCommissionRate === 'number' 
+             ? validatedData.customCommissionRate.toString() 
+             : validatedData.customCommissionRate)
+          : undefined
+      };
+      
       const relationship = await storage.updateBrandAffiliateRelationship(
         existingRelationship.id, 
-        validatedData
+        storageData
       );
       
       if (!relationship) {
@@ -2960,7 +2977,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error updating brand affiliate relationship:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can update affiliates." });
       }
       res.status(400).json({ error: "Failed to update affiliate relationship" });
@@ -2995,7 +3012,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error removing brand affiliate relationship:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can remove affiliates." });
       }
       res.status(500).json({ error: "Failed to remove affiliate relationship" });
@@ -3176,7 +3193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error searching affiliates:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can search affiliates." });
       }
       res.status(500).json({ error: "Failed to search affiliates" });
@@ -3254,7 +3271,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(mockStats);
     } catch (error) {
       console.error("Error fetching affiliate stats:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can view affiliate stats." });
       }
       res.status(500).json({ error: "Failed to fetch affiliate statistics" });
@@ -3304,7 +3321,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         brandUserId: userId,
         affiliateUserId: affiliateId,
         affiliateType: affiliateType as "creator" | "publisher",
-        customCommissionRate: validatedCommissionRate,
+        customCommissionRate: validatedCommissionRate || undefined, // Convert null to undefined
         relationshipStatus: "pending" as const,
         notes: message || `Partnership invitation from Brand ${userId}`
       };
@@ -3336,7 +3353,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error sending affiliate invitation:", error);
-      if (error.message === "Only Brand users can access this resource") {
+      if (error instanceof Error && error.message === "Only Brand users can access this resource") {
         return res.status(403).json({ error: "Access denied. Only Brand users can send invitations." });
       }
       res.status(400).json({ error: "Failed to send partnership invitation" });
@@ -3380,7 +3397,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error creating referral:", error);
       
       // Handle unique constraint violation (duplicate referral)
-      if (error.message?.includes("already referred this person")) {
+      if (error instanceof Error && error.message?.includes("already referred this person")) {
         return res.status(400).json({ 
           error: "Duplicate referral",
           message: error.message
@@ -3388,11 +3405,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Handle validation errors
-      if (error.name === "ZodError") {
+      if (error instanceof Error && error.name === "ZodError") {
         return res.status(400).json({ 
           error: "Validation failed",
           message: "Please check your input and try again.",
-          details: error.issues
+          details: (error as any).issues
         });
       }
       

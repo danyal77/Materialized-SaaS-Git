@@ -262,23 +262,23 @@ export class MemStorage implements IStorage {
       stripeSubscriptionId: null,
       subscriptionEndsAt: null,
       createdAt: new Date(),
-      // CRM Profile defaults
-      profileType: insertUser.profileType || null,
-      gender: insertUser.gender || null,
-      location: insertUser.location || null,
-      country: insertUser.country || null,
-      audienceSize: insertUser.audienceSize || null,
-      monthlyRevenueMedian: insertUser.monthlyRevenueMedian || null,
-      businessName: insertUser.businessName || null,
-      industry: insertUser.industry || null,
-      websiteUrl: insertUser.websiteUrl || null,
-      socialMediaHandles: insertUser.socialMediaHandles || null,
-      contentCategories: insertUser.contentCategories || null,
-      targetAudience: insertUser.targetAudience || null,
-      primaryGoals: insertUser.primaryGoals || null,
-      phoneNumber: insertUser.phoneNumber || null,
-      companySize: insertUser.companySize || null,
-      yearsInBusiness: insertUser.yearsInBusiness || null,
+      // CRM Profile defaults - set to null since not part of InsertUser schema
+      profileType: null,
+      gender: null,
+      location: null,
+      country: null,
+      audienceSize: null,
+      monthlyRevenueMedian: null,
+      businessName: null,
+      industry: null,
+      websiteUrl: null,
+      socialMediaHandles: null,
+      contentCategories: null,
+      targetAudience: null,
+      primaryGoals: null,
+      phoneNumber: null,
+      companySize: null,
+      yearsInBusiness: null,
     };
     this.users.set(id, user);
     return user;
@@ -1754,7 +1754,31 @@ export class MemStorage implements IStorage {
     ];
 
     for (const userData of sampleUsers) {
-      await this.createUser(userData);
+      // Extract basic user data for creation
+      const basicUserData = {
+        username: userData.username,
+        email: userData.email, 
+        password: userData.password,
+        userType: userData.userType
+      };
+      const user = await this.createUser(basicUserData);
+      
+      // Update profile with CRM fields separately
+      const profileData = {
+        profileType: userData.profileType,
+        gender: userData.gender,
+        location: userData.location,
+        country: userData.country,
+        audienceSize: userData.audienceSize,
+        monthlyRevenueMedian: userData.monthlyRevenueMedian,
+        businessName: userData.businessName,
+        industry: userData.industry,
+        websiteUrl: userData.websiteUrl,
+        phoneNumber: userData.phoneNumber,
+        companySize: userData.companySize?.toString(),
+        yearsInBusiness: userData.yearsInBusiness
+      };
+      await this.updateUserProfile(user.id, profileData);
     }
   }
 
@@ -2061,6 +2085,13 @@ export class MemStorage implements IStorage {
     const settings: BrandCommissionSettings = {
       ...insertSettings,
       id,
+      // Ensure commission rates are strings (convert from numbers if needed)
+      defaultCreatorCommissionRate: typeof insertSettings.defaultCreatorCommissionRate === 'number' 
+        ? insertSettings.defaultCreatorCommissionRate.toString() 
+        : insertSettings.defaultCreatorCommissionRate,
+      defaultPublisherCommissionRate: typeof insertSettings.defaultPublisherCommissionRate === 'number'
+        ? insertSettings.defaultPublisherCommissionRate.toString()
+        : insertSettings.defaultPublisherCommissionRate,
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date()
@@ -2113,7 +2144,11 @@ export class MemStorage implements IStorage {
     const limit = filters?.limit || 20;
     
     return relationships
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .sort((a, b) => {
+        const aTime = a.createdAt?.getTime() || 0;
+        const bTime = b.createdAt?.getTime() || 0;
+        return bTime - aTime;
+      })
       .slice(offset, offset + limit);
   }
 
@@ -2127,7 +2162,11 @@ export class MemStorage implements IStorage {
     const relationship: BrandAffiliateRelationship = {
       ...insertRelationship,
       id,
-      customCommissionRate: insertRelationship.customCommissionRate || null,
+      customCommissionRate: insertRelationship.customCommissionRate 
+        ? (typeof insertRelationship.customCommissionRate === 'number' 
+           ? insertRelationship.customCommissionRate.toString() 
+           : insertRelationship.customCommissionRate)
+        : null,
       relationshipStatus: insertRelationship.relationshipStatus || "pending",
       totalSales: "0",
       totalCommissionEarned: "0",
@@ -2170,8 +2209,8 @@ export class MemStorage implements IStorage {
     const existing = this.brandAffiliateRelationships.get(id);
     if (!existing) return undefined;
 
-    const currentSales = parseFloat(existing.totalSales);
-    const currentCommission = parseFloat(existing.totalCommissionEarned);
+    const currentSales = parseFloat(existing.totalSales || "0");
+    const currentCommission = parseFloat(existing.totalCommissionEarned || "0");
     const addedSales = parseFloat(salesAmount);
     const addedCommission = parseFloat(commissionAmount);
 
@@ -2179,7 +2218,7 @@ export class MemStorage implements IStorage {
       ...existing,
       totalSales: (currentSales + addedSales).toFixed(2),
       totalCommissionEarned: (currentCommission + addedCommission).toFixed(2),
-      totalTransactions: existing.totalTransactions + 1,
+      totalTransactions: (existing.totalTransactions || 0) + 1,
       lastSaleAt: new Date(),
       updatedAt: new Date()
     };
@@ -2263,7 +2302,11 @@ export class MemStorage implements IStorage {
     }
     
     // Sort by creation date (newest first)
-    referrals.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    referrals.sort((a, b) => {
+      const aTime = a.createdAt?.getTime() || 0;
+      const bTime = b.createdAt?.getTime() || 0;
+      return bTime - aTime;
+    });
     
     // Apply pagination
     const offset = filters?.offset || 0;
