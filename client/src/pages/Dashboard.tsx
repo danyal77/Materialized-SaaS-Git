@@ -289,24 +289,24 @@ export default function Dashboard() {
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                 <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
-                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <Package className="w-6 h-6 text-green-600" />
+                  <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Package className="w-6 h-6 text-gray-600" />
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Brands</h4>
                   <p className="text-sm text-gray-600 mb-2">Product inventory & influencer marketing</p>
                   <p className="text-lg font-bold text-[#404040]">$79.99 - $1,250/mo</p>
                 </div>
                 <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
-                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <Video className="w-6 h-6 text-blue-600" />
+                  <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Video className="w-6 h-6 text-gray-600" />
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Creators</h4>
                   <p className="text-sm text-gray-600 mb-2">Shopify your videos & earn commissions</p>
                   <p className="text-lg font-bold text-[#404040]">$29.99/mo</p>
                 </div>
                 <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
-                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <BarChart3 className="w-6 h-6 text-purple-600" />
+                  <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <BarChart3 className="w-6 h-6 text-gray-600" />
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Publishers</h4>
                   <p className="text-sm text-gray-600 mb-2">Curate your video playlist & generate royalties</p>
@@ -340,7 +340,7 @@ export default function Dashboard() {
                   data-testid="button-refer-friends-analytics"
                 >
                   <Gift className="w-4 h-4 mr-2" />
-                  Refer Friends
+                  Refer for Rewards
                 </Button>
               </div>
               <p className="text-gray-700 text-sm mt-2">
@@ -364,10 +364,10 @@ export default function Dashboard() {
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <div className="bg-white rounded-lg p-4 border border-gray-200" data-testid="referral-total-card">
                       <div className="flex items-center justify-between mb-2">
-                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                          <UserCheck className="w-4 h-4 text-blue-600" />
+                        <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                          <UserCheck className="w-4 h-4 text-gray-600" />
                         </div>
-                        <Badge className="bg-blue-100 text-blue-800 text-xs">Total</Badge>
+                        <Badge className="bg-gray-200 text-gray-800 text-xs">Total</Badge>
                       </div>
                       <div className="text-2xl font-bold text-[#404040]" data-testid="total-referrals-count">
                         {referralAnalytics.totalReferrals || 0}
@@ -377,18 +377,18 @@ export default function Dashboard() {
 
                     <div className="bg-white rounded-lg p-4 border border-gray-200" data-testid="referral-conversions-card">
                       <div className="flex items-center justify-between mb-2">
-                        <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                          <Users className="w-4 h-4 text-green-600" />
+                        <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                          <Users className="w-4 h-4 text-gray-600" />
                         </div>
                         <div className="flex items-center gap-1">
                           {referralAnalytics.conversionRate >= 0 ? (
-                            <ArrowUpRight className="w-3 h-3 text-green-500" />
+                            <ArrowUpRight className="w-3 h-3 text-gray-500" />
                           ) : (
-                            <ArrowDownRight className="w-3 h-3 text-red-500" />
+                            <ArrowDownRight className="w-3 h-3 text-gray-500" />
                           )}
                         </div>
                       </div>
-                      <div className="text-2xl font-bold text-green-600" data-testid="converted-referrals-count">
+                      <div className="text-2xl font-bold text-gray-700" data-testid="converted-referrals-count">
                         {referralAnalytics.subscribedReferrals || 0}
                       </div>
                       <p className="text-xs text-gray-600">Converted to Subscribers</p>
@@ -396,12 +396,12 @@ export default function Dashboard() {
 
                     <div className="bg-white rounded-lg p-4 border border-gray-200" data-testid="referral-earnings-card">
                       <div className="flex items-center justify-between mb-2">
-                        <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
-                          <DollarSign className="w-4 h-4 text-yellow-600" />
+                        <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                          <DollarSign className="w-4 h-4 text-gray-600" />
                         </div>
-                        <Badge className="bg-yellow-100 text-yellow-800 text-xs">Earned</Badge>
+                        <Badge className="bg-gray-200 text-gray-800 text-xs">Earned</Badge>
                       </div>
-                      <div className="text-2xl font-bold text-yellow-600" data-testid="total-discount-earned">
+                      <div className="text-2xl font-bold text-gray-700" data-testid="total-discount-earned">
                         ${(referralAnalytics.totalDiscountEarned || 0).toFixed(2)}
                       </div>
                       <p className="text-xs text-gray-600">Total Discount Value</p>
@@ -409,23 +409,23 @@ export default function Dashboard() {
 
                     <div className="bg-white rounded-lg p-4 border border-gray-200" data-testid="referral-conversion-rate-card">
                       <div className="flex items-center justify-between mb-2">
-                        <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-                          <Percent className="w-4 h-4 text-purple-600" />
+                        <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                          <Percent className="w-4 h-4 text-gray-600" />
                         </div>
                         <Badge 
                           className={`text-xs ${
                             (referralAnalytics.conversionRate || 0) >= 20 
-                              ? 'bg-green-100 text-green-800' 
+                              ? 'bg-gray-300 text-gray-800' 
                               : (referralAnalytics.conversionRate || 0) >= 10
-                              ? 'bg-yellow-100 text-yellow-800'
-                              : 'bg-gray-100 text-gray-800'
+                              ? 'bg-gray-200 text-gray-700'
+                              : 'bg-gray-100 text-gray-600'
                           }`}
                         >
                           {(referralAnalytics.conversionRate || 0) >= 20 ? 'Excellent' : 
                            (referralAnalytics.conversionRate || 0) >= 10 ? 'Good' : 'Growing'}
                         </Badge>
                       </div>
-                      <div className="text-2xl font-bold text-purple-600" data-testid="conversion-rate-percentage">
+                      <div className="text-2xl font-bold text-gray-700" data-testid="conversion-rate-percentage">
                         {(referralAnalytics.conversionRate || 0).toFixed(1)}%
                       </div>
                       <p className="text-xs text-gray-600">Conversion Rate</p>
@@ -442,7 +442,7 @@ export default function Dashboard() {
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
                           <span className="text-sm text-gray-600">Current Month Discount</span>
-                          <span className="font-semibold text-green-600" data-testid="monthly-discount-amount">
+                          <span className="font-semibold text-gray-700" data-testid="monthly-discount-amount">
                             ${((referralAnalytics.totalDiscountEarned || 0) * 0.1).toFixed(2)}
                           </span>
                         </div>
@@ -466,7 +466,7 @@ export default function Dashboard() {
                           <div className="flex items-center gap-2">
                             <div className="w-20 h-2 bg-gray-200 rounded-full overflow-hidden">
                               <div 
-                                className="h-full bg-green-500 transition-all duration-300"
+                                className="h-full bg-gray-400 transition-all duration-300"
                                 style={{ width: `${Math.min((referralAnalytics.conversionRate || 0), 100)}%` }}
                               ></div>
                             </div>
@@ -533,7 +533,7 @@ export default function Dashboard() {
           <Card data-testid="stat-charity">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Charity Contributions</CardTitle>
-              <Heart className="h-4 w-4 text-red-500" />
+              <Heart className="h-4 w-4 text-gray-500" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">${contributionsTotal?.total?.toFixed(2) || "0.00"}</div>
@@ -560,7 +560,7 @@ export default function Dashboard() {
             <Card data-testid="charity-commitment-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Heart className="h-5 w-5 text-red-500" />
+                  <Heart className="h-5 w-5 text-gray-500" />
                   Charity Commitment
                 </CardTitle>
               </CardHeader>
@@ -575,7 +575,7 @@ export default function Dashboard() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-gray-600 mb-1">Total Contributed</p>
-                    <p className="text-2xl font-bold text-green-600">
+                    <p className="text-2xl font-bold text-gray-700">
                       ${contributionsTotal?.total?.toFixed(2) || "0.00"}
                     </p>
                     <Badge 
@@ -651,7 +651,7 @@ export default function Dashboard() {
                         Click on the highlighted products to see the shopping experience in action.
                       </p>
                     </div>
-                    <Badge className="bg-green-100 text-green-800 text-xs px-2 py-1">
+                    <Badge className="bg-gray-200 text-gray-800 text-xs px-2 py-1">
                       Live Demo
                     </Badge>
                   </div>
@@ -694,17 +694,17 @@ export default function Dashboard() {
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
                   <span className="text-sm">New video uploaded: "Product Demo 2024"</span>
                   <Badge variant="secondary">2 min ago</Badge>
                 </div>
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
                   <span className="text-sm">Product added to inventory</span>
                   <Badge variant="secondary">1 hour ago</Badge>
                 </div>
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded">
-                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                  <div className="w-2 h-2 bg-gray-500 rounded-full"></div>
                   <span className="text-sm">New affiliate registration</span>
                   <Badge variant="secondary">3 hours ago</Badge>
                 </div>
@@ -762,7 +762,7 @@ export default function Dashboard() {
                         <div className="text-xs text-gray-500">Views</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-lg font-bold text-green-600">${video.revenue?.toLocaleString() || 0}</div>
+                        <div className="text-lg font-bold text-gray-700">${video.revenue?.toLocaleString() || 0}</div>
                         <div className="text-xs text-gray-500">Revenue</div>
                       </div>
                       <div className="text-center">
@@ -789,7 +789,7 @@ export default function Dashboard() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Gift className="h-6 w-6 text-[#404040]" />
-                Refer a Friend
+                Refer for Rewards
               </DialogTitle>
               <DialogDescription>
                 Share our platform with someone you know and receive a 10% discount on your next subscription when they sign up!

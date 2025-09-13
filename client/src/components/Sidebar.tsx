@@ -262,7 +262,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               data-testid="sidebar-refer-friend"
             >
               <Gift className="w-4 h-4 mr-2" />
-              Refer a Friend
+              Refer for Rewards
             </Button>
           </div>
         )}
@@ -274,7 +274,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Gift className="h-6 w-6 text-[#404040]" />
-              Refer a Friend
+              Refer for Rewards
             </DialogTitle>
             <DialogDescription>
               Share our platform with someone you know and receive a 10% discount on your next subscription when they sign up!
@@ -319,7 +319,7 @@ export function MobileHeader() {
 
   return (
     <>
-      <header className="bg-[#dcd5cf] border-b border-[#eeeae3]/20 md:hidden">
+      <header className="bg-gray-300 border-b border-gray-200 md:hidden">
         <div className="flex items-center justify-between p-4">
           <Link href="/">
             <img 

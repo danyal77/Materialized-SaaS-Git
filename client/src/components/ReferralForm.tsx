@@ -119,7 +119,7 @@ export default function ReferralForm({ onSuccess }: ReferralFormProps) {
         <div className="flex items-center justify-center space-x-2">
           <Gift className="h-6 w-6 text-primary" />
           <CardTitle className="text-2xl font-semibold" data-testid="title-refer-friend">
-            Refer a Friend
+            Refer for Rewards
           </CardTitle>
         </div>
         <CardDescription className="text-base text-muted-foreground" data-testid="text-referral-description">
@@ -278,7 +278,7 @@ export default function ReferralForm({ onSuccess }: ReferralFormProps) {
                 ) : (
                   <>
                     <UserPlus className="mr-2 h-4 w-4" />
-                    Send Referral
+                    Refer Now
                   </>
                 )}
               </Button>

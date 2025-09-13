@@ -421,7 +421,7 @@ export default function UserProfile() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Gift className="w-5 h-5" />
-              Invite Friends & Earn Rewards
+              Refer for Rewards
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -440,7 +440,7 @@ export default function UserProfile() {
                 data-testid="button-refer-friend-profile"
               >
                 <Gift className="w-4 h-4 mr-2" />
-                Refer Friend
+                Refer Now
               </Button>
             </div>
           </CardContent>
@@ -454,7 +454,7 @@ export default function UserProfile() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Gift className="h-6 w-6 text-[#404040]" />
-              Refer a Friend
+              Refer for Rewards
             </DialogTitle>
             <DialogDescription>
               Share our platform with someone you know and receive a 10% discount on your next subscription when they sign up!
