@@ -1,136 +1,207 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { DollarSign, Eye, Clock, Star, Video, Users, TrendingUp, Heart } from "lucide-react";
+import { DollarSign, Eye, Clock, Star, Video, Users, TrendingUp, Heart, PlayCircle, BarChart3, ArrowUpDown, FolderOpen, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { Video as VideoType, MediaLibraryEntry } from "@shared/schema";
+import type { Video as VideoType, Playlist, PlaylistVideo } from "@shared/schema";
+
+// Mock data for playlists with performance metrics
+interface PlaylistWithMetrics extends Playlist {
+  videoCount: number;
+  videos?: (PlaylistVideo & { video: VideoType })[];
+}
+
+const mockPlaylistsData: PlaylistWithMetrics[] = [
+  {
+    id: "1",
+    userId: "admin",
+    name: "Fashion Forward Collection",
+    description: "Latest fashion trends and styling tips",
+    thumbnail: "/api/placeholder/300/200",
+    isPublic: true,
+    totalViews: 125000,
+    totalClicks: 8900,
+    totalRevenue: "2150.75" as any,
+    conversionRate: "7.1200" as any,
+    avgEngagementRate: "12.5000" as any,
+    videoCount: 8,
+    createdAt: new Date("2024-01-15"),
+    updatedAt: new Date("2024-01-20"),
+  },
+  {
+    id: "2",
+    userId: "admin",
+    name: "Tech Review Hub",
+    description: "In-depth technology product reviews",
+    thumbnail: "/api/placeholder/300/200",
+    isPublic: false,
+    totalViews: 89000,
+    totalClicks: 6700,
+    totalRevenue: "1890.25" as any,
+    conversionRate: "7.5300" as any,
+    avgEngagementRate: "15.2000" as any,
+    videoCount: 12,
+    createdAt: new Date("2024-01-10"),
+    updatedAt: new Date("2024-01-18"),
+  },
+  {
+    id: "3",
+    userId: "admin",
+    name: "Home & Lifestyle",
+    description: "Home decor and lifestyle inspiration",
+    thumbnail: "/api/placeholder/300/200",
+    isPublic: true,
+    totalViews: 67000,
+    totalClicks: 4100,
+    totalRevenue: "1245.50" as any,
+    conversionRate: "6.1200" as any,
+    avgEngagementRate: "9.8000" as any,
+    videoCount: 6,
+    createdAt: new Date("2024-01-12"),
+    updatedAt: new Date("2024-01-16"),
+  },
+];
+
+const mockPlaylistVideos = [
+  {
+    id: "pv1",
+    playlistId: "1",
+    videoId: "v1",
+    position: 1,
+    views: 45000,
+    clicks: 3200,
+    revenue: "780.25" as any,
+    engagementRate: "7.1100" as any,
+    addedAt: new Date("2024-01-15"),
+    video: {
+      id: "v1",
+      title: "Fashion Trends 2024: Latest Styles & Must-Have Items",
+      description: "Discover the hottest fashion trends for 2024",
+      thumbnailPath: "/api/placeholder/300/200",
+      duration: 525, // 8:45
+      views: 45000,
+    } as VideoType,
+  },
+  {
+    id: "pv2",
+    playlistId: "1",
+    videoId: "v2",
+    position: 2,
+    views: 38000,
+    clicks: 2850,
+    revenue: "690.50" as any,
+    engagementRate: "7.5000" as any,
+    addedAt: new Date("2024-01-16"),
+    video: {
+      id: "v2",
+      title: "Winter Style Guide: Cozy & Chic Outfits",
+      description: "Stay stylish during the winter season",
+      thumbnailPath: "/api/placeholder/300/200",
+      duration: 415, // 6:55
+      views: 38000,
+    } as VideoType,
+  },
+];
 
 export default function MediaLibrary() {
-  const [selectedVideo, setSelectedVideo] = useState<VideoType | null>(null);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [highlightDuration, setHighlightDuration] = useState(0);
+  const [sortBy, setSortBy] = useState<'newest' | 'performance' | 'revenue'>('performance');
+  const [selectedPlaylist, setSelectedPlaylist] = useState<PlaylistWithMetrics | null>(null);
+  const [showPlaylistDetail, setShowPlaylistDetail] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: videos } = useQuery({
-    queryKey: ['/api/videos'],
+  // Fetch playlists (using mock data for now)
+  const { data: playlists = mockPlaylistsData } = useQuery({
+    queryKey: ['/api/playlists'],
+    queryFn: () => Promise.resolve(mockPlaylistsData),
   });
 
-  const { data: mediaLibraryEntries } = useQuery({
-    queryKey: ['/api/media-library/entries'],
+  // Fetch playlist videos when viewing details
+  const { data: playlistVideos = [] } = useQuery({
+    queryKey: ['/api/playlists', selectedPlaylist?.id, 'videos'],
+    queryFn: () => Promise.resolve(mockPlaylistVideos.filter(pv => pv.playlistId === selectedPlaylist?.id)),
+    enabled: !!selectedPlaylist,
   });
 
-  const { data: highlightedEntries } = useQuery({
-    queryKey: ['/api/media-library/highlighted'],
-  });
-
-  const createEntryMutation = useMutation({
-    mutationFn: async (data: { videoId: string; highlightDuration: number }) => {
-      const baseFee = "75.00";
-      const highlightFee = data.highlightDuration === 6 ? "150.00" : data.highlightDuration === 24 ? "350.00" : "0.00";
-      const totalFee = (parseFloat(baseFee) + parseFloat(highlightFee)).toFixed(2);
-
-      return apiRequest("POST", "/api/media-library/entries", {
-        videoId: data.videoId,
-        baseFee,
-        highlightDuration: data.highlightDuration,
-        highlightFee,
-        totalFee,
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/media-library/entries'] });
-      setShowAddModal(false);
-      setSelectedVideo(null);
-      toast({
-        title: "Video Added to Media Library",
-        description: "Your video has been successfully added to the Media Library.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to add video to Media Library.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const processPaymentMutation = useMutation({
-    mutationFn: async (entryId: string) => {
-      // In a real implementation, this would integrate with Stripe Elements
-      return apiRequest("POST", "/api/media-library/process-payment", {
-        entryId,
-        paymentMethodId: "pm_card_visa", // Mock payment method
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/media-library/entries'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/media-library/highlighted'] });
-      toast({
-        title: "Payment Processed",
-        description: "Your video is now live in the Media Library!",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Payment Failed",
-        description: "Failed to process payment. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const calculateTotalFee = (duration: number) => {
-    const baseFee = 75.00;
-    const highlightFee = duration === 6 ? 150.00 : duration === 24 ? 350.00 : 0.00;
-    return baseFee + highlightFee;
+  // Calculate performance score for sorting
+  const calculatePerformanceScore = (playlist: PlaylistWithMetrics): number => {
+    const views = playlist.totalViews || 0;
+    const clicks = playlist.totalClicks || 0;
+    const revenue = parseFloat(playlist.totalRevenue as string) || 0;
+    const conversionRate = parseFloat(playlist.conversionRate as string) || 0;
+    const engagementRate = parseFloat(playlist.avgEngagementRate as string) || 0;
+    
+    // Weighted performance score
+    return (views * 0.3) + (clicks * 2) + (revenue * 10) + (conversionRate * 1000) + (engagementRate * 500);
   };
 
-  const getStatusBadge = (entry: MediaLibraryEntry) => {
-    if (!entry.isPaid) {
-      return <Badge variant="outline" className="text-orange-600">Pending Payment</Badge>;
+  // Sort playlists based on selected criteria
+  const sortedPlaylists = [...playlists].sort((a, b) => {
+    switch (sortBy) {
+      case 'performance':
+        return calculatePerformanceScore(b) - calculatePerformanceScore(a);
+      case 'revenue':
+        return parseFloat(b.totalRevenue as string) - parseFloat(a.totalRevenue as string);
+      case 'newest':
+      default:
+        return new Date(b.updatedAt!).getTime() - new Date(a.updatedAt!).getTime();
     }
-    if ((entry.highlightDuration || 0) > 0 && entry.highlightEndsAt && new Date() > new Date(entry.highlightEndsAt)) {
-      return <Badge variant="secondary">Highlight Expired</Badge>;
-    }
-    if ((entry.highlightDuration || 0) > 0 && entry.highlightStartsAt && entry.highlightEndsAt) {
-      return <Badge className="bg-yellow-500 text-black">
-        <Heart className="w-3 h-3 mr-1" />
-        Favorites
-      </Badge>;
-    }
-    return <Badge variant="default" className="bg-green-600">Active</Badge>;
+  });
+
+  const formatDuration = (seconds: number): string => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
 
-  const availableVideos = Array.isArray(videos) ? videos.filter((video: VideoType) => 
-    !Array.isArray(mediaLibraryEntries) || !mediaLibraryEntries.some((entry: MediaLibraryEntry) => entry.videoId === video.id)
-  ) : [];
+  const getPerformanceBadge = (playlist: PlaylistWithMetrics) => {
+    const conversionRate = parseFloat(playlist.conversionRate as string) || 0;
+    if (conversionRate >= 8) {
+      return <Badge className="bg-green-600 text-white">High Performer</Badge>;
+    } else if (conversionRate >= 5) {
+      return <Badge className="bg-yellow-600 text-white">Good Performer</Badge>;
+    }
+    return <Badge variant="outline">Needs Optimization</Badge>;
+  };
+
+  const openPlaylistDetail = (playlist: PlaylistWithMetrics) => {
+    setSelectedPlaylist(playlist);
+    setShowPlaylistDetail(true);
+  };
+
+  // Calculate totals for stats cards
+  const totalPlaylists = playlists.length;
+  const totalViews = playlists.reduce((sum, playlist) => sum + (playlist.totalViews || 0), 0);
+  const totalRevenue = playlists.reduce((sum, playlist) => sum + parseFloat(playlist.totalRevenue as string || "0"), 0);
+  const avgConversionRate = totalPlaylists > 0 
+    ? playlists.reduce((sum, playlist) => sum + parseFloat(playlist.conversionRate as string || "0"), 0) / totalPlaylists 
+    : 0;
 
   return (
     <div className="min-h-screen bg-[#dcd5cf] text-black p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl lg:text-5xl font-black text-black mb-2">Media Library</h1>
-          <p className="text-gray-300">
-            Expand your reach by adding videos to our Media Library for external publishers. 
-            Gain access to a wider audience and increase your affiliate commissions.
+          <h1 className="text-4xl lg:text-5xl font-black text-black mb-2">My Playlists</h1>
+          <p className="text-gray-600">
+            Track the performance of your video playlists and optimize for better engagement and revenue.
           </p>
         </div>
 
-        {/* Stats Cards */}
+        {/* Stats Cards - Keep as requested by user */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="bg-gray-900 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
-                <Video className="h-5 w-5 text-brand-brown" />
+                <PlayCircle className="h-5 w-5 text-[#404040]" />
                 <div>
-                  <div className="text-2xl font-bold text-white">{Array.isArray(mediaLibraryEntries) ? mediaLibraryEntries.length : 0}</div>
-                  <div className="text-sm text-gray-400">Total Entries</div>
+                  <div className="text-2xl font-bold text-white">{totalPlaylists}</div>
+                  <div className="text-sm text-gray-400">Total Playlists</div>
                 </div>
               </div>
             </CardContent>
@@ -139,23 +210,9 @@ export default function MediaLibrary() {
           <Card className="bg-gray-900 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
-                <Heart className="h-5 w-5 text-yellow-500" />
+                <Eye className="h-5 w-5 text-gray-400" />
                 <div>
-                  <div className="text-2xl font-bold text-white">{Array.isArray(highlightedEntries) ? highlightedEntries.length : 0}</div>
-                  <div className="text-sm text-gray-400">Favorites</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gray-900 border-gray-700">
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-2">
-                <Eye className="h-5 w-5 text-blue-400" />
-                <div>
-                  <div className="text-2xl font-bold text-white">
-                    {Array.isArray(mediaLibraryEntries) ? mediaLibraryEntries.reduce((sum: number, entry: MediaLibraryEntry) => sum + (entry.views || 0), 0) : 0}
-                  </div>
+                  <div className="text-2xl font-bold text-white">{totalViews.toLocaleString()}</div>
                   <div className="text-sm text-gray-400">Total Views</div>
                 </div>
               </div>
@@ -165,236 +222,173 @@ export default function MediaLibrary() {
           <Card className="bg-gray-900 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
-                <DollarSign className="h-5 w-5 text-green-400" />
+                <DollarSign className="h-5 w-5 text-gray-400" />
                 <div>
-                  <div className="text-2xl font-bold text-white">
-                    ${Array.isArray(mediaLibraryEntries) ? mediaLibraryEntries.reduce((sum: number, entry: MediaLibraryEntry) => sum + parseFloat(entry.revenue || "0"), 0).toFixed(2) : "0.00"}
-                  </div>
+                  <div className="text-2xl font-bold text-white">${totalRevenue.toFixed(2)}</div>
                   <div className="text-sm text-gray-400">Total Revenue</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gray-900 border-gray-700">
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-2">
+                <TrendingUp className="h-5 w-5 text-gray-400" />
+                <div>
+                  <div className="text-2xl font-bold text-white">{avgConversionRate.toFixed(1)}%</div>
+                  <div className="text-sm text-gray-400">Avg. Conversion</div>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Add Video Section */}
-        {availableVideos.length > 0 && (
-          <Card className="bg-gray-900 border-gray-700 mb-8">
-            <CardHeader>
-              <CardTitle className="text-white">Add Video to Media Library</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-300 mb-4">
-                Select a video to add to the Media Library and choose your highlighting preference.
-              </p>
-              <Button
-                onClick={() => setShowAddModal(true)}
-                className="btn-materialized"
-                data-testid="button-add-to-media-library"
-              >
-                Add Video to Media Library
-              </Button>
-            </CardContent>
-          </Card>
+        {/* Sort Controls */}
+        <div className="flex justify-between items-center mb-6">
+          <div className="flex items-center gap-4">
+            <ArrowUpDown className="h-5 w-5 text-gray-600" />
+            <span className="text-lg font-medium text-black">Sort by:</span>
+            <Select value={sortBy} onValueChange={(value: 'newest' | 'performance' | 'revenue') => setSortBy(value)}>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="performance">Best Performing</SelectItem>
+                <SelectItem value="revenue">Highest Revenue</SelectItem>
+                <SelectItem value="newest">Recently Updated</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Playlists Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {sortedPlaylists.map((playlist) => (
+            <Card key={playlist.id} className="bg-gray-900 border-gray-700 cursor-pointer hover:bg-gray-800 transition-colors" onClick={() => openPlaylistDetail(playlist)}>
+              <CardContent className="p-0">
+                <div className="relative">
+                  <img src={playlist.thumbnail || ''} alt={playlist.name} className="w-full h-48 object-cover rounded-t-lg" />
+                  <div className="absolute top-4 right-4">
+                    {getPerformanceBadge(playlist)}
+                  </div>
+                  <div className="absolute bottom-4 right-4 bg-black bg-opacity-75 px-2 py-1 rounded text-white text-sm">
+                    {playlist.videoCount} videos
+                  </div>
+                </div>
+                <div className="p-4">
+                  <h3 className="text-lg font-bold text-white mb-2" data-testid={`playlist-title-${playlist.id}`}>{playlist.name}</h3>
+                  <p className="text-sm text-gray-400 mb-3 line-clamp-2">{playlist.description}</p>
+                  
+                  {/* Performance Metrics */}
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-white" data-testid={`playlist-views-${playlist.id}`}>{(playlist.totalViews || 0).toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">Views</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-white" data-testid={`playlist-revenue-${playlist.id}`}>${parseFloat(playlist.totalRevenue as string).toFixed(0)}</div>
+                      <div className="text-xs text-gray-500">Revenue</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-white" data-testid={`playlist-conversion-${playlist.id}`}>{parseFloat(playlist.conversionRate as string).toFixed(1)}%</div>
+                      <div className="text-xs text-gray-500">Conversion</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-white" data-testid={`playlist-engagement-${playlist.id}`}>{parseFloat(playlist.avgEngagementRate as string).toFixed(1)}%</div>
+                      <div className="text-xs text-gray-500">Engagement</div>
+                    </div>
+                  </div>
+                  
+                  <Button className="w-full bg-[#404040] hover:bg-[#303030] text-white" data-testid={`button-open-playlist-${playlist.id}`}>
+                    <FolderOpen className="w-4 h-4 mr-2" />
+                    View Details
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {sortedPlaylists.length === 0 && (
+          <div className="text-center py-12">
+            <PlayCircle className="h-16 w-16 text-gray-500 mx-auto mb-4" />
+            <p className="text-gray-600 text-lg">No playlists found. Create your first playlist to get started!</p>
+          </div>
         )}
 
-        {/* Current Entries */}
-        <Card className="bg-gray-900 border-gray-700">
-          <CardHeader>
-            <CardTitle className="text-white">Your Media Library Entries</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {Array.isArray(mediaLibraryEntries) && mediaLibraryEntries.length > 0 ? (
-              <div className="space-y-4">
-                {mediaLibraryEntries.map((entry: MediaLibraryEntry) => {
-                  const video = Array.isArray(videos) ? videos.find((v: VideoType) => v.id === entry.videoId) : undefined;
-                  return (
-                    <div
-                      key={entry.id}
-                      className="border border-gray-700 rounded-lg p-4 bg-gray-800"
-                      data-testid={`media-library-entry-${entry.id}`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-white mb-2" data-testid="entry-video-title">
-                            {video?.title || "Unknown Video"}
-                          </h3>
-                          <div className="flex items-center space-x-4 text-sm text-gray-400 mb-3">
-                            <span data-testid="entry-views">{entry.views || 0} views</span>
-                            <span data-testid="entry-clicks">{entry.clicks || 0} clicks</span>
-                            <span data-testid="entry-revenue">${entry.revenue || "0.00"} revenue</span>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            {getStatusBadge(entry)}
-                            {(entry.highlightDuration || 0) > 0 && (
-                              <Badge variant="outline" className="text-blue-400">
-                                <Clock className="w-3 h-3 mr-1" />
-                                {entry.highlightDuration}h highlight
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-lg font-bold text-white mb-1" data-testid="entry-total-fee">
-                            ${entry.totalFee}
-                          </div>
-                          {!entry.isPaid && (
-                            <Button
-                              onClick={() => processPaymentMutation.mutate(entry.id)}
-                              disabled={processPaymentMutation.isPending}
-                              className="btn-materialized"
-                              data-testid={`button-pay-${entry.id}`}
-                            >
-                              {processPaymentMutation.isPending ? "Processing..." : "Pay Now"}
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <Video className="h-16 w-16 text-gray-500 mx-auto mb-4" />
-                <p className="text-gray-400">No videos in Media Library yet.</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+      </div>
 
-        {/* Add Video Modal */}
-        {showAddModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
-            <div className="bg-gray-900 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-auto">
-              <div className="p-6">
-                <h2 className="text-2xl font-bold text-white mb-6">Add Video to Media Library</h2>
-                
-                {/* Video Selection */}
-                <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-300 mb-3">Select Video</label>
-                  <div className="grid gap-3 max-h-48 overflow-y-auto">
-                    {availableVideos.map((video: VideoType) => (
-                      <div
-                        key={video.id}
-                        className={`p-3 border rounded-lg cursor-pointer transition-colors ${
-                          selectedVideo?.id === video.id
-                            ? "border-brand-brown bg-brand-brown bg-opacity-20"
-                            : "border-gray-700 hover:border-gray-600"
-                        }`}
-                        onClick={() => setSelectedVideo(video)}
-                        data-testid={`select-video-${video.id}`}
-                      >
-                        <h3 className="font-medium text-white">{video.title}</h3>
-                        <p className="text-sm text-gray-400">{video.views || 0} views</p>
-                      </div>
-                    ))}
-                  </div>
+      {/* Playlist Detail Modal */}
+      <Dialog open={showPlaylistDetail} onOpenChange={setShowPlaylistDetail}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-auto bg-gray-900 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold">
+              {selectedPlaylist?.name} - Video Performance
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedPlaylist && (
+            <div className="space-y-6">
+              {/* Playlist Overview */}
+              <div className="grid grid-cols-4 gap-4">
+                <div className="text-center p-4 bg-gray-800 rounded-lg">
+                  <div className="text-2xl font-bold">{selectedPlaylist.videoCount}</div>
+                  <div className="text-sm text-gray-400">Videos</div>
                 </div>
-
-                {/* Highlighting Options */}
-                <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-300 mb-3">Highlighting Options</label>
-                  <div className="space-y-3">
-                    <div
-                      className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                        highlightDuration === 0
-                          ? "border-brand-brown bg-brand-brown bg-opacity-20"
-                          : "border-gray-700 hover:border-gray-600"
-                      }`}
-                      onClick={() => setHighlightDuration(0)}
-                      data-testid="highlight-option-none"
-                    >
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <h3 className="font-medium text-white">Standard Listing</h3>
-                          <p className="text-sm text-gray-400">Your video will be listed in the Media Library</p>
-                        </div>
-                        <div className="text-lg font-bold text-white">$75</div>
-                      </div>
-                    </div>
-
-                    <div
-                      className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                        highlightDuration === 6
-                          ? "border-brand-brown bg-brand-brown bg-opacity-20"
-                          : "border-gray-700 hover:border-gray-600"
-                      }`}
-                      onClick={() => setHighlightDuration(6)}
-                      data-testid="highlight-option-6h"
-                    >
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <h3 className="font-medium text-white">6-Hour Highlight</h3>
-                          <p className="text-sm text-gray-400">Featured prominently for 6 hours</p>
-                        </div>
-                        <div className="text-lg font-bold text-white">$225</div>
-                      </div>
-                    </div>
-
-                    <div
-                      className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                        highlightDuration === 24
-                          ? "border-brand-brown bg-brand-brown bg-opacity-20"
-                          : "border-gray-700 hover:border-gray-600"
-                      }`}
-                      onClick={() => setHighlightDuration(24)}
-                      data-testid="highlight-option-24h"
-                    >
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <h3 className="font-medium text-white">24-Hour Highlight</h3>
-                          <p className="text-sm text-gray-400">Featured prominently for 24 hours</p>
-                        </div>
-                        <div className="text-lg font-bold text-white">$425</div>
-                      </div>
-                    </div>
-                  </div>
+                <div className="text-center p-4 bg-gray-800 rounded-lg">
+                  <div className="text-2xl font-bold">{(selectedPlaylist.totalViews || 0).toLocaleString()}</div>
+                  <div className="text-sm text-gray-400">Total Views</div>
                 </div>
+                <div className="text-center p-4 bg-gray-800 rounded-lg">
+                  <div className="text-2xl font-bold">${parseFloat(selectedPlaylist.totalRevenue as string).toFixed(2)}</div>
+                  <div className="text-sm text-gray-400">Revenue</div>
+                </div>
+                <div className="text-center p-4 bg-gray-800 rounded-lg">
+                  <div className="text-2xl font-bold">{parseFloat(selectedPlaylist.conversionRate as string).toFixed(1)}%</div>
+                  <div className="text-sm text-gray-400">Conversion Rate</div>
+                </div>
+              </div>
 
-                {/* Total and Actions */}
-                <div className="border-t border-gray-700 pt-4">
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-lg font-medium text-white">Total:</span>
-                    <span className="text-2xl font-bold text-white">
-                      ${calculateTotalFee(highlightDuration).toFixed(2)}
-                    </span>
-                  </div>
-                  <div className="flex space-x-4">
-                    <Button
-                      onClick={() => {
-                        setShowAddModal(false);
-                        setSelectedVideo(null);
-                        setHighlightDuration(0);
-                      }}
-                      variant="outline"
-                      className="flex-1"
-                      data-testid="button-cancel-add"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        if (selectedVideo) {
-                          createEntryMutation.mutate({
-                            videoId: selectedVideo.id,
-                            highlightDuration,
-                          });
-                        }
-                      }}
-                      disabled={!selectedVideo || createEntryMutation.isPending}
-                      className="btn-materialized flex-1"
-                      data-testid="button-confirm-add"
-                    >
-                      {createEntryMutation.isPending ? "Adding..." : "Add to Media Library"}
-                    </Button>
-                  </div>
+              {/* Individual Video Performance */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">Individual Video Performance</h3>
+                <div className="space-y-3">
+                  {playlistVideos.map((item) => (
+                    <div key={item.id} className="flex items-center p-4 bg-gray-800 rounded-lg" data-testid={`playlist-video-${item.video.id}`}>
+                      <img src={item.video.thumbnailPath || ''} alt={item.video.title} className="w-16 h-12 object-cover rounded mr-4" />
+                      <div className="flex-1">
+                        <h4 className="font-medium text-white mb-1">{item.video.title}</h4>
+                        <div className="text-sm text-gray-400">
+                          Duration: {formatDuration(item.video.duration || 0)}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-4 gap-6 text-center">
+                        <div>
+                          <div className="font-bold text-white" data-testid={`video-views-${item.video.id}`}>{(item.views || 0).toLocaleString()}</div>
+                          <div className="text-xs text-gray-500">Views</div>
+                        </div>
+                        <div>
+                          <div className="font-bold text-white" data-testid={`video-clicks-${item.video.id}`}>{(item.clicks || 0).toLocaleString()}</div>
+                          <div className="text-xs text-gray-500">Clicks</div>
+                        </div>
+                        <div>
+                          <div className="font-bold text-white" data-testid={`video-revenue-${item.video.id}`}>${parseFloat(item.revenue as string).toFixed(2)}</div>
+                          <div className="text-xs text-gray-500">Revenue</div>
+                        </div>
+                        <div>
+                          <div className="font-bold text-white" data-testid={`video-engagement-${item.video.id}`}>{parseFloat(item.engagementRate as string).toFixed(1)}%</div>
+                          <div className="text-xs text-gray-500">Engagement</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

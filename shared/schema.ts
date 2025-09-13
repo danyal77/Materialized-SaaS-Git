@@ -791,6 +791,69 @@ export const insertGlobalVideoImportSchema = createInsertSchema(globalVideoImpor
 export type InsertGlobalVideoImport = z.infer<typeof insertGlobalVideoImportSchema>;
 export type GlobalVideoImport = typeof globalVideoImports.$inferSelect;
 
+// Playlists Schema
+export const playlists = pgTable("playlists", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  name: text("name").notNull(),
+  description: text("description"),
+  thumbnail: text("thumbnail"), // Optional thumbnail image
+  isPublic: boolean("is_public").default(false),
+  // Performance metrics
+  totalViews: integer("total_views").default(0),
+  totalClicks: integer("total_clicks").default(0),
+  totalRevenue: decimal("total_revenue", { precision: 10, scale: 2 }).default("0.00"),
+  conversionRate: decimal("conversion_rate", { precision: 5, scale: 4 }).default("0.0000"), // CTR as decimal
+  avgEngagementRate: decimal("avg_engagement_rate", { precision: 5, scale: 4 }).default("0.0000"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Playlist Videos Junction Table
+export const playlistVideos = pgTable("playlist_videos", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  playlistId: varchar("playlist_id").notNull().references(() => playlists.id, { onDelete: "cascade" }),
+  videoId: varchar("video_id").notNull().references(() => videos.id, { onDelete: "cascade" }),
+  position: integer("position").notNull(), // Order of video in playlist
+  // Individual video performance within this playlist
+  views: integer("views").default(0),
+  clicks: integer("clicks").default(0),
+  revenue: decimal("revenue", { precision: 10, scale: 2 }).default("0.00"),
+  engagementRate: decimal("engagement_rate", { precision: 5, scale: 4 }).default("0.0000"),
+  addedAt: timestamp("added_at").defaultNow(),
+}, (table) => {
+  return {
+    playlistVideoUnique: uniqueIndex("playlist_video_unique").on(table.playlistId, table.videoId),
+  };
+});
+
+// Playlist insert and select schemas
+export const insertPlaylistSchema = createInsertSchema(playlists).omit({
+  id: true,
+  userId: true,
+  totalViews: true,
+  totalClicks: true,
+  totalRevenue: true,
+  conversionRate: true,
+  avgEngagementRate: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPlaylistVideoSchema = createInsertSchema(playlistVideos).omit({
+  id: true,
+  views: true,
+  clicks: true,
+  revenue: true,
+  engagementRate: true,
+  addedAt: true,
+});
+
+export type InsertPlaylist = z.infer<typeof insertPlaylistSchema>;
+export type Playlist = typeof playlists.$inferSelect;
+export type InsertPlaylistVideo = z.infer<typeof insertPlaylistVideoSchema>;
+export type PlaylistVideo = typeof playlistVideos.$inferSelect;
+
 // Utility Functions for Brand Commission Management
 
 /**
