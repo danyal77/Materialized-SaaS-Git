@@ -120,7 +120,7 @@ export function Footer() {
             <div className="space-y-2 text-sm text-gray-700">
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#404040]" />
-                <span>get@materialized.io</span>
+                <span>partners@one30m.com</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#404040]" />
@@ -283,7 +283,6 @@ export function Footer() {
           <p>&copy; 2025 Materialized Inc. All rights reserved. Shopifying Entertainment.</p>
         </div>
       </div>
-
       {/* AI Chatbot Button */}
       <div className="fixed bottom-6 right-6 z-50">
         {!showChatbot ? (
