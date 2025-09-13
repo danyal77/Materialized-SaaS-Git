@@ -218,14 +218,14 @@ export function Footer() {
             {filteredFAQs.map((faq) => (
               <div 
                 key={faq.id} 
-                className="border border-gray-700 rounded-lg bg-gray-900"
+                className="border border-gray-300 rounded-lg bg-white"
               >
                 <button
                   onClick={() => setExpandedFAQ(expandedFAQ === faq.id ? null : faq.id)}
-                  className="w-full p-4 text-left flex items-center justify-between hover:bg-gray-800 transition-colors"
+                  className="w-full p-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
                   data-testid={`faq-question-${faq.id}`}
                 >
-                  <span className="font-medium text-white pr-4">{faq.question}</span>
+                  <span className="font-medium text-black pr-4">{faq.question}</span>
                   <div className="flex items-center gap-2">
                     <Badge variant="secondary" className="bg-[#404040] text-white capitalize">
                       {faq.category}
@@ -238,7 +238,7 @@ export function Footer() {
                   </div>
                 </button>
                 {expandedFAQ === faq.id && (
-                  <div className="p-4 pt-0 text-gray-700 text-sm" data-testid={`faq-answer-${faq.id}`}>
+                  <div className="p-4 pt-0 text-gray-800 text-sm" data-testid={`faq-answer-${faq.id}`}>
                     {faq.answer}
                   </div>
                 )}
