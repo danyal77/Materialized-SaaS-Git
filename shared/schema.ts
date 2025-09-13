@@ -45,6 +45,8 @@ export const videos = pgTable("videos", {
   duration: integer("duration"), // in seconds
   status: text("status").notNull().default("processing"), // processing, ready, error
   aiAnalysis: jsonb("ai_analysis"), // OpenAI Vision results
+  hashtags: text("hashtags").array(), // Auto-generated and manual hashtags
+  hashtagMetadata: jsonb("hashtag_metadata"), // Generation details, confidence scores, etc.
   views: integer("views").default(0),
   carouselConfig: jsonb("carousel_config"), // Carousel configuration settings
   // Video distribution fields
@@ -220,6 +222,7 @@ export const insertVideoSchema = createInsertSchema(videos).pick({
   description: true,
   filename: true,
   objectPath: true,
+  hashtags: true,
   carouselConfig: true,
 });
 

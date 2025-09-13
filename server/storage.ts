@@ -37,10 +37,42 @@ export interface IStorage {
 
   // Videos
   getVideo(id: string): Promise<Video | undefined>;
-  getVideosByUserId(userId: string): Promise<Video[]>;
+  getVideosByUserId(userId: string, filters?: {
+    hashtags?: string[];
+    search?: string;
+    category?: string;
+    limit?: number;
+  }): Promise<Video[]>;
   createVideo(video: InsertVideo & { userId: string }): Promise<Video>;
   updateVideo(id: string, updates: Partial<Video>): Promise<Video | undefined>;
   deleteVideo(id: string): Promise<boolean>;
+  
+  // Hashtag-based search and discovery
+  searchVideos(userId: string, options: {
+    query?: string;
+    hashtags?: string[];
+    category?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<Video[]>;
+  
+  getHashtagSuggestions(userId: string, options: {
+    query?: string;
+    limit?: number;
+  }): Promise<string[]>;
+  
+  getTrendingHashtags(userId: string, options: {
+    limit?: number;
+    timeframe?: string;
+  }): Promise<Array<{ hashtag: string; count: number; trend: string }>>;
+  
+  searchGlobalVideos(options: {
+    query?: string;
+    hashtags?: string[];
+    category?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<Video[]>;
 
   // Products
   getProduct(id: string): Promise<Product | undefined>;
@@ -668,8 +700,52 @@ export class MemStorage implements IStorage {
     return this.videos.get(id);
   }
 
-  async getVideosByUserId(userId: string): Promise<Video[]> {
-    return Array.from(this.videos.values()).filter(video => video.userId === userId);
+  async getVideosByUserId(userId: string, filters?: {
+    hashtags?: string[];
+    search?: string;
+    category?: string;
+    limit?: number;
+  }): Promise<Video[]> {
+    let results = Array.from(this.videos.values()).filter(video => video.userId === userId);
+    
+    if (filters) {
+      // Filter by hashtags
+      if (filters.hashtags && filters.hashtags.length > 0) {
+        results = results.filter(video => {
+          if (!video.hashtags || video.hashtags.length === 0) return false;
+          return filters.hashtags!.some(hashtag => 
+            video.hashtags!.some(videoHashtag => 
+              videoHashtag.toLowerCase().includes(hashtag.toLowerCase())
+            )
+          );
+        });
+      }
+      
+      // Filter by search query (title, description, hashtags)
+      if (filters.search) {
+        const query = filters.search.toLowerCase();
+        results = results.filter(video => 
+          video.title.toLowerCase().includes(query) ||
+          (video.description && video.description.toLowerCase().includes(query)) ||
+          (video.hashtags && video.hashtags.some(tag => tag.toLowerCase().includes(query)))
+        );
+      }
+      
+      // Filter by category (could be enhanced with proper category field)
+      if (filters.category) {
+        const category = filters.category.toLowerCase();
+        results = results.filter(video =>
+          (video.hashtags && video.hashtags.some(tag => tag.toLowerCase().includes(category)))
+        );
+      }
+      
+      // Apply limit
+      if (filters.limit && filters.limit > 0) {
+        results = results.slice(0, filters.limit);
+      }
+    }
+    
+    return results.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
   async createVideo(video: InsertVideo & { userId: string }): Promise<Video> {
@@ -704,6 +780,196 @@ export class MemStorage implements IStorage {
 
   async deleteVideo(id: string): Promise<boolean> {
     return this.videos.delete(id);
+  }
+
+  // Hashtag-based search and discovery methods
+  async searchVideos(userId: string, options: {
+    query?: string;
+    hashtags?: string[];
+    category?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<Video[]> {
+    let results = Array.from(this.videos.values()).filter(video => video.userId === userId);
+    
+    // Filter by text search (title, description, hashtags)
+    if (options.query) {
+      const query = options.query.toLowerCase();
+      results = results.filter(video => 
+        video.title.toLowerCase().includes(query) ||
+        (video.description && video.description.toLowerCase().includes(query)) ||
+        (video.hashtags && video.hashtags.some(tag => tag.toLowerCase().includes(query)))
+      );
+    }
+    
+    // Filter by specific hashtags
+    if (options.hashtags && options.hashtags.length > 0) {
+      results = results.filter(video => {
+        if (!video.hashtags || video.hashtags.length === 0) return false;
+        return options.hashtags!.some(hashtag => 
+          video.hashtags!.some(videoHashtag => 
+            videoHashtag.toLowerCase() === hashtag.toLowerCase()
+          )
+        );
+      });
+    }
+    
+    // Filter by category
+    if (options.category) {
+      const category = options.category.toLowerCase();
+      results = results.filter(video =>
+        video.hashtags && video.hashtags.some(tag => tag.toLowerCase().includes(category))
+      );
+    }
+    
+    // Sort by relevance and recency
+    results.sort((a, b) => {
+      // Prioritize videos with more hashtag matches
+      const aMatchCount = a.hashtags ? a.hashtags.length : 0;
+      const bMatchCount = b.hashtags ? b.hashtags.length : 0;
+      if (aMatchCount !== bMatchCount) return bMatchCount - aMatchCount;
+      
+      // Then by creation date
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+    
+    // Apply pagination
+    const startIndex = options.offset || 0;
+    const limit = options.limit || 20;
+    return results.slice(startIndex, startIndex + limit);
+  }
+
+  async getHashtagSuggestions(userId: string, options: {
+    query?: string;
+    limit?: number;
+  }): Promise<string[]> {
+    // Collect all hashtags from user's videos
+    const userVideos = Array.from(this.videos.values()).filter(video => video.userId === userId);
+    const allHashtags = new Set<string>();
+    
+    userVideos.forEach(video => {
+      if (video.hashtags) {
+        video.hashtags.forEach(hashtag => allHashtags.add(hashtag.toLowerCase()));
+      }
+    });
+    
+    let suggestions = Array.from(allHashtags);
+    
+    // Filter by query if provided
+    if (options.query) {
+      const query = options.query.toLowerCase();
+      suggestions = suggestions.filter(hashtag => hashtag.includes(query));
+    }
+    
+    // Sort by frequency (more sophisticated ranking could be implemented)
+    const hashtagCounts = new Map<string, number>();
+    userVideos.forEach(video => {
+      if (video.hashtags) {
+        video.hashtags.forEach(hashtag => {
+          const lowerHashtag = hashtag.toLowerCase();
+          if (suggestions.includes(lowerHashtag)) {
+            hashtagCounts.set(lowerHashtag, (hashtagCounts.get(lowerHashtag) || 0) + 1);
+          }
+        });
+      }
+    });
+    
+    suggestions.sort((a, b) => (hashtagCounts.get(b) || 0) - (hashtagCounts.get(a) || 0));
+    
+    // Apply limit
+    const limit = options.limit || 20;
+    return suggestions.slice(0, limit);
+  }
+
+  async getTrendingHashtags(userId: string, options: {
+    limit?: number;
+    timeframe?: string;
+  }): Promise<Array<{ hashtag: string; count: number; trend: string }>> {
+    const limit = options.limit || 10;
+    const timeframeDays = options.timeframe === 'day' ? 1 : options.timeframe === 'week' ? 7 : 30;
+    const cutoffDate = new Date(Date.now() - timeframeDays * 24 * 60 * 60 * 1000);
+    
+    // Get recent videos from user
+    const recentVideos = Array.from(this.videos.values()).filter(video => 
+      video.userId === userId && video.createdAt >= cutoffDate
+    );
+    
+    // Count hashtag frequencies
+    const hashtagCounts = new Map<string, number>();
+    recentVideos.forEach(video => {
+      if (video.hashtags) {
+        video.hashtags.forEach(hashtag => {
+          const lowerHashtag = hashtag.toLowerCase();
+          hashtagCounts.set(lowerHashtag, (hashtagCounts.get(lowerHashtag) || 0) + 1);
+        });
+      }
+    });
+    
+    // Convert to trending format with mock trend indicators
+    const trending = Array.from(hashtagCounts.entries())
+      .map(([hashtag, count]) => ({
+        hashtag,
+        count,
+        trend: count >= 3 ? 'rising' : count >= 2 ? 'stable' : 'new'
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, limit);
+    
+    return trending;
+  }
+
+  async searchGlobalVideos(options: {
+    query?: string;
+    hashtags?: string[];
+    category?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<Video[]> {
+    // For the global video library, search across all videos (not just user's videos)
+    let results = Array.from(this.videos.values());
+    
+    // Filter by text search
+    if (options.query) {
+      const query = options.query.toLowerCase();
+      results = results.filter(video => 
+        video.title.toLowerCase().includes(query) ||
+        (video.description && video.description.toLowerCase().includes(query)) ||
+        (video.hashtags && video.hashtags.some(tag => tag.toLowerCase().includes(query)))
+      );
+    }
+    
+    // Filter by hashtags
+    if (options.hashtags && options.hashtags.length > 0) {
+      results = results.filter(video => {
+        if (!video.hashtags || video.hashtags.length === 0) return false;
+        return options.hashtags!.some(hashtag => 
+          video.hashtags!.some(videoHashtag => 
+            videoHashtag.toLowerCase() === hashtag.toLowerCase()
+          )
+        );
+      });
+    }
+    
+    // Filter by category
+    if (options.category) {
+      const category = options.category.toLowerCase();
+      results = results.filter(video =>
+        video.hashtags && video.hashtags.some(tag => tag.toLowerCase().includes(category))
+      );
+    }
+    
+    // Sort by relevance (videos with more hashtags and views first)
+    results.sort((a, b) => {
+      const aScore = (a.hashtags?.length || 0) * 2 + (a.views || 0) * 0.1;
+      const bScore = (b.hashtags?.length || 0) * 2 + (b.views || 0) * 0.1;
+      if (aScore !== bScore) return bScore - aScore;
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+    
+    // Apply pagination
+    const startIndex = options.offset || 0;
+    const limit = options.limit || 20;
+    return results.slice(startIndex, startIndex + limit);
   }
 
   // Products

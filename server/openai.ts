@@ -38,6 +38,24 @@ export interface SceneChange {
   sceneDescription: string;
 }
 
+export interface HashtagAnalysis {
+  hashtags: string[];
+  categories: string[];
+  themes: string[];
+  trendingTags: string[];
+  productTags: string[];
+  sceneTags: string[];
+  brandTags: string[];
+  generationMetadata: {
+    generatedAt: string;
+    confidence: number;
+    method: "ai_generated" | "manual" | "hybrid";
+    totalTagsGenerated: number;
+    categoriesDetected: string[];
+    frameworkUsed: string;
+  };
+}
+
 export interface VideoAnalysisResult {
   products: ProductIdentification[];
   scene: string;
@@ -52,6 +70,8 @@ export interface VideoAnalysisResult {
   frameTimestamp?: number;
   sceneId?: string;
   sceneConfidence?: number;
+  // Hashtag analysis
+  hashtagAnalysis?: HashtagAnalysis;
 }
 
 export interface MultiFrameAnalysisOptions {
@@ -71,6 +91,155 @@ export interface MultiFrameAnalysisOptions {
   confidenceThreshold?: number; // Default 0.7
   maxProductDuration?: number; // Default 10 seconds
   sceneChangeThreshold?: number; // Default 0.8
+  includeHashtagGeneration?: boolean; // Default true
+  videoTitle?: string;
+  videoDescription?: string;
+  brandContext?: string;
+}
+
+// Dedicated hashtag generation function
+export async function generateVideoHashtags(
+  base64Image: string,
+  options: {
+    videoTitle?: string;
+    videoDescription?: string;
+    detectedProducts?: ProductIdentification[];
+    scene?: string;
+    brandContext?: string;
+    userInventory?: Array<{
+      id: string;
+      title: string;
+      category: string;
+      productType: string;
+      color: string;
+      style: string;
+    }>;
+  } = {}
+): Promise<HashtagAnalysis> {
+  try {
+    const {
+      videoTitle = "",
+      videoDescription = "",
+      detectedProducts = [],
+      scene = "",
+      brandContext = "",
+      userInventory = []
+    } = options;
+
+    const productCategories = detectedProducts.map(p => p.description).join(", ");
+    const inventoryCategories = userInventory.map(item => `${item.category} ${item.productType} ${item.color} ${item.style}`).join(", ");
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `You are an expert hashtag generation specialist for video content marketing and e-commerce.
+          Generate comprehensive, relevant hashtags for video content to maximize discoverability and engagement.
+          
+          HASHTAG GENERATION RULES:
+          1. Generate 10-15 high-quality, relevant hashtags
+          2. Include trending hashtags relevant to the content
+          3. Mix broad (#fashion #style) and specific (#vintagedress #summerfashion) tags
+          4. Consider platform algorithms (Instagram, TikTok, YouTube) for trending tags
+          5. Include brand-specific and category-specific hashtags
+          6. Focus on searchability and discovery potential
+          
+          RESPOND WITH JSON:
+          {
+            "hashtags": ["hashtag1", "hashtag2", ...], // Primary hashtags without # symbol
+            "categories": ["category1", "category2", ...], // Main content categories
+            "themes": ["theme1", "theme2", ...], // Content themes/moods
+            "trendingTags": ["trend1", "trend2", ...], // Currently trending relevant tags
+            "productTags": ["product1", "product2", ...], // Product-specific hashtags
+            "sceneTags": ["scene1", "scene2", ...], // Scene/setting hashtags
+            "brandTags": ["brand1", "brand2", ...], // Brand/style hashtags
+            "generationMetadata": {
+              "generatedAt": "${new Date().toISOString()}",
+              "confidence": number, // 0-1 confidence score
+              "method": "ai_generated",
+              "totalTagsGenerated": number,
+              "categoriesDetected": ["category1", "category2"],
+              "frameworkUsed": "comprehensive_video_analysis"
+            }
+          }`
+        },
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: `Generate hashtags for this video content:
+              
+              Video Title: ${videoTitle}
+              Video Description: ${videoDescription}
+              Scene Context: ${scene}
+              Brand Context: ${brandContext}
+              Detected Products: ${productCategories}
+              User Inventory Categories: ${inventoryCategories}
+              
+              Focus on creating hashtags that will:
+              1. Maximize discoverability in video libraries
+              2. Appeal to target audiences interested in the products/content
+              3. Include trending fashion, lifestyle, and product hashtags
+              4. Support e-commerce and shopping intent
+              5. Work across multiple social media platforms`
+            },
+            {
+              type: "image_url",
+              image_url: {
+                url: `data:image/jpeg;base64,${base64Image}`
+              }
+            }
+          ]
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 1500
+    });
+
+    const result = JSON.parse(response.choices[0].message.content || "{}");
+    
+    // Ensure all required fields are present with defaults
+    return {
+      hashtags: result.hashtags || [],
+      categories: result.categories || [],
+      themes: result.themes || [],
+      trendingTags: result.trendingTags || [],
+      productTags: result.productTags || [],
+      sceneTags: result.sceneTags || [],
+      brandTags: result.brandTags || [],
+      generationMetadata: {
+        generatedAt: new Date().toISOString(),
+        confidence: result.generationMetadata?.confidence || 0.8,
+        method: "ai_generated" as const,
+        totalTagsGenerated: (result.hashtags || []).length,
+        categoriesDetected: result.categories || [],
+        frameworkUsed: "comprehensive_video_analysis"
+      }
+    };
+  } catch (error) {
+    console.error("Error generating hashtags:", error);
+    
+    // Return minimal hashtag analysis on error
+    return {
+      hashtags: ["video", "content", "media"],
+      categories: ["general"],
+      themes: ["content"],
+      trendingTags: [],
+      productTags: [],
+      sceneTags: [],
+      brandTags: [],
+      generationMetadata: {
+        generatedAt: new Date().toISOString(),
+        confidence: 0.1,
+        method: "ai_generated" as const,
+        totalTagsGenerated: 3,
+        categoriesDetected: ["general"],
+        frameworkUsed: "fallback_generation"
+      }
+    };
+  }
 }
 
 // Enhanced scene-based analysis with timing information
@@ -84,7 +253,11 @@ export async function analyzeVideoFrameWithTiming(
       confidenceThreshold = 0.7, 
       previousAnalysis = [], 
       userInventory = [],
-      sceneChangeThreshold = 0.8 
+      sceneChangeThreshold = 0.8,
+      includeHashtagGeneration = true,
+      videoTitle = "",
+      videoDescription = "",
+      brandContext = ""
     } = options;
 
     const previousScenes = previousAnalysis.map(a => a.scene).slice(-3); // Last 3 scenes for context
@@ -173,6 +346,25 @@ export async function analyzeVideoFrameWithTiming(
       confidenceThreshold
     );
 
+    // Generate hashtags if requested
+    let hashtagAnalysis: HashtagAnalysis | undefined;
+    if (includeHashtagGeneration) {
+      try {
+        hashtagAnalysis = await generateVideoHashtags(base64Image, {
+          videoTitle,
+          videoDescription,
+          detectedProducts: productsWithInventoryMatching,
+          scene: result.scene || "Unknown scene",
+          brandContext,
+          userInventory
+        });
+      } catch (error) {
+        console.error("Error generating hashtags during frame analysis:", error);
+        // Continue without hashtags if generation fails
+        hashtagAnalysis = undefined;
+      }
+    }
+
     return {
       products: productsWithInventoryMatching,
       scene: result.scene || "Unknown scene",
@@ -181,7 +373,8 @@ export async function analyzeVideoFrameWithTiming(
       frameTimestamp: timestamp,
       sceneChanges: result.sceneChanges || [],
       suggestedOverlayPositions: result.suggestedOverlayPositions || [],
-      totalProducts: result.totalProducts || productsWithInventoryMatching.length
+      totalProducts: result.totalProducts || productsWithInventoryMatching.length,
+      hashtagAnalysis
     };
   } catch (error) {
     console.error("Error analyzing video frame with timing:", error);

@@ -16,8 +16,10 @@ import {
   detectSceneBoundaries,
   analyzeVideoWithSceneDetection,
   generateProductDescription,
+  generateVideoHashtags,
   type MultiFrameAnalysisOptions,
-  type VideoAnalysisResult
+  type VideoAnalysisResult,
+  type HashtagAnalysis
 } from "./openai";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import VideoFrameExtractor from "./videoFrameExtractor";
@@ -118,7 +120,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/videos", async (req, res) => {
     try {
       const userId = getCurrentUserId();
-      const videos = await storage.getVideosByUserId(userId);
+      const { hashtags, search, category, limit = 50 } = req.query;
+      
+      // Parse hashtags filter
+      let hashtagsFilter: string[] = [];
+      if (hashtags) {
+        hashtagsFilter = Array.isArray(hashtags) ? hashtags : [hashtags].filter(Boolean);
+      }
+      
+      const videos = await storage.getVideosByUserId(userId, {
+        hashtags: hashtagsFilter,
+        search: search as string,
+        category: category as string,
+        limit: parseInt(limit as string)
+      });
+      
       res.json(videos);
     } catch (error) {
       console.error("Error fetching videos:", error);
@@ -136,6 +152,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching video:", error);
       res.status(500).json({ error: "Failed to fetch video" });
+    }
+  });
+
+  // Hashtag-based search endpoints
+  app.get("/api/videos/search", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const { 
+        q: searchQuery = "", 
+        hashtags = "", 
+        category = "", 
+        limit = 20,
+        offset = 0 
+      } = req.query;
+      
+      // Parse hashtags
+      const hashtagList = typeof hashtags === 'string' && hashtags.length > 0 
+        ? hashtags.split(',').map(tag => tag.trim()).filter(Boolean)
+        : [];
+      
+      console.log(`Searching videos for user ${userId}:`, {
+        searchQuery,
+        hashtags: hashtagList,
+        category,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string)
+      });
+      
+      const searchResults = await storage.searchVideos(userId, {
+        query: searchQuery as string,
+        hashtags: hashtagList,
+        category: category as string,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string)
+      });
+      
+      res.json(searchResults);
+    } catch (error) {
+      console.error("Error searching videos:", error);
+      res.status(500).json({ error: "Failed to search videos" });
+    }
+  });
+
+  app.get("/api/hashtags/suggestions", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const { q = "", limit = 20 } = req.query;
+      
+      const suggestions = await storage.getHashtagSuggestions(userId, {
+        query: q as string,
+        limit: parseInt(limit as string)
+      });
+      
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error getting hashtag suggestions:", error);
+      res.status(500).json({ error: "Failed to get hashtag suggestions" });
+    }
+  });
+
+  app.get("/api/hashtags/trending", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const { limit = 10, timeframe = "week" } = req.query;
+      
+      const trendingHashtags = await storage.getTrendingHashtags(userId, {
+        limit: parseInt(limit as string),
+        timeframe: timeframe as string
+      });
+      
+      res.json(trendingHashtags);
+    } catch (error) {
+      console.error("Error getting trending hashtags:", error);
+      res.status(500).json({ error: "Failed to get trending hashtags" });
+    }
+  });
+
+  // Global Video Library search with hashtag support
+  app.get("/api/global-videos/search", async (req, res) => {
+    try {
+      const { 
+        q: searchQuery = "", 
+        hashtags = "", 
+        category = "", 
+        limit = 20,
+        offset = 0 
+      } = req.query;
+      
+      // Parse hashtags
+      const hashtagList = typeof hashtags === 'string' && hashtags.length > 0 
+        ? hashtags.split(',').map(tag => tag.trim()).filter(Boolean)
+        : [];
+      
+      console.log(`Searching global video library:`, {
+        searchQuery,
+        hashtags: hashtagList,
+        category,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string)
+      });
+      
+      const globalResults = await storage.searchGlobalVideos({
+        query: searchQuery as string,
+        hashtags: hashtagList,
+        category: category as string,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string)
+      });
+      
+      res.json(globalResults);
+    } catch (error) {
+      console.error("Error searching global videos:", error);
+      res.status(500).json({ error: "Failed to search global videos" });
     }
   });
 
@@ -223,7 +352,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { 
           userInventory,
           confidenceThreshold: 0.7,
-          maxProductDuration: 10
+          maxProductDuration: 10,
+          includeHashtagGeneration: true,
+          videoTitle: video.title,
+          videoDescription: video.description || "",
+          brandContext: `User ${userId} video content`
         }
       );
       
@@ -248,15 +381,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate analysis data before storing
       const validatedAnalysis = videoAIAnalysisSchema.parse(completeAnalysis);
       
-      // Update video with AI analysis
+      // Extract hashtags from analysis results
+      const generatedHashtags = analysis.hashtagAnalysis?.hashtags || [];
+      const hashtagMetadata = analysis.hashtagAnalysis?.generationMetadata;
+      
+      // Update video with AI analysis and hashtags
       await storage.updateVideo(videoId, { 
         aiAnalysis: validatedAnalysis,
+        hashtags: generatedHashtags,
+        hashtagMetadata: hashtagMetadata,
         status: "ready"
       });
 
       console.log(`Single frame analysis completed for video ${videoId}:`, {
         productsDetected: analysis.products.length,
-        inventoryMatches: analysis.products.filter(p => p.inventoryMatch).length
+        inventoryMatches: analysis.products.filter(p => p.inventoryMatch).length,
+        hashtagsGenerated: generatedHashtags.length,
+        hashtagsPreview: generatedHashtags.slice(0, 5)
       });
 
       res.json(analysis);
@@ -331,7 +472,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: "processing",
         progress: 0,
         startedAt: new Date(),
-        totalFrames: files.length,
+        totalFrames: parseInt(maxFrames),
         processedFrames: 0
       };
       analysisJobs.set(jobId, job);
@@ -347,7 +488,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         frameRate: parseFloat(frameRate),
         maxFrames: parseInt(maxFrames),
         startTime: parseFloat(startTime),
-        endTime: endTime ? parseFloat(endTime) : undefined
+        endTime: endTime ? parseFloat(endTime) : undefined,
+        includeHashtagGeneration: true,
+        videoTitle: video.title,
+        videoDescription: video.description || "",
+        brandContext: `User ${userId} video content`
       });
 
       res.json({ 
@@ -424,6 +569,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       maxFrames: number;
       startTime: number;
       endTime?: number;
+      includeHashtagGeneration?: boolean;
+      videoTitle?: string;
+      videoDescription?: string;
+      brandContext?: string;
     }
   ) {
     const job = analysisJobs.get(jobId);
@@ -477,7 +626,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userInventory,
         confidenceThreshold: options.confidenceThreshold,
         maxProductDuration: options.maxProductDuration,
-        sceneChangeThreshold: options.sceneChangeThreshold
+        sceneChangeThreshold: options.sceneChangeThreshold,
+        includeHashtagGeneration: options.includeHashtagGeneration,
+        videoTitle: options.videoTitle,
+        videoDescription: options.videoDescription,
+        brandContext: options.brandContext
       };
       
       console.log('Starting AI analysis with options:', {
@@ -516,7 +669,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         {
           confidenceThreshold: options.confidenceThreshold,
           maxProductDuration: options.maxProductDuration,
-          sceneChangeThreshold: options.sceneChangeThreshold
+          sceneChangeThreshold: options.sceneChangeThreshold,
+          includeHashtagGeneration: options.includeHashtagGeneration,
+          videoTitle: options.videoTitle,
+          videoDescription: options.videoDescription,
+          brandContext: options.brandContext
         }
       );
       
@@ -552,19 +709,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       };
 
+      // Generate comprehensive hashtags from analysis results
+      let consolidatedHashtags: string[] = [];
+      let hashtagMetadata: any = undefined;
+      
+      if (options.includeHashtagGeneration && results.length > 0) {
+        try {
+          // Find the result with the most comprehensive hashtag analysis
+          const resultWithHashtags = results.find(r => r.hashtagAnalysis?.hashtags?.length > 0);
+          
+          if (resultWithHashtags?.hashtagAnalysis) {
+            consolidatedHashtags = resultWithHashtags.hashtagAnalysis.hashtags;
+            hashtagMetadata = resultWithHashtags.hashtagAnalysis.generationMetadata;
+          } else {
+            // Generate hashtags from the first frame if none found
+            const hashtagAnalysis = await generateVideoHashtags(frames[0].base64Image, {
+              videoTitle: options.videoTitle,
+              videoDescription: options.videoDescription,
+              detectedProducts,
+              scene: comprehensiveAnalysis.dominantScene || "video content",
+              brandContext: options.brandContext,
+              userInventory
+            });
+            
+            consolidatedHashtags = hashtagAnalysis.hashtags;
+            hashtagMetadata = hashtagAnalysis.generationMetadata;
+          }
+        } catch (hashtagError) {
+          console.error('Error generating hashtags in enhanced analysis:', hashtagError);
+          // Continue without hashtags on error
+        }
+      }
+
       // Validate analysis data before storing
       const validatedAnalysis = videoAIAnalysisSchema.parse(finalAnalysis);
       
-      // Update video with enhanced analysis results
+      // Update video with enhanced analysis results and hashtags
       await storage.updateVideo(job.videoId, {
         aiAnalysis: validatedAnalysis,
+        hashtags: consolidatedHashtags,
+        hashtagMetadata: hashtagMetadata,
         status: "ready"
       });
       
       console.log(`Enhanced analysis completed for video ${job.videoId}:`, {
         totalProducts: validatedAnalysis.analysisMetadata?.totalProductsDetected,
         sceneChanges: validatedAnalysis.sceneChanges?.length,
-        inventoryMatches: validatedAnalysis.analysisMetadata?.inventoryItemsMatched
+        inventoryMatches: validatedAnalysis.analysisMetadata?.inventoryItemsMatched,
+        hashtagsGenerated: consolidatedHashtags.length,
+        hashtagsPreview: consolidatedHashtags.slice(0, 5)
       });
 
       // Clean up extracted frame files
