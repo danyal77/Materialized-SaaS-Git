@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { DollarSign, Eye, Clock, Star, Video, Users, TrendingUp } from "lucide-react";
+import { DollarSign, Eye, Clock, Star, Video, Users, TrendingUp, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -99,8 +99,8 @@ export default function MediaLibrary() {
     }
     if ((entry.highlightDuration || 0) > 0 && entry.highlightStartsAt && entry.highlightEndsAt) {
       return <Badge className="bg-yellow-500 text-black">
-        <Star className="w-3 h-3 mr-1" />
-        Highlighted
+        <Heart className="w-3 h-3 mr-1" />
+        Favorites
       </Badge>;
     }
     return <Badge variant="default" className="bg-green-600">Active</Badge>;
@@ -139,10 +139,10 @@ export default function MediaLibrary() {
           <Card className="bg-gray-900 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
-                <Star className="h-5 w-5 text-yellow-500" />
+                <Heart className="h-5 w-5 text-yellow-500" />
                 <div>
                   <div className="text-2xl font-bold text-white">{Array.isArray(highlightedEntries) ? highlightedEntries.length : 0}</div>
-                  <div className="text-sm text-gray-400">Highlighted</div>
+                  <div className="text-sm text-gray-400">Favorites</div>
                 </div>
               </div>
             </CardContent>
