@@ -196,14 +196,16 @@ export default function SubscriptionSelector() {
                     </div>
                   </div>
                   <CardTitle className="text-2xl font-heading font-bold text-gray-900 mb-2">
-                    {userType.title}
+                    {userType.id === "brand" ? "Brands" : userType.title}
                   </CardTitle>
                   <p className="text-gray-600 mb-4">
                     {userType.subtitle}
                   </p>
                   <div className="space-y-2">
                     <div className="text-2xl font-bold text-[#404040]">
-                      {selectedPayment === 'monthly' ? (
+                      {userType.id === "brand" ? (
+                        "$249"
+                      ) : selectedPayment === 'monthly' ? (
                         `$${userType.basePrice}/month`
                       ) : (
                         <>
@@ -217,7 +219,7 @@ export default function SubscriptionSelector() {
                         </>
                       )}
                     </div>
-                    {selectedPayment === 'annual' && (
+                    {selectedPayment === 'annual' && userType.id !== "brand" && (
                       <div className="text-xs text-green-600 font-medium">
                         Save ${calculatePrice(userType.basePrice, 'annual').savings.toFixed(2)} per year
                       </div>
