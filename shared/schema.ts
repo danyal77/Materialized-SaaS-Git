@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, decimal, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, decimal, boolean, timestamp, jsonb, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -92,14 +92,17 @@ export const productUrls = pgTable("product_urls", {
   revenue: decimal("revenue", { precision: 10, scale: 2 }).default("0"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  // Prevent duplicate URLs per product/user/urlType combination
+  uniqueProductUserUrl: uniqueIndex('product_user_url_unique').on(table.productId, table.userId, table.urlType)
+}));
 
 // Enhanced user tracking table for commission calculations
 export const userCommissionTracking = pgTable("user_commission_tracking", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
   uniqueTrackingId: text("unique_tracking_id").notNull().unique(), // Auto-generated per user
-  defaultUtmSource: text("default_utm_source").notNull(), // Default UTM source for user
+  defaultUtmSource: text("default_utm_source").notNull().unique(), // Unique UTM source for attribution
   commissionRate: decimal("commission_rate", { precision: 5, scale: 4 }).default("0.1000"), // 10% default
   totalClicks: integer("total_clicks").default(0),
   totalConversions: integer("total_conversions").default(0),
@@ -314,6 +317,7 @@ export const insertSaleSchema = createInsertSchema(sales).pick({
 
 export const insertProductUrlSchema = createInsertSchema(productUrls).pick({
   productId: true,
+  userId: true,
   urlType: true,
   baseUrl: true,
   utmSource: true,
@@ -321,6 +325,7 @@ export const insertProductUrlSchema = createInsertSchema(productUrls).pick({
   utmCampaign: true,
   utmTerm: true,
   utmContent: true,
+  fullUrl: true,
 });
 
 export const insertUserCommissionTrackingSchema = createInsertSchema(userCommissionTracking).pick({
