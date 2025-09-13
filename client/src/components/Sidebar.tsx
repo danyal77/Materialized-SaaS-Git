@@ -22,7 +22,7 @@ import materializedLogoPath from "@assets/Materialized short logo_1754593436693.
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: Home, category: "main" },
-  { name: "Video Library", href: "/videos", icon: Video, category: "content" },
+  { name: "My Videos", href: "/videos", icon: Video, category: "content" },
   { name: "Global Video Library", href: "/global-videos", icon: Globe, category: "content" },
   { name: "Products", href: "/products", icon: Package, category: "content" },
   { name: "Analytics", href: "/analytics", icon: BarChart3, category: "analytics" },
