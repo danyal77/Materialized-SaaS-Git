@@ -188,7 +188,7 @@ export default function Dashboard() {
                   <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
                     <BarChart3 className="w-6 h-6 text-purple-600" />
                   </div>
-                  <h4 className="font-semibold text-gray-900 mb-1">Publisher & Distributor</h4>
+                  <h4 className="font-semibold text-gray-900 mb-1">Publishers & Distributors</h4>
                   <p className="text-sm text-gray-600 mb-2">Distribution & royalties</p>
                   <p className="text-lg font-bold text-[#404040]">$450 - $8,990/mo</p>
                 </div>
