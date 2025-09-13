@@ -53,7 +53,9 @@ import {
   brandCommissionQuerySchema,
   commissionRateInputSchema,
   apiSyncRequestSchema,
-  insertReferralSchema
+  insertReferralSchema,
+  insertPlaylistSchema,
+  insertPlaylistVideoSchema
 } from "@shared/schema";
 import {
   generateTrackingUrl,
@@ -4128,6 +4130,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
       throw error;
     }
   }
+
+  // ========================================
+  // Playlist Management API Routes
+  // ========================================
+
+  // Get all playlists for current user
+  app.get("/api/playlists", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const playlists = await storage.getPlaylists(userId);
+      res.json(playlists);
+    } catch (error) {
+      console.error("Error fetching playlists:", error);
+      res.status(500).json({ error: "Failed to fetch playlists" });
+    }
+  });
+
+  // Get playlist details with videos
+  app.get("/api/playlists/:id", async (req, res) => {
+    try {
+      const playlistId = req.params.id;
+      const playlist = await storage.getPlaylistById(playlistId);
+      if (!playlist) {
+        return res.status(404).json({ error: "Playlist not found" });
+      }
+      
+      const playlistVideos = await storage.getPlaylistVideos(playlistId);
+      res.json({
+        playlist,
+        videos: playlistVideos
+      });
+    } catch (error) {
+      console.error("Error fetching playlist details:", error);
+      res.status(500).json({ error: "Failed to fetch playlist details" });
+    }
+  });
+
+  // Create new playlist
+  app.post("/api/playlists", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      const validatedData = insertPlaylistSchema.parse(req.body);
+      const playlist = await storage.createPlaylist({ ...validatedData, userId });
+      res.status(201).json(playlist);
+    } catch (error) {
+      console.error("Error creating playlist:", error);
+      res.status(400).json({ error: "Failed to create playlist" });
+    }
+  });
+
+  // Update playlist
+  app.put("/api/playlists/:id", async (req, res) => {
+    try {
+      const playlistId = req.params.id;
+      const playlist = await storage.updatePlaylist(playlistId, req.body);
+      if (!playlist) {
+        return res.status(404).json({ error: "Playlist not found" });
+      }
+      res.json(playlist);
+    } catch (error) {
+      console.error("Error updating playlist:", error);
+      res.status(500).json({ error: "Failed to update playlist" });
+    }
+  });
+
+  // Delete playlist
+  app.delete("/api/playlists/:id", async (req, res) => {
+    try {
+      const playlistId = req.params.id;
+      const success = await storage.deletePlaylist(playlistId);
+      if (!success) {
+        return res.status(404).json({ error: "Playlist not found" });
+      }
+      res.json({ message: "Playlist deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting playlist:", error);
+      res.status(500).json({ error: "Failed to delete playlist" });
+    }
+  });
+
+  // Add video to playlist
+  app.post("/api/playlists/:id/videos", async (req, res) => {
+    try {
+      const playlistId = req.params.id;
+      const { videoId, position } = req.body;
+      
+      const playlistVideo = await storage.addVideoToPlaylist({
+        playlistId,
+        videoId,
+        position: position || 0
+      });
+      
+      res.status(201).json(playlistVideo);
+    } catch (error) {
+      console.error("Error adding video to playlist:", error);
+      res.status(400).json({ error: "Failed to add video to playlist" });
+    }
+  });
+
+  // Remove video from playlist
+  app.delete("/api/playlists/:playlistId/videos/:videoId", async (req, res) => {
+    try {
+      const { playlistId, videoId } = req.params;
+      const success = await storage.removeVideoFromPlaylist(playlistId, videoId);
+      if (!success) {
+        return res.status(404).json({ error: "Video not found in playlist" });
+      }
+      res.json({ message: "Video removed from playlist successfully" });
+    } catch (error) {
+      console.error("Error removing video from playlist:", error);
+      res.status(500).json({ error: "Failed to remove video from playlist" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

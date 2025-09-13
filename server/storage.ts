@@ -22,7 +22,9 @@ import {
   type BrandAffiliateRelationship, type InsertBrandAffiliateRelationship,
   type Referral, type InsertReferral,
   type WebhookEvent, type InsertWebhookEvent,
-  type UpdateUserProfile
+  type UpdateUserProfile,
+  type Playlist, type InsertPlaylist,
+  type PlaylistVideo, type InsertPlaylistVideo
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -246,6 +248,18 @@ export interface IStorage {
   getWebhookEvent(stripeEventId: string): Promise<WebhookEvent | undefined>;
   markWebhookEventProcessed(stripeEventId: string, result: "success" | "error" | "skipped", errorMessage?: string): Promise<WebhookEvent | undefined>;
   isWebhookEventProcessed(stripeEventId: string): Promise<boolean>;
+
+  // Playlist Management
+  getPlaylists(userId: string): Promise<Playlist[]>;
+  getPlaylistById(id: string): Promise<Playlist | undefined>;
+  createPlaylist(playlist: InsertPlaylist & { userId: string }): Promise<Playlist>;
+  updatePlaylist(id: string, updates: Partial<Playlist>): Promise<Playlist | undefined>;
+  deletePlaylist(id: string): Promise<boolean>;
+  
+  // Playlist Video Management
+  getPlaylistVideos(playlistId: string): Promise<Array<PlaylistVideo & { video: Video }>>;
+  addVideoToPlaylist(playlistVideo: InsertPlaylistVideo): Promise<PlaylistVideo>;
+  removeVideoFromPlaylist(playlistId: string, videoId: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -272,6 +286,8 @@ export class MemStorage implements IStorage {
   private brandAffiliateRelationships: Map<string, BrandAffiliateRelationship> = new Map();
   private referrals: Map<string, Referral> = new Map();
   private webhookEvents: Map<string, WebhookEvent> = new Map();
+  private playlists: Map<string, Playlist> = new Map();
+  private playlistVideos: Map<string, PlaylistVideo> = new Map();
 
   constructor() {
     this.initializeSampleData();
@@ -2575,6 +2591,126 @@ export class MemStorage implements IStorage {
   async isWebhookEventProcessed(stripeEventId: string): Promise<boolean> {
     const event = this.webhookEvents.get(stripeEventId);
     return event?.processed === true;
+  }
+
+  // ========================================
+  // Playlist Management Implementation
+  // ========================================
+
+  async getPlaylists(userId: string): Promise<Playlist[]> {
+    return Array.from(this.playlists.values()).filter(playlist => playlist.userId === userId);
+  }
+
+  async getPlaylistById(id: string): Promise<Playlist | undefined> {
+    return this.playlists.get(id);
+  }
+
+  async createPlaylist(insertPlaylist: InsertPlaylist & { userId: string }): Promise<Playlist> {
+    const id = randomUUID();
+    const now = new Date();
+    const playlist: Playlist = {
+      ...insertPlaylist,
+      id,
+      videoCount: 0,
+      totalViews: 0,
+      totalClicks: 0,
+      totalRevenue: "0.00",
+      conversionRate: "0.0",
+      avgEngagementRate: "0.0",
+      createdAt: now,
+      updatedAt: now
+    };
+
+    this.playlists.set(id, playlist);
+    return playlist;
+  }
+
+  async updatePlaylist(id: string, updates: Partial<Playlist>): Promise<Playlist | undefined> {
+    const playlist = this.playlists.get(id);
+    if (!playlist) return undefined;
+
+    const updatedPlaylist = { ...playlist, ...updates, updatedAt: new Date() };
+    this.playlists.set(id, updatedPlaylist);
+    return updatedPlaylist;
+  }
+
+  async deletePlaylist(id: string): Promise<boolean> {
+    // Remove all videos from this playlist first
+    const playlistVideosToRemove = Array.from(this.playlistVideos.values()).filter(
+      pv => pv.playlistId === id
+    );
+    playlistVideosToRemove.forEach(pv => this.playlistVideos.delete(pv.id));
+
+    return this.playlists.delete(id);
+  }
+
+  async getPlaylistVideos(playlistId: string): Promise<Array<PlaylistVideo & { video: Video }>> {
+    const playlistVideos = Array.from(this.playlistVideos.values())
+      .filter(pv => pv.playlistId === playlistId)
+      .sort((a, b) => a.position - b.position);
+
+    const result: Array<PlaylistVideo & { video: Video }> = [];
+    
+    for (const pv of playlistVideos) {
+      const video = this.videos.get(pv.videoId);
+      if (video) {
+        result.push({ ...pv, video });
+      }
+    }
+
+    return result;
+  }
+
+  async addVideoToPlaylist(insertPlaylistVideo: InsertPlaylistVideo): Promise<PlaylistVideo> {
+    const id = randomUUID();
+    const now = new Date();
+    const playlistVideo: PlaylistVideo = {
+      ...insertPlaylistVideo,
+      id,
+      views: 0,
+      clicks: 0,
+      revenue: "0.00",
+      engagementRate: "0.0",
+      createdAt: now
+    };
+
+    this.playlistVideos.set(id, playlistVideo);
+
+    // Update playlist video count
+    const playlist = this.playlists.get(insertPlaylistVideo.playlistId);
+    if (playlist) {
+      const updatedPlaylist = { 
+        ...playlist, 
+        videoCount: playlist.videoCount + 1,
+        updatedAt: now
+      };
+      this.playlists.set(playlist.id, updatedPlaylist);
+    }
+
+    return playlistVideo;
+  }
+
+  async removeVideoFromPlaylist(playlistId: string, videoId: string): Promise<boolean> {
+    const playlistVideo = Array.from(this.playlistVideos.values()).find(
+      pv => pv.playlistId === playlistId && pv.videoId === videoId
+    );
+
+    if (!playlistVideo) return false;
+
+    this.playlistVideos.delete(playlistVideo.id);
+
+    // Update playlist video count
+    const playlist = this.playlists.get(playlistId);
+    if (playlist) {
+      const updatedPlaylist = { 
+        ...playlist, 
+        videoCount: Math.max(0, playlist.videoCount - 1),
+        updatedAt: new Date()
+      };
+      this.playlists.set(playlist.id, updatedPlaylist);
+    }
+
+    return true;
   }
 }
 
