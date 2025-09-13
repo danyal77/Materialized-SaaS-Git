@@ -181,7 +181,7 @@ export default function Dashboard() {
                     <Video className="w-6 h-6 text-blue-600" />
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Creator & Filmmaker</h4>
-                  <p className="text-sm text-gray-600 mb-2">Shopify your videos & earn affiliate commissions</p>
+                  <p className="text-sm text-gray-600 mb-2">Video tools & analytics</p>
                   <p className="text-lg font-bold text-[#404040]">$29.99/mo</p>
                 </div>
                 <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
