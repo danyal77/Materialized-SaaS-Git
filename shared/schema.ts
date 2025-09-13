@@ -528,3 +528,24 @@ export type VideoDistribution = typeof videoDistributions.$inferSelect;
 
 export type InsertSyndicationAnalytics = z.infer<typeof insertSyndicationAnalyticsSchema>;
 export type SyndicationAnalytics = typeof syndicationAnalytics.$inferSelect;
+
+// Global Video Library Imports - For creators importing videos for $49
+export const globalVideoImports = pgTable("global_video_imports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  videoId: varchar("video_id").notNull().references(() => videos.id),
+  userId: varchar("user_id").notNull().references(() => users.id), // Creator importing the video
+  importFee: decimal("import_fee", { precision: 10, scale: 2 }).notNull().default("49.00"), // $49 fee
+  isPaid: boolean("is_paid").default(false),
+  isActive: boolean("is_active").default(true),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  paidAt: timestamp("paid_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertGlobalVideoImportSchema = createInsertSchema(globalVideoImports).pick({
+  videoId: true,
+  importFee: true,
+});
+
+export type InsertGlobalVideoImport = z.infer<typeof insertGlobalVideoImportSchema>;
+export type GlobalVideoImport = typeof globalVideoImports.$inferSelect;

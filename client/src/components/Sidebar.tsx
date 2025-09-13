@@ -59,12 +59,18 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     email: "admin@materialized.com",
     avatar: "",
     role: "Administrator",
-    plan: "Enterprise"
+    plan: "Enterprise",
+    userType: "creator" // "creator" or "brand"
   };
 
-  const filteredNavigation = navigation.filter(item =>
-    item.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredNavigation = navigation
+    .filter(item => {
+      // Hide Products menu item for Creator users
+      if (item.name === "Products" && user.userType === "creator") {
+        return false;
+      }
+      return item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    });
 
   const groupedNavigation = filteredNavigation.reduce((acc, item) => {
     if (!acc[item.category]) {

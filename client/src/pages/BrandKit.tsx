@@ -295,16 +295,13 @@ export default function BrandKit() {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <optgroup label="Web Fonts">
-                                {webFonts.map(font => (
-                                  <SelectItem key={font} value={font}>{font}</SelectItem>
-                                ))}
-                              </optgroup>
-                              <optgroup label="System Fonts">
-                                {systemFonts.map(font => (
-                                  <SelectItem key={font} value={font}>{font}</SelectItem>
-                                ))}
-                              </optgroup>
+                              {webFonts.map(font => (
+                                <SelectItem key={font} value={font}>{font}</SelectItem>
+                              ))}
+                              <Separator />
+                              {systemFonts.map(font => (
+                                <SelectItem key={font} value={font}>{font}</SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                         </div>
@@ -316,16 +313,13 @@ export default function BrandKit() {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <optgroup label="Web Fonts">
-                                {webFonts.map(font => (
-                                  <SelectItem key={font} value={font}>{font}</SelectItem>
-                                ))}
-                              </optgroup>
-                              <optgroup label="System Fonts">
-                                {systemFonts.map(font => (
-                                  <SelectItem key={font} value={font}>{font}</SelectItem>
-                                ))}
-                              </optgroup>
+                              {webFonts.map(font => (
+                                <SelectItem key={font} value={font}>{font}</SelectItem>
+                              ))}
+                              <Separator />
+                              {systemFonts.map(font => (
+                                <SelectItem key={font} value={font}>{font}</SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                         </div>

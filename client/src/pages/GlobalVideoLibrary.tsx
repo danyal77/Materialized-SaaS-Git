@@ -8,7 +8,8 @@ import { Separator } from "@/components/ui/separator";
 import { 
   Globe, Search, Filter, Play, Plus, Heart, Eye, Clock, Tag,
   BarChart3, Users, TrendingUp, PlayCircle, BookmarkPlus, Check,
-  List, Grid3x3, ArrowUpDown, SlidersHorizontal
+  List, Grid3x3, ArrowUpDown, SlidersHorizontal, Upload, DollarSign,
+  Star, Zap, TrendingUp as TrendingUpIcon
 } from "lucide-react";
 import {
   Select,
@@ -25,6 +26,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 // Video categories for filtering
 const videoCategories = [
@@ -135,6 +144,11 @@ export default function GlobalVideoLibrary() {
   const [selectedVideos, setSelectedVideos] = useState<string[]>([]);
   const [playlistName, setPlaylistName] = useState('');
   const [showPlaylistCreator, setShowPlaylistCreator] = useState(false);
+  
+  // Mock user type - in real app this would come from auth context
+  const userType = "creator"; // "creator" or "brand"
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [selectedVideoToImport, setSelectedVideoToImport] = useState('');
 
   // Filter and sort videos
   const filteredVideos = mockGlobalVideos
@@ -177,6 +191,38 @@ export default function GlobalVideoLibrary() {
       setShowPlaylistCreator(false);
     }
   };
+
+  const handleVideoImport = async () => {
+    if (!selectedVideoToImport) {
+      alert('Please select a video to import.');
+      return;
+    }
+
+    try {
+      // In a real app, this would integrate with Stripe for payment processing
+      // For now, we'll simulate the payment process
+      const confirmed = confirm(
+        `Import video to Global Video Library for $49?\n\nThis will:\n• Make your video searchable by distributors worldwide\n• Increase visibility and potential customers\n• Enable higher commission earnings\n\nContinue with payment?`
+      );
+
+      if (confirmed) {
+        // Simulate payment processing
+        alert('Payment processed successfully! Your video will be imported to the Global Video Library within 24 hours. You will receive a confirmation email shortly.');
+        setShowImportModal(false);
+        setSelectedVideoToImport('');
+      }
+    } catch (error) {
+      console.error('Payment failed:', error);
+      alert('Payment failed. Please try again.');
+    }
+  };
+
+  // Mock user videos - in real app this would come from API
+  const userVideos = [
+    { id: 'uv-1', title: 'My Fashion Haul Video', thumbnail: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=200&h=112&fit=crop' },
+    { id: 'uv-2', title: 'Travel Vlog: Tokyo Adventures', thumbnail: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&h=112&fit=crop' },
+    { id: 'uv-3', title: 'Beauty Tutorial: Evening Look', thumbnail: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=200&h=112&fit=crop' },
+  ];
 
   const VideoCard = ({ video }: { video: any }) => (
     <Card className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${
@@ -366,6 +412,65 @@ export default function GlobalVideoLibrary() {
             )}
           </div>
 
+          {/* Creator Video Import Section */}
+          {userType === "creator" && (
+            <Card className="mb-6 border-2 border-[#404040] bg-gradient-to-r from-blue-50 to-purple-50">
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-3">
+                      <Upload className="w-6 h-6 text-[#404040]" />
+                      <h3 className="text-xl font-bold text-gray-900">Import Your Shoppable Videos</h3>
+                      <Badge className="bg-[#404040] text-white">
+                        <DollarSign className="w-3 h-3 mr-1" />
+                        $49
+                      </Badge>
+                    </div>
+                    <p className="text-gray-700 mb-4">
+                      Get your videos discovered by distributors worldwide. Import your shoppable videos to our Global Video Library 
+                      for greater visibility, more customers, and bigger commissions.
+                    </p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                      <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
+                        <Star className="w-5 h-5 text-yellow-500" />
+                        <div>
+                          <h4 className="font-semibold text-sm">Greater Visibility</h4>
+                          <p className="text-xs text-gray-600">Reach distributors globally</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
+                        <Users className="w-5 h-5 text-blue-500" />
+                        <div>
+                          <h4 className="font-semibold text-sm">More Customers</h4>
+                          <p className="text-xs text-gray-600">Expand your audience reach</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
+                        <TrendingUpIcon className="w-5 h-5 text-green-500" />
+                        <div>
+                          <h4 className="font-semibold text-sm">Bigger Commissions</h4>
+                          <p className="text-xs text-gray-600">Increase your earnings</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="ml-6">
+                    <Button
+                      onClick={() => setShowImportModal(true)}
+                      className="bg-[#404040] hover:bg-[#303030] text-white px-6 py-3"
+                      data-testid="import-video-btn"
+                    >
+                      <Upload className="w-4 h-4 mr-2" />
+                      Import Video - $49
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Search and Filters */}
           <div className="flex flex-col lg:flex-row gap-4 mb-6">
             <div className="relative flex-1">
@@ -535,6 +640,116 @@ export default function GlobalVideoLibrary() {
             </Card>
           </div>
         )}
+
+        {/* Video Import Modal */}
+        <Dialog open={showImportModal} onOpenChange={setShowImportModal}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-3">
+                <Upload className="w-6 h-6 text-[#404040]" />
+                Import Video to Global Library
+              </DialogTitle>
+              <DialogDescription>
+                Import your shoppable video to the Global Video Library for $49. Your video will be discoverable by distributors worldwide, increasing your visibility and commission potential.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-6">
+              {/* Video Selection */}
+              <div>
+                <h4 className="font-semibold mb-3">Select Video to Import</h4>
+                <div className="grid grid-cols-1 gap-3 max-h-64 overflow-y-auto">
+                  {userVideos.map(video => (
+                    <div
+                      key={video.id}
+                      className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
+                        selectedVideoToImport === video.id
+                          ? 'border-[#404040] bg-blue-50'
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                      onClick={() => setSelectedVideoToImport(video.id)}
+                    >
+                      <input
+                        type="radio"
+                        checked={selectedVideoToImport === video.id}
+                        onChange={() => setSelectedVideoToImport(video.id)}
+                        className="text-[#404040]"
+                      />
+                      <img
+                        src={video.thumbnail}
+                        alt={video.title}
+                        className="w-16 h-9 object-cover rounded"
+                      />
+                      <div>
+                        <h5 className="font-medium">{video.title}</h5>
+                        <p className="text-sm text-gray-600">Ready for import</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Benefits Summary */}
+              <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg">
+                <h4 className="font-semibold mb-3 flex items-center gap-2">
+                  <Star className="w-5 h-5 text-yellow-500" />
+                  What You Get for $49
+                </h4>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Global visibility to distributors and publishers
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Searchable in our curated video library
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Increased customer reach and engagement
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Higher commission potential from distributor partnerships
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Performance analytics and insights
+                  </li>
+                </ul>
+              </div>
+
+              {/* Payment Information */}
+              <div className="border rounded-lg p-4 bg-gray-50">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-medium">Import Fee</span>
+                  <span className="text-2xl font-bold text-[#404040]">$49</span>
+                </div>
+                <p className="text-sm text-gray-600">
+                  One-time fee for permanent inclusion in Global Video Library. Secure payment processed via Stripe.
+                </p>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setShowImportModal(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleVideoImport}
+                disabled={!selectedVideoToImport}
+                className="bg-[#404040] hover:bg-[#303030] text-white"
+                data-testid="confirm-import-btn"
+              >
+                <DollarSign className="w-4 h-4 mr-2" />
+                Pay $49 & Import Video
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
