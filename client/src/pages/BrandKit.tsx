@@ -85,6 +85,8 @@ export default function BrandKit() {
   const [carouselCornerRadius, setCarouselCornerRadius] = useState([12]);
   const [carouselSize, setCarouselSize] = useState([300]);
   const [carouselConstant, setCarouselConstant] = useState(false);
+  const [showThumbnails, setShowThumbnails] = useState(true);
+  const [showPrices, setShowPrices] = useState(true);
 
   // Preview Settings
   const [previewDevice, setPreviewDevice] = useState('desktop');
@@ -132,7 +134,9 @@ export default function BrandKit() {
         borderColor: carouselBorderColor,
         cornerRadius: carouselCornerRadius[0],
         size: carouselSize[0],
-        constant: carouselConstant
+        constant: carouselConstant,
+        showThumbnails: showThumbnails,
+        showPrices: showPrices
       }
     };
     
@@ -641,13 +645,33 @@ export default function BrandKit() {
                         </div>
                       </div>
                       
-                      <div className="flex items-center space-x-2">
-                        <Switch
-                          id="carousel-constant"
-                          checked={carouselConstant}
-                          onCheckedChange={setCarouselConstant}
-                        />
-                        <Label htmlFor="carousel-constant">Show carousel constantly during playback</Label>
+                      <div className="space-y-3">
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            id="carousel-constant"
+                            checked={carouselConstant}
+                            onCheckedChange={setCarouselConstant}
+                          />
+                          <Label htmlFor="carousel-constant">Show carousel constantly during playback</Label>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            id="show-thumbnails"
+                            checked={showThumbnails}
+                            onCheckedChange={setShowThumbnails}
+                          />
+                          <Label htmlFor="show-thumbnails">Show product thumbnails</Label>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            id="show-prices"
+                            checked={showPrices}
+                            onCheckedChange={setShowPrices}
+                          />
+                          <Label htmlFor="show-prices">Show product prices</Label>
+                        </div>
                       </div>
                       
                       <Separator />
@@ -820,13 +844,13 @@ export default function BrandKit() {
                         className={`absolute ${
                           carouselPosition === 'top' ? 'top-2 left-1/2 transform -translate-x-1/2' :
                           carouselPosition === 'bottom' ? 'bottom-2 left-1/2 transform -translate-x-1/2' :
-                          carouselPosition === 'left' ? 'left-2 top-1/2 transform -translate-y-1/2' :
-                          carouselPosition === 'right' ? 'right-2 top-1/2 transform -translate-y-1/2' :
+                          carouselPosition === 'left' ? 'left-2 top-1/2 transform -translate-y-1/2 flex-col' :
+                          carouselPosition === 'right' ? 'right-2 top-1/2 transform -translate-y-1/2 flex-col' :
                           'top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2'
                         }`}
                         style={{
-                          width: `${carouselSize[0]/4}px`,
-                          height: '60px',
+                          width: carouselPosition === 'left' || carouselPosition === 'right' ? '80px' : `${carouselSize[0]/4}px`,
+                          height: carouselPosition === 'left' || carouselPosition === 'right' ? '120px' : '80px',
                           backgroundColor: carouselTransparent ? 'transparent' : carouselBackgroundColor,
                           borderWidth: `${carouselBorderWidth[0]}px`,
                           borderColor: carouselBorderColor,
@@ -834,21 +858,63 @@ export default function BrandKit() {
                           borderRadius: `${carouselCornerRadius[0]}px`
                         }}
                       >
-                        <div className="p-2 h-full flex items-center justify-center">
-                          <Button
-                            size="sm"
-                            style={{
-                              backgroundColor: buttonPrimaryColor,
-                              color: buttonTextColor,
-                              borderRadius: `${buttonCornerRadius[0]}px`,
-                              fontSize: '10px',
-                              fontFamily: primaryFont,
-                              fontWeight: fontWeight
-                            }}
-                            className="text-xs"
-                          >
-                            {buttonText}
-                          </Button>
+                        <div className={`p-1 h-full ${
+                          carouselPosition === 'left' || carouselPosition === 'right' 
+                            ? 'flex flex-col gap-1' 
+                            : 'flex items-center gap-2'
+                        }`}>
+                          {/* Product Item */}
+                          <div className={`flex ${
+                            carouselPosition === 'left' || carouselPosition === 'right' 
+                              ? 'flex-col items-center' 
+                              : 'items-center gap-2'
+                          }`}>
+                            {showThumbnails && (
+                              <div 
+                                className="bg-gray-300 rounded flex-shrink-0"
+                                style={{ 
+                                  width: carouselPosition === 'left' || carouselPosition === 'right' ? '40px' : '50px',
+                                  height: carouselPosition === 'left' || carouselPosition === 'right' ? '40px' : '40px'
+                                }}
+                              >
+                                <div className="w-full h-full bg-gradient-to-br from-blue-200 to-blue-400 rounded"></div>
+                              </div>
+                            )}
+                            
+                            <div className={`flex ${
+                              carouselPosition === 'left' || carouselPosition === 'right' 
+                                ? 'flex-col items-center text-center' 
+                                : 'flex-col'
+                            }`}>
+                              {showPrices && (
+                                <span 
+                                  className="font-semibold text-gray-800"
+                                  style={{ 
+                                    fontSize: carouselPosition === 'left' || carouselPosition === 'right' ? '8px' : '10px',
+                                    fontFamily: primaryFont
+                                  }}
+                                >
+                                  $99
+                                </span>
+                              )}
+                              
+                              <Button
+                                size="sm"
+                                style={{
+                                  backgroundColor: buttonPrimaryColor,
+                                  color: buttonTextColor,
+                                  borderRadius: `${buttonCornerRadius[0]}px`,
+                                  fontSize: carouselPosition === 'left' || carouselPosition === 'right' ? '7px' : '8px',
+                                  fontFamily: primaryFont,
+                                  fontWeight: fontWeight,
+                                  padding: carouselPosition === 'left' || carouselPosition === 'right' ? '2px 4px' : '4px 8px'
+                                }}
+                                className="text-xs"
+                              >
+                                {buttonText}
+                              </Button>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     )}
@@ -867,6 +933,14 @@ export default function BrandKit() {
                     <div className="flex justify-between">
                       <span className="text-gray-600">Carousel Position:</span>
                       <span className="capitalize">{carouselPosition.replace('-', ' ')}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Show Thumbnails:</span>
+                      <span>{showThumbnails ? 'Yes' : 'No'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Show Prices:</span>
+                      <span>{showPrices ? 'Yes' : 'No'}</span>
                     </div>
                   </div>
                   
