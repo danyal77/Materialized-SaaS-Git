@@ -98,7 +98,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // This simulates different user types for testing Brand authorization
     const mockUserId = req?.headers['x-mock-user-id'] as string || 
                        req?.query['mock_user_id'] as string ||
-                       "user-1";
+                       "admin"; // Changed to match existing user in storage
     
     console.log(`[AUTH] Resolving current user: ${mockUserId}`);
     return mockUserId;

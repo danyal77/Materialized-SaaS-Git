@@ -237,7 +237,8 @@ export class MemStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
+    // For development: Use username as ID for easier access
+    const id = insertUser.username || randomUUID();
     const user: User = { 
       ...insertUser, 
       id,
@@ -249,22 +250,22 @@ export class MemStorage implements IStorage {
       subscriptionEndsAt: null,
       createdAt: new Date(),
       // CRM Profile defaults
-      profileType: null,
-      gender: null,
-      location: null,
-      country: null,
-      audienceSize: null,
-      monthlyRevenueMedian: null,
-      businessName: null,
-      industry: null,
-      websiteUrl: null,
-      socialMediaHandles: null,
-      contentCategories: null,
-      targetAudience: null,
-      primaryGoals: null,
-      phoneNumber: null,
-      companySize: null,
-      yearsInBusiness: null,
+      profileType: insertUser.profileType || null,
+      gender: insertUser.gender || null,
+      location: insertUser.location || null,
+      country: insertUser.country || null,
+      audienceSize: insertUser.audienceSize || null,
+      monthlyRevenueMedian: insertUser.monthlyRevenueMedian || null,
+      businessName: insertUser.businessName || null,
+      industry: insertUser.industry || null,
+      websiteUrl: insertUser.websiteUrl || null,
+      socialMediaHandles: insertUser.socialMediaHandles || null,
+      contentCategories: insertUser.contentCategories || null,
+      targetAudience: insertUser.targetAudience || null,
+      primaryGoals: insertUser.primaryGoals || null,
+      phoneNumber: insertUser.phoneNumber || null,
+      companySize: insertUser.companySize || null,
+      yearsInBusiness: insertUser.yearsInBusiness || null,
     };
     this.users.set(id, user);
     return user;
