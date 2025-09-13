@@ -56,7 +56,8 @@ const CheckoutForm = ({ planId, userType }: { planId: string; userType: string }
         userType,
       });
 
-      const { clientSecret } = response;
+      const responseData = await response.json();
+      const { clientSecret } = responseData;
 
       const { error } = await stripe.confirmPayment({
         elements,
@@ -130,7 +131,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
 
-  const { data: plans, isLoading } = useQuery({
+  const { data: plans, isLoading } = useQuery<SubscriptionPlan[]>({
     queryKey: ["/api/subscription-plans", userType],
     queryFn: async () => {
       const response = await fetch(`/api/subscription-plans?userType=${userType}`);
@@ -143,10 +144,11 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
 
   const createSubscriptionMutation = useMutation({
     mutationFn: async (planId: string) => {
-      return apiRequest("POST", "/api/create-subscription", {
+      const response = await apiRequest("POST", "/api/create-subscription", {
         planId,
         userType,
       });
+      return response.json();
     },
     onSuccess: (data) => {
       setClientSecret(data.clientSecret);
@@ -165,7 +167,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
     createSubscriptionMutation.mutate(planId);
   };
 
-  const getFeatureIcon = (feature: string) => {
+  const getFeatureIcon = (feature: string): React.ReactNode => {
     if (feature.includes("video")) return <Video className="w-4 h-4" />;
     if (feature.includes("analytics")) return <BarChart3 className="w-4 h-4" />;
     if (feature.includes("product")) return <ShoppingBag className="w-4 h-4" />;
@@ -174,6 +176,17 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
     if (feature.includes("royalt")) return <CreditCard className="w-4 h-4" />;
     if (feature.includes("distribution")) return <Users className="w-4 h-4" />;
     return <Check className="w-4 h-4" />;
+  };
+
+  const renderFeatures = (features: unknown): React.ReactNode => {
+    if (!features || !Array.isArray(features)) return null;
+    
+    return (features as string[]).map((feature: string, index: number) => (
+      <div key={index} className="flex items-center gap-2 text-black">
+        {getFeatureIcon(feature)}
+        <span className="text-sm">{feature}</span>
+      </div>
+    ));
   };
 
   const getTierIcon = (tier: string) => {
@@ -262,12 +275,7 @@ export default function Subscription({ userType }: SubscriptionPageProps) {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3 mb-6">
-                  {plan.features && Array.isArray(plan.features) && plan.features.map((feature: string, index: number) => (
-                    <div key={index} className="flex items-center gap-2 text-black">
-                      {getFeatureIcon(feature)}
-                      <span className="text-sm">{feature}</span>
-                    </div>
-                  ))}
+                  {renderFeatures(plan.features)}
                 </div>
                 <Button
                   onClick={() => handleSelectPlan(plan.id)}
