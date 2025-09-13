@@ -55,18 +55,20 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   // Mock user data - in production this would come from auth context
   const user = {
-    name: "Brand Manager",
-    email: "brand@materialized.com",
+    name: "Creator User",
+    email: "creator@materialized.com",
     avatar: "",
-    role: "Brand Administrator",
-    plan: "Enterprise",
-    userType: "brand" // "creator" or "brand"
+    role: "Content Creator",
+    plan: "Creator",
+    userType: "creator" // "creator" or "brand"
   };
 
   const filteredNavigation = navigation
     .filter(item => {
-      // Show Products menu item for Brand users, hide for Creator users
-      if (item.name === "Products" && user.userType === "creator") {
+      // Hide Products, Affiliates, and Distribution for Creator users
+      // Only Brand users should see these pages
+      if (user.userType === "creator" && 
+          (item.name === "Products" || item.name === "Affiliates" || item.name === "Distribution")) {
         return false;
       }
       return item.name.toLowerCase().includes(searchQuery.toLowerCase());
