@@ -204,7 +204,7 @@ export default function SubscriptionSelector() {
                   <div className="space-y-2">
                     <div className="text-2xl font-bold text-[#404040]">
                       {userType.id === "brand" ? (
-                        "$249"
+                        "$129"
                       ) : selectedPayment === 'monthly' ? (
                         `$${userType.basePrice}/month`
                       ) : (
