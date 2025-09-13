@@ -288,6 +288,18 @@ export const insertProductSchema = createInsertSchema(products).pick({
   affiliateUrl: true,
 });
 
+// API Sync schema for external product synchronization
+export const apiSyncRequestSchema = z.object({
+  apiKey: z.string().min(1, "API key is required"),
+  password: z.string().optional(),
+  endpoint: z.string().url("Must be a valid URL"),
+  apiType: z.enum(["rest", "graphql"]).default("rest"),
+  authType: z.enum(["header", "basic", "query"]).default("header"),
+  maxProducts: z.number().min(1).max(1000).default(100),
+});
+
+export type ApiSyncRequest = z.infer<typeof apiSyncRequestSchema>;
+
 export const insertVideoProductSchema = createInsertSchema(videoProducts).pick({
   videoId: true,
   productId: true,

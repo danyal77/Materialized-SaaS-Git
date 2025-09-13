@@ -67,6 +67,9 @@ export default function ProductInventory() {
   const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
   const [urlManagementProduct, setUrlManagementProduct] = useState<Product | null>(null);
   const [isUrlManagementOpen, setIsUrlManagementOpen] = useState(false);
+  const [isSyncDialogOpen, setIsSyncDialogOpen] = useState(false);
+  const [syncCredentials, setSyncCredentials] = useState({ apiKey: '', password: '', endpoint: '' });
+  const [isSyncing, setIsSyncing] = useState(false);
   const [newProduct, setNewProduct] = useState<Partial<InsertProduct>>({
     title: "",
     description: "",
@@ -124,6 +127,50 @@ export default function ProductInventory() {
     },
   });
 
+  // Sync API mutation
+  const syncProductsMutation = useMutation({
+    mutationFn: async (credentials: { apiKey: string; password: string; endpoint: string }) => {
+      const response = await fetch('/api/products/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credentials),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to sync products');
+      }
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/products'] });
+      setIsSyncDialogOpen(false);
+      setSyncCredentials({ apiKey: '', password: '', endpoint: '' });
+      toast({
+        title: "Sync Successful",
+        description: `Successfully synced ${data.syncedCount || 0} products from external API.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Sync Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSyncProducts = () => {
+    if (!syncCredentials.apiKey || !syncCredentials.password || !syncCredentials.endpoint) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+    syncProductsMutation.mutate(syncCredentials);
+  };
+
   const updateProductMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<Product> }) => {
       const response = await fetch(`/api/products/${id}`, {
@@ -139,6 +186,34 @@ export default function ProductInventory() {
       toast({
         title: "Product updated",
         description: "The product has been successfully updated.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update product.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Quick edit mutation for title and price
+  const quickEditMutation = useMutation({
+    mutationFn: async ({ id, field, value }: { id: string; field: 'title' | 'price'; value: string }) => {
+      const updates = { [field]: field === 'price' ? value : value };
+      const response = await fetch(`/api/products/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates),
+      });
+      if (!response.ok) throw new Error('Failed to update product');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/products'] });
+      toast({
+        title: "Product updated",
+        description: "Product information has been saved.",
       });
     },
     onError: () => {
@@ -380,7 +455,11 @@ export default function ProductInventory() {
               </DialogContent>
             </Dialog>
 
-            <Button variant="outline" data-testid="button-sync-api">
+            <Button 
+              variant="outline" 
+              onClick={() => setIsSyncDialogOpen(true)}
+              data-testid="button-sync-api"
+            >
               <RefreshCw className="w-4 h-4 mr-2" />
               Sync API
             </Button>
@@ -745,6 +824,78 @@ export default function ProductInventory() {
         )}
 
         {/* URL Management Modal */}
+        {/* Sync API Dialog */}
+        <Dialog open={isSyncDialogOpen} onOpenChange={setIsSyncDialogOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Sync Products from External API</DialogTitle>
+              <DialogDescription>
+                Enter your API credentials to synchronize your external product inventory.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="apiKey">API Key *</Label>
+                <Input
+                  id="apiKey"
+                  type="password"
+                  value={syncCredentials.apiKey}
+                  onChange={(e) => setSyncCredentials({ ...syncCredentials, apiKey: e.target.value })}
+                  placeholder="Enter your API key"
+                  data-testid="input-api-key"
+                />
+              </div>
+              <div>
+                <Label htmlFor="password">Password *</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={syncCredentials.password}
+                  onChange={(e) => setSyncCredentials({ ...syncCredentials, password: e.target.value })}
+                  placeholder="Enter your password"
+                  data-testid="input-password"
+                />
+              </div>
+              <div>
+                <Label htmlFor="endpoint">API Endpoint *</Label>
+                <Input
+                  id="endpoint"
+                  value={syncCredentials.endpoint}
+                  onChange={(e) => setSyncCredentials({ ...syncCredentials, endpoint: e.target.value })}
+                  placeholder="https://api.yourstore.com/products"
+                  data-testid="input-endpoint"
+                />
+              </div>
+            </div>
+            <DialogFooter className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setIsSyncDialogOpen(false)}
+                data-testid="cancel-sync"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSyncProducts}
+                disabled={syncProductsMutation.isPending}
+                data-testid="confirm-sync"
+              >
+                {syncProductsMutation.isPending ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                    Syncing...
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Sync Products
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         <URLManagementModal 
           product={urlManagementProduct}
           isOpen={isUrlManagementOpen}

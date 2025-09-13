@@ -50,7 +50,8 @@ import {
   insertBrandAffiliateRelationshipSchema,
   updateBrandAffiliateRelationshipSchema,
   brandCommissionQuerySchema,
-  commissionRateInputSchema
+  commissionRateInputSchema,
+  apiSyncRequestSchema
 } from "@shared/schema";
 import {
   generateTrackingUrl,
@@ -926,6 +927,283 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating product description:", error);
       res.status(500).json({ error: "Failed to generate product description" });
+    }
+  });
+
+  // Product sync from external APIs
+  app.post("/api/products/sync", async (req, res) => {
+    try {
+      const userId = getCurrentUserId();
+      
+      // Validate input parameters
+      const validatedData = apiSyncRequestSchema.parse(req.body);
+      const { apiKey, password, endpoint, apiType, authType, maxProducts } = validatedData;
+      
+      console.log(`[PRODUCT-SYNC] Starting sync for user ${userId} from ${endpoint}`);
+      
+      // Prepare authentication headers/params
+      let headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Materialized-Sync/1.0'
+      };
+      
+      // Configure authentication based on authType
+      switch (authType) {
+        case 'header':
+          headers['Authorization'] = password ? `Bearer ${apiKey}` : `ApiKey ${apiKey}`;
+          if (password) {
+            headers['X-API-Password'] = password;
+          }
+          break;
+        case 'basic':
+          if (password) {
+            const basicAuth = Buffer.from(`${apiKey}:${password}`).toString('base64');
+            headers['Authorization'] = `Basic ${basicAuth}`;
+          } else {
+            headers['Authorization'] = `Bearer ${apiKey}`;
+          }
+          break;
+        // 'query' auth will be handled in URL params below
+      }
+      
+      // Build API URL with query params for 'query' auth type
+      let apiUrl = endpoint;
+      if (authType === 'query') {
+        const urlObj = new URL(endpoint);
+        urlObj.searchParams.set('api_key', apiKey);
+        if (password) {
+          urlObj.searchParams.set('password', password);
+        }
+        urlObj.searchParams.set('limit', maxProducts.toString());
+        apiUrl = urlObj.toString();
+      } else {
+        // Add limit as query param for non-query auth
+        const urlObj = new URL(endpoint);
+        urlObj.searchParams.set('limit', maxProducts.toString());
+        apiUrl = urlObj.toString();
+      }
+      
+      console.log(`[PRODUCT-SYNC] Making API request to: ${apiUrl}`);
+      
+      // Make external API call with timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+      
+      let externalResponse;
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'GET',
+          headers,
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+          if (response.status === 401) {
+            return res.status(401).json({ 
+              error: "Authentication failed", 
+              message: "Invalid API credentials provided" 
+            });
+          } else if (response.status === 403) {
+            return res.status(403).json({ 
+              error: "Access denied", 
+              message: "API key does not have permission to access products" 
+            });
+          } else if (response.status === 429) {
+            return res.status(429).json({ 
+              error: "Rate limit exceeded", 
+              message: "Too many requests to external API. Please try again later." 
+            });
+          } else {
+            return res.status(500).json({ 
+              error: "External API error", 
+              message: `API returned status ${response.status}` 
+            });
+          }
+        }
+        
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          return res.status(500).json({ 
+            error: "Invalid response format", 
+            message: "External API did not return JSON data" 
+          });
+        }
+        
+        externalResponse = await response.json();
+      } catch (error: any) {
+        clearTimeout(timeoutId);
+        
+        if (error.name === 'AbortError') {
+          return res.status(408).json({ 
+            error: "Request timeout", 
+            message: "External API request timed out after 30 seconds" 
+          });
+        } else if (error.code === 'ENOTFOUND' || error.code === 'ECONNREFUSED') {
+          return res.status(500).json({ 
+            error: "Connection failed", 
+            message: "Could not connect to external API endpoint" 
+          });
+        } else {
+          console.error("[PRODUCT-SYNC] API request error:", error);
+          return res.status(500).json({ 
+            error: "Network error", 
+            message: "Failed to connect to external API" 
+          });
+        }
+      }
+      
+      console.log(`[PRODUCT-SYNC] Received response:`, { 
+        hasData: !!externalResponse, 
+        type: typeof externalResponse,
+        keys: Object.keys(externalResponse || {})
+      });
+      
+      // Transform external product data to local format
+      const transformProduct = (externalProduct: any) => {
+        try {
+          // Handle various external API response formats
+          const product = {
+            title: externalProduct.name || externalProduct.title || externalProduct.product_name || 'Imported Product',
+            description: externalProduct.description || externalProduct.summary || externalProduct.details || '',
+            price: (externalProduct.price || externalProduct.amount || externalProduct.cost || '0').toString(),
+            imageUrl: externalProduct.image || externalProduct.imageUrl || externalProduct.photo || externalProduct.thumbnail || '',
+            category: externalProduct.category || externalProduct.type || externalProduct.group || 'general',
+            productType: externalProduct.productType || externalProduct.product_type || externalProduct.subtype || '',
+            color: externalProduct.color || externalProduct.colour || '',
+            style: externalProduct.style || externalProduct.design || '',
+            affiliateUrl: externalProduct.affiliateUrl || externalProduct.affiliate_url || externalProduct.url || '',
+            externalId: externalProduct.id || externalProduct.sku || externalProduct.external_id || undefined
+          };
+          
+          // Validate required fields
+          if (!product.title || product.title.trim() === '') {
+            throw new Error('Product missing required title');
+          }
+          
+          // Validate price format
+          const priceNum = parseFloat(product.price);
+          if (isNaN(priceNum) || priceNum < 0) {
+            product.price = '0';
+          }
+          
+          // Truncate long text fields
+          product.title = product.title.substring(0, 500);
+          product.description = product.description.substring(0, 2000);
+          
+          return product;
+        } catch (error) {
+          console.warn("[PRODUCT-SYNC] Failed to transform product:", externalProduct, error);
+          return null;
+        }
+      };
+      
+      // Extract products array from response (handle various API formats)
+      let externalProducts = [];
+      if (Array.isArray(externalResponse)) {
+        externalProducts = externalResponse;
+      } else if (externalResponse.products && Array.isArray(externalResponse.products)) {
+        externalProducts = externalResponse.products;
+      } else if (externalResponse.data && Array.isArray(externalResponse.data)) {
+        externalProducts = externalResponse.data;
+      } else if (externalResponse.items && Array.isArray(externalResponse.items)) {
+        externalProducts = externalResponse.items;
+      } else {
+        return res.status(500).json({ 
+          error: "Invalid response format", 
+          message: "Could not find products array in API response" 
+        });
+      }
+      
+      if (externalProducts.length === 0) {
+        return res.json({ 
+          syncedCount: 0, 
+          newProducts: 0, 
+          updatedProducts: 0,
+          message: "No products found in external API response"
+        });
+      }
+      
+      console.log(`[PRODUCT-SYNC] Processing ${externalProducts.length} external products`);
+      
+      // Transform and sync products
+      let syncedCount = 0;
+      let newProducts = 0;
+      let updatedProducts = 0;
+      const errors: string[] = [];
+      
+      for (const externalProduct of externalProducts.slice(0, maxProducts)) {
+        try {
+          const transformedProduct = transformProduct(externalProduct);
+          if (!transformedProduct) continue;
+          
+          // Check if product already exists by externalId or title
+          let existingProduct = null;
+          if (transformedProduct.externalId) {
+            const userProducts = await storage.getProductsByUserId(userId);
+            existingProduct = userProducts.find(p => p.externalId === transformedProduct.externalId);
+          }
+          
+          if (existingProduct) {
+            // Update existing product
+            const updatedProduct = await storage.updateProduct(existingProduct.id, transformedProduct);
+            if (updatedProduct) {
+              updatedProducts++;
+              syncedCount++;
+            }
+          } else {
+            // Create new product
+            const newProduct = await storage.createProduct({ ...transformedProduct, userId });
+            if (newProduct) {
+              newProducts++;
+              syncedCount++;
+            }
+          }
+        } catch (error: any) {
+          console.error("[PRODUCT-SYNC] Error syncing product:", error);
+          errors.push(`Failed to sync product: ${error.message}`);
+        }
+      }
+      
+      console.log(`[PRODUCT-SYNC] Sync completed:`, { 
+        syncedCount, 
+        newProducts, 
+        updatedProducts, 
+        errors: errors.length 
+      });
+      
+      // Return sync results
+      const response: any = {
+        syncedCount,
+        newProducts,
+        updatedProducts
+      };
+      
+      if (errors.length > 0) {
+        response.errors = errors.slice(0, 10); // Limit error list
+        response.message = `Sync completed with ${errors.length} errors`;
+      } else {
+        response.message = "Sync completed successfully";
+      }
+      
+      res.json(response);
+      
+    } catch (error: any) {
+      console.error("Error during product sync:", error);
+      
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          error: "Invalid input", 
+          message: "Please check your API credentials and settings",
+          details: error.errors 
+        });
+      }
+      
+      res.status(500).json({ 
+        error: "Sync failed", 
+        message: "An unexpected error occurred during synchronization" 
+      });
     }
   });
 

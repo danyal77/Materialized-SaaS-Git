@@ -269,9 +269,7 @@ export default function GlobalVideoLibrary() {
                 <Globe className="w-8 h-8 text-[#404040]" />
                 Global Video Library
               </h2>
-              <p className="text-gray-600 mt-2">
-                Discover and curate videos from creators worldwide. Filter by category and create custom playlists.
-              </p>
+              <p className="text-gray-600 mt-2">Discover and curate a video playlist from creators worldwide. Filter by category, select content for your audience & generate a new revenue stream.</p>
             </div>
             
             {selectedVideos.length > 0 && (
