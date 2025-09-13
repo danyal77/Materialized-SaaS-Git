@@ -5,11 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import { 
   Globe, Search, Filter, Play, Plus, Heart, Eye, Clock, Tag,
   BarChart3, Users, TrendingUp, PlayCircle, BookmarkPlus, Check,
   List, Grid3x3, ArrowUpDown, SlidersHorizontal, Upload, DollarSign,
-  Star, Zap, TrendingUp as TrendingUpIcon
+  Star, Zap, TrendingUp as TrendingUpIcon, Settings, Palette, Sparkles,
+  Target, Layers, ShoppingBag, MousePointer, Hash, Package,
+  PieChart, Activity, CreditCard, Briefcase, Megaphone
 } from "lucide-react";
 import {
   Select,
@@ -34,6 +38,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import YouTubeVideoPlayer from "@/components/YouTubeVideoPlayer";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // Video categories for filtering
 const videoCategories = [
@@ -47,6 +53,44 @@ const videoCategories = [
   { id: 'tech', name: 'Technology', count: 15 },
   { id: 'home', name: 'Home & Garden', count: 22 }
 ];
+
+// Publisher-specific trending hashtags
+const trendingHashtags = [
+  { tag: '#luxury', count: 2345, trending: true },
+  { tag: '#fashion', count: 1892, trending: true },
+  { tag: '#travel', count: 1654, trending: false },
+  { tag: '#beauty', count: 1432, trending: true },
+  { tag: '#lifestyle', count: 1287, trending: false },
+  { tag: '#shopping', count: 1156, trending: true },
+  { tag: '#designer', count: 987, trending: false },
+  { tag: '#wellness', count: 876, trending: false },
+  { tag: '#gourmet', count: 765, trending: true },
+  { tag: '#tech', count: 654, trending: false },
+];
+
+// Product categories for enhanced filtering
+const productCategories = [
+  { id: 'all-products', name: 'All Products', count: 5420 },
+  { id: 'fashion-apparel', name: 'Fashion & Apparel', count: 1850 },
+  { id: 'beauty-cosmetics', name: 'Beauty & Cosmetics', count: 1240 },
+  { id: 'luxury-goods', name: 'Luxury Goods', count: 890 },
+  { id: 'travel-experiences', name: 'Travel & Experiences', count: 675 },
+  { id: 'home-lifestyle', name: 'Home & Lifestyle', count: 560 },
+  { id: 'tech-gadgets', name: 'Tech & Gadgets', count: 345 },
+  { id: 'food-dining', name: 'Food & Dining', count: 280 },
+];
+
+// Publisher analytics data
+const publisherAnalytics = {
+  totalVideos: 1248,
+  totalViews: 15600000,
+  avgEngagement: 8.4,
+  totalRevenue: 245680,
+  topPerformingCategory: 'Fashion',
+  conversionRate: 3.2,
+  avgOrderValue: 156,
+  monthlyGrowth: 18.5
+};
 
 // Mock global video data
 const mockGlobalVideos = [
@@ -145,19 +189,33 @@ export default function GlobalVideoLibrary() {
   const [playlistName, setPlaylistName] = useState('');
   const [showPlaylistCreator, setShowPlaylistCreator] = useState(false);
   
+  // Publisher-specific filters
+  const [selectedHashtags, setSelectedHashtags] = useState<string[]>([]);
+  const [selectedProductCategory, setSelectedProductCategory] = useState('all-products');
+  const [priceRange, setPriceRange] = useState([0, 500]);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [brandKitPreview, setBrandKitPreview] = useState(false);
+  const [shoppableDemo, setShoppableDemo] = useState(true);
+  
   // Mock user type - in real app this would come from auth context
-  const userType = "creator"; // "creator" or "brand"
+  const userType = "publisher"; // "creator", "brand", or "publisher"
   const [showImportModal, setShowImportModal] = useState(false);
   const [selectedVideoToImport, setSelectedVideoToImport] = useState('');
 
-  // Filter and sort videos
+  // Enhanced filtering for Publishers
   const filteredVideos = mockGlobalVideos
     .filter(video => {
       const matchesCategory = selectedCategory === 'all' || video.category === selectedCategory;
       const matchesSearch = video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            video.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            video.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-      return matchesCategory && matchesSearch;
+      
+      // Publisher-specific hashtag filtering
+      const matchesHashtags = selectedHashtags.length === 0 || 
+                             selectedHashtags.some(hashtag => 
+                               video.tags.some(tag => tag.toLowerCase().includes(hashtag.toLowerCase().replace('#', ''))));
+      
+      return matchesCategory && matchesSearch && matchesHashtags;
     })
     .sort((a, b) => {
       switch (sortBy) {
@@ -173,6 +231,25 @@ export default function GlobalVideoLibrary() {
           return 0;
       }
     });
+
+  // Publisher-specific handlers
+  const handleHashtagToggle = (hashtag: string) => {
+    setSelectedHashtags(prev => 
+      prev.includes(hashtag) 
+        ? prev.filter(h => h !== hashtag)
+        : [...prev, hashtag]
+    );
+  };
+
+  const handleBrandKitCustomize = () => {
+    // In real app, this would navigate to Brand Kit page
+    alert('Redirecting to Brand Kit customization...');
+  };
+
+  const handleAnalyticsDashboard = () => {
+    // In real app, this would navigate to Analytics page
+    alert('Opening Analytics Dashboard...');
+  };
 
   const handleVideoSelect = (videoId: string) => {
     setSelectedVideos(prev => 
@@ -471,8 +548,405 @@ export default function GlobalVideoLibrary() {
             </Card>
           )}
 
-          {/* Search and Filters */}
-          <div className="flex flex-col lg:flex-row gap-4 mb-6">
+          {/* Publisher Hero Section with Shoppable Video Demo */}
+          {userType === "publisher" && (
+            <div className="mb-8">
+              {/* Analytics Overview */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-gray-600 mb-1">Total Videos</p>
+                        <p className="text-2xl font-bold text-gray-900">{publisherAnalytics.totalVideos.toLocaleString()}</p>
+                      </div>
+                      <BarChart3 className="w-8 h-8 text-blue-500" />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-gray-600 mb-1">Total Revenue</p>
+                        <p className="text-2xl font-bold text-green-600">${publisherAnalytics.totalRevenue.toLocaleString()}</p>
+                      </div>
+                      <DollarSign className="w-8 h-8 text-green-500" />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-gray-600 mb-1">Conversion Rate</p>
+                        <p className="text-2xl font-bold text-purple-600">{publisherAnalytics.conversionRate}%</p>
+                      </div>
+                      <Target className="w-8 h-8 text-purple-500" />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-gray-600 mb-1">Monthly Growth</p>
+                        <p className="text-2xl font-bold text-orange-600">+{publisherAnalytics.monthlyGrowth}%</p>
+                      </div>
+                      <TrendingUpIcon className="w-8 h-8 text-orange-500" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Shoppable Video Demo */}
+              <Card className="mb-6 border-2 border-gradient-to-r from-purple-500 to-pink-500 bg-gradient-to-br from-purple-50 to-pink-50">
+                <CardContent className="p-8">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div className="order-2 lg:order-1">
+                      <div className="flex items-center gap-3 mb-4">
+                        <Sparkles className="w-8 h-8 text-purple-600" />
+                        <div>
+                          <h2 className="text-2xl font-bold text-gray-900">Interactive Shoppable Videos</h2>
+                          <p className="text-purple-600 font-medium">Experience the Future of Video Commerce</p>
+                        </div>
+                      </div>
+                      
+                      <p className="text-gray-700 mb-6 text-lg">
+                        Watch how AI-powered object recognition transforms any video into an interactive shopping experience. 
+                        Products are automatically detected and overlaid with purchase options.
+                      </p>
+                      
+                      <div className="space-y-3 mb-6">
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                          <span className="text-gray-700">Real-time product detection & overlay</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                          <span className="text-gray-700">One-click purchase from video content</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                          <span className="text-gray-700">Seamless brand integration</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                          <span className="text-gray-700">Advanced analytics & conversion tracking</span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex gap-3">
+                        <Button
+                          onClick={handleBrandKitCustomize}
+                          className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3"
+                          data-testid="customize-brand-kit-btn"
+                        >
+                          <Palette className="w-4 h-4 mr-2" />
+                          Customize Brand Kit
+                        </Button>
+                        <Button
+                          onClick={handleAnalyticsDashboard}
+                          variant="outline"
+                          className="border-purple-600 text-purple-600 hover:bg-purple-50 px-6 py-3"
+                          data-testid="view-analytics-btn"
+                        >
+                          <BarChart3 className="w-4 h-4 mr-2" />
+                          View Analytics
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="order-1 lg:order-2">
+                      <div className="relative bg-black rounded-xl overflow-hidden shadow-2xl">
+                        {shoppableDemo && (
+                          <YouTubeVideoPlayer
+                            videoId="dQw4w9WgXcQ"
+                            title="Shoppable Video Demo"
+                            showProductOverlays={true}
+                            showFinalGrid={false}
+                            enableSceneRetraction={true}
+                            className="w-full aspect-video"
+                            data-testid="shoppable-demo-player"
+                          />
+                        )}
+                        <div className="absolute -top-2 -right-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-1 rounded-full text-sm font-medium shadow-lg">
+                          ✨ LIVE DEMO
+                        </div>
+                      </div>
+                      <p className="text-center text-sm text-gray-600 mt-3">
+                        Click on product overlays to see shopping interaction
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Brand Kit Integration Promotion */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <Card className="border-2 border-orange-200 bg-gradient-to-br from-orange-50 to-yellow-50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Settings className="w-6 h-6 text-orange-600" />
+                      <h3 className="text-xl font-bold text-gray-900">Brand Kit Customization</h3>
+                    </div>
+                    <p className="text-gray-700 mb-4">
+                      Personalize your video presentations with custom colors, fonts, and overlay styles. 
+                      Maintain brand consistency across all distributed content.
+                    </p>
+                    <div className="flex gap-2 mb-4">
+                      <Badge className="bg-orange-100 text-orange-700">Colors</Badge>
+                      <Badge className="bg-orange-100 text-orange-700">Fonts</Badge>
+                      <Badge className="bg-orange-100 text-orange-700">Overlays</Badge>
+                      <Badge className="bg-orange-100 text-orange-700">Buttons</Badge>
+                    </div>
+                    <Button
+                      onClick={handleBrandKitCustomize}
+                      className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+                      data-testid="brand-kit-customize-btn"
+                    >
+                      <Palette className="w-4 h-4 mr-2" />
+                      Customize Now
+                    </Button>
+                  </CardContent>
+                </Card>
+                
+                <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-cyan-50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Megaphone className="w-6 h-6 text-blue-600" />
+                      <h3 className="text-xl font-bold text-gray-900">Distribution Network</h3>
+                    </div>
+                    <p className="text-gray-700 mb-4">
+                      Connect with premium publishers and distributors. Expand your reach through our 
+                      curated network of high-quality content platforms.
+                    </p>
+                    <div className="flex gap-2 mb-4">
+                      <Badge className="bg-blue-100 text-blue-700">Premium</Badge>
+                      <Badge className="bg-blue-100 text-blue-700">Curated</Badge>
+                      <Badge className="bg-blue-100 text-blue-700">Global</Badge>
+                      <Badge className="bg-blue-100 text-blue-700">Quality</Badge>
+                    </div>
+                    <Button
+                      onClick={() => alert('Opening Distribution Dashboard...')}
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                      data-testid="distribution-network-btn"
+                    >
+                      <Briefcase className="w-4 h-4 mr-2" />
+                      Explore Network
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+
+          {/* Enhanced Search and Filters for Publishers */}
+          {userType === "publisher" ? (
+            <div className="space-y-4 mb-6">
+              {/* Primary Search Bar */}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+                <Input
+                  placeholder="Search videos by title, description, hashtags, or product categories..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 text-lg py-3"
+                  data-testid="search-videos-publisher"
+                />
+              </div>
+              
+              {/* Filter Tabs */}
+              <Tabs defaultValue="categories" className="w-full">
+                <div className="flex items-center justify-between mb-4">
+                  <TabsList className="grid w-full max-w-md grid-cols-3">
+                    <TabsTrigger value="categories">Categories</TabsTrigger>
+                    <TabsTrigger value="hashtags">Hashtags</TabsTrigger>
+                    <TabsTrigger value="products">Products</TabsTrigger>
+                  </TabsList>
+                  
+                  <div className="flex items-center gap-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                      data-testid="toggle-advanced-filters"
+                    >
+                      <SlidersHorizontal className="w-4 h-4 mr-2" />
+                      {showAdvancedFilters ? 'Simple' : 'Advanced'} Filters
+                    </Button>
+                    
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" data-testid="sort-menu-publisher">
+                          <ArrowUpDown className="w-4 h-4 mr-2" />
+                          Sort by
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => setSortBy('trending')}>
+                          <TrendingUp className="w-4 h-4 mr-2" />
+                          Trending
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setSortBy('recent')}>
+                          <Clock className="w-4 h-4 mr-2" />
+                          Most Recent
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setSortBy('views')}>
+                          <Eye className="w-4 h-4 mr-2" />
+                          Most Viewed
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setSortBy('likes')}>
+                          <Heart className="w-4 h-4 mr-2" />
+                          Most Liked
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    
+                    <div className="flex bg-gray-100 rounded-lg p-1">
+                      <Button
+                        variant={viewMode === 'grid' ? "default" : "ghost"}
+                        size="sm"
+                        onClick={() => setViewMode('grid')}
+                        className="text-xs"
+                        data-testid="grid-view-publisher"
+                      >
+                        <Grid3x3 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant={viewMode === 'list' ? "default" : "ghost"}
+                        size="sm"
+                        onClick={() => setViewMode('list')}
+                        className="text-xs"
+                        data-testid="list-view-publisher"
+                      >
+                        <List className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                
+                <TabsContent value="categories">
+                  <div className="flex flex-wrap gap-2">
+                    {videoCategories.map(category => (
+                      <Button
+                        key={category.id}
+                        variant={selectedCategory === category.id ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setSelectedCategory(category.id)}
+                        className="flex items-center gap-2"
+                        data-testid={`category-${category.id}`}
+                      >
+                        {category.name}
+                        <Badge variant="secondary" className="text-xs">
+                          {category.count}
+                        </Badge>
+                      </Button>
+                    ))}
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="hashtags">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <Hash className="w-4 h-4" />
+                      <span>Trending hashtags</span>
+                      <Badge className="bg-red-100 text-red-700">Live</Badge>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {trendingHashtags.map(({ tag, count, trending }) => (
+                        <Button
+                          key={tag}
+                          variant={selectedHashtags.includes(tag) ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handleHashtagToggle(tag)}
+                          className={`flex items-center gap-2 ${
+                            trending ? 'ring-2 ring-red-200 ring-opacity-50' : ''
+                          }`}
+                          data-testid={`hashtag-${tag.replace('#', '')}`}
+                        >
+                          {trending && <Sparkles className="w-3 h-3 text-red-500" />}
+                          {tag}
+                          <Badge variant="secondary" className="text-xs">
+                            {count}
+                          </Badge>
+                        </Button>
+                      ))}
+                    </div>
+                    {selectedHashtags.length > 0 && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-gray-600">Selected:</span>
+                        {selectedHashtags.map(tag => (
+                          <Badge key={tag} className="bg-blue-100 text-blue-700">
+                            {tag}
+                            <button
+                              onClick={() => handleHashtagToggle(tag)}
+                              className="ml-1 text-blue-500 hover:text-blue-700"
+                            >
+                              ×
+                            </button>
+                          </Badge>
+                        ))}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setSelectedHashtags([])}
+                          className="text-xs"
+                        >
+                          Clear all
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="products">
+                  <div className="space-y-3">
+                    <Select value={selectedProductCategory} onValueChange={setSelectedProductCategory}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="All Product Categories" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {productCategories.map(category => (
+                          <SelectItem key={category.id} value={category.id}>
+                            <div className="flex items-center justify-between w-full">
+                              <span>{category.name}</span>
+                              <Badge variant="secondary" className="ml-2 text-xs">
+                                {category.count}
+                              </Badge>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    
+                    {showAdvancedFilters && (
+                      <div className="bg-gray-50 p-4 rounded-lg space-y-4">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-gray-700">Price Range</label>
+                          <div className="px-2">
+                            <Slider
+                              value={priceRange}
+                              onValueChange={setPriceRange}
+                              max={1000}
+                              min={0}
+                              step={10}
+                              className="w-full"
+                            />
+                            <div className="flex justify-between text-xs text-gray-500 mt-1">
+                              <span>${priceRange[0]}</span>
+                              <span>${priceRange[1]}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </div>
+          ) : (
+            <div className="flex flex-col lg:flex-row gap-4 mb-6">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
               <Input
