@@ -55,12 +55,12 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   // Mock user data - in production this would come from auth context
   const user = {
-    name: "Admin User",
-    email: "admin@materialized.com",
+    name: "Brand Manager",
+    email: "brand@materialized.com",
     avatar: "",
-    role: "Administrator",
+    role: "Brand Administrator",
     plan: "Enterprise",
-    userType: "creator" // "creator" or "brand"
+    userType: "brand" // "creator" or "brand"
   };
 
   const filteredNavigation = navigation

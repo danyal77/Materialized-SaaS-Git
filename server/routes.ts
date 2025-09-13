@@ -90,8 +90,52 @@ interface AnalysisJob {
 const analysisJobs = new Map<string, AnalysisJob>();
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Mock user authentication - in production, implement proper auth
-  const getCurrentUserId = () => "user-1"; // Mock user ID
+  // Enhanced user authentication with role simulation for development
+  // In production, this would integrate with your auth system (Passport, etc.)
+  const getCurrentUserId = (req?: Request): string => {
+    // For development: Allow role switching via headers or query params
+    // This simulates different user types for testing Brand authorization
+    const mockUserId = req?.headers['x-mock-user-id'] as string || 
+                       req?.query['mock_user_id'] as string ||
+                       "user-1";
+    
+    console.log(`[AUTH] Resolving current user: ${mockUserId}`);
+    return mockUserId;
+  };
+
+  // Enhanced authentication middleware
+  const requireAuth = async (req: Request, res: any, next: any) => {
+    try {
+      const userId = getCurrentUserId(req);
+      if (!userId) {
+        return res.status(401).json({ 
+          error: "Authentication required",
+          message: "No valid authentication token provided" 
+        });
+      }
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(401).json({ 
+          error: "Invalid authentication",
+          message: "User account not found or has been deactivated" 
+        });
+      }
+      
+      // Attach user to request for downstream middleware
+      (req as any).user = user;
+      (req as any).userId = userId;
+      
+      console.log(`[AUTH] Authenticated user: ${userId} (${user.userType})`);
+      next();
+    } catch (error) {
+      console.error('[AUTH] Authentication error:', error);
+      res.status(401).json({ 
+        error: "Authentication failed",
+        message: "Unable to verify user credentials" 
+      });
+    }
+  };
 
   // CRM Profile routes
   app.put("/api/profile", async (req, res) => {
@@ -2209,8 +2253,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== BRAND COMMISSION MANAGEMENT & AFFILIATE API ENDPOINTS =====
   
-  // Brand Authorization Helper
-  const requireBrandUser = async (userId: string) => {
+  // Enhanced Brand Authorization Helper with HTTP Response Handling
+  const requireBrandUser = async (req: Request, res: any): Promise<{ user: User; userId: string } | null> => {
+    try {
+      const userId = getCurrentUserId(req);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        console.warn(`[AUTH] Brand access denied: User not found for ID: ${userId}`);
+        res.status(404).json({ 
+          error: "User not found",
+          message: "The specified user account does not exist" 
+        });
+        return null;
+      }
+      
+      // Check if user has Brand privileges
+      const isBrand = user.userType === "brand" || 
+                     user.profileType === "brand-retailer" || 
+                     (user.profileType && user.profileType.includes("brand"));
+      
+      if (!isBrand) {
+        console.warn(`[AUTH] Brand access denied: User ${userId} (${user.userType}/${user.profileType}) attempted to access Brand endpoint`);
+        res.status(403).json({ 
+          error: "Insufficient privileges",
+          message: "Only Brand users can access this resource. Your account type does not have the required permissions.",
+          required: "Brand account privileges",
+          current: {
+            userType: user.userType,
+            profileType: user.profileType
+          }
+        });
+        return null;
+      }
+      
+      console.log(`[AUTH] Brand access granted: User ${userId} (${user.userType}/${user.profileType})`);
+      return { user, userId };
+    } catch (error) {
+      console.error('[AUTH] Brand authorization error:', error);
+      res.status(500).json({ 
+        error: "Authorization failed",
+        message: "Unable to verify Brand privileges" 
+      });
+      return null;
+    }
+  };
+
+  // Legacy compatibility wrapper - Use the new enhanced version instead
+  const legacyRequireBrandUser = async (userId: string) => {
     const user = await storage.getUser(userId);
     if (!user) {
       throw new Error("User not found");
@@ -2259,9 +2349,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/brand/commission-settings - Get Brand's default commission rates
   app.get("/api/brand/commission-settings", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const settings = await storage.getBrandCommissionSettings(userId);
       
       if (!settings) {
@@ -2301,9 +2392,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/brand/commission-settings - Create/update Brand's default commission rates
   app.post("/api/brand/commission-settings", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const validatedData = insertBrandCommissionSettingsSchema.parse({
         ...req.body,
         brandUserId: userId
@@ -2347,9 +2439,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // PUT /api/brand/commission-settings - Update existing commission settings
   app.put("/api/brand/commission-settings", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const validatedData = updateBrandCommissionSettingsSchema.parse(req.body);
       
       const settings = await storage.updateBrandCommissionSettings(userId, validatedData);
@@ -2379,9 +2472,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/brand/affiliates - Get all affiliates for current Brand with pagination/filtering
   app.get("/api/brand/affiliates", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const {
         affiliateType,
         relationshipStatus,
@@ -2490,9 +2584,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/brand/affiliates - Add new affiliate relationship
   app.post("/api/brand/affiliates", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const validatedData = insertBrandAffiliateRelationshipSchema.parse({
         ...req.body,
         brandUserId: userId
@@ -2551,9 +2646,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // PUT /api/brand/affiliates/:affiliateId - Update affiliate commission rate
   app.put("/api/brand/affiliates/:affiliateId", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const { affiliateId } = req.params;
       const validatedData = updateBrandAffiliateRelationshipSchema.parse(req.body);
       
@@ -2595,9 +2691,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // DELETE /api/brand/affiliates/:affiliateId - Remove affiliate relationship
   app.delete("/api/brand/affiliates/:affiliateId", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const { affiliateId } = req.params;
       
       // Find the relationship by brand and affiliate user
@@ -2631,9 +2728,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/affiliates/search - Search for potential affiliates (Creators/Publishers)
   app.get("/api/affiliates/search", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const {
         q: searchQuery = "",
         userType = "",
@@ -2809,9 +2907,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/affiliates/:affiliateId/stats - Get affiliate performance statistics
   app.get("/api/affiliates/:affiliateId/stats", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const { affiliateId } = req.params;
       const { timeframe = "month" } = req.query;
       
@@ -2886,9 +2985,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/affiliates/:affiliateId/invite - Send affiliate partnership invitation
   app.post("/api/affiliates/:affiliateId/invite", async (req, res) => {
     try {
-      const userId = getCurrentUserId();
-      await requireBrandUser(userId); // Brand authorization check
+      const brandAuth = await requireBrandUser(req, res);
+      if (!brandAuth) return; // Authorization failed, response already sent
       
+      const { userId } = brandAuth;
       const { affiliateId } = req.params;
       const { message, customCommissionRate, affiliateType = "creator" } = req.body;
       

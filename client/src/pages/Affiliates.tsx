@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Link } from "wouter";
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "wouter";
 import { 
   Users, 
   Plus, 
@@ -12,7 +12,17 @@ import {
   Building,
   Eye,
   Edit,
-  Trash2
+  Save,
+  X,
+  ExternalLink,
+  Settings,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  Filter,
+  AlertCircle,
+  CheckCircle2,
+  Clock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,265 +45,521 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import type { Affiliate, InsertAffiliate } from "@shared/schema";
+import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
+import { apiRequest } from "@/lib/queryClient";
+
+// Import utility functions from shared schema
+import {
+  formatAudienceSize,
+  extractInstagramHandle,
+  decimalToPercentage,
+  percentageToDecimal
+} from "@shared/schema";
+
+// Types for the data structures
+interface BrandAffiliateRelationship {
+  id: string;
+  brandUserId: string;
+  affiliateUserId: string;
+  affiliateType: "creator" | "publisher";
+  customCommissionRate?: string;
+  relationshipStatus: "pending" | "active" | "inactive" | "terminated";
+  totalSales: string;
+  totalCommissionEarned: string;
+  totalTransactions: number;
+  lastSaleAt?: string;
+  partnershipStartedAt?: string;
+  notes?: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  // Enriched data from backend
+  affiliateUser: {
+    id: string;
+    username: string;
+    email: string;
+    userType: string;
+    audienceSize?: number;
+    socialMediaHandles?: any;
+    businessName?: string;
+    industry?: string;
+    location?: string;
+  };
+  formatted: {
+    audienceSize: string;
+    totalSales: number;
+    totalCommissionEarned: number;
+    commissionRate?: number;
+    conversionRate: string;
+  };
+}
+
+interface BrandCommissionSettings {
+  id?: string;
+  brandUserId: string;
+  defaultCreatorCommissionRate: string;
+  defaultPublisherCommissionRate: string;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  formatted: {
+    defaultCreatorCommissionRate: number;
+    defaultPublisherCommissionRate: number;
+  };
+}
+
+type SortField = 'name' | 'audienceSize' | 'commissionRate' | 'totalSales' | 'totalCommissionEarned';
+type SortDirection = 'asc' | 'desc';
 
 export default function Affiliates() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [newAffiliate, setNewAffiliate] = useState<Partial<InsertAffiliate>>({
-    name: "",
-    email: "",
-    type: "talent",
-    commissionRate: "",
-  });
-  
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: affiliates, isLoading } = useQuery({
-    queryKey: ['/api/affiliates'],
+  // Mock user data - in production this would come from auth context
+  const currentUser = {
+    id: "user-1",
+    userType: "brand", // Change this to test role-based access
+    profileType: "brand-retailer"
+  };
+
+  // State management
+  const [searchTerm, setSearchTerm] = useState("");
+  const [affiliateTypeFilter, setAffiliateTypeFilter] = useState<"all" | "creator" | "publisher">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "pending" | "inactive" | "terminated">("all");
+  const [sortField, setSortField] = useState<SortField>('name');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  
+  // Commission editing state
+  const [editingCommissionId, setEditingCommissionId] = useState<string | null>(null);
+  const [editingCommissionValue, setEditingCommissionValue] = useState<number>(5);
+  
+  // Default commission settings state
+  const [isDefaultSettingsDialogOpen, setIsDefaultSettingsDialogOpen] = useState(false);
+  const [defaultCreatorRate, setDefaultCreatorRate] = useState<number>(5);
+  const [defaultPublisherRate, setDefaultPublisherRate] = useState<number>(3);
+
+  // Role-based access control
+  const isBrandUser = currentUser.userType === "brand" || 
+                      currentUser.profileType === "brand-retailer" ||
+                      (currentUser.profileType && currentUser.profileType.includes("brand"));
+
+  // Redirect non-brand users
+  useEffect(() => {
+    if (!isBrandUser) {
+      toast({
+        title: "Access Denied",
+        description: "Only Brand users can access the Affiliates page.",
+        variant: "destructive",
+      });
+      setLocation('/');
+    }
+  }, [isBrandUser, setLocation, toast]);
+
+  // Fetch Brand Commission Settings
+  const { data: commissionSettings, isLoading: isLoadingSettings } = useQuery({
+    queryKey: ['/api/brand/commission-settings'],
+    enabled: !!isBrandUser,
   });
 
-  const createAffiliateMutation = useMutation({
-    mutationFn: async (affiliateData: InsertAffiliate) => {
-      const response = await fetch('/api/affiliates', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(affiliateData),
+  // Fetch Brand Affiliates
+  const { data: affiliates, isLoading: isLoadingAffiliates, error: affiliatesError } = useQuery({
+    queryKey: ['/api/brand/affiliates'],
+    enabled: !!isBrandUser,
+  });
+
+  // Update default commission settings mutation
+  const updateDefaultSettingsMutation = useMutation({
+    mutationFn: async (settings: { defaultCreatorCommissionRate: number; defaultPublisherCommissionRate: number }) => {
+      return await apiRequest('/api/brand/commission-settings', 'POST', {
+        defaultCreatorCommissionRate: percentageToDecimal(settings.defaultCreatorCommissionRate),
+        defaultPublisherCommissionRate: percentageToDecimal(settings.defaultPublisherCommissionRate)
       });
-      if (!response.ok) throw new Error('Failed to create affiliate');
-      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/affiliates'] });
-      setIsCreateDialogOpen(false);
-      setNewAffiliate({
-        name: "",
-        email: "",
-        type: "talent",
-        commissionRate: "",
-      });
+      queryClient.invalidateQueries({ queryKey: ['/api/brand/commission-settings'] });
+      setIsDefaultSettingsDialogOpen(false);
       toast({
-        title: "Affiliate created",
-        description: "The affiliate partner has been successfully added.",
+        title: "Settings Updated",
+        description: "Default commission rates have been updated successfully.",
       });
     },
-    onError: () => {
+    onError: (error) => {
       toast({
-        title: "Error",
-        description: "Failed to create affiliate partner.",
+        title: "Update Failed",
+        description: error instanceof Error ? error.message : "Failed to update commission settings.",
         variant: "destructive",
       });
     },
   });
 
-  const filteredAffiliates = affiliates?.filter((affiliate: Affiliate) => {
-    const matchesSearch = affiliate.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         affiliate.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesType = typeFilter === "all" || affiliate.type === typeFilter;
-    
-    return matchesSearch && matchesType;
-  }) || [];
-
-  const handleCreateAffiliate = () => {
-    if (!newAffiliate.name || !newAffiliate.email || !newAffiliate.commissionRate) {
+  // Update individual affiliate commission rate mutation
+  const updateAffiliateCommissionMutation = useMutation({
+    mutationFn: async ({ affiliateId, commissionRate }: { affiliateId: string; commissionRate: number }) => {
+      return await apiRequest(`/api/brand/affiliates/${affiliateId}`, 'PUT', {
+        customCommissionRate: percentageToDecimal(commissionRate)
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/brand/affiliates'] });
+      setEditingCommissionId(null);
       toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields.",
+        title: "Commission Updated",
+        description: "Affiliate commission rate has been updated successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Update Failed",
+        description: error instanceof Error ? error.message : "Failed to update commission rate.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Set default values when settings load
+  useEffect(() => {
+    const settings = commissionSettings as BrandCommissionSettings;
+    if (settings?.formatted) {
+      setDefaultCreatorRate(settings.formatted.defaultCreatorCommissionRate);
+      setDefaultPublisherRate(settings.formatted.defaultPublisherCommissionRate);
+    }
+  }, [commissionSettings]);
+
+  // Handle sorting
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
+
+  const getSortIcon = (field: SortField) => {
+    if (sortField !== field) return <ArrowUpDown className="w-4 h-4" />;
+    return sortDirection === 'asc' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />;
+  };
+
+  // Filter and sort affiliates
+  const affiliatesList = (affiliates as BrandAffiliateRelationship[]) || [];
+  const filteredAndSortedAffiliates = affiliatesList
+    .filter((affiliate: BrandAffiliateRelationship) => {
+      const matchesSearch = affiliate.affiliateUser.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           affiliate.affiliateUser.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           affiliate.affiliateUser.businessName?.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const matchesType = affiliateTypeFilter === "all" || affiliate.affiliateType === affiliateTypeFilter;
+      const matchesStatus = statusFilter === "all" || affiliate.relationshipStatus === statusFilter;
+      
+      return matchesSearch && matchesType && matchesStatus;
+    })
+    .sort((a: BrandAffiliateRelationship, b: BrandAffiliateRelationship) => {
+      let valueA: any;
+      let valueB: any;
+      
+      switch (sortField) {
+        case 'name':
+          valueA = a.affiliateUser.username.toLowerCase();
+          valueB = b.affiliateUser.username.toLowerCase();
+          break;
+        case 'audienceSize':
+          valueA = a.affiliateUser.audienceSize || 0;
+          valueB = b.affiliateUser.audienceSize || 0;
+          break;
+        case 'commissionRate':
+          valueA = a.customCommissionRate ? parseFloat(a.customCommissionRate) : 0;
+          valueB = b.customCommissionRate ? parseFloat(b.customCommissionRate) : 0;
+          break;
+        case 'totalSales':
+          valueA = parseFloat(a.totalSales);
+          valueB = parseFloat(b.totalSales);
+          break;
+        case 'totalCommissionEarned':
+          valueA = parseFloat(a.totalCommissionEarned);
+          valueB = parseFloat(b.totalCommissionEarned);
+          break;
+        default:
+          return 0;
+      }
+      
+      if (valueA < valueB) return sortDirection === 'asc' ? -1 : 1;
+      if (valueA > valueB) return sortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+  // Handle commission editing
+  const startEditingCommission = (affiliateId: string, currentRate?: string) => {
+    setEditingCommissionId(affiliateId);
+    const rate = currentRate ? decimalToPercentage(parseFloat(currentRate)) : 5;
+    setEditingCommissionValue(rate);
+  };
+
+  const saveCommissionRate = (affiliateId: string) => {
+    if (editingCommissionValue < 1 || editingCommissionValue > 50) {
+      toast({
+        title: "Invalid Rate",
+        description: "Commission rate must be between 1% and 50%.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateAffiliateCommissionMutation.mutate({
+      affiliateId,
+      commissionRate: editingCommissionValue
+    });
+  };
+
+  const cancelEditingCommission = () => {
+    setEditingCommissionId(null);
+    setEditingCommissionValue(5);
+  };
+
+  const handleDefaultSettingsSave = () => {
+    if (defaultCreatorRate < 1 || defaultCreatorRate > 50 || 
+        defaultPublisherRate < 1 || defaultPublisherRate > 50) {
+      toast({
+        title: "Invalid Rates",
+        description: "Commission rates must be between 1% and 50%.",
         variant: "destructive",
       });
       return;
     }
 
-    createAffiliateMutation.mutate({
-      name: newAffiliate.name,
-      email: newAffiliate.email,
-      type: newAffiliate.type || "talent",
-      commissionRate: newAffiliate.commissionRate,
+    updateDefaultSettingsMutation.mutate({
+      defaultCreatorCommissionRate: defaultCreatorRate,
+      defaultPublisherCommissionRate: defaultPublisherRate
     });
   };
 
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'active':
+        return <Badge className="bg-green-100 text-green-800"><CheckCircle2 className="w-3 h-3 mr-1" />Active</Badge>;
+      case 'pending':
+        return <Badge className="bg-yellow-100 text-yellow-800"><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
+      case 'inactive':
+        return <Badge className="bg-gray-100 text-gray-800">Inactive</Badge>;
+      case 'terminated':
+        return <Badge className="bg-red-100 text-red-800">Terminated</Badge>;
+      default:
+        return <Badge className="bg-gray-100 text-gray-800">{status}</Badge>;
+    }
+  };
+
   const getAffiliateTypeIcon = (type: string) => {
-    return type === "talent" ? <Crown className="h-4 w-4" /> : <Building className="h-4 w-4" />;
+    return type === "creator" ? <Crown className="h-4 w-4" /> : <Building className="h-4 w-4" />;
   };
 
-  const getAffiliateTypeBadge = (type: string) => {
-    return type === "talent" 
-      ? <Badge className="bg-purple-100 text-purple-800">A-Z Talent</Badge>
-      : <Badge className="bg-blue-100 text-blue-800">Distributor</Badge>;
+  const getInstagramLink = (socialMediaHandles: any) => {
+    const handle = extractInstagramHandle(socialMediaHandles);
+    if (!handle) return null;
+    
+    return (
+      <a 
+        href={`https://instagram.com/${handle}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-pink-600 hover:text-pink-800 flex items-center space-x-1"
+        data-testid={`instagram-link-${handle}`}
+      >
+        <span>@{handle}</span>
+        <ExternalLink className="w-3 h-3" />
+      </a>
+    );
   };
 
-  const totalSales = affiliates?.reduce((sum: number, a: Affiliate) => sum + parseFloat(a.totalSales), 0) || 0;
-  const totalCommissions = affiliates?.reduce((sum: number, a: Affiliate) => sum + parseFloat(a.totalCommission), 0) || 0;
-  const activeAffiliates = affiliates?.filter((a: Affiliate) => a.isActive).length || 0;
-
-  if (isLoading) {
-    return <div className="flex items-center justify-center min-h-screen" data-testid="loading-spinner">Loading...</div>;
+  // Loading states
+  if (!isBrandUser) {
+    return (
+      <div className="min-h-screen bg-section flex items-center justify-center">
+        <Card className="max-w-md mx-auto">
+          <CardContent className="p-8 text-center">
+            <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <h2 className="text-xl font-semibold mb-2">Access Restricted</h2>
+            <p className="text-gray-600 mb-4">
+              This page is only available to Brand users. Please contact your administrator if you believe this is an error.
+            </p>
+            <Button onClick={() => setLocation('/')} data-testid="button-return-home">
+              Return to Dashboard
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
+
+  if (isLoadingAffiliates || isLoadingSettings) {
+    return (
+      <div className="min-h-screen bg-section">
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-200 rounded w-1/4 mb-4"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2 mb-8"></div>
+            <div className="space-y-4">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="h-16 bg-gray-200 rounded"></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Calculate summary metrics
+  const totalAffiliates = filteredAndSortedAffiliates.length;
+  const activeAffiliates = filteredAndSortedAffiliates.filter((a: BrandAffiliateRelationship) => a.relationshipStatus === 'active').length;
+  const totalSales = filteredAndSortedAffiliates.reduce((sum: number, a: BrandAffiliateRelationship) => sum + parseFloat(a.totalSales), 0);
+  const totalCommissions = filteredAndSortedAffiliates.reduce((sum: number, a: BrandAffiliateRelationship) => sum + parseFloat(a.totalCommissionEarned), 0);
 
   return (
     <div className="min-h-screen bg-section">
-      {/* Navigation Header */}
-      <nav className="bg-section-contrast border-b border-gray-200 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-8">
-            <Link href="/" className="flex items-center space-x-3">
-              <img 
-                src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDAwMDAwIi8+Cjx0ZXh0IHg9IjIwIiB5PSIyNCIgZm9udC1mYW1pbHk9IkFpbGVyb24iIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TTwvdGV4dD4KPHN2Zz4K" 
-                alt="Materialized Logo" 
-                className="w-10 h-10"
-                data-testid="logo"
-              />
-              <span className="text-xl font-heading font-semibold text-gray-900">MATERIALIZED</span>
-            </Link>
-            
-            <div className="hidden md:flex space-x-6">
-              <Link href="/" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-dashboard">Dashboard</Link>
-              <Link href="/videos" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-videos">Videos</Link>
-              <Link href="/products" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-products">Products</Link>
-              <Link href="/analytics" className="text-gray-600 hover:text-brand-brown transition-colors" data-testid="nav-analytics">Analytics</Link>
-              <Link href="/affiliates" className="text-gray-900 hover:text-brand-brown transition-colors font-medium" data-testid="nav-affiliates">Affiliates</Link>
-            </div>
-          </div>
-          
-          <div className="w-8 h-8 bg-gray-300 rounded-full" data-testid="user-avatar"></div>
-        </div>
-      </nav>
-
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 page-title" data-testid="page-title">Affiliate Partners</h1>
-            <p className="text-gray-600">Manage commission tiers and track performance</p>
+            <h1 className="text-3xl font-bold text-gray-900" data-testid="page-title">Brand Affiliates</h1>
+            <p className="text-gray-600">Manage your affiliate partnerships and commission rates</p>
           </div>
           
-          <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="btn-materialized" data-testid="button-add-affiliate">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Partner
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle>Add New Affiliate Partner</DialogTitle>
-                <DialogDescription>
-                  Create a new affiliate partnership
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">Name *</Label>
-                  <Input
-                    id="name"
-                    value={newAffiliate.name}
-                    onChange={(e) => setNewAffiliate({ ...newAffiliate, name: e.target.value })}
-                    className="col-span-3"
-                    data-testid="input-affiliate-name"
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="email" className="text-right">Email *</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={newAffiliate.email}
-                    onChange={(e) => setNewAffiliate({ ...newAffiliate, email: e.target.value })}
-                    className="col-span-3"
-                    data-testid="input-affiliate-email"
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="type" className="text-right">Type *</Label>
-                  <Select 
-                    value={newAffiliate.type} 
-                    onValueChange={(value) => setNewAffiliate({ ...newAffiliate, type: value as "talent" | "distributor" })}
-                  >
-                    <SelectTrigger className="col-span-3" data-testid="select-affiliate-type">
-                      <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="talent">A-Z Talent (10%)</SelectItem>
-                      <SelectItem value="distributor">Distributor (2%)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="commissionRate" className="text-right">Commission *</Label>
-                  <Input
-                    id="commissionRate"
-                    type="number"
-                    step="0.01"
-                    max="1"
-                    min="0"
-                    placeholder="0.10 for 10%"
-                    value={newAffiliate.commissionRate}
-                    onChange={(e) => setNewAffiliate({ ...newAffiliate, commissionRate: e.target.value })}
-                    className="col-span-3"
-                    data-testid="input-affiliate-commission"
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button 
-                  onClick={handleCreateAffiliate}
-                  className="btn-materialized"
-                  disabled={createAffiliateMutation.isPending}
-                  data-testid="button-create-affiliate"
-                >
-                  {createAffiliateMutation.isPending ? 'Creating...' : 'Create Partner'}
+          <div className="flex items-center space-x-4">
+            <Dialog open={isDefaultSettingsDialogOpen} onOpenChange={setIsDefaultSettingsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" data-testid="button-default-settings">
+                  <Settings className="w-4 h-4 mr-2" />
+                  Default Rates
                 </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Default Commission Settings</DialogTitle>
+                  <DialogDescription>
+                    Set default commission rates for new Creator and Publisher partnerships.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="creator-rate" className="text-right flex items-center">
+                      <Crown className="w-4 h-4 mr-2" />
+                      Creators
+                    </Label>
+                    <div className="col-span-3 flex items-center space-x-2">
+                      <Input
+                        id="creator-rate"
+                        type="number"
+                        min="1"
+                        max="50"
+                        step="0.1"
+                        value={defaultCreatorRate}
+                        onChange={(e) => setDefaultCreatorRate(parseFloat(e.target.value) || 0)}
+                        data-testid="input-default-creator-rate"
+                      />
+                      <span className="text-sm text-gray-500">%</span>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="publisher-rate" className="text-right flex items-center">
+                      <Building className="w-4 h-4 mr-2" />
+                      Publishers
+                    </Label>
+                    <div className="col-span-3 flex items-center space-x-2">
+                      <Input
+                        id="publisher-rate"
+                        type="number"
+                        min="1"
+                        max="50"
+                        step="0.1"
+                        value={defaultPublisherRate}
+                        onChange={(e) => setDefaultPublisherRate(parseFloat(e.target.value) || 0)}
+                        data-testid="input-default-publisher-rate"
+                      />
+                      <span className="text-sm text-gray-500">%</span>
+                    </div>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button 
+                    onClick={handleDefaultSettingsSave}
+                    disabled={updateDefaultSettingsMutation.isPending}
+                    data-testid="button-save-default-settings"
+                  >
+                    {updateDefaultSettingsMutation.isPending ? 'Saving...' : 'Save Settings'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <Button data-testid="button-invite-affiliate">
+              <Plus className="w-4 h-4 mr-2" />
+              Invite Affiliate
+            </Button>
+          </div>
         </div>
 
-        {/* Commission Structure */}
-        <Card className="mb-8" data-testid="commission-structure">
+        {/* Default Commission Settings Display */}
+        <Card className="mb-8">
           <CardHeader>
             <CardTitle className="flex items-center">
               <DollarSign className="text-brand-brown mr-2 h-5 w-5" />
-              Commission Structure
+              Current Default Commission Rates
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="bg-brand-lighter p-6 rounded-lg">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Crown className="text-brand-brown h-6 w-6 mr-2" />
-                    <h3 className="font-medium text-gray-900">A-Z Talent Partners</h3>
-                  </div>
-                  <p className="text-2xl font-bold text-brand-brown">10%</p>
-                  <p className="text-sm text-gray-600">Commission Rate</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="text-center p-4 bg-purple-50 rounded-lg">
+                <div className="flex items-center justify-center mb-2">
+                  <Crown className="text-purple-600 h-6 w-6 mr-2" />
+                  <h3 className="font-medium text-gray-900">Creator Partnerships</h3>
                 </div>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Building className="text-brand-brown h-6 w-6 mr-2" />
-                    <h3 className="font-medium text-gray-900">Distributor Partners</h3>
-                  </div>
-                  <p className="text-2xl font-bold text-brand-brown">2%</p>
-                  <p className="text-sm text-gray-600">Commission Rate</p>
+                <p className="text-2xl font-bold text-purple-600" data-testid="display-creator-rate">
+                  {(commissionSettings as BrandCommissionSettings)?.formatted?.defaultCreatorCommissionRate || 5}%
+                </p>
+                <p className="text-sm text-gray-600">Default commission rate</p>
+              </div>
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <div className="flex items-center justify-center mb-2">
+                  <Building className="text-blue-600 h-6 w-6 mr-2" />
+                  <h3 className="font-medium text-gray-900">Publisher Partnerships</h3>
                 </div>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <TrendingUp className="text-brand-brown h-6 w-6 mr-2" />
-                    <h3 className="font-medium text-gray-900">Total Payouts</h3>
-                  </div>
-                  <p className="text-2xl font-bold text-brand-brown">${totalCommissions.toLocaleString()}</p>
-                  <p className="text-sm text-gray-600">This Month</p>
-                </div>
+                <p className="text-2xl font-bold text-blue-600" data-testid="display-publisher-rate">
+                  {(commissionSettings as BrandCommissionSettings)?.formatted?.defaultPublisherCommissionRate || 3}%
+                </p>
+                <p className="text-sm text-gray-600">Default commission rate</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card data-testid="stat-total-affiliates">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Total Affiliates</p>
+                  <p className="text-2xl font-bold text-gray-900">{totalAffiliates}</p>
+                </div>
+                <Users className="text-brand-brown h-8 w-8" />
+              </div>
+            </CardContent>
+          </Card>
+
           <Card data-testid="stat-active-affiliates">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
@@ -301,9 +567,8 @@ export default function Affiliates() {
                   <p className="text-sm font-medium text-gray-600">Active Partners</p>
                   <p className="text-2xl font-bold text-gray-900">{activeAffiliates}</p>
                 </div>
-                <Users className="text-brand-brown h-8 w-8" />
+                <CheckCircle2 className="text-green-600 h-8 w-8" />
               </div>
-              <p className="text-sm text-gray-500 mt-2">Total partnerships</p>
             </CardContent>
           </Card>
 
@@ -316,20 +581,18 @@ export default function Affiliates() {
                 </div>
                 <DollarSign className="text-brand-brown h-8 w-8" />
               </div>
-              <p className="text-sm text-green-600 mt-2">↗ 15% from last month</p>
             </CardContent>
           </Card>
 
-          <Card data-testid="stat-pending-payouts">
+          <Card data-testid="stat-total-commissions">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Pending Payouts</p>
-                  <p className="text-2xl font-bold text-gray-900">$3,247</p>
+                  <p className="text-sm font-medium text-gray-600">Total Commissions</p>
+                  <p className="text-2xl font-bold text-gray-900">${totalCommissions.toLocaleString()}</p>
                 </div>
                 <TrendingUp className="text-brand-brown h-8 w-8" />
               </div>
-              <p className="text-sm text-gray-500 mt-2">Ready for payment</p>
             </CardContent>
           </Card>
         </div>
@@ -337,8 +600,8 @@ export default function Affiliates() {
         {/* Search and Filters */}
         <Card className="mb-8">
           <CardContent className="p-6">
-            <div className="flex items-center space-x-4">
-              <div className="flex-1 relative">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
+              <div className="flex-1 relative min-w-0">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
                   placeholder="Search affiliates..."
@@ -349,14 +612,27 @@ export default function Affiliates() {
                 />
               </div>
               
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-40" data-testid="filter-type">
-                  <SelectValue placeholder="All Types" />
+              <Select value={affiliateTypeFilter} onValueChange={(value: "all" | "creator" | "publisher") => setAffiliateTypeFilter(value)}>
+                <SelectTrigger className="w-full sm:w-40" data-testid="filter-type">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="talent">A-Z Talent</SelectItem>
-                  <SelectItem value="distributor">Distributor</SelectItem>
+                  <SelectItem value="creator">Creators</SelectItem>
+                  <SelectItem value="publisher">Publishers</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={statusFilter} onValueChange={(value: "all" | "active" | "pending" | "inactive" | "terminated") => setStatusFilter(value)}>
+                <SelectTrigger className="w-full sm:w-40" data-testid="filter-status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="inactive">Inactive</SelectItem>
+                  <SelectItem value="terminated">Terminated</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -364,24 +640,20 @@ export default function Affiliates() {
         </Card>
 
         {/* Affiliates Table */}
-        {filteredAffiliates.length === 0 ? (
+        {filteredAndSortedAffiliates.length === 0 ? (
           <Card data-testid="empty-state">
             <CardContent className="p-12 text-center">
               <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No affiliate partners found</h3>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No affiliates found</h3>
               <p className="text-gray-600 mb-6">
-                {searchTerm || typeFilter !== "all" 
-                  ? 'Try adjusting your search or filters.' 
-                  : 'Add your first affiliate partner to get started.'}
+                {searchTerm || affiliateTypeFilter !== "all" || statusFilter !== "all"
+                  ? 'Try adjusting your search or filters.'
+                  : 'Invite your first affiliate partner to get started.'}
               </p>
-              {!searchTerm && typeFilter === "all" && (
-                <Button 
-                  onClick={() => setIsCreateDialogOpen(true)}
-                  className="btn-materialized"
-                  data-testid="button-add-first-affiliate"
-                >
+              {!searchTerm && affiliateTypeFilter === "all" && statusFilter === "all" && (
+                <Button data-testid="button-invite-first-affiliate">
                   <Plus className="w-4 h-4 mr-2" />
-                  Add Partner
+                  Invite Partner
                 </Button>
               )}
             </CardContent>
@@ -393,88 +665,164 @@ export default function Affiliates() {
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Partner
+                      <th 
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                        onClick={() => handleSort('name')}
+                        data-testid="sort-name"
+                      >
+                        <div className="flex items-center space-x-1">
+                          <span>Affiliate</span>
+                          {getSortIcon('name')}
+                        </div>
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Type
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Sales
+                      <th 
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                        onClick={() => handleSort('audienceSize')}
+                        data-testid="sort-audience"
+                      >
+                        <div className="flex items-center space-x-1">
+                          <span>Audience</span>
+                          {getSortIcon('audienceSize')}
+                        </div>
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Commission
+                        Instagram
+                      </th>
+                      <th 
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                        onClick={() => handleSort('commissionRate')}
+                        data-testid="sort-commission"
+                      >
+                        <div className="flex items-center space-x-1">
+                          <span>Commission</span>
+                          {getSortIcon('commissionRate')}
+                        </div>
+                      </th>
+                      <th 
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                        onClick={() => handleSort('totalSales')}
+                        data-testid="sort-sales"
+                      >
+                        <div className="flex items-center space-x-1">
+                          <span>Total Sales</span>
+                          {getSortIcon('totalSales')}
+                        </div>
+                      </th>
+                      <th 
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                        onClick={() => handleSort('totalCommissionEarned')}
+                        data-testid="sort-earned"
+                      >
+                        <div className="flex items-center space-x-1">
+                          <span>Commission Earned</span>
+                          {getSortIcon('totalCommissionEarned')}
+                        </div>
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                      </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {filteredAffiliates.map((affiliate: Affiliate) => (
+                    {filteredAndSortedAffiliates.map((affiliate: BrandAffiliateRelationship) => (
                       <tr key={affiliate.id} className="hover:bg-gray-50" data-testid={`affiliate-row-${affiliate.id}`}>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
                             <Avatar className="h-10 w-10">
-                              <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${affiliate.name}`} />
+                              <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${affiliate.affiliateUser.username}`} />
                               <AvatarFallback>
-                                {affiliate.name.split(' ').map(n => n[0]).join('')}
+                                {affiliate.affiliateUser.username.slice(0, 2).toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
                             <div className="ml-4">
                               <div className="text-sm font-medium text-gray-900" data-testid="affiliate-name">
-                                {affiliate.name}
+                                {affiliate.affiliateUser.businessName || affiliate.affiliateUser.username}
                               </div>
                               <div className="text-sm text-gray-500" data-testid="affiliate-email">
-                                {affiliate.email}
+                                {affiliate.affiliateUser.email}
                               </div>
+                              {affiliate.affiliateUser.location && (
+                                <div className="text-xs text-gray-400">{affiliate.affiliateUser.location}</div>
+                              )}
                             </div>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap" data-testid="affiliate-type">
-                          {getAffiliateTypeBadge(affiliate.type)}
+                          <div className="flex items-center space-x-1">
+                            {getAffiliateTypeIcon(affiliate.affiliateType)}
+                            <span className="text-sm capitalize">{affiliate.affiliateType}</span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-testid="affiliate-audience">
+                          {formatAudienceSize(affiliate.affiliateUser.audienceSize)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap" data-testid="affiliate-instagram">
+                          {getInstagramLink(affiliate.affiliateUser.socialMediaHandles) || (
+                            <span className="text-gray-400 text-sm">Not provided</span>
+                          )}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap" data-testid="affiliate-commission">
+                          {editingCommissionId === affiliate.id ? (
+                            <div className="flex items-center space-x-2">
+                              <Input
+                                type="number"
+                                min="1"
+                                max="50"
+                                step="0.1"
+                                value={editingCommissionValue}
+                                onChange={(e) => setEditingCommissionValue(parseFloat(e.target.value) || 0)}
+                                className="w-20 text-sm"
+                                data-testid={`input-commission-${affiliate.id}`}
+                              />
+                              <span className="text-sm text-gray-500">%</span>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => saveCommissionRate(affiliate.id)}
+                                disabled={updateAffiliateCommissionMutation.isPending}
+                                data-testid={`button-save-commission-${affiliate.id}`}
+                              >
+                                <Save className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={cancelEditingCommission}
+                                data-testid={`button-cancel-commission-${affiliate.id}`}
+                              >
+                                <X className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center space-x-2">
+                              <span className="text-sm font-medium">
+                                {affiliate.customCommissionRate 
+                                  ? `${decimalToPercentage(parseFloat(affiliate.customCommissionRate)).toFixed(1)}%`
+                                  : 'Default'
+                                }
+                              </span>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => startEditingCommission(affiliate.id, affiliate.customCommissionRate)}
+                                data-testid={`button-edit-commission-${affiliate.id}`}
+                              >
+                                <Edit className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-testid="affiliate-sales">
                           ${parseFloat(affiliate.totalSales).toLocaleString()}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-testid="affiliate-commission">
-                          ${parseFloat(affiliate.totalCommission).toLocaleString()}
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-testid="affiliate-earned">
+                          ${parseFloat(affiliate.totalCommissionEarned).toLocaleString()}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <Badge className={affiliate.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"} data-testid="affiliate-status">
-                            {affiliate.isActive ? "Active" : "Inactive"}
-                          </Badge>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <div className="flex items-center space-x-2">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              data-testid={`button-view-${affiliate.id}`}
-                            >
-                              <Eye className="h-4 w-4 text-gray-400 hover:text-brand-brown" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              data-testid={`button-edit-${affiliate.id}`}
-                            >
-                              <Edit className="h-4 w-4 text-gray-400 hover:text-brand-brown" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              data-testid={`button-delete-${affiliate.id}`}
-                            >
-                              <Trash2 className="h-4 w-4 text-gray-400 hover:text-red-600" />
-                            </Button>
-                          </div>
+                        <td className="px-6 py-4 whitespace-nowrap" data-testid="affiliate-status">
+                          {getStatusBadge(affiliate.relationshipStatus)}
                         </td>
                       </tr>
                     ))}
