@@ -69,8 +69,45 @@ export const products = pgTable("products", {
   style: text("style"), // casual, formal, business, vintage, modern, etc.
   isActive: boolean("is_active").default(true),
   externalId: text("external_id"), // for API integration
-  affiliateUrl: text("affiliate_url"),
+  affiliateUrl: text("affiliate_url"), // Keep for backward compatibility
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// New table for managing multiple URLs per product with UTM tracking
+export const productUrls = pgTable("product_urls", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id), // User who created this URL
+  urlType: text("url_type").notNull(), // "purchase", "affiliate", "direct", "compare", "review"
+  baseUrl: text("base_url").notNull(), // Original URL without UTM parameters
+  utmSource: text("utm_source").notNull(), // User-specific source identifier
+  utmMedium: text("utm_medium").notNull(), // "video", "social", "email", "website"
+  utmCampaign: text("utm_campaign").notNull(), // Campaign identifier
+  utmTerm: text("utm_term"), // Optional keyword
+  utmContent: text("utm_content"), // Optional content identifier
+  fullUrl: text("full_url").notNull(), // Complete URL with UTM parameters
+  isActive: boolean("is_active").default(true),
+  clicks: integer("clicks").default(0),
+  conversions: integer("conversions").default(0),
+  revenue: decimal("revenue", { precision: 10, scale: 2 }).default("0"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Enhanced user tracking table for commission calculations
+export const userCommissionTracking = pgTable("user_commission_tracking", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  uniqueTrackingId: text("unique_tracking_id").notNull().unique(), // Auto-generated per user
+  defaultUtmSource: text("default_utm_source").notNull(), // Default UTM source for user
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 4 }).default("0.1000"), // 10% default
+  totalClicks: integer("total_clicks").default(0),
+  totalConversions: integer("total_conversions").default(0),
+  totalRevenue: decimal("total_revenue", { precision: 12, scale: 2 }).default("0"),
+  totalCommissionEarned: decimal("total_commission_earned", { precision: 12, scale: 2 }).default("0"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const videoProducts = pgTable("video_products", {
@@ -275,6 +312,24 @@ export const insertSaleSchema = createInsertSchema(sales).pick({
   utmCampaign: true,
 });
 
+export const insertProductUrlSchema = createInsertSchema(productUrls).pick({
+  productId: true,
+  urlType: true,
+  baseUrl: true,
+  utmSource: true,
+  utmMedium: true,
+  utmCampaign: true,
+  utmTerm: true,
+  utmContent: true,
+});
+
+export const insertUserCommissionTrackingSchema = createInsertSchema(userCommissionTracking).pick({
+  userId: true,
+  uniqueTrackingId: true,
+  defaultUtmSource: true,
+  commissionRate: true,
+});
+
 export const insertAnalyticsSchema = createInsertSchema(analytics).pick({
   videoId: true,
   eventType: true,
@@ -324,6 +379,12 @@ export type Sale = typeof sales.$inferSelect;
 
 export type InsertAnalytics = z.infer<typeof insertAnalyticsSchema>;
 export type Analytics = typeof analytics.$inferSelect;
+
+export type InsertProductUrl = z.infer<typeof insertProductUrlSchema>;
+export type ProductUrl = typeof productUrls.$inferSelect;
+
+export type InsertUserCommissionTracking = z.infer<typeof insertUserCommissionTrackingSchema>;
+export type UserCommissionTracking = typeof userCommissionTracking.$inferSelect;
 
 export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
 export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
