@@ -16,6 +16,26 @@ export interface ProductIdentification {
   description: string;
   suggestedTags: string[];
   estimatedPrice?: string;
+  // Enhanced fields for scene-based analysis
+  productId?: string; // Consistent ID across frames
+  firstSeenAt?: number; // Timestamp when first detected
+  lastSeenAt?: number; // Timestamp when last detected
+  maxDisplayDuration?: number; // Max 10 seconds
+  sceneContext?: string; // Scene where product appears
+  inventoryMatch?: {
+    productId: string;
+    confidence: number;
+    title: string;
+    price: string;
+  };
+}
+
+export interface SceneChange {
+  timestamp: number; // When scene change occurred
+  previousScene: string;
+  newScene: string;
+  confidence: number;
+  sceneDescription: string;
 }
 
 export interface VideoAnalysisResult {
@@ -27,19 +47,65 @@ export interface VideoAnalysisResult {
     confidence: number;
   }>;
   totalProducts: number;
+  // Enhanced fields for scene-based analysis
+  sceneChanges?: SceneChange[];
+  frameTimestamp?: number;
+  sceneId?: string;
+  sceneConfidence?: number;
 }
 
-export async function analyzeVideoFrame(base64Image: string): Promise<VideoAnalysisResult> {
+export interface MultiFrameAnalysisOptions {
+  frameTimestamps: number[];
+  previousAnalysis?: VideoAnalysisResult[];
+  userInventory?: Array<{
+    id: string;
+    title: string;
+    description: string;
+    price: string;
+    category: string;
+    productType: string;
+    color: string;
+    style: string;
+    imageUrl?: string;
+  }>;
+  confidenceThreshold?: number; // Default 0.7
+  maxProductDuration?: number; // Default 10 seconds
+  sceneChangeThreshold?: number; // Default 0.8
+}
+
+// Enhanced scene-based analysis with timing information
+export async function analyzeVideoFrameWithTiming(
+  base64Image: string, 
+  timestamp: number, 
+  options: Partial<MultiFrameAnalysisOptions> = {}
+): Promise<VideoAnalysisResult> {
   try {
+    const { 
+      confidenceThreshold = 0.7, 
+      previousAnalysis = [], 
+      userInventory = [],
+      sceneChangeThreshold = 0.8 
+    } = options;
+
+    const previousScenes = previousAnalysis.map(a => a.scene).slice(-3); // Last 3 scenes for context
+    const previousProducts = previousAnalysis.flatMap(a => a.products).slice(-10); // Last 10 products
+
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         {
           role: "system",
-          content: `You are an expert at identifying products in video frames for e-commerce integration. 
-          Analyze the image and identify all visible products that could be sold online. 
-          For each product, provide confidence score, bounding box coordinates (as percentages), description, and suggested tags.
-          Also suggest optimal overlay positions for product hotspots.
+          content: `You are an expert at scene-based product identification for video e-commerce integration. 
+          Analyze the image with timing context and previous frame analysis for consistent product tracking.
+          
+          IMPORTANT INSTRUCTIONS:
+          1. Detect scene changes by comparing with previous scenes: ${previousScenes.join(', ')}
+          2. Track products consistently across frames using similar descriptions/positions
+          3. Apply confidence threshold of ${confidenceThreshold} for product detection
+          4. Match detected products against user inventory when possible
+          5. Calculate scene change confidence based on visual differences
+          6. Provide unique product IDs for tracking across frames
+          
           Respond with JSON in this exact format: {
             "products": [
               {
@@ -47,12 +113,26 @@ export async function analyzeVideoFrame(base64Image: string): Promise<VideoAnaly
                 "boundingBox": { "x": number, "y": number, "width": number, "height": number },
                 "description": string,
                 "suggestedTags": string[],
-                "estimatedPrice": string
+                "estimatedPrice": string,
+                "productId": string,
+                "sceneContext": string
               }
             ],
             "scene": string,
+            "sceneId": string,
+            "sceneConfidence": number,
+            "frameTimestamp": ${timestamp},
             "suggestedOverlayPositions": [{ "x": number, "y": number, "confidence": number }],
-            "totalProducts": number
+            "totalProducts": number,
+            "sceneChanges": [
+              {
+                "timestamp": number,
+                "previousScene": string,
+                "newScene": string,
+                "confidence": number,
+                "sceneDescription": string
+              }
+            ]
           }`
         },
         {
@@ -60,7 +140,16 @@ export async function analyzeVideoFrame(base64Image: string): Promise<VideoAnaly
           content: [
             {
               type: "text",
-              text: "Identify all products in this video frame that could be sold in an e-commerce setting. Focus on items like electronics, clothing, home goods, beauty products, fitness equipment, kitchen items, etc."
+              text: `Analyze this video frame at timestamp ${timestamp}s. 
+              Previous scenes: ${previousScenes.join(', ')}
+              Previous products: ${previousProducts.map(p => p.description).join(', ')}
+              User inventory (${userInventory.length} items): ${userInventory.map(item => `${item.title} (${item.category})`).join(', ')}
+              
+              Focus on:
+              1. Scene continuity and changes
+              2. Product consistency across frames  
+              3. Matching products to user inventory
+              4. High-confidence product identification`
             },
             {
               type: "image_url",
@@ -72,21 +161,332 @@ export async function analyzeVideoFrame(base64Image: string): Promise<VideoAnaly
         },
       ],
       response_format: { type: "json_object" },
-      max_tokens: 1500,
+      max_tokens: 2000,
     });
 
     const result = JSON.parse(response.choices[0].message.content || "{}");
     
+    // Post-process to add inventory matching
+    const productsWithInventoryMatching = await enhanceProductsWithInventoryMatching(
+      result.products || [], 
+      userInventory,
+      confidenceThreshold
+    );
+
     return {
-      products: result.products || [],
+      products: productsWithInventoryMatching,
       scene: result.scene || "Unknown scene",
+      sceneId: result.sceneId || `scene_${timestamp}`,
+      sceneConfidence: result.sceneConfidence || 0.5,
+      frameTimestamp: timestamp,
+      sceneChanges: result.sceneChanges || [],
       suggestedOverlayPositions: result.suggestedOverlayPositions || [],
-      totalProducts: result.totalProducts || 0
+      totalProducts: result.totalProducts || productsWithInventoryMatching.length
     };
   } catch (error) {
-    console.error("Error analyzing video frame:", error);
-    throw new Error("Failed to analyze video frame with AI: " + (error as Error).message);
+    console.error("Error analyzing video frame with timing:", error);
+    throw new Error("Failed to analyze video frame with timing: " + (error as Error).message);
   }
+}
+
+// Multi-frame analysis with product duration tracking
+export async function analyzeMultipleFrames(
+  frames: Array<{ base64Image: string; timestamp: number }>,
+  options: MultiFrameAnalysisOptions
+): Promise<VideoAnalysisResult[]> {
+  const {
+    maxProductDuration = 10,
+    confidenceThreshold = 0.7,
+    userInventory = []
+  } = options;
+
+  const results: VideoAnalysisResult[] = [];
+  let productTimeline: Map<string, { firstSeen: number; lastSeen: number; appearances: number }> = new Map();
+
+  for (const frame of frames) {
+    const analysisOptions = {
+      confidenceThreshold,
+      previousAnalysis: results,
+      userInventory,
+      sceneChangeThreshold: options.sceneChangeThreshold
+    };
+
+    const analysis = await analyzeVideoFrameWithTiming(
+      frame.base64Image,
+      frame.timestamp,
+      analysisOptions
+    );
+
+    // Track product durations and enforce 10-second limit
+    const validatedProducts = analysis.products.filter(product => {
+      const productId = product.productId || `${product.description}_${product.boundingBox.x}_${product.boundingBox.y}`;
+      
+      if (!productTimeline.has(productId)) {
+        productTimeline.set(productId, {
+          firstSeen: frame.timestamp,
+          lastSeen: frame.timestamp,
+          appearances: 1
+        });
+        
+        // Add timing metadata to product
+        product.productId = productId;
+        product.firstSeenAt = frame.timestamp;
+        product.lastSeenAt = frame.timestamp;
+        product.maxDisplayDuration = maxProductDuration;
+        
+        return true;
+      } else {
+        const timeline = productTimeline.get(productId)!;
+        const duration = frame.timestamp - timeline.firstSeen;
+        
+        if (duration <= maxProductDuration) {
+          timeline.lastSeen = frame.timestamp;
+          timeline.appearances++;
+          
+          // Update timing metadata
+          product.productId = productId;
+          product.firstSeenAt = timeline.firstSeen;
+          product.lastSeenAt = frame.timestamp;
+          product.maxDisplayDuration = maxProductDuration;
+          
+          return true;
+        } else {
+          // Product has exceeded max duration, remove from timeline
+          productTimeline.delete(productId);
+          return false;
+        }
+      }
+    });
+
+    analysis.products = validatedProducts;
+    results.push(analysis);
+  }
+
+  return results;
+}
+
+// Scene boundary detection for product retraction
+export async function detectSceneBoundaries(
+  analysisResults: VideoAnalysisResult[],
+  sceneChangeThreshold: number = 0.8
+): Promise<SceneChange[]> {
+  const sceneChanges: SceneChange[] = [];
+  
+  for (let i = 1; i < analysisResults.length; i++) {
+    const current = analysisResults[i];
+    const previous = analysisResults[i - 1];
+    
+    if (current.sceneConfidence && current.sceneConfidence >= sceneChangeThreshold) {
+      const sceneChange: SceneChange = {
+        timestamp: current.frameTimestamp || 0,
+        previousScene: previous.scene,
+        newScene: current.scene,
+        confidence: current.sceneConfidence,
+        sceneDescription: `Scene changed from "${previous.scene}" to "${current.scene}" at ${current.frameTimestamp}s`
+      };
+      
+      sceneChanges.push(sceneChange);
+    }
+  }
+  
+  return sceneChanges;
+}
+
+// Enhanced inventory matching with confidence scoring
+async function enhanceProductsWithInventoryMatching(
+  detectedProducts: ProductIdentification[],
+  userInventory: MultiFrameAnalysisOptions['userInventory'] = [],
+  confidenceThreshold: number = 0.7
+): Promise<ProductIdentification[]> {
+  if (userInventory.length === 0) {
+    return detectedProducts;
+  }
+
+  const enhancedProducts = await Promise.all(
+    detectedProducts.map(async (product) => {
+      const inventoryMatches = await findInventoryMatches(product, userInventory);
+      const bestMatch = inventoryMatches.find(match => match.confidence >= confidenceThreshold);
+      
+      if (bestMatch) {
+        product.inventoryMatch = bestMatch;
+      }
+      
+      return product;
+    })
+  );
+
+  return enhancedProducts;
+}
+
+// AI-powered inventory matching
+async function findInventoryMatches(
+  detectedProduct: ProductIdentification,
+  userInventory: NonNullable<MultiFrameAnalysisOptions['userInventory']>
+): Promise<Array<{ productId: string; confidence: number; title: string; price: string }>> {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `You are an expert at matching detected products with user inventory. 
+          Compare the detected product with the user's inventory items and provide confidence scores.
+          
+          Respond with JSON array in this format: [
+            {
+              "productId": string,
+              "confidence": number (0-1),
+              "title": string,
+              "price": string,
+              "reasoning": string
+            }
+          ]`
+        },
+        {
+          role: "user",
+          content: `Detected product: "${detectedProduct.description}"
+          Tags: ${detectedProduct.suggestedTags?.join(', ')}
+          Estimated price: ${detectedProduct.estimatedPrice}
+          
+          User inventory:
+          ${userInventory.map(item => 
+            `- ID: ${item.id}, Title: "${item.title}", Category: ${item.category}, Type: ${item.productType}, Color: ${item.color}, Style: ${item.style}, Price: ${item.price}`
+          ).join('\n')}
+          
+          Find the best matches with confidence scores based on description, category, type, color, style, and price similarity.`
+        },
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 1000,
+    });
+
+    const result = JSON.parse(response.choices[0].message.content || '{"matches": []}');
+    return result.matches || [];
+  } catch (error) {
+    console.error("Error matching inventory:", error);
+    return [];
+  }
+}
+
+// Legacy function for backward compatibility
+export async function analyzeVideoFrame(base64Image: string): Promise<VideoAnalysisResult> {
+  return analyzeVideoFrameWithTiming(base64Image, 0, {});
+}
+
+// Comprehensive scene-based video analysis with all enhanced features
+export async function analyzeVideoWithSceneDetection(
+  frames: Array<{ base64Image: string; timestamp: number }>,
+  userInventory: MultiFrameAnalysisOptions['userInventory'] = [],
+  options: Partial<MultiFrameAnalysisOptions> = {}
+): Promise<{
+  frameAnalysis: VideoAnalysisResult[];
+  sceneChanges: SceneChange[];
+  productTimeline: Array<{
+    productId: string;
+    description: string;
+    firstSeenAt: number;
+    lastSeenAt: number;
+    duration: number;
+    inventoryMatch?: {
+      productId: string;
+      confidence: number;
+      title: string;
+      price: string;
+    };
+    scenes: string[];
+  }>;
+  summary: {
+    totalFrames: number;
+    totalProducts: number;
+    totalSceneChanges: number;
+    averageProductsPerFrame: number;
+    inventoryMatchRate: number;
+  };
+}> {
+  const {
+    maxProductDuration = 10,
+    confidenceThreshold = 0.7,
+    sceneChangeThreshold = 0.8
+  } = options;
+
+  // Perform multi-frame analysis
+  const analysisOptions: MultiFrameAnalysisOptions = {
+    frameTimestamps: frames.map(f => f.timestamp),
+    userInventory,
+    confidenceThreshold,
+    maxProductDuration,
+    sceneChangeThreshold
+  };
+
+  const frameAnalysis = await analyzeMultipleFrames(frames, analysisOptions);
+  
+  // Detect scene boundaries
+  const sceneChanges = await detectSceneBoundaries(frameAnalysis, sceneChangeThreshold);
+  
+  // Build comprehensive product timeline
+  const productTimelineMap = new Map<string, {
+    productId: string;
+    description: string;
+    firstSeenAt: number;
+    lastSeenAt: number;
+    duration: number;
+    inventoryMatch?: any;
+    scenes: Set<string>;
+  }>();
+
+  frameAnalysis.forEach(analysis => {
+    analysis.products.forEach(product => {
+      const productId = product.productId || `${product.description}_${Date.now()}`;
+      
+      if (!productTimelineMap.has(productId)) {
+        productTimelineMap.set(productId, {
+          productId,
+          description: product.description,
+          firstSeenAt: product.firstSeenAt || analysis.frameTimestamp || 0,
+          lastSeenAt: product.lastSeenAt || analysis.frameTimestamp || 0,
+          duration: 0,
+          inventoryMatch: product.inventoryMatch,
+          scenes: new Set([analysis.scene])
+        });
+      } else {
+        const timeline = productTimelineMap.get(productId)!;
+        timeline.lastSeenAt = Math.max(timeline.lastSeenAt, product.lastSeenAt || analysis.frameTimestamp || 0);
+        timeline.scenes.add(analysis.scene);
+        if (product.inventoryMatch && !timeline.inventoryMatch) {
+          timeline.inventoryMatch = product.inventoryMatch;
+        }
+      }
+    });
+  });
+
+  // Calculate durations and convert to final format
+  const productTimeline = Array.from(productTimelineMap.values()).map(timeline => ({
+    ...timeline,
+    duration: timeline.lastSeenAt - timeline.firstSeenAt,
+    scenes: Array.from(timeline.scenes)
+  }));
+
+  // Calculate summary statistics
+  const totalProducts = productTimeline.length;
+  const totalFrames = frameAnalysis.length;
+  const totalSceneChanges = sceneChanges.length;
+  const averageProductsPerFrame = totalFrames > 0 ? 
+    frameAnalysis.reduce((sum, analysis) => sum + analysis.products.length, 0) / totalFrames : 0;
+  const inventoryMatches = productTimeline.filter(p => p.inventoryMatch).length;
+  const inventoryMatchRate = totalProducts > 0 ? inventoryMatches / totalProducts : 0;
+
+  return {
+    frameAnalysis,
+    sceneChanges,
+    productTimeline,
+    summary: {
+      totalFrames,
+      totalProducts,
+      totalSceneChanges,
+      averageProductsPerFrame: Math.round(averageProductsPerFrame * 100) / 100,
+      inventoryMatchRate: Math.round(inventoryMatchRate * 100) / 100
+    }
+  };
 }
 
 export async function generateProductDescription(productTitle: string, imageBase64?: string): Promise<{
