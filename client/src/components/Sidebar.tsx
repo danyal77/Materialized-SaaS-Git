@@ -39,7 +39,7 @@ const navigation = [
   { name: "Distribution", href: "/distribution", icon: Monitor, category: "marketing" },
   { name: "Brand Kit", href: "/brand-kit", icon: Palette, category: "tools" },
   { name: "Embed Generator", href: "/embed", icon: Code, category: "tools" },
-  { name: "Media Library", href: "/media-library", icon: Library, category: "tools" },
+  { name: "My Playlists", href: "/media-library", icon: Library, category: "tools" },
   { name: "Profile Settings", href: "/profile/settings", icon: CreditCard, category: "account" },
   { name: "Charity Donations", href: "/charity-donations", icon: Heart, category: "social" },
 ];
