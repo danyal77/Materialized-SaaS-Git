@@ -51,7 +51,8 @@ import {
   updateBrandAffiliateRelationshipSchema,
   brandCommissionQuerySchema,
   commissionRateInputSchema,
-  apiSyncRequestSchema
+  apiSyncRequestSchema,
+  insertReferralSchema
 } from "@shared/schema";
 import {
   generateTrackingUrl,
@@ -3339,6 +3340,180 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Access denied. Only Brand users can send invitations." });
       }
       res.status(400).json({ error: "Failed to send partnership invitation" });
+    }
+  });
+
+  // Referral System API Endpoints
+  
+  // POST /api/referrals - Submit new referral
+  app.post("/api/referrals", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      
+      // Validate request body
+      const validatedData = insertReferralSchema.parse(req.body);
+      
+      // Auto-populate referrerUserId from authenticated user
+      const referralData = {
+        ...validatedData,
+        referrerUserId: userId
+      };
+      
+      const referral = await storage.createReferral(referralData);
+      
+      res.status(201).json({
+        success: true,
+        message: "Referral submitted successfully! We'll notify you when they subscribe.",
+        referral: {
+          id: referral.id,
+          referredFullName: referral.referredFullName,
+          referredEmail: referral.referredEmail,
+          referredCountry: referral.referredCountry,
+          referredInstagramHandle: referral.referredInstagramHandle,
+          referredProfileType: referral.referredProfileType,
+          status: referral.status,
+          expiresAt: referral.expiresAt,
+          createdAt: referral.createdAt
+        }
+      });
+    } catch (error) {
+      console.error("Error creating referral:", error);
+      
+      // Handle unique constraint violation (duplicate referral)
+      if (error.message?.includes("already referred this person")) {
+        return res.status(400).json({ 
+          error: "Duplicate referral",
+          message: error.message
+        });
+      }
+      
+      // Handle validation errors
+      if (error.name === "ZodError") {
+        return res.status(400).json({ 
+          error: "Validation failed",
+          message: "Please check your input and try again.",
+          details: error.issues
+        });
+      }
+      
+      res.status(500).json({ 
+        error: "Internal server error",
+        message: "Failed to submit referral. Please try again."
+      });
+    }
+  });
+
+  // GET /api/referrals - Get user's referrals with optional status filtering
+  app.get("/api/referrals", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { status, limit = 50, offset = 0 } = req.query;
+      
+      // Validate status filter if provided
+      const validStatuses = ["pending", "subscribed", "expired"];
+      if (status && !validStatuses.includes(status as string)) {
+        return res.status(400).json({ 
+          error: "Invalid status filter",
+          message: `Status must be one of: ${validStatuses.join(", ")}`
+        });
+      }
+      
+      const referrals = await storage.getReferralsByReferrer(userId, {
+        status: status as "pending" | "subscribed" | "expired" | undefined,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string)
+      });
+      
+      // Format response with summary stats
+      const summary = {
+        total: referrals.length,
+        pending: referrals.filter(r => r.status === "pending").length,
+        subscribed: referrals.filter(r => r.status === "subscribed").length,
+        expired: referrals.filter(r => r.status === "expired").length
+      };
+      
+      res.json({
+        referrals: referrals.map(referral => ({
+          id: referral.id,
+          referredFullName: referral.referredFullName,
+          referredEmail: referral.referredEmail,
+          referredCountry: referral.referredCountry,
+          referredInstagramHandle: referral.referredInstagramHandle,
+          referredProfileType: referral.referredProfileType,
+          status: referral.status,
+          discountApplied: referral.discountApplied,
+          referralReward: referral.referralReward,
+          expiresAt: referral.expiresAt,
+          subscribedAt: referral.subscribedAt,
+          discountAppliedAt: referral.discountAppliedAt,
+          createdAt: referral.createdAt
+        })),
+        summary,
+        pagination: {
+          limit: parseInt(limit as string),
+          offset: parseInt(offset as string),
+          hasMore: referrals.length === parseInt(limit as string)
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching referrals:", error);
+      res.status(500).json({ 
+        error: "Internal server error",
+        message: "Failed to fetch referrals. Please try again."
+      });
+    }
+  });
+
+  // PUT /api/referrals/:id/status - Update referral status (admin/system use)
+  app.put("/api/referrals/:id/status", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status, subscriptionId } = req.body;
+      
+      // Validate status
+      const validStatuses = ["pending", "subscribed", "expired"];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ 
+          error: "Invalid status",
+          message: `Status must be one of: ${validStatuses.join(", ")}`
+        });
+      }
+      
+      // Check if referral exists
+      const existingReferral = await storage.getReferral(id);
+      if (!existingReferral) {
+        return res.status(404).json({ 
+          error: "Referral not found",
+          message: "The specified referral does not exist."
+        });
+      }
+      
+      // Update referral status
+      const updatedReferral = await storage.updateReferralStatus(id, status, subscriptionId);
+      
+      if (!updatedReferral) {
+        return res.status(500).json({ 
+          error: "Update failed",
+          message: "Failed to update referral status."
+        });
+      }
+      
+      res.json({
+        success: true,
+        message: `Referral status updated to ${status}`,
+        referral: {
+          id: updatedReferral.id,
+          status: updatedReferral.status,
+          subscriptionId: updatedReferral.subscriptionId,
+          subscribedAt: updatedReferral.subscribedAt
+        }
+      });
+    } catch (error) {
+      console.error("Error updating referral status:", error);
+      res.status(500).json({ 
+        error: "Internal server error",
+        message: "Failed to update referral status. Please try again."
+      });
     }
   });
 

@@ -336,41 +336,41 @@ export default function GlobalVideoLibrary() {
 
           {/* Publisher Hero Section with Shoppable Video Demo */}
           {userType === "publisher" && (
-            <Card className="mb-6 bg-gradient-to-r from-purple-900 to-blue-900 text-white border-0">
+            <Card className="mb-6 bg-gradient-to-r from-purple-900/20 to-blue-900/20 text-gray-800 border-0">
               {/* Analytics Overview */}
               <CardContent className="p-6">
                 <div className="grid grid-cols-4 gap-6 mb-6">
                   <div className="text-center">
                     <div className="text-2xl font-bold">{publisherAnalytics.totalViews.toLocaleString()}</div>
-                    <div className="text-purple-200 text-sm">Total Views</div>
+                    <div className="text-gray-600 text-sm">Total Views</div>
                   </div>
                   <div className="text-center">
                     <div className="text-2xl font-bold">{publisherAnalytics.conversionRate}%</div>
-                    <div className="text-purple-200 text-sm">Conversion Rate</div>
+                    <div className="text-gray-600 text-sm">Conversion Rate</div>
                   </div>
                   <div className="text-center">
                     <div className="text-2xl font-bold">${publisherAnalytics.revenue.toLocaleString()}</div>
-                    <div className="text-purple-200 text-sm">Revenue</div>
+                    <div className="text-gray-600 text-sm">Revenue</div>
                   </div>
                   <div className="text-center">
                     <div className="text-2xl font-bold">{publisherAnalytics.engagement}%</div>
-                    <div className="text-purple-200 text-sm">Engagement</div>
+                    <div className="text-gray-600 text-sm">Engagement</div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-8 items-center">
                   <div>
                     <h3 className="text-2xl font-bold mb-4">Transform Any Video Into a Shopping Experience</h3>
-                    <p className="text-purple-100 mb-6">
+                    <p className="text-gray-700 mb-6">
                       See how shoppable videos increase engagement by 300% and conversions by 85%. 
                       Watch this demo to see our AI-powered product recognition in action.
                     </p>
                     <div className="flex gap-4">
-                      <Button className="bg-white text-purple-900 hover:bg-purple-50" data-testid="watch-demo-btn">
+                      <Button className="bg-white text-gray-900 hover:bg-gray-50" data-testid="watch-demo-btn">
                         <PlayCircle className="w-4 h-4 mr-2" />
                         Watch Demo
                       </Button>
-                      <Button variant="outline" className="border-white text-white hover:bg-white hover:text-purple-900" data-testid="get-started-btn">
+                      <Button variant="outline" className="border-gray-400 text-gray-700 hover:bg-gray-100 hover:text-gray-900" data-testid="get-started-btn">
                         Get Started
                       </Button>
                     </div>
@@ -426,16 +426,16 @@ export default function GlobalVideoLibrary() {
                 </div>
 
                 {/* Brand Kit Integration Promotion */}
-                <div className="mt-8 p-4 bg-white/10 rounded-lg backdrop-blur-sm">
+                <div className="mt-8 p-4 bg-white/30 rounded-lg backdrop-blur-sm">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <Palette className="w-5 h-5" />
                       <div>
                         <div className="font-semibold">Custom Brand Kit Integration</div>
-                        <div className="text-purple-200 text-sm">Match videos to your brand colors, fonts, and style automatically</div>
+                        <div className="text-gray-600 text-sm">Match videos to your brand colors, fonts, and style automatically</div>
                       </div>
                     </div>
-                    <Button variant="outline" className="border-white text-white hover:bg-white hover:text-purple-900" data-testid="brand-kit-btn">
+                    <Button variant="outline" className="border-gray-400 text-black hover:bg-gray-100 hover:text-gray-900" data-testid="brand-kit-btn">
                       <Palette className="w-4 h-4 mr-2" />
                       Set Up Brand Kit
                     </Button>

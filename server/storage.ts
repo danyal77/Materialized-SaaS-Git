@@ -20,6 +20,7 @@ import {
   type UserCommissionTracking, type InsertUserCommissionTracking,
   type BrandCommissionSettings, type InsertBrandCommissionSettings,
   type BrandAffiliateRelationship, type InsertBrandAffiliateRelationship,
+  type Referral, type InsertReferral,
   type UpdateUserProfile
 } from "@shared/schema";
 import { randomUUID } from "crypto";
@@ -196,6 +197,17 @@ export interface IStorage {
   
   // Commission Rate Resolution for Brand Affiliates
   getEffectiveCommissionRate(brandUserId: string, affiliateUserId: string, affiliateType: "creator" | "publisher"): Promise<number | null>;
+
+  // Referral System
+  createReferral(referral: InsertReferral & { referrerUserId: string }): Promise<Referral>;
+  getReferralsByReferrer(referrerUserId: string, filters?: {
+    status?: "pending" | "subscribed" | "expired";
+    limit?: number;
+    offset?: number;
+  }): Promise<Referral[]>;
+  getReferral(id: string): Promise<Referral | undefined>;
+  updateReferralStatus(id: string, status: "pending" | "subscribed" | "expired", subscriptionId?: string): Promise<Referral | undefined>;
+  getReferralByEmailAndReferrer(referrerUserId: string, referredEmail: string): Promise<Referral | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -220,6 +232,7 @@ export class MemStorage implements IStorage {
   private userCommissionTracking: Map<string, UserCommissionTracking> = new Map();
   private brandCommissionSettings: Map<string, BrandCommissionSettings> = new Map();
   private brandAffiliateRelationships: Map<string, BrandAffiliateRelationship> = new Map();
+  private referrals: Map<string, Referral> = new Map();
 
   constructor() {
     this.initializeSampleData();
@@ -2195,6 +2208,95 @@ export class MemStorage implements IStorage {
     }
 
     return null;
+  }
+
+  // Referral System Implementation
+  async createReferral(referralData: InsertReferral & { referrerUserId: string }): Promise<Referral> {
+    // Check for existing referral from same user to same email (enforce uniqueness constraint)
+    const existingReferral = Array.from(this.referrals.values()).find(
+      r => r.referrerUserId === referralData.referrerUserId && r.referredEmail === referralData.referredEmail
+    );
+    
+    if (existingReferral) {
+      throw new Error("You have already referred this person. Each email can only be referred once.");
+    }
+
+    const id = randomUUID();
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000)); // 30 days from now
+    
+    const referral: Referral = {
+      id,
+      referrerUserId: referralData.referrerUserId,
+      referredFullName: referralData.referredFullName,
+      referredEmail: referralData.referredEmail,
+      referredCountry: referralData.referredCountry,
+      referredInstagramHandle: referralData.referredInstagramHandle,
+      referredProfileType: referralData.referredProfileType,
+      status: "pending", // Always start as pending - server controlled
+      subscriptionId: null,
+      discountApplied: false,
+      stripeDiscountId: null,
+      referralReward: null,
+      expiresAt,
+      subscribedAt: null,
+      discountAppliedAt: null,
+      createdAt: now
+    };
+    
+    this.referrals.set(id, referral);
+    console.log(`[REFERRAL] Created new referral: ${id} from ${referralData.referrerUserId} to ${referralData.referredEmail}`);
+    return referral;
+  }
+
+  async getReferralsByReferrer(referrerUserId: string, filters?: {
+    status?: "pending" | "subscribed" | "expired";
+    limit?: number;
+    offset?: number;
+  }): Promise<Referral[]> {
+    let referrals = Array.from(this.referrals.values())
+      .filter(r => r.referrerUserId === referrerUserId);
+    
+    // Apply status filter
+    if (filters?.status) {
+      referrals = referrals.filter(r => r.status === filters.status);
+    }
+    
+    // Sort by creation date (newest first)
+    referrals.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    
+    // Apply pagination
+    const offset = filters?.offset || 0;
+    const limit = filters?.limit || 50;
+    
+    return referrals.slice(offset, offset + limit);
+  }
+
+  async getReferral(id: string): Promise<Referral | undefined> {
+    return this.referrals.get(id);
+  }
+
+  async updateReferralStatus(id: string, status: "pending" | "subscribed" | "expired", subscriptionId?: string): Promise<Referral | undefined> {
+    const referral = this.referrals.get(id);
+    if (!referral) return undefined;
+
+    const now = new Date();
+    const updated: Referral = {
+      ...referral,
+      status,
+      subscriptionId: subscriptionId || referral.subscriptionId,
+      subscribedAt: status === "subscribed" ? now : referral.subscribedAt
+    };
+    
+    this.referrals.set(id, updated);
+    console.log(`[REFERRAL] Updated referral ${id} status to ${status}`);
+    return updated;
+  }
+
+  async getReferralByEmailAndReferrer(referrerUserId: string, referredEmail: string): Promise<Referral | undefined> {
+    return Array.from(this.referrals.values()).find(
+      r => r.referrerUserId === referrerUserId && r.referredEmail === referredEmail
+    );
   }
 }
 
