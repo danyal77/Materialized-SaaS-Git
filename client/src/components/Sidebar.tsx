@@ -152,13 +152,13 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
         {!isCollapsed && (
           <div className="mt-2 flex items-center justify-between">
-            <Badge variant="secondary" className="bg-[#404040] text-white text-xs">
+            <Badge variant="secondary" className="bg-gradient-to-r from-purple-600 to-blue-600 text-white text-xs pt-[8px] pb-[8px] pl-[12px] pr-[12px] shadow-sm border-0">
               {user.plan}
             </Badge>
             <Link href="/subscription">
               <Button 
                 variant="outline" 
-                className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white text-xs rounded-[50px] h-8 px-3"
+                className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white text-xs rounded-[50px] h-8 px-3 pt-[10px] pb-[10px]"
               >
                 Upgrade
               </Button>
