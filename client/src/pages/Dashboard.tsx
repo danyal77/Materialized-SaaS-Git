@@ -173,7 +173,7 @@ export default function Dashboard() {
                     <Package className="w-6 h-6 text-green-600" />
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1">Brand & Retailer</h4>
-                  <p className="text-sm text-gray-600 mb-2">Product inventory & affiliates</p>
+                  <p className="text-sm text-gray-600 mb-2">Product inventory & influencer marketing</p>
                   <p className="text-lg font-bold text-[#404040]">$79.99 - $1,250/mo</p>
                 </div>
                 <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
