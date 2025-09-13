@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import type { VideoProduct } from "@shared/schema";
+import type { VideoProduct, Product } from "@shared/schema";
 
 interface ProductOverlayProps {
   videoProduct: VideoProduct;
@@ -8,7 +8,7 @@ interface ProductOverlayProps {
 }
 
 export default function ProductOverlay({ videoProduct, onClick }: ProductOverlayProps) {
-  const { data: product } = useQuery({
+  const { data: product } = useQuery<Product>({
     queryKey: [`/api/products/${videoProduct.productId}`],
   });
 

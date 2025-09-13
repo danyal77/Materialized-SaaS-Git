@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Play, Pause, Volume2, Maximize } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ProductOverlay from "./ProductOverlay";
+import DynamicProductCarousel from "./DynamicProductCarousel";
 import type { Video, VideoProduct } from "@shared/schema";
 
 interface VideoPlayerProps {
@@ -9,6 +10,7 @@ interface VideoPlayerProps {
   videoProducts?: VideoProduct[];
   onProductClick?: (productId: string) => void;
   showBranding?: boolean;
+  showDynamicCarousel?: boolean;
   className?: string;
 }
 
@@ -17,6 +19,7 @@ export default function VideoPlayer({
   videoProducts = [], 
   onProductClick, 
   showBranding = true,
+  showDynamicCarousel = true,
   className = ""
 }: VideoPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -110,6 +113,17 @@ export default function VideoPlayer({
           data-testid={`product-overlay-${videoProduct.id}`}
         />
       ))}
+
+      {/* Dynamic Product Carousel */}
+      {showDynamicCarousel && (
+        <DynamicProductCarousel
+          video={video}
+          currentTime={currentTime}
+          isVisible={showControls}
+          onProductClick={onProductClick}
+          className="animate-fade-in-carousel"
+        />
+      )}
 
       {/* Materialized Branding */}
       {showBranding && (

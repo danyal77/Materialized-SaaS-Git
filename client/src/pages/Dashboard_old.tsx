@@ -22,37 +22,55 @@ import VideoPlayer from "@/components/VideoPlayer";
 import AnalyticsChart from "@/components/AnalyticsChart";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
+import type { Video as VideoType } from "@shared/schema";
+
+// Dashboard analytics interfaces
+interface DashboardAnalytics {
+  totalVideos?: number;
+  totalRevenue?: number;
+  totalProducts?: number;
+  totalAffiliates?: number;
+}
+
+interface VideoPerformance {
+  videoId: string;
+  views: number;
+  clicks: number;
+  revenue: number;
+  conversionRate: number;
+  video?: VideoType;
+}
 
 export default function Dashboard() {
   const [dashboardTimeRange, setDashboardTimeRange] = useState<"today" | "week" | "month" | "history">("week");
 
-  const { data: analytics, isLoading } = useQuery({
+  const { data: analytics, isLoading } = useQuery<DashboardAnalytics>({
     queryKey: ['/api/analytics/dashboard'],
   });
 
-  const { data: videos } = useQuery({
+  const { data: videos } = useQuery<VideoType[]>({
     queryKey: ['/api/videos'],
   });
 
   // Get top performing videos based on selected time range
-  const { data: topVideosSelected } = useQuery({
+  const { data: topVideosSelected } = useQuery<VideoPerformance[]>({
     queryKey: ['/api/analytics/performance', dashboardTimeRange === 'today' ? 'hour' : dashboardTimeRange === 'history' ? 'month' : dashboardTimeRange],
   });
 
   // Get top performing videos for different time ranges (for individual cards)
-  const { data: topVideosHourly } = useQuery({
+  const { data: topVideosHourly } = useQuery<VideoPerformance[]>({
     queryKey: ['/api/analytics/performance/hour'],
   });
 
-  const { data: topVideosDaily } = useQuery({
+  const { data: topVideosDaily } = useQuery<VideoPerformance[]>({
     queryKey: ['/api/analytics/performance/day'],
   });
 
-  const { data: topVideosWeekly } = useQuery({
+  const { data: topVideosWeekly } = useQuery<VideoPerformance[]>({
     queryKey: ['/api/analytics/performance/week'],
   });
 
-  const { data: topVideosMonthly } = useQuery({
+  const { data: topVideosMonthly } = useQuery<VideoPerformance[]>({
     queryKey: ['/api/analytics/performance/month'],
   });
 

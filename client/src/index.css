@@ -107,6 +107,79 @@ h1:is(.page-title, .main-heading) {
   letter-spacing: 0.05em !important;
 }
 
+/* Dynamic Product Carousel Animations */
+@keyframes slide-in {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slide-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+}
+
+@keyframes fade-in-carousel {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.5s ease-out forwards;
+}
+
+.animate-slide-out {
+  animation: slide-out 0.3s ease-in forwards;
+}
+
+.animate-fade-in-carousel {
+  animation: fade-in-carousel 0.6s ease-out forwards;
+}
+
+/* Hide scrollbar for carousel */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile responsive adjustments for carousel */
+@media (max-width: 768px) {
+  .dynamic-carousel-mobile {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  .dynamic-carousel-mobile .carousel-product-card {
+    width: 200px;
+    min-width: 200px;
+  }
+  
+  .dynamic-carousel-mobile .carousel-controls {
+    display: none;
+  }
+}
+
 :root {
   --background: hsl(26 14% 86%);
   --foreground: hsl(210 25% 7.8431%);
