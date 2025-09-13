@@ -137,7 +137,7 @@ export default function SubscriptionSelector() {
       <div className="p-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h1 className="text-4xl lg:text-5xl font-black text-gray-900 mb-4" data-testid="page-title">
+            <h1 className="lg:text-5xl font-black text-gray-900 mb-4 text-[24px]" data-testid="page-title">
               Choose Your Plan Type
             </h1>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
@@ -196,7 +196,7 @@ export default function SubscriptionSelector() {
                     </div>
                   </div>
                   <CardTitle className="text-2xl font-heading font-bold text-gray-900 mb-2">
-                    {userType.id === "brand" ? "Brands" : userType.title}
+                    {userType.id === "brand" ? "Brands" : userType.id === "creator" ? "Creators" : userType.title}
                   </CardTitle>
                   <p className="text-gray-600 mb-4">
                     {userType.subtitle}
@@ -204,6 +204,8 @@ export default function SubscriptionSelector() {
                   <div className="space-y-2">
                     <div className="text-2xl font-bold text-[#404040]">
                       {userType.id === "brand" ? (
+                        "$249"
+                      ) : userType.id === "creator" ? (
                         "$129"
                       ) : selectedPayment === 'monthly' ? (
                         `$${userType.basePrice}/month`
