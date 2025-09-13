@@ -9,6 +9,7 @@ import ChromeBallCursor from "@/components/ChromeBallCursor";
 import Dashboard from "@/pages/Dashboard";
 import VideoLibrary from "@/pages/VideoLibrary";
 import GlobalVideoLibrary from "@/pages/GlobalVideoLibrary";
+import BrandKit from "@/pages/BrandKit";
 import ProductInventory from "@/pages/ProductInventory";
 import Analytics from "@/pages/Analytics";
 import Affiliates from "@/pages/Affiliates";
@@ -33,6 +34,7 @@ function Router() {
         <Route path="/" component={Dashboard} />
         <Route path="/videos" component={VideoLibrary} />
         <Route path="/global-videos" component={GlobalVideoLibrary} />
+        <Route path="/brand-kit" component={BrandKit} />
         <Route path="/products" component={ProductInventory} />
         <Route path="/analytics" component={Analytics} />
         <Route path="/affiliates" component={Affiliates} />

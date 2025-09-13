@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { 
   Home, Video, Package, BarChart3, Share2, Code, Users, Library, Heart, 
   UserCircle, Database, Search, Settings, LogOut, ChevronLeft, ChevronRight,
-  Bell, HelpCircle, Monitor, Menu, Globe
+  Bell, HelpCircle, Monitor, Menu, Globe, Palette
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,7 @@ const navigation = [
   { name: "CRM Analytics", href: "/crm-analytics", icon: Database, category: "analytics" },
   { name: "Affiliates", href: "/affiliates", icon: Share2, category: "marketing" },
   { name: "Distribution", href: "/distribution", icon: Monitor, category: "marketing" },
+  { name: "Brand Kit", href: "/brand-kit", icon: Palette, category: "tools" },
   { name: "Embed Generator", href: "/embed", icon: Code, category: "tools" },
   { name: "Media Library", href: "/media-library", icon: Library, category: "tools" },
   { name: "Charity Donations", href: "/charity-donations", icon: Heart, category: "social" },
