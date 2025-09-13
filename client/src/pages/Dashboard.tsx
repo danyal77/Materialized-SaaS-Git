@@ -214,7 +214,7 @@ export default function Dashboard() {
         {/* Header with Upload */}
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 page-title">Dashboard</h1>
+            <h1 className="text-4xl lg:text-5xl font-black text-gray-900" style={{fontFamily: 'SCR-N Five, Aileron, sans-serif'}}>Dashboard</h1>
             <p className="text-gray-600 mt-2">Manage your video commerce platform</p>
           </div>
           <div className="flex gap-4">
@@ -273,7 +273,7 @@ export default function Dashboard() {
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
                     <Package className="w-6 h-6 text-green-600" />
                   </div>
-                  <h4 className="font-semibold text-gray-900 mb-1">Brand & Retailer</h4>
+                  <h4 className="font-semibold text-gray-900 mb-1">Brands</h4>
                   <p className="text-sm text-gray-600 mb-2">Product inventory & influencer marketing</p>
                   <p className="text-lg font-bold text-[#404040]">$79.99 - $1,250/mo</p>
                 </div>
@@ -281,7 +281,7 @@ export default function Dashboard() {
                   <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
                     <Video className="w-6 h-6 text-blue-600" />
                   </div>
-                  <h4 className="font-semibold text-gray-900 mb-1">Creator & Filmmaker</h4>
+                  <h4 className="font-semibold text-gray-900 mb-1">Creators</h4>
                   <p className="text-sm text-gray-600 mb-2">Shopify your videos & earn commissions</p>
                   <p className="text-lg font-bold text-[#404040]">$29.99/mo</p>
                 </div>
@@ -289,7 +289,7 @@ export default function Dashboard() {
                   <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
                     <BarChart3 className="w-6 h-6 text-purple-600" />
                   </div>
-                  <h4 className="font-semibold text-gray-900 mb-1">Publisher & Distributor</h4>
+                  <h4 className="font-semibold text-gray-900 mb-1">Publishers</h4>
                   <p className="text-sm text-gray-600 mb-2">Curate your video playlist & generate royalties</p>
                   <p className="text-lg font-bold text-[#404040]">$450 - $8,990/mo</p>
                 </div>

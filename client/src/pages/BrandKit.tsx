@@ -153,7 +153,7 @@ export default function BrandKit() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
+              <h1 className="text-4xl lg:text-5xl font-black text-gray-900 flex items-center gap-3" style={{fontFamily: 'SCR-N Five, Aileron, sans-serif'}}>
                 <Palette className="w-8 h-8 text-[#404040]" />
                 Brand Kit
               </h1>

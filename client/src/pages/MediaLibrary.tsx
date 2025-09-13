@@ -115,7 +115,7 @@ export default function MediaLibrary() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-black mb-2 page-title">Media Library</h1>
+          <h1 className="text-4xl lg:text-5xl font-black text-black mb-2" style={{fontFamily: 'SCR-N Five, Aileron, sans-serif'}}>Media Library</h1>
           <p className="text-gray-300">
             Expand your reach by adding videos to our Media Library for external publishers. 
             Gain access to a wider audience and increase your affiliate commissions.
