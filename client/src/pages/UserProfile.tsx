@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { updateUserProfileSchema, type UpdateUserProfile } from "@shared/schema";
+import { updateUserProfileSchema, type UpdateUserProfile, type User as UserType } from "@shared/schema";
 import { User, Users, MapPin, Building, Globe, Phone, Calendar, DollarSign } from "lucide-react";
 
 const profileTypeOptions = [
@@ -68,29 +68,29 @@ export default function UserProfile() {
   const [selectedContentCategories, setSelectedContentCategories] = useState<string[]>([]);
   const [selectedPrimaryGoals, setSelectedPrimaryGoals] = useState<string[]>([]);
 
-  const { data: currentUser, isLoading } = useQuery({
+  const { data: currentUser, isLoading } = useQuery<UserType>({
     queryKey: ["/api/user/profile"],
   });
 
   const form = useForm<UpdateUserProfile>({
     resolver: zodResolver(updateUserProfileSchema),
     defaultValues: {
-      profileType: currentUser?.profileType || "",
-      gender: currentUser?.gender || "",
-      location: currentUser?.location || "",
-      country: currentUser?.country || "",
-      audienceSize: currentUser?.audienceSize || 0,
-      monthlyRevenueMedian: currentUser?.monthlyRevenueMedian || "0",
-      businessName: currentUser?.businessName || "",
-      industry: currentUser?.industry || "",
-      websiteUrl: currentUser?.websiteUrl || "",
-      socialMediaHandles: currentUser?.socialMediaHandles || {},
-      contentCategories: currentUser?.contentCategories || [],
-      targetAudience: currentUser?.targetAudience || "",
-      primaryGoals: currentUser?.primaryGoals || [],
-      phoneNumber: currentUser?.phoneNumber || "",
-      companySize: currentUser?.companySize || "",
-      yearsInBusiness: currentUser?.yearsInBusiness || 0,
+      profileType: currentUser?.profileType ?? "",
+      gender: currentUser?.gender ?? "",
+      location: currentUser?.location ?? "",
+      country: currentUser?.country ?? "",
+      audienceSize: currentUser?.audienceSize ?? 0,
+      monthlyRevenueMedian: currentUser?.monthlyRevenueMedian ?? "0",
+      businessName: currentUser?.businessName ?? "",
+      industry: currentUser?.industry ?? "",
+      websiteUrl: currentUser?.websiteUrl ?? "",
+      socialMediaHandles: currentUser?.socialMediaHandles ?? {},
+      contentCategories: currentUser?.contentCategories ?? [],
+      targetAudience: currentUser?.targetAudience ?? "",
+      primaryGoals: currentUser?.primaryGoals ?? [],
+      phoneNumber: currentUser?.phoneNumber ?? "",
+      companySize: currentUser?.companySize ?? "",
+      yearsInBusiness: currentUser?.yearsInBusiness ?? 0,
     },
   });
 
@@ -164,7 +164,7 @@ export default function UserProfile() {
                 <div>
                   <Label htmlFor="profileType">Profile Type</Label>
                   <Select 
-                    value={form.watch("profileType")} 
+                    value={form.watch("profileType") ?? ""} 
                     onValueChange={(value) => form.setValue("profileType", value)}
                   >
                     <SelectTrigger data-testid="select-profile-type">
@@ -183,7 +183,7 @@ export default function UserProfile() {
                 <div>
                   <Label htmlFor="gender">Gender</Label>
                   <Select 
-                    value={form.watch("gender")} 
+                    value={form.watch("gender") ?? ""} 
                     onValueChange={(value) => form.setValue("gender", value)}
                   >
                     <SelectTrigger data-testid="select-gender">
@@ -251,7 +251,7 @@ export default function UserProfile() {
                 <div>
                   <Label htmlFor="industry">Industry</Label>
                   <Select 
-                    value={form.watch("industry")} 
+                    value={form.watch("industry") ?? ""} 
                     onValueChange={(value) => form.setValue("industry", value)}
                   >
                     <SelectTrigger data-testid="select-industry">
@@ -272,7 +272,7 @@ export default function UserProfile() {
                 <div>
                   <Label htmlFor="companySize">Company Size</Label>
                   <Select 
-                    value={form.watch("companySize")} 
+                    value={form.watch("companySize") ?? ""} 
                     onValueChange={(value) => form.setValue("companySize", value)}
                   >
                     <SelectTrigger data-testid="select-company-size">
