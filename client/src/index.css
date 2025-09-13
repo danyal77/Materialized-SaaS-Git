@@ -307,7 +307,7 @@ h1:is(.page-title, .main-heading) {
   }
 
   h1, .heading-1 {
-    @apply text-3xl lg:text-4xl font-black;
+    @apply text-2xl font-black;
     font-family: 'Press Start 2P', 'SCR-N Five', 'Aileron', monospace !important;
     
     /* Pixelated font properties */
