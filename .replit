@@ -28,6 +28,10 @@ localPort = 35043
 externalPort = 8008
 
 [[ports]]
+localPort = 36479
+externalPort = 8000
+
+[[ports]]
 localPort = 37631
 externalPort = 4200
 
@@ -80,4 +84,4 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_database==1.0.0", "javascript_notion==1.0.0", "javascript_log_in_with_replit==1.0.0", "javascript_stripe==1.0.0"]
+integrations = ["javascript_database:1.0.0", "javascript_notion:1.0.0", "javascript_log_in_with_replit:1.0.0", "javascript_stripe:1.0.0", "javascript_sendgrid:1.0.0"]

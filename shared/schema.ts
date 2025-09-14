@@ -80,6 +80,21 @@ export const careerSubmissions = pgTable("career_submissions", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Password reset tokens table for forgot password functionality
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull(),
+  token: text("token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"), // Track if token was used
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  // Index for efficient token lookups
+  tokenIdx: index('password_reset_tokens_token_idx').on(table.token),
+  // Index for cleanup of expired tokens
+  expiresAtIdx: index('password_reset_tokens_expires_at_idx').on(table.expiresAt),
+}));
+
 export const videos = pgTable("videos", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -407,6 +422,10 @@ export const apiSyncRequestSchema = z.object({
 });
 
 export type ApiSyncRequest = z.infer<typeof apiSyncRequestSchema>;
+export type ForgotPasswordRequest = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordRequest = z.infer<typeof resetPasswordSchema>;
+export type InsertPasswordResetToken = z.infer<typeof insertPasswordResetTokenSchema>;
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 
 export const insertVideoProductSchema = createInsertSchema(videoProducts).pick({
   videoId: true,
@@ -489,6 +508,23 @@ export const insertReferralSchema = createInsertSchema(referrals).pick({
     (val) => val.startsWith("@"),
     { message: "Instagram handle must start with @" }
   ),
+});
+
+export const insertPasswordResetTokenSchema = createInsertSchema(passwordResetTokens).pick({
+  email: true,
+  token: true,
+  expiresAt: true,
+});
+
+// Schema for forgot password request
+export const forgotPasswordSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+});
+
+// Schema for reset password request
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, "Token is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 // CRM Profile Update Schema - CLIENT-SAFE: No sensitive tracking or monetary fields

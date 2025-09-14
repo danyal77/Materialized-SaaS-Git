@@ -35,7 +35,9 @@ import {
   // Embed domain allowlist for security
   type EmbedDomainAllowlist, type InsertEmbedDomainAllowlist, type UpdateEmbedDomainAllowlist,
   // Career submissions for CRM
-  type CareerSubmission, type InsertCareerSubmission, type UpdateCareerSubmission
+  type CareerSubmission, type InsertCareerSubmission, type UpdateCareerSubmission,
+  // Password reset tokens
+  type PasswordResetToken, type InsertPasswordResetToken
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { 
@@ -49,14 +51,21 @@ export interface IStorage {
   // Users
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   updateUserSubscription(id: string, stripeCustomerId: string, stripeSubscriptionId: string, tier: string, status: string, endsAt: Date): Promise<User | undefined>;
   updateUserProfile(id: string, profile: UpdateUserProfile): Promise<User | undefined>;
+  updateUserPassword(email: string, hashedPassword: string): Promise<User | undefined>;
   deleteUser(id: string): Promise<boolean>;
   getCRMAnalytics(): Promise<any>;
   // MANDATORY for Replit Auth - upsertUser method
   upsertUser(user: UpsertUser): Promise<User>;
+
+  // Password Reset
+  createPasswordResetToken(token: InsertPasswordResetToken): Promise<PasswordResetToken>;
+  getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined>;
+  markPasswordResetTokenUsed(token: string): Promise<PasswordResetToken | undefined>;
 
   // Subscription Plans
   getSubscriptionPlans(): Promise<SubscriptionPlan[]>;
@@ -433,6 +442,8 @@ export class MemStorage implements IStorage {
   private embedDomainAllowlists: Map<string, EmbedDomainAllowlist> = new Map();
   // Career submissions for CRM
   private careerSubmissions: Map<string, CareerSubmission> = new Map();
+  // Password reset tokens
+  private passwordResetTokens: Map<string, PasswordResetToken> = new Map();
 
   constructor() {
     this.initializeSampleData();

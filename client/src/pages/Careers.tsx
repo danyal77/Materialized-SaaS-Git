@@ -237,7 +237,7 @@ export default function Careers() {
       
       // Show success message
       alert('Application submitted successfully! We will contact you soon.');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error submitting application:', error);
       alert(`Failed to submit application: ${error.message || 'Please try again.'}`);
     } finally {
