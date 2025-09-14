@@ -12,6 +12,21 @@ type SceneChange = SchemaSceneChange & {
   description?: string;
 };
 
+interface EmbeddedTrackingContext {
+  trackingToken: string | null;
+  affiliateId: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  utmTerm: string | null;
+  utmContent: string | null;
+  embedDomain: string | null;
+  isEmbedded: boolean;
+  showBranding: boolean;
+  showControls: boolean;
+  autoplay: boolean;
+}
+
 interface VideoPlayerProps {
   video: Video;
   videoProducts?: VideoProduct[];
@@ -21,6 +36,7 @@ interface VideoPlayerProps {
   showFinalGrid?: boolean;
   enableSceneRetraction?: boolean;
   className?: string;
+  embeddedContext?: EmbeddedTrackingContext;
 }
 
 export default function VideoPlayer({ 
@@ -31,7 +47,8 @@ export default function VideoPlayer({
   showDynamicCarousel = true,
   showFinalGrid = true,
   enableSceneRetraction = true,
-  className = ""
+  className = "",
+  embeddedContext
 }: VideoPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -66,26 +83,40 @@ export default function VideoPlayer({
     return currentSceneData ? currentSceneData.sceneId : null;
   }, [sceneChanges, enableSceneRetraction]);
   
-  // Handle scene change events
+  // Handle scene change events with embedded context support
   const handleSceneChange = useCallback((newSceneId: string | null, timestamp: number) => {
     if (newSceneId !== currentScene) {
       console.log(`Scene change detected: ${currentScene} -> ${newSceneId} at ${timestamp}s`);
       
-      // Track scene change analytics
-      fetch('/api/analytics', {
+      // Track scene change analytics with embedded context
+      const analyticsEndpoint = embeddedContext?.isEmbedded ? '/api/analytics/embedded' : '/api/analytics';
+      const analyticsHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      
+      // Add embedded tracking headers if in embedded context
+      if (embeddedContext?.isEmbedded && embeddedContext.trackingToken) {
+        analyticsHeaders['X-Tracking-Token'] = embeddedContext.trackingToken;
+        if (embeddedContext.embedDomain) {
+          analyticsHeaders['X-Embed-Domain'] = embeddedContext.embedDomain;
+        }
+      }
+      
+      fetch(analyticsEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: analyticsHeaders,
         body: JSON.stringify({
           videoId: video.id,
-          eventType: 'scene_change',
+          eventType: embeddedContext?.isEmbedded ? 'embedded_scene_change' : 'scene_change',
           metadata: { 
             previousScene: currentScene,
             newScene: newSceneId,
             timestamp,
-            sceneChangeMethod: 'ai_analysis'
+            sceneChangeMethod: 'ai_analysis',
+            isEmbedded: embeddedContext?.isEmbedded || false,
+            embedDomain: embeddedContext?.embedDomain,
+            affiliateId: embeddedContext?.affiliateId
           }
         })
-      });
+      }).catch(err => console.warn('Scene change analytics failed:', err));
       
       setCurrentScene(newSceneId);
       setSceneChangeTriggered(true);
@@ -94,9 +125,9 @@ export default function VideoPlayer({
       // Reset scene change trigger after animation
       setTimeout(() => setSceneChangeTriggered(false), 500);
     }
-  }, [currentScene, video.id]);
+  }, [currentScene, video.id, embeddedContext]);
   
-  // Handle video end detection
+  // Handle video end detection with embedded context support
   const handleVideoEnd = useCallback(() => {
     setIsVideoEnded(true);
     setIsPlaying(false);
@@ -106,23 +137,44 @@ export default function VideoPlayer({
       setTimeout(() => {
         setShowProductGrid(true);
         
-        // Track video completion analytics
-        fetch('/api/analytics', {
+        // Track video completion analytics with embedded context
+        const analyticsEndpoint = embeddedContext?.isEmbedded ? '/api/analytics/embedded' : '/api/analytics';
+        const analyticsHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+        
+        // Add embedded tracking headers if in embedded context
+        if (embeddedContext?.isEmbedded && embeddedContext.trackingToken) {
+          analyticsHeaders['X-Tracking-Token'] = embeddedContext.trackingToken;
+          if (embeddedContext.embedDomain) {
+            analyticsHeaders['X-Embed-Domain'] = embeddedContext.embedDomain;
+          }
+        }
+        
+        fetch(analyticsEndpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: analyticsHeaders,
           body: JSON.stringify({
             videoId: video.id,
-            eventType: 'video_completed',
+            eventType: embeddedContext?.isEmbedded ? 'embedded_video_complete' : 'video_completed',
             metadata: { 
               duration,
               scenesWatched: sceneChanges.length,
-              finalGridShown: true
+              finalGridShown: true,
+              isEmbedded: embeddedContext?.isEmbedded || false,
+              embedDomain: embeddedContext?.embedDomain,
+              affiliateId: embeddedContext?.affiliateId,
+              utmParams: embeddedContext ? {
+                source: embeddedContext.utmSource,
+                medium: embeddedContext.utmMedium,
+                campaign: embeddedContext.utmCampaign,
+                term: embeddedContext.utmTerm,
+                content: embeddedContext.utmContent
+              } : undefined
             }
           })
-        });
+        }).catch(err => console.warn('Video completion analytics failed:', err));
       }, 1000);
     }
-  }, [duration, sceneChanges.length, showFinalGrid, video.id]);
+  }, [duration, sceneChanges.length, showFinalGrid, video.id, embeddedContext]);
   
   useEffect(() => {
     const video = videoRef.current;

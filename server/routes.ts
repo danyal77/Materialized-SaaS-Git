@@ -136,7 +136,7 @@ import {
   requireSubscriptionAndRole
 } from "./authorizationEnhancement";
 import { buildSecureVisitorContext, shouldProcessReferralEvent } from "./serverSideVerification";
-import { requireAuthorizedDomain } from "./embedDomainSecurity";
+import { requireAuthorizedDomain, extractDomainFromOrigin } from "./embedDomainSecurity";
 import multer from "multer";
 import Stripe from "stripe";
 import { randomUUID } from "crypto";
@@ -2577,6 +2577,287 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       res.status(500).json({ error: "Failed to generate embed code" });
+    }
+  });
+
+  // =====================================================
+  // EMBEDDED VIDEO ANALYTICS AND TRACKING ROUTES
+  // =====================================================
+
+  // Embedded video analytics endpoint with secure token validation and domain security
+  app.post("/api/analytics/embedded", validateTrackingTokenMiddleware, requireAuthorizedDomain('tracking'), referralTrackingLimiter, deduplicationMiddleware, async (req: any, res) => {
+    try {
+      const { eventType, videoId, productId, metadata } = req.body;
+      const trackingToken = req.get('X-Tracking-Token');
+      // Use server-side referrer parsing instead of client-supplied headers to prevent spoofing
+      const referrer = req.get('Referer') || req.get('Referrer');
+      const embedDomain = referrer ? extractDomainFromOrigin(referrer) : null;
+      
+      if (!trackingToken) {
+        return res.status(401).json({ error: "Missing tracking token" });
+      }
+      
+      // Verify and extract tracking token
+      const tokenVerification = verifyTrackingToken(trackingToken);
+      if (!tokenVerification.isValid || !tokenVerification.payload) {
+        return res.status(401).json({ error: "Invalid tracking token" });
+      }
+      
+      const { userId, videoId: tokenVideoId } = tokenVerification.payload;
+      
+      // Validate video ID matches token
+      if (videoId && videoId !== tokenVideoId) {
+        return res.status(400).json({ error: "Video ID mismatch" });
+      }
+      
+      // Get video and user data for context
+      const [video, user] = await Promise.all([
+        storage.getVideo(tokenVideoId),
+        storage.getUser(userId)
+      ]);
+      
+      if (!video || !user) {
+        return res.status(404).json({ error: "Video or user not found" });
+      }
+      
+      // Create analytics entry with embedded context
+      const analyticsData = {
+        videoId: tokenVideoId,
+        eventType,
+        productId: productId || undefined,
+        platform: 'embedded',
+        metadata: {
+          ...metadata,
+          embedDomain,
+          referrer,
+          userId,
+          userTrackingId: user.affiliateTrackingId,
+          trackingToken: trackingToken.slice(0, 20) + '...', // Partial token for logging
+          isEmbedded: true,
+          timestamp: Date.now()
+        }
+      };
+      
+      const analyticsEntry = await storage.createAnalytics(analyticsData);
+      
+      // Track referral event if this is a significant interaction
+      if (['embedded_product_click', 'embedded_video_complete', 'embedded_conversion'].includes(eventType)) {
+        const visitorContext = buildSecureVisitorContext(req);
+        const shouldProcess = shouldProcessReferralEvent(
+          userId, 
+          eventType, 
+          visitorContext, 
+          embedDomain || 'unknown'
+        );
+        
+        if (shouldProcess) {
+          const referralEventData = {
+            userId,
+            eventType: eventType, // Fix attribution bug: don't double-prefix 'embedded_'
+            eventValue: eventType === 'embedded_conversion' ? metadata.conversionValue || '0' : '1.00',
+            sourceType: 'embedded_video',
+            sourceId: tokenVideoId,
+            visitorFingerprint: visitorContext.fingerprint,
+            metadata: {
+              videoId: tokenVideoId,
+              productId,
+              embedDomain,
+              referrer,
+              trackingToken: trackingToken.slice(0, 20) + '...'
+            }
+          };
+          
+          await storage.createReferralEvent(referralEventData);
+        }
+      }
+      
+      res.json({ 
+        success: true, 
+        analyticsId: analyticsEntry.id,
+        trackingVerified: true
+      });
+      
+    } catch (error) {
+      console.error("Error tracking embedded analytics:", error);
+      res.status(500).json({ error: "Failed to track analytics" });
+    }
+  });
+  
+  // Generate affiliate product URL for embedded videos
+  app.post("/api/affiliate/product-url", validateTrackingTokenMiddleware, referralTrackingLimiter, async (req: any, res) => {
+    try {
+      const { productId, videoId, trackingToken, utmParams } = req.body;
+      
+      if (!trackingToken) {
+        return res.status(401).json({ error: "Missing tracking token" });
+      }
+      
+      // Verify tracking token
+      const tokenVerification = verifyTrackingToken(trackingToken);
+      if (!tokenVerification.isValid || !tokenVerification.payload) {
+        return res.status(401).json({ error: "Invalid tracking token" });
+      }
+      
+      const { userId } = tokenVerification.payload;
+      
+      // Get product and user data
+      const [product, user, userTracking] = await Promise.all([
+        storage.getProduct(productId),
+        storage.getUser(userId),
+        storage.getUserCommissionTracking(userId)
+      ]);
+      
+      if (!product || !user || !userTracking) {
+        return res.status(404).json({ error: "Product, user, or tracking data not found" });
+      }
+      
+      // Generate affiliate URL with embedded context
+      const trackingOptions: GenerateUTMOptions = {
+        userId,
+        productId,
+        urlType: 'affiliate',
+        baseUrl: product.affiliateUrl || `https://app.materialized.com/product/${productId}`,
+        userTrackingSource: userTracking.defaultUtmSource,
+        customCampaign: utmParams?.campaign || `embedded_${videoId.slice(0, 8)}`,
+        term: utmParams?.term,
+        content: utmParams?.content || `video_${videoId.slice(0, 8)}`
+      };
+      
+      const { fullUrl } = generateTrackingUrl(trackingOptions);
+      
+      // Track affiliate URL generation
+      await storage.createAnalytics({
+        videoId,
+        eventType: 'affiliate_url_generated',
+        productId,
+        platform: 'embedded',
+        metadata: {
+          userId,
+          originalUrl: product.affiliateUrl,
+          affiliateUrl: fullUrl,
+          trackingOptions,
+          embedContext: true
+        }
+      });
+      
+      res.json({ 
+        affiliateUrl: fullUrl,
+        trackingVerified: true,
+        productTitle: product.title
+      });
+      
+    } catch (error) {
+      console.error("Error generating affiliate product URL:", error);
+      res.status(500).json({ error: "Failed to generate affiliate URL" });
+    }
+  });
+
+  // =====================================================
+  // PUBLIC EMBEDDED VIDEO DATA ACCESS ENDPOINTS
+  // =====================================================
+  
+  // Public video data endpoint for embedded videos (uses tracking token validation)
+  app.get("/api/embedded/videos/:videoId", validateTrackingTokenMiddleware, requireAuthorizedDomain('embed'), async (req: any, res) => {
+    try {
+      const { videoId } = req.params;
+      const trackingToken = req.get('X-Tracking-Token');
+      
+      if (!trackingToken) {
+        return res.status(401).json({ error: "Missing tracking token" });
+      }
+      
+      // Verify tracking token
+      const tokenVerification = verifyTrackingToken(trackingToken);
+      if (!tokenVerification.isValid || !tokenVerification.payload) {
+        return res.status(401).json({ error: "Invalid tracking token" });
+      }
+      
+      const { videoId: tokenVideoId } = tokenVerification.payload;
+      
+      // Validate video ID matches token
+      if (videoId !== tokenVideoId) {
+        return res.status(400).json({ error: "Video ID mismatch" });
+      }
+      
+      // Get video data
+      const video = await storage.getVideo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      
+      // Return only safe video data for embedded context
+      const safeVideoData = {
+        id: video.id,
+        title: video.title,
+        description: video.description,
+        objectPath: video.objectPath,
+        thumbnailPath: video.thumbnailPath,
+        status: video.status,
+        hashtags: video.hashtags,
+        carouselConfig: video.carouselConfig,
+        // Exclude sensitive data like userId, analytics, etc.
+      };
+      
+      res.json(safeVideoData);
+    } catch (error) {
+      console.error("Error fetching embedded video data:", error);
+      res.status(500).json({ error: "Failed to fetch video data" });
+    }
+  });
+  
+  // Public video products endpoint for embedded videos (uses tracking token validation)
+  app.get("/api/embedded/videos/:videoId/products", validateTrackingTokenMiddleware, requireAuthorizedDomain('embed'), async (req: any, res) => {
+    try {
+      const { videoId } = req.params;
+      const trackingToken = req.get('X-Tracking-Token');
+      
+      if (!trackingToken) {
+        return res.status(401).json({ error: "Missing tracking token" });
+      }
+      
+      // Verify tracking token
+      const tokenVerification = verifyTrackingToken(trackingToken);
+      if (!tokenVerification.isValid || !tokenVerification.payload) {
+        return res.status(401).json({ error: "Invalid tracking token" });
+      }
+      
+      const { videoId: tokenVideoId } = tokenVerification.payload;
+      
+      // Validate video ID matches token
+      if (videoId !== tokenVideoId) {
+        return res.status(400).json({ error: "Video ID mismatch" });
+      }
+      
+      // Get video products
+      const videoProducts = await storage.getVideoProducts(videoId);
+      const productsWithSafeDetails = await Promise.all(
+        videoProducts.map(async (vp) => {
+          const product = await storage.getProduct(vp.productId);
+          
+          // Return only safe product data for embedded context
+          const safeProductData = product ? {
+            id: product.id,
+            title: product.title,
+            description: product.description,
+            price: product.price,
+            imageUrl: product.imageUrl,
+            affiliateUrl: product.affiliateUrl,
+            brand: product.brand,
+            category: product.category,
+            // Exclude sensitive data like userId, commissions, etc.
+          } : null;
+          
+          return { 
+            ...vp, 
+            product: safeProductData 
+          };
+        })
+      );
+      
+      res.json(productsWithSafeDetails);
+    } catch (error) {
+      console.error("Error fetching embedded video products:", error);
+      res.status(500).json({ error: "Failed to fetch video products" });
     }
   });
 

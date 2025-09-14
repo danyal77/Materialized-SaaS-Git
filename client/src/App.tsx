@@ -34,6 +34,7 @@ import Careers from "@/pages/Careers";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import Legal from "@/pages/Legal";
 import MissionImpact from "@/pages/MissionImpact";
+import EmbeddedVideo from "@/pages/EmbeddedVideo";
 
 
 // Authentication guard component to protect routes
@@ -239,6 +240,9 @@ function Router() {
         </ProtectedRoute>
       </Route>
       
+      {/* Embedded video route - public and accessible without authentication */}
+      <Route path="/embed/:videoId" component={EmbeddedVideo} />
+
       {/* Public informational pages - accessible without authentication */}
       <Route path="/about" component={About} />
       <Route path="/careers" component={Careers} />
