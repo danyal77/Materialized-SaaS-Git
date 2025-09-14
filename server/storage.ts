@@ -27,6 +27,12 @@ import {
   type PlaylistVideo, type InsertPlaylistVideo
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { 
+  generateUserTrackingFields, 
+  generateUserCommissionTracking,
+  ServerUserTrackingUpdate,
+  ServerUserMonetaryUpdate
+} from "./userTracking";
 
 export interface IStorage {
   // Users
@@ -311,13 +317,18 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     // For development: Use username as ID for easier access
     const id = insertUser.username || randomUUID();
+    const userType = insertUser.userType || "creator";
+    
+    // AUTO-GENERATE tracking fields server-side for security
+    const trackingFields = generateUserTrackingFields(id, userType as 'creator' | 'brand' | 'publisher');
+    
     const user: User = { 
       ...insertUser, 
       id,
-      email: insertUser.email ?? null, // Ensure email is never undefined
-      username: insertUser.username ?? null, // Ensure username is never undefined
-      password: insertUser.password ?? null, // Ensure password is never undefined
-      userType: insertUser.userType || "creator", // Provide default value
+      email: insertUser.email ?? null,
+      username: insertUser.username ?? null,
+      password: insertUser.password ?? null,
+      userType,
       subscriptionTier: null,
       subscriptionStatus: "inactive",
       stripeCustomerId: null,
@@ -325,11 +336,19 @@ export class MemStorage implements IStorage {
       subscriptionEndsAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
-      // Replit Auth fields - set to null for legacy users
+      // AUTO-GENERATED tracking fields (SERVER-ONLY)
+      referralCode: trackingFields.referralCode,
+      affiliateTrackingId: trackingFields.affiliateTrackingId,
+      defaultUtmMedium: trackingFields.defaultUtmMedium,
+      defaultUtmCampaign: trackingFields.defaultUtmCampaign,
+      totalReferralRewards: trackingFields.totalReferralRewards,
+      referralRewardsBalance: trackingFields.referralRewardsBalance,
+      lastReferralRewardAt: trackingFields.lastReferralRewardAt,
+      // Replit Auth fields
       firstName: null,
       lastName: null,
       profileImageUrl: null,
-      // CRM Profile defaults - set to null since not part of InsertUser schema
+      // CRM Profile defaults
       profileType: null,
       gender: null,
       location: null,
@@ -348,7 +367,26 @@ export class MemStorage implements IStorage {
       yearsInBusiness: null,
       avatarUrl: null,
     };
+    
+    // Store user
     this.users.set(id, user);
+    
+    // AUTO-CREATE userCommissionTracking record for commission system
+    const commissionTracking = generateUserCommissionTracking(id, userType as 'creator' | 'brand' | 'publisher');
+    this.userCommissionTracking.set(id, {
+      id: randomUUID(),
+      ...commissionTracking,
+      totalClicks: 0,
+      totalConversions: 0,
+      totalRevenue: "0.00",
+      totalCommissionEarned: "0.00",
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    
+    console.log(`[USER CREATION] Auto-generated tracking fields for user ${id}: referralCode=${trackingFields.referralCode}, affiliateTrackingId=${trackingFields.affiliateTrackingId}`);
+    
     return user;
   }
 
@@ -357,7 +395,7 @@ export class MemStorage implements IStorage {
     const existingUser = this.users.get(userData.id!);
     
     if (existingUser) {
-      // Update existing user with new data
+      // Update existing user with new data (preserve existing tracking fields)
       const updatedUser: User = {
         ...existingUser,
         ...userData,
@@ -366,9 +404,13 @@ export class MemStorage implements IStorage {
       this.users.set(userData.id!, updatedUser);
       return updatedUser;
     } else {
-      // Create new user
+      // Create new user with AUTO-GENERATED tracking fields
+      const userId = userData.id!;
+      const userType = "creator"; // Default for Replit Auth users
+      const trackingFields = generateUserTrackingFields(userId, userType);
+      
       const newUser: User = {
-        id: userData.id!,
+        id: userId,
         email: userData.email || null,
         firstName: userData.firstName || null,
         lastName: userData.lastName || null,
@@ -377,7 +419,7 @@ export class MemStorage implements IStorage {
         username: null,
         password: null,
         // Application defaults
-        userType: "creator",
+        userType,
         subscriptionTier: null,
         subscriptionStatus: "inactive",
         stripeCustomerId: null,
@@ -385,6 +427,14 @@ export class MemStorage implements IStorage {
         subscriptionEndsAt: null,
         createdAt: new Date(),
         updatedAt: new Date(),
+        // AUTO-GENERATED tracking fields (SERVER-ONLY)
+        referralCode: trackingFields.referralCode,
+        affiliateTrackingId: trackingFields.affiliateTrackingId,
+        defaultUtmMedium: trackingFields.defaultUtmMedium,
+        defaultUtmCampaign: trackingFields.defaultUtmCampaign,
+        totalReferralRewards: trackingFields.totalReferralRewards,
+        referralRewardsBalance: trackingFields.referralRewardsBalance,
+        lastReferralRewardAt: trackingFields.lastReferralRewardAt,
         // CRM Profile defaults
         profileType: null,
         gender: null,
@@ -404,7 +454,26 @@ export class MemStorage implements IStorage {
         yearsInBusiness: null,
         avatarUrl: null,
       };
-      this.users.set(userData.id!, newUser);
+      
+      // Store user
+      this.users.set(userId, newUser);
+      
+      // AUTO-CREATE userCommissionTracking record for commission system
+      const commissionTracking = generateUserCommissionTracking(userId, userType);
+      this.userCommissionTracking.set(userId, {
+        id: randomUUID(),
+        ...commissionTracking,
+        totalClicks: 0,
+        totalConversions: 0,
+        totalRevenue: "0.00",
+        totalCommissionEarned: "0.00",
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+      
+      console.log(`[REPLIT AUTH USER] Auto-generated tracking fields for user ${userId}: referralCode=${trackingFields.referralCode}`);
+      
       return newUser;
     }
   }

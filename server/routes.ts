@@ -95,6 +95,7 @@ import {
 } from "@shared/utm-utils";
 import multer from "multer";
 import Stripe from "stripe";
+import { randomUUID } from "crypto";
 
 // Initialize Stripe with correct API version  
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -102,6 +103,120 @@ const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SEC
 }) : null;
 
 const upload = multer({ storage: multer.memoryStorage() });
+
+/**
+ * Generate video-specific affiliate links and UTM parameters
+ * Uses user's tracking data to create unique links for each video
+ */
+async function generateVideoTrackingData(
+  userId: string, 
+  videoId: string, 
+  videoTitle: string,
+  baseAffiliateUrl?: string
+): Promise<{
+  affiliateUrl: string | null;
+  utmSource: string | null;
+  utmMedium: string;
+  utmCampaign: string;
+  utmTerm: string | null;
+  utmContent: string;
+  baseAffiliateUrl: string | null;
+  trackingId: string;
+}> {
+  try {
+    // Get user's commission tracking data
+    let userTracking = await storage.getUserCommissionTracking(userId);
+    if (!userTracking) {
+      // If no tracking exists, create default tracking for the user
+      const user = await storage.getUser(userId);
+      if (!user) {
+        throw new Error(`User not found: ${userId}`);
+      }
+      
+      const defaultTracking = createDefaultCommissionTracking(userId, user.userType as any);
+      await storage.createUserCommissionTracking(defaultTracking);
+      
+      // Retry getting the tracking data
+      const newUserTracking = await storage.getUserCommissionTracking(userId);
+      if (!newUserTracking) {
+        throw new Error("Failed to create user commission tracking");
+      }
+      
+      // Use the newly created tracking data
+      userTracking = newUserTracking;
+    }
+
+    // Generate unique tracking ID for this specific video
+    const trackingId = generateUserTrackingId();
+    
+    // Create UTM parameters for the video
+    const timestamp = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    const videoSlug = videoTitle.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 20);
+    
+    const utmParams = {
+      source: userTracking.defaultUtmSource,
+      medium: "video", // Always "video" for video commerce
+      campaign: `video_${videoSlug}_${timestamp}`,
+      term: null, // Optional for videos
+      content: videoId.slice(0, 8) // Use first 8 chars of video ID
+    };
+
+    // Generate affiliate URL - use provided baseAffiliateUrl or default canonical URL
+    let affiliateUrl: string | null = null;
+    const canonicalBaseUrl = baseAffiliateUrl || `https://app.materialized.com/v/${videoId}`;
+    
+    try {
+      const trackingOptions: GenerateUTMOptions = {
+        userId,
+        productId: videoId, // Use videoId as product identifier for tracking
+        urlType: 'affiliate',
+        baseUrl: canonicalBaseUrl,
+        userTrackingSource: userTracking.defaultUtmSource,
+        customCampaign: utmParams.campaign,
+        content: utmParams.content
+      };
+      
+      const { fullUrl } = generateTrackingUrl(trackingOptions);
+      affiliateUrl = fullUrl;
+    } catch (error) {
+      console.warn(`Failed to generate affiliate URL for video ${videoId}:`, error);
+      affiliateUrl = canonicalBaseUrl; // Fallback to base URL
+    }
+
+    return {
+      affiliateUrl,
+      utmSource: utmParams.source,
+      utmMedium: utmParams.medium,
+      utmCampaign: utmParams.campaign,
+      utmTerm: utmParams.term,
+      utmContent: utmParams.content,
+      baseAffiliateUrl: canonicalBaseUrl,
+      trackingId
+    };
+    
+  } catch (error) {
+    console.error(`Error generating video tracking data for user ${userId}, video ${videoId}:`, error);
+    
+    // Return minimal tracking data on error
+    const trackingId = generateUserTrackingId();
+    const timestamp = new Date().toISOString().slice(0, 10);
+    const videoSlug = videoTitle.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 20);
+    
+    // Ensure every video gets an affiliate link even on error
+    const fallbackCanonicalUrl = baseAffiliateUrl || `https://app.materialized.com/v/${videoId}`;
+    
+    return {
+      affiliateUrl: fallbackCanonicalUrl,
+      utmSource: null,
+      utmMedium: "video",
+      utmCampaign: `video_${videoSlug}_${timestamp}`,
+      utmTerm: null,
+      utmContent: videoId.slice(0, 8),
+      baseAffiliateUrl: fallbackCanonicalUrl,
+      trackingId
+    };
+  }
+}
 
 // Login schema for validation
 const loginSchema = z.object({
@@ -802,7 +917,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.dbUser.id;
       const validatedData = insertVideoSchema.parse(req.body);
-      const video = await storage.createVideo({ ...validatedData, userId });
+      
+      // Generate affiliate links and UTM parameters automatically
+      const trackingData = await generateVideoTrackingData(
+        userId, 
+        randomUUID(), // Generate temp ID for UTM generation, will be replaced by actual video ID
+        validatedData.title,
+        req.body.baseAffiliateUrl // Optional base affiliate URL from client
+      );
+      
+      // Create video with tracking data
+      const videoData = {
+        ...validatedData,
+        userId,
+        // Add auto-generated tracking fields
+        affiliateUrl: trackingData.affiliateUrl,
+        utmSource: trackingData.utmSource,
+        utmMedium: trackingData.utmMedium,
+        utmCampaign: trackingData.utmCampaign,
+        utmTerm: trackingData.utmTerm,
+        utmContent: trackingData.utmContent,
+        baseAffiliateUrl: trackingData.baseAffiliateUrl,
+        trackingId: trackingData.trackingId,
+      };
+      
+      const video = await storage.createVideo(videoData);
+      
+      // Regenerate affiliate URL with actual video ID for better tracking
+      if (trackingData.baseAffiliateUrl && video.id) {
+        try {
+          const updatedTrackingData = await generateVideoTrackingData(
+            userId,
+            video.id,
+            video.title,
+            trackingData.baseAffiliateUrl
+          );
+          
+          // Update video with corrected affiliate URL
+          await storage.updateVideo(video.id, {
+            affiliateUrl: updatedTrackingData.affiliateUrl,
+            utmCampaign: updatedTrackingData.utmCampaign,
+            utmContent: updatedTrackingData.utmContent,
+          });
+          
+          // Return updated video data
+          video.affiliateUrl = updatedTrackingData.affiliateUrl;
+          video.utmCampaign = updatedTrackingData.utmCampaign;
+          video.utmContent = updatedTrackingData.utmContent;
+        } catch (updateError) {
+          console.warn(`Failed to update affiliate URL for video ${video.id}:`, updateError);
+          // Continue with original video data
+        }
+      }
       
       // Optional: Auto-trigger basic analysis if autoAnalyze flag is provided
       const { autoAnalyze } = req.body;
@@ -814,6 +980,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // In a real implementation, this would be triggered by video processing completion
         // For now, we just log that auto-analysis is requested
       }
+      
+      console.log(`Created video ${video.id} with tracking data:`, {
+        affiliateUrl: video.affiliateUrl,
+        utmSource: video.utmSource,
+        utmCampaign: video.utmCampaign,
+        trackingId: video.trackingId
+      });
       
       res.status(201).json(video);
     } catch (error) {

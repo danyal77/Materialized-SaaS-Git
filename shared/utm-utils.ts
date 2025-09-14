@@ -1,4 +1,5 @@
 // Using crypto.randomUUID() to avoid external dependencies
+import { randomUUID } from 'crypto';
 
 export interface UTMParameters {
   source: string;
@@ -24,7 +25,7 @@ export interface GenerateUTMOptions {
  * Format: user_[full-uuid] for guaranteed uniqueness
  */
 export function generateUserTrackingId(): string {
-  return `user_${crypto.randomUUID()}`;
+  return `user_${randomUUID()}`;
 }
 
 /**

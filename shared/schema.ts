@@ -54,7 +54,7 @@ export const users = pgTable("users", {
   // Affiliate and Referral Tracking fields
   referralCode: text("referral_code").unique(), // Auto-generated unique referral code for user
   affiliateTrackingId: text("affiliate_tracking_id").unique(), // Auto-generated tracking ID for affiliate attribution
-  defaultUtmSource: text("default_utm_source").unique(), // Default UTM source for this user's content
+  // REMOVED defaultUtmSource - this is now only in userCommissionTracking table to avoid redundancy
   defaultUtmMedium: text("default_utm_medium").default("video"), // Default UTM medium (defaults to 'video')
   defaultUtmCampaign: text("default_utm_campaign"), // Default UTM campaign template
   totalReferralRewards: decimal("total_referral_rewards", { precision: 12, scale: 2 }).default("0.00"), // Total referral rewards earned
@@ -81,6 +81,18 @@ export const videos = pgTable("videos", {
   distributionSettings: jsonb("distribution_settings"), // Platform-specific settings
   syncStatus: text("sync_status").default("pending"), // pending, syncing, synced, failed
   lastSyncedAt: timestamp("last_synced_at"),
+  // Affiliate and UTM Tracking fields
+  affiliateUrl: text("affiliate_url"), // Video-specific affiliate link with UTM parameters
+  utmSource: text("utm_source"), // User-specific source identifier
+  utmMedium: text("utm_medium"), // Default "video" for video commerce
+  utmCampaign: text("utm_campaign"), // Video-specific campaign identifier
+  utmTerm: text("utm_term"), // Optional keyword
+  utmContent: text("utm_content"), // Optional content identifier (video title or ID)
+  baseAffiliateUrl: text("base_affiliate_url"), // Base URL before UTM parameters added
+  trackingId: text("tracking_id"), // Unique tracking ID for this video
+  totalClicks: integer("total_clicks").default(0), // Track clicks on affiliate links
+  totalConversions: integer("total_conversions").default(0), // Track conversions from this video
+  totalRevenue: decimal("total_revenue", { precision: 12, scale: 2 }).default("0"), // Revenue attributed to this video
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -310,11 +322,8 @@ export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
   password: true,
   userType: true,
-  referralCode: true,
-  affiliateTrackingId: true,
-  defaultUtmSource: true,
-  defaultUtmMedium: true,
-  defaultUtmCampaign: true,
+  // NOTE: Sensitive tracking fields are omitted for security
+  // These are auto-generated server-side: referralCode, affiliateTrackingId, defaultUtmSource
 });
 
 export const insertVideoSchema = createInsertSchema(videos).pick({
@@ -324,6 +333,9 @@ export const insertVideoSchema = createInsertSchema(videos).pick({
   objectPath: true,
   hashtags: true,
   carouselConfig: true,
+}).extend({
+  // Optional fields for client-provided data
+  baseAffiliateUrl: z.string().url().optional(),
 });
 
 export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans).pick({
@@ -436,7 +448,7 @@ export const insertReferralSchema = createInsertSchema(referrals).pick({
   ),
 });
 
-// CRM Profile Update Schema
+// CRM Profile Update Schema - CLIENT-SAFE: No sensitive tracking or monetary fields
 export const updateUserProfileSchema = createInsertSchema(users).pick({
   username: true,
   profileType: true,
@@ -456,6 +468,17 @@ export const updateUserProfileSchema = createInsertSchema(users).pick({
   companySize: true,
   yearsInBusiness: true,
   avatarUrl: true,
+  // SECURITY: All tracking and monetary fields are server-only
+  // Omitted: referralCode, affiliateTrackingId, defaultUtmSource, totalReferralRewards, etc.
+});
+
+// REMOVED: updateUserTrackingSchema - This was a SECURITY VULNERABILITY
+// All tracking fields are now SERVER-ONLY and cannot be updated by clients
+// Server-side tracking updates are handled internally in routes.ts
+
+// SERVER-ONLY SCHEMAS - Not exported, only used internally by server
+// These schemas are for internal server operations and MUST NOT be exposed to clients
+const serverOnlyUserTrackingSchema = createInsertSchema(users).pick({
   referralCode: true,
   affiliateTrackingId: true,
   defaultUtmSource: true,
@@ -466,17 +489,18 @@ export const updateUserProfileSchema = createInsertSchema(users).pick({
   lastReferralRewardAt: true,
 });
 
-// Affiliate and Referral Tracking Update Schema
-export const updateUserTrackingSchema = createInsertSchema(users).pick({
-  referralCode: true,
-  affiliateTrackingId: true,
-  defaultUtmSource: true,
-  defaultUtmMedium: true,
-  defaultUtmCampaign: true,
+const serverOnlyUserMonetarySchema = createInsertSchema(users).pick({
   totalReferralRewards: true,
   referralRewardsBalance: true,
   lastReferralRewardAt: true,
 });
+
+// Server-only types (not exported to prevent client access)
+type ServerOnlyUserTracking = z.infer<typeof serverOnlyUserTrackingSchema>;
+type ServerOnlyUserMonetary = z.infer<typeof serverOnlyUserMonetarySchema>;
+
+// IMPORTANT: defaultUtmSource is now ONLY in userCommissionTracking table
+// This eliminates redundancy and centralizes UTM tracking in the commission tracking system
 
 // Replit Auth UpsertUser type - MANDATORY for Replit Auth
 export type UpsertUser = typeof users.$inferInsert;
@@ -518,7 +542,7 @@ export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 export type CarouselConfig = z.infer<typeof carouselConfigSchema>;
 
 export type UpdateUserProfile = z.infer<typeof updateUserProfileSchema>;
-export type UpdateUserTracking = z.infer<typeof updateUserTrackingSchema>;
+// UpdateUserTracking type removed - tracking updates are now server-only
 
 // AI Video Analysis Types
 export const detectedProductSchema = z.object({
@@ -1094,76 +1118,5 @@ export const insertWebhookEventSchema = createInsertSchema(webhookEvents).pick({
 export type InsertWebhookEvent = z.infer<typeof insertWebhookEventSchema>;
 export type WebhookEvent = typeof webhookEvents.$inferSelect;
 
-// Helper functions for auto-generating affiliate and referral tracking fields
-/**
- * Generates a unique referral code for a user
- * Format: REF_[8-char-substring] for easy sharing
- */
-export function generateReferralCode(): string {
-  const uuid = crypto.randomUUID();
-  return `REF_${uuid.replace(/-/g, '').substring(0, 8).toUpperCase()}`;
-}
-
-/**
- * Generates a unique affiliate tracking ID for a user
- * Uses the existing UTM utility function
- */
-export function generateAffiliateTrackingId(): string {
-  // Leveraging existing UTM utility function
-  return crypto.randomUUID();
-}
-
-/**
- * Generates default UTM source for a user based on their ID
- * Format: materialized_[8-char-user-id-prefix]
- */
-export function generateDefaultUtmSource(userId: string): string {
-  return `materialized_${userId.slice(0, 8)}`;
-}
-
-/**
- * Generates default UTM campaign template for a user
- * Format: user_[8-char-user-id-prefix]_content
- */
-export function generateDefaultUtmCampaign(userId: string): string {
-  return `user_${userId.slice(0, 8)}_content`;
-}
-
-/**
- * Creates a complete set of tracking fields for a new user
- * Leverages existing UTM utilities and follows established patterns
- */
-export function generateUserTrackingFields(userId: string, userType: 'creator' | 'brand' | 'publisher' = 'creator') {
-  return {
-    referralCode: generateReferralCode(),
-    affiliateTrackingId: generateAffiliateTrackingId(),
-    defaultUtmSource: generateDefaultUtmSource(userId),
-    defaultUtmMedium: 'video', // Default medium for video commerce
-    defaultUtmCampaign: generateDefaultUtmCampaign(userId),
-    totalReferralRewards: '0.00',
-    referralRewardsBalance: '0.00',
-    lastReferralRewardAt: null,
-  };
-}
-
-/**
- * Updates referral reward tracking for a user
- */
-export function updateReferralRewardTracking(
-  currentTotalRewards: string,
-  currentBalance: string, 
-  newRewardAmount: number
-): {
-  totalReferralRewards: string;
-  referralRewardsBalance: string;
-  lastReferralRewardAt: Date;
-} {
-  const currentTotal = parseFloat(currentTotalRewards);
-  const currentBalanceNum = parseFloat(currentBalance);
-  
-  return {
-    totalReferralRewards: (currentTotal + newRewardAmount).toFixed(2),
-    referralRewardsBalance: (currentBalanceNum + newRewardAmount).toFixed(2),
-    lastReferralRewardAt: new Date(),
-  };
-}
+// REMOVED: Generator functions moved to server/userTracking.ts for security
+// All user tracking generation is now server-only to prevent client manipulation
