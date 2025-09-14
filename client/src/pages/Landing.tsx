@@ -20,14 +20,60 @@ import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.
 import { useState } from "react";
 import { Link } from "wouter";
 import LoginForm from "@/components/LoginForm";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Landing() {
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
   const [showLoginForm, setShowLoginForm] = useState(false);
+  const [loadingCheckout, setLoadingCheckout] = useState<string | null>(null); // Track which plan is loading
+  const { toast } = useToast();
 
   const handleLoginSuccess = () => {
     // Redirect to dashboard after successful login
     window.location.href = "/dashboard";
+  };
+
+  // Handle checkout session creation and redirect to Stripe
+  const handleStartFreeTrial = async (planId: 'creator' | 'brand' | 'publisher') => {
+    try {
+      setLoadingCheckout(planId);
+      
+      const response = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        body: JSON.stringify({
+          tier: planId,
+          billingPeriod: billingPeriod,
+          successUrl: `${window.location.origin}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
+          cancelUrl: `${window.location.origin}/?cancelled=true`
+        }),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create checkout session');
+      }
+
+      if (data.url) {
+        // Redirect to Stripe checkout
+        window.location.href = data.url;
+      } else {
+        throw new Error('No checkout URL received');
+      }
+    } catch (error) {
+      console.error('Checkout error:', error);
+      
+      toast({
+        title: "Checkout Error",
+        description: error instanceof Error ? error.message : "Failed to start checkout process. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoadingCheckout(null);
+    }
   };
 
   const features = [
@@ -424,19 +470,29 @@ export default function Landing() {
                   </div>
                   
                   <Button
-                    className="w-full bg-gradient-to-r from-[#404040] via-[#303030] to-[#404040] hover:from-[#303030] hover:via-[#404040] hover:to-[#303030] text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-0.5 shadow-lg hover:shadow-xl border border-[#404040]/20"
+                    className="w-full bg-gradient-to-r from-[#404040] via-[#303030] to-[#404040] hover:from-[#303030] hover:via-[#404040] hover:to-[#303030] text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-0.5 shadow-lg hover:shadow-xl border border-[#404040]/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                     style={{
                       boxShadow: '0 8px 25px rgba(64, 64, 64, 0.3), 0 3px 10px rgba(64, 64, 64, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      window.open('https://calendly.com/one30million/consultation', '_blank');
+                      handleStartFreeTrial(plan.id as 'creator' | 'brand' | 'publisher');
                     }}
+                    disabled={loadingCheckout === plan.id}
                     data-testid={`plan-button-${plan.id}`}
                   >
                     <span className="drop-shadow-sm flex items-center gap-2">
-                      <Play className="h-4 w-4" />
-                      Start Free Trial
+                      {loadingCheckout === plan.id ? (
+                        <>
+                          <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                          Creating Session...
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-4 w-4" />
+                          Start Free Trial
+                        </>
+                      )}
                     </span>
                   </Button>
                 </CardContent>

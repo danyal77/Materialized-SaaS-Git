@@ -147,6 +147,7 @@ import {
   getTierByPriceId, 
   getPlanByPriceId, 
   getStripePriceMappings,
+  SUBSCRIPTION_PLANS,
   type SubscriptionTier 
 } from "@shared/subscription-utils";
 
@@ -5876,6 +5877,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error setting default payment method:", error);
       res.status(500).json({ error: "Failed to set default payment method" });
+    }
+  });
+
+  // Checkout session creation schema
+  const createCheckoutSessionSchema = z.object({
+    tier: z.enum(['creator', 'brand', 'publisher']),
+    billingPeriod: z.enum(['monthly', 'annual']).default('monthly'),
+    successUrl: z.string().url().optional(),
+    cancelUrl: z.string().url().optional()
+  });
+
+  // Create Stripe checkout session for subscription
+  app.post("/api/create-checkout-session", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const { tier, billingPeriod, successUrl, cancelUrl } = createCheckoutSessionSchema.parse(req.body);
+      
+      // Get subscription plan details
+      const plan = SUBSCRIPTION_PLANS[tier as SubscriptionTier];
+      if (!plan) {
+        return res.status(400).json({ error: "Invalid subscription tier" });
+      }
+
+      // Get price mapping from environment variables
+      const priceMappings = getStripePriceMappings();
+      const priceMapping = priceMappings.find(p => p.tier === tier);
+      
+      if (!priceMapping) {
+        return res.status(500).json({ 
+          error: "Stripe price ID not configured for this tier",
+          tier,
+          availableMappings: priceMappings.length 
+        });
+      }
+
+      // Calculate pricing
+      const monthlyPrice = plan.monthlyPrice;
+      const annualPrice = billingPeriod === 'annual' ? Math.round(monthlyPrice * 12 * 0.9) : monthlyPrice * 12; // 10% discount for annual
+
+      // Set default URLs if not provided
+      const defaultSuccessUrl = `${req.headers.origin || 'https://app.materialized.com'}/dashboard?session_id={CHECKOUT_SESSION_ID}`;
+      const defaultCancelUrl = `${req.headers.origin || 'https://app.materialized.com'}/?cancelled=true`;
+
+      // Create checkout session
+      const session = await stripe.checkout.sessions.create({
+        mode: 'subscription',
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price: priceMapping.priceId,
+            quantity: 1,
+          },
+        ],
+        subscription_data: {
+          trial_period_days: plan.trialDays, // 3-day trial
+          metadata: {
+            tier: tier,
+            billing_period: billingPeriod,
+            plan_name: plan.name,
+            monthly_price: monthlyPrice.toString(),
+            trial_days: plan.trialDays.toString()
+          }
+        },
+        metadata: {
+          tier: tier,
+          billing_period: billingPeriod,
+          plan_name: plan.name,
+          monthly_price: monthlyPrice.toString(),
+          trial_days: plan.trialDays.toString()
+        },
+        success_url: successUrl || defaultSuccessUrl,
+        cancel_url: cancelUrl || defaultCancelUrl,
+        allow_promotion_codes: true,
+        customer_email: undefined, // Let Stripe collect email
+        billing_address_collection: 'auto',
+        automatic_tax: {
+          enabled: true,
+        },
+      });
+
+      res.json({ 
+        url: session.url,
+        sessionId: session.id,
+        tier: tier,
+        planName: plan.name,
+        trialDays: plan.trialDays,
+        monthlyPrice: monthlyPrice,
+        billingPeriod: billingPeriod
+      });
+
+    } catch (error) {
+      console.error("Error creating checkout session:", error);
+      
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Invalid request data", 
+          details: error.errors 
+        });
+      }
+      
+      res.status(500).json({ 
+        error: "Failed to create checkout session",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 
