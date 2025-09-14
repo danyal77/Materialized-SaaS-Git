@@ -10,6 +10,23 @@ import materializedLogoPath from "@assets/Materialized short logo_1757844362772.
 export default function About() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#eeeae3] via-white to-[#dcd5cf]">
+      
+      {/* Announcement Bar */}
+      <div className="bg-black text-white py-3 overflow-hidden relative">
+        <div className="whitespace-nowrap animate-scroll">
+          <a 
+            href="https://calendly.com/one30million/consultation" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="inline-block font-black text-sm md:text-base hover:text-gray-300 transition-colors duration-300"
+            data-testid="announcement-bar-link"
+            style={{ fontFamily: '"SCR-N Five", "Courier New", monospace' }}
+          >
+            📺 Book Demo and Monetize your Video Entertainment Today 🚀 Book Demo and Monetize your Video Entertainment Today 📺 Book Demo and Monetize your Video Entertainment Today 🚀 Book Demo and Monetize your Video Entertainment Today 📺
+          </a>
+        </div>
+      </div>
+
       <div className="max-w-7xl mx-auto p-6">
         {/* Header Padding */}
         <div className="h-24"></div>
@@ -28,7 +45,7 @@ export default function About() {
         
         {/* Hero Section */}
         <div className="text-center mb-16">
-          <h1 className="text-5xl lg:text-6xl font-black text-[#404040] mb-6 drop-shadow-2xl" 
+          <h1 className="lg:text-6xl font-black text-[#404040] mb-6 drop-shadow-2xl text-[28px]" 
               data-testid="page-title">
             About
           </h1>
