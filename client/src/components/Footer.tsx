@@ -15,6 +15,7 @@ import {
   Phone,
   MapPin
 } from "lucide-react";
+import { SiInstagram, SiLinkedin } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -126,6 +127,28 @@ export function Footer() {
                 <Phone className="w-4 h-4 text-[#404040]" />
                 <span>(33)751-305-919</span>
               </div>
+            </div>
+            
+            {/* Social Media Icons */}
+            <div className="flex gap-3 mt-4">
+              <a 
+                href="https://instagram.com/join.materialized" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="footer-social-icon"
+                data-testid="footer-instagram"
+              >
+                <SiInstagram className="w-5 h-5" />
+              </a>
+              <a 
+                href="https://linkedin.com/company/one30m" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="footer-social-icon"
+                data-testid="footer-linkedin"
+              >
+                <SiLinkedin className="w-5 h-5" />
+              </a>
             </div>
           </div>
 
