@@ -220,7 +220,7 @@ export default function About() {
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <div>
+            <div className="text-[14px]">
               <h4 className="font-black text-[#404040] text-xl mb-6">Active Initiatives</h4>
               <ul className="space-y-4">
                 <li className="flex items-center gap-4">
