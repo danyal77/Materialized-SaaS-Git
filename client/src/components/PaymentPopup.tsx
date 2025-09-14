@@ -592,9 +592,9 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
           // Customer Information Step
           <div className="space-y-6">
             <div className="text-center">
-              <h3 className="text-xl font-black text-black mb-2 font-heading">
+              <h1 className="text-xl font-black text-black mb-2 font-heading">
                 {plan.title} Plan
-              </h3>
+              </h1>
               <p className="text-gray-700 mb-4">{plan.description}</p>
             </div>
 
