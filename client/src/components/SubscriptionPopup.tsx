@@ -314,11 +314,14 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
               </div>
 
               {/* User Type Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {userTypes.map((userType) => (
                   <Card 
                     key={userType.id}
-                    className="bg-white border-2 border-gray-200 hover:border-[#404040] transition-all duration-300 hover:scale-105 relative overflow-hidden cursor-pointer"
+                    className="bg-gradient-to-br from-white via-white to-gray-50 border border-gray-200/50 hover:border-[#404040]/30 transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 relative overflow-hidden cursor-pointer rounded-2xl shadow-lg hover:shadow-2xl transform-gpu perspective-1000"
+                    style={{
+                      boxShadow: '0 10px 30px rgba(0,0,0,0.1), 0 1px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
+                    }}
                     onClick={() => handleSelectUserType(userType)}
                     data-testid={`popup-card-${userType.id}`}
                   >
@@ -330,47 +333,62 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
                       </div>
                     )}
                     
-                    <CardHeader className="text-center pb-4">
+                    {/* Shine overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-60 pointer-events-none rounded-2xl" />
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+                    
+                    <CardHeader className="text-center pb-4 relative z-10">
                       <div className="flex justify-center mb-4">
-                        <div className="p-4 rounded-full bg-[#eeeae3]">
-                          {userType.icon}
+                        <div className="p-4 rounded-full bg-gradient-to-br from-[#eeeae3] to-[#dcd5cf] shadow-inner border border-white/20">
+                          <div className="drop-shadow-md">
+                            {userType.icon}
+                          </div>
                         </div>
                       </div>
-                      <CardTitle className="text-2xl font-bold text-gray-900 mb-2">
+                      <CardTitle className="text-2xl font-bold text-gray-900 mb-2 drop-shadow-sm">
                         {userType.title}
                       </CardTitle>
-                      <p className="text-gray-600 mb-4">{userType.subtitle}</p>
+                      <p className="text-gray-600 mb-4 drop-shadow-sm">{userType.subtitle}</p>
                       
-                      <div className="text-3xl font-bold text-[#404040] mb-4">
-                        ${calculatePrice(userType.price).displayPrice}
+                      <div className="text-3xl font-bold text-[#404040] mb-4 drop-shadow-lg">
+                        <span className="bg-gradient-to-r from-[#404040] to-[#303030] bg-clip-text text-transparent">
+                          ${calculatePrice(userType.price).displayPrice}
+                        </span>
                         <span className="text-lg text-gray-600">/{billingPeriod === 'annual' ? 'month' : 'month'}</span>
                         {billingPeriod === 'annual' && (
-                          <div className="text-sm text-green-600 font-medium">
+                          <div className="text-sm text-green-600 font-medium drop-shadow-sm">
                             Save ${calculatePrice(userType.price).savings}/year
                           </div>
                         )}
                       </div>
                     </CardHeader>
                     
-                    <CardContent>
+                    <CardContent className="relative z-10">
                       <div className="space-y-3 mb-6">
                         {userType.features.map((feature, index) => (
-                          <div key={index} className="flex items-center gap-2 text-black">
-                            <Check className="w-4 h-4 text-green-500" />
-                            <span className="text-sm">{feature}</span>
+                          <div key={index} className="flex items-center gap-3 text-black">
+                            <div className="p-1 rounded-full bg-gradient-to-br from-green-400 to-green-600 shadow-sm">
+                              <Check className="w-3 h-3 text-white" />
+                            </div>
+                            <span className="text-sm drop-shadow-sm">{feature}</span>
                           </div>
                         ))}
                       </div>
                       
                       <Button
-                        className="w-full bg-[#404040] hover:bg-[#303030] text-white"
+                        className="w-full bg-gradient-to-r from-[#404040] via-[#303030] to-[#404040] hover:from-[#303030] hover:via-[#404040] hover:to-[#303030] text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-0.5 shadow-lg hover:shadow-xl border border-[#404040]/20"
+                        style={{
+                          boxShadow: '0 8px 25px rgba(64, 64, 64, 0.3), 0 3px 10px rgba(64, 64, 64, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
+                        }}
                         disabled={createSubscriptionMutation.isPending}
                         data-testid={`button-subscribe-${userType.id}`}
                       >
-                        {createSubscriptionMutation.isPending && selectedUserType?.id === userType.id
-                          ? "Setting up..."
-                          : "Subscribe"
-                        }
+                        <span className="drop-shadow-sm">
+                          {createSubscriptionMutation.isPending && selectedUserType?.id === userType.id
+                            ? "Setting up..."
+                            : "Subscribe"
+                          }
+                        </span>
                       </Button>
                     </CardContent>
                   </Card>
