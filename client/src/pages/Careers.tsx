@@ -7,6 +7,7 @@ import { Briefcase, MapPin, DollarSign, Users, TrendingUp, X, Camera, ArrowLeft 
 import { SiInstagram, SiLinkedin } from "react-icons/si";
 import { Link } from "wouter";
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
+import bulletPointPath from "@assets/MATERIALIZED bullet points_1757867546253.png";
 
 interface Job {
   id: string;
@@ -331,9 +332,16 @@ export default function Careers() {
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-700 mb-4" data-testid={`job-description-${job.id}`}>
-                  {job.description}
-                </p>
+                <div className="flex items-start gap-3 mb-4" data-testid={`job-description-${job.id}`}>
+                  <img 
+                    src={bulletPointPath} 
+                    alt="" 
+                    className="w-4 h-4 mt-1 flex-shrink-0"
+                  />
+                  <p className="text-gray-700">
+                    {job.description}
+                  </p>
+                </div>
                 <div>
                   <h4 className="font-semibold text-black mb-2">Requirements:</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
