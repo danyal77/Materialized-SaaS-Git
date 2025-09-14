@@ -1,5 +1,168 @@
 import { type User } from './schema';
 
+// Subscription tier constants
+export const SUBSCRIPTION_TIERS = {
+  CREATOR: 'creator',
+  BRAND: 'brand', 
+  PUBLISHER: 'publisher'
+} as const;
+
+export type SubscriptionTier = typeof SUBSCRIPTION_TIERS[keyof typeof SUBSCRIPTION_TIERS];
+
+// Subscription plan configuration
+export interface SubscriptionPlan {
+  id: SubscriptionTier;
+  name: string;
+  monthlyPrice: number;
+  description: string;
+  features: string[];
+  videoLimit: number;
+  popular?: boolean;
+}
+
+// Define subscription plans with features and pricing
+export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, SubscriptionPlan> = {
+  [SUBSCRIPTION_TIERS.CREATOR]: {
+    id: SUBSCRIPTION_TIERS.CREATOR,
+    name: 'Creators',
+    monthlyPrice: 129,
+    description: 'Perfect for content creators and influencers',
+    features: [
+      'AI Product Recognition',
+      'Interactive Video Overlays',
+      'Basic Analytics Dashboard',
+      'Affiliate Link Management',
+      'Email Support',
+      'Up to 10 videos/month'
+    ],
+    videoLimit: 10,
+    popular: false
+  },
+  [SUBSCRIPTION_TIERS.BRAND]: {
+    id: SUBSCRIPTION_TIERS.BRAND,
+    name: 'Brands',
+    monthlyPrice: 250,
+    description: 'Ideal for brands and businesses',
+    features: [
+      'Everything in Creator',
+      'Advanced Analytics',
+      'Team Collaboration',
+      'Custom Branding',
+      'Priority Support',
+      'Up to 15 videos/month',
+      'API Access'
+    ],
+    videoLimit: 15,
+    popular: false
+  },
+  [SUBSCRIPTION_TIERS.PUBLISHER]: {
+    id: SUBSCRIPTION_TIERS.PUBLISHER,
+    name: 'Publishers',
+    monthlyPrice: 499,
+    description: 'For magazines and media publishers',
+    features: [
+      'Everything in Brand',
+      'White-label Solution',
+      'Advanced Integrations',
+      'Dedicated Account Manager',
+      'Custom Development',
+      'Enterprise SLA'
+    ],
+    videoLimit: Infinity,
+    popular: false
+  }
+};
+
+// Stripe price ID mapping interface
+export interface StripePriceMapping {
+  priceId: string;
+  tier: SubscriptionTier;
+  plan: SubscriptionPlan;
+}
+
+// Environment variable keys for Stripe price IDs
+export const STRIPE_PRICE_ENV_VARS = {
+  CREATOR: 'STRIPE_PRICE_CREATOR',
+  BRAND: 'STRIPE_PRICE_BRAND',
+  PUBLISHER: 'STRIPE_PRICE_PUBLISHER'
+} as const;
+
+// Helper function to get Stripe price mapping from environment variables
+export function getStripePriceMappings(): StripePriceMapping[] {
+  const mappings: StripePriceMapping[] = [];
+  
+  // Check if we're in a browser environment
+  const isClient = typeof window !== 'undefined';
+  
+  // Get environment variables (server-side only for security)
+  const getEnvVar = (key: string) => {
+    if (isClient) {
+      // On client side, return undefined since Stripe price IDs should not be exposed
+      return undefined;
+    }
+    return process.env[key];
+  };
+
+  const creatorPriceId = getEnvVar(STRIPE_PRICE_ENV_VARS.CREATOR);
+  const brandPriceId = getEnvVar(STRIPE_PRICE_ENV_VARS.BRAND);
+  const publisherPriceId = getEnvVar(STRIPE_PRICE_ENV_VARS.PUBLISHER);
+
+  if (creatorPriceId) {
+    mappings.push({
+      priceId: creatorPriceId,
+      tier: SUBSCRIPTION_TIERS.CREATOR,
+      plan: SUBSCRIPTION_PLANS[SUBSCRIPTION_TIERS.CREATOR]
+    });
+  }
+
+  if (brandPriceId) {
+    mappings.push({
+      priceId: brandPriceId,
+      tier: SUBSCRIPTION_TIERS.BRAND,
+      plan: SUBSCRIPTION_PLANS[SUBSCRIPTION_TIERS.BRAND]
+    });
+  }
+
+  if (publisherPriceId) {
+    mappings.push({
+      priceId: publisherPriceId,
+      tier: SUBSCRIPTION_TIERS.PUBLISHER,
+      plan: SUBSCRIPTION_PLANS[SUBSCRIPTION_TIERS.PUBLISHER]
+    });
+  }
+
+  return mappings;
+}
+
+// Helper function to get subscription tier by Stripe price ID
+export function getTierByPriceId(priceId: string): SubscriptionTier | null {
+  const mappings = getStripePriceMappings();
+  const mapping = mappings.find(m => m.priceId === priceId);
+  return mapping?.tier || null;
+}
+
+// Helper function to get subscription plan by Stripe price ID
+export function getPlanByPriceId(priceId: string): SubscriptionPlan | null {
+  const mappings = getStripePriceMappings();
+  const mapping = mappings.find(m => m.priceId === priceId);
+  return mapping?.plan || null;
+}
+
+// Helper function to get plan by tier
+export function getPlanByTier(tier: SubscriptionTier): SubscriptionPlan | null {
+  return SUBSCRIPTION_PLANS[tier] || null;
+}
+
+// Helper function to check if a tier exists
+export function isValidTier(tier: string): tier is SubscriptionTier {
+  return Object.values(SUBSCRIPTION_TIERS).includes(tier as SubscriptionTier);
+}
+
+// Helper function to get all available plans
+export function getAllPlans(): SubscriptionPlan[] {
+  return Object.values(SUBSCRIPTION_PLANS);
+}
+
 export interface SubscriptionStatus {
   hasActiveSubscription: boolean;
   isExpired: boolean;
