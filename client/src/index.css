@@ -973,7 +973,7 @@ h1:is(.page-title, .main-heading) {
 .application-form-container input,
 .application-form-container textarea,
 .application-form-container .select-trigger {
-  border: 2px solid #9f94b8;
+  border: 1px solid #9f94b8;
   border-radius: 8px;
   transition: all 0.3s ease;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(248, 247, 252, 0.8));
@@ -1006,31 +1006,86 @@ h1:is(.page-title, .main-heading) {
   transform: perspective(400px) rotateX(0deg) translateZ(4px);
 }
 
-/* Upload Button Styling with Purple-Grey Theme */
+/* Enhanced 3D PDF Upload Button Styling */
 .application-form-container label[for="cv"],
 .application-form-container label[for="coverLetter"] {
-  background: linear-gradient(135deg, rgba(184, 181, 204, 0.8), rgba(168, 161, 196, 0.6));
-  border: 2px solid #9f94b8;
+  position: relative;
+  background: linear-gradient(135deg, rgba(184, 181, 204, 0.9), rgba(168, 161, 196, 0.7), rgba(159, 148, 184, 0.6));
+  border: 1px solid #8a7ba8;
   color: #2d1b47;
-  transform: perspective(400px) rotateX(3deg) translateZ(2px);
-  transition: all 0.3s ease;
+  transform: perspective(500px) rotateX(8deg) rotateY(-3deg) translateZ(5px);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-style: preserve-3d;
+  overflow: hidden;
   box-shadow: 
-    0 3px 6px rgba(168, 161, 196, 0.2),
-    0 1px 3px rgba(0, 0, 0, 0.1),
-    inset 0 1px 2px rgba(255, 255, 255, 0.6),
-    inset 0 -1px 2px rgba(168, 161, 196, 0.2);
+    0 8px 16px rgba(168, 161, 196, 0.3),
+    0 4px 8px rgba(0, 0, 0, 0.15),
+    inset 0 2px 4px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 4px rgba(168, 161, 196, 0.2);
+}
+
+.application-form-container label[for="cv"]::before,
+.application-form-container label[for="coverLetter"]::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: -4px;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(159, 148, 184, 0.6), rgba(138, 123, 168, 0.4));
+  border-radius: 8px;
+  z-index: -2;
+  transform: rotateY(-35deg) skewX(-8deg);
+  transition: all 0.4s ease;
+  opacity: 0.7;
+}
+
+.application-form-container label[for="cv"]::after,
+.application-form-container label[for="coverLetter"]::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 4px;
+  width: 100%;
+  height: 12px;
+  background: linear-gradient(135deg, rgba(138, 123, 168, 0.4), rgba(120, 107, 152, 0.3));
+  border-radius: 8px;
+  z-index: -1;
+  transform: rotateX(-35deg) skewY(-8deg);
+  transition: all 0.4s ease;
+  opacity: 0.5;
 }
 
 .application-form-container label[for="cv"]:hover,
 .application-form-container label[for="coverLetter"]:hover {
-  background: linear-gradient(135deg, rgba(184, 181, 204, 0.9), rgba(168, 161, 196, 0.8));
+  background: linear-gradient(135deg, rgba(184, 181, 204, 1), rgba(168, 161, 196, 0.9), rgba(159, 148, 184, 0.8));
   border-color: #404040;
-  transform: perspective(400px) rotateX(0deg) translateY(-2px) translateZ(4px);
+  transform: perspective(500px) rotateX(0deg) rotateY(0deg) translateY(-4px) translateZ(10px) scale(1.03);
   box-shadow: 
-    0 6px 12px rgba(168, 161, 196, 0.3),
-    0 3px 6px rgba(0, 0, 0, 0.15),
-    inset 0 2px 4px rgba(255, 255, 255, 0.8),
-    inset 0 -2px 4px rgba(168, 161, 196, 0.25);
+    0 12px 24px rgba(168, 161, 196, 0.4),
+    0 6px 12px rgba(0, 0, 0, 0.2),
+    inset 0 3px 6px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 6px rgba(168, 161, 196, 0.3);
+}
+
+.application-form-container label[for="cv"]:hover::before,
+.application-form-container label[for="coverLetter"]:hover::before {
+  transform: rotateY(-35deg) skewX(-4deg);
+  opacity: 0.8;
+  background: linear-gradient(135deg, rgba(168, 161, 196, 0.7), rgba(159, 148, 184, 0.5));
+}
+
+.application-form-container label[for="cv"]:hover::after,
+.application-form-container label[for="coverLetter"]:hover::after {
+  transform: rotateX(-35deg) skewY(-4deg);
+  opacity: 0.6;
+  background: linear-gradient(135deg, rgba(159, 148, 184, 0.5), rgba(138, 123, 168, 0.4));
+}
+
+.application-form-container label[for="cv"]:active,
+.application-form-container label[for="coverLetter"]:active {
+  transform: perspective(500px) rotateX(4deg) rotateY(-1deg) translateY(-2px) translateZ(3px) scale(1.01);
+  transition: all 0.15s ease;
 }
 
 /* Responsive adjustments for application form */
