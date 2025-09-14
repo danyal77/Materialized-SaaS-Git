@@ -2291,7 +2291,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
-      const { userType, price } = req.body;
+      const { userType, price, billingPeriod = 'monthly' } = req.body;
       const userId = getCurrentUserId();
       const user = await storage.getUser(userId);
       
@@ -2313,13 +2313,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Create Stripe price on the fly for the user type
+      const interval = billingPeriod === 'annual' ? 'year' : 'month';
       const stripePrice = await stripe.prices.create({
         currency: 'usd',
         unit_amount: price * 100, // Convert to cents
-        recurring: { interval: 'month' },
+        recurring: { interval },
         product_data: {
           name: `Materialized ${userType.charAt(0).toUpperCase() + userType.slice(1)} Plan`,
-          description: `Monthly subscription for ${userType} users`,
+          description: `${billingPeriod === 'annual' ? 'Annual' : 'Monthly'} subscription for ${userType} users`,
         },
       });
 
@@ -2332,12 +2333,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         metadata: {
           userType,
           planName: `${userType} Plan`,
+          billingPeriod,
         },
       });
 
       // Update user with subscription info
       const subscriptionEndDate = new Date();
-      subscriptionEndDate.setMonth(subscriptionEndDate.getMonth() + 1); // Monthly subscription
+      if (billingPeriod === 'annual') {
+        subscriptionEndDate.setFullYear(subscriptionEndDate.getFullYear() + 1);
+      } else {
+        subscriptionEndDate.setMonth(subscriptionEndDate.getMonth() + 1);
+      }
       
       await storage.updateUserSubscription(
         userId,

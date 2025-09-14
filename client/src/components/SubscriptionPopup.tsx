@@ -411,7 +411,12 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
                     Complete Your Subscription
                   </h3>
                   <p className="text-gray-600">
-                    {selectedUserType.title} Plan - ${selectedUserType.price}/month
+                    {selectedUserType.title} Plan - ${calculatePrice(selectedUserType.price).displayPrice}/{billingPeriod === 'annual' ? 'month (billed annually)' : 'month'}
+                    {billingPeriod === 'annual' && (
+                      <span className="text-green-600 text-sm block">
+                        Save ${calculatePrice(selectedUserType.price).savings}/year with annual billing
+                      </span>
+                    )}
                   </p>
                 </div>
 
