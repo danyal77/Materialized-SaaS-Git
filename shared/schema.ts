@@ -1120,3 +1120,425 @@ export type WebhookEvent = typeof webhookEvents.$inferSelect;
 
 // REMOVED: Generator functions moved to server/userTracking.ts for security
 // All user tracking generation is now server-only to prevent client manipulation
+
+// =====================================================
+// REFERRAL REWARDS TRACKING SYSTEM
+// =====================================================
+
+// Referral Events - Track individual referral interactions across all videos
+export const referralEvents = pgTable("referral_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  // Attribution fields
+  referrerUserId: varchar("referrer_user_id").notNull().references(() => users.id), // User who gets the reward
+  videoId: varchar("video_id").references(() => videos.id), // Optional: specific video that generated the event
+  productId: varchar("product_id").references(() => products.id), // Optional: specific product if applicable
+  // Event details
+  eventType: text("event_type").notNull(), // "view", "click", "conversion", "sale"
+  eventSource: text("event_source").notNull(), // "video_embed", "affiliate_link", "social_share", "direct_link"
+  // UTM attribution for tracking
+  utmSource: text("utm_source"), // From UTM parameters to identify referrer
+  utmMedium: text("utm_medium"), // "video", "social", "email", etc.
+  utmCampaign: text("utm_campaign"), // Campaign identifier
+  utmContent: text("utm_content"), // Content identifier
+  // Transaction details (for sales and conversions)
+  transactionValue: decimal("transaction_value", { precision: 12, scale: 2 }), // Sale amount or conversion value
+  currency: text("currency").default("USD"), // Currency code
+  // Visitor/conversion metadata
+  visitorSessionId: text("visitor_session_id"), // Track visitor sessions
+  visitorIpAddress: text("visitor_ip_address"), // IP for fraud detection
+  visitorUserAgent: text("visitor_user_agent"), // User agent for analytics
+  visitorCountry: text("visitor_country"), // Visitor location
+  // Referrer website context
+  referrerUrl: text("referrer_url"), // Page where the referral originated
+  destinationUrl: text("destination_url"), // Page where visitor was sent
+  embedWebsiteDomain: text("embed_website_domain"), // Domain hosting the video embed
+  // Reward eligibility and processing
+  isEligibleForReward: boolean("is_eligible_for_reward").default(true), // Can be disabled for fraud/spam
+  rewardCalculated: boolean("reward_calculated").default(false), // Whether reward was processed
+  rewardAmount: decimal("reward_amount", { precision: 10, scale: 2 }), // Calculated reward for this event
+  rewardProcessedAt: timestamp("reward_processed_at"), // When reward was processed
+  // Timestamps and metadata
+  eventTimestamp: timestamp("event_timestamp").defaultNow(), // When the event occurred
+  metadata: jsonb("metadata"), // Additional event data
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  // Indexes for efficient querying
+  referrerUserIdIdx: index('referral_events_referrer_user_id_idx').on(table.referrerUserId),
+  eventTypeIdx: index('referral_events_event_type_idx').on(table.eventType),
+  videoIdIdx: index('referral_events_video_id_idx').on(table.videoId),
+  utmSourceIdx: index('referral_events_utm_source_idx').on(table.utmSource),
+  eventTimestampIdx: index('referral_events_event_timestamp_idx').on(table.eventTimestamp),
+  eligibilityIdx: index('referral_events_eligibility_idx').on(table.isEligibleForReward, table.rewardCalculated),
+}));
+
+// Referral Rewards - Aggregate reward calculations and balance management
+export const referralRewards = pgTable("referral_rewards", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id), // User receiving the reward
+  // Reward calculation details
+  rewardType: text("reward_type").notNull(), // "view", "click", "conversion", "sale", "bonus", "adjustment"
+  calculationPeriod: text("calculation_period").notNull(), // "real_time", "daily", "weekly", "monthly"
+  periodStartDate: timestamp("period_start_date").notNull(), // Start of calculation period
+  periodEndDate: timestamp("period_end_date").notNull(), // End of calculation period
+  // Reward amounts and rates
+  baseRewardRate: decimal("base_reward_rate", { precision: 10, scale: 4 }).notNull(), // Rate used for calculation
+  eventCount: integer("event_count").notNull().default(0), // Number of events that generated this reward
+  grossRewardAmount: decimal("gross_reward_amount", { precision: 12, scale: 2 }).notNull(), // Total before deductions
+  deductions: decimal("deductions", { precision: 12, scale: 2 }).default("0.00"), // Fees, taxes, adjustments
+  netRewardAmount: decimal("net_reward_amount", { precision: 12, scale: 2 }).notNull(), // Final amount
+  // Status and processing
+  status: text("status").notNull().default("pending"), // "pending", "approved", "rejected", "paid"
+  approvalStatus: text("approval_status"), // "auto_approved", "manual_review", "fraud_review"
+  // Source tracking
+  sourceVideoIds: text("source_video_ids").array(), // Video IDs that contributed to this reward
+  sourceProductIds: text("source_product_ids").array(), // Product IDs that contributed
+  sourceEventIds: text("source_event_ids").array(), // Referral event IDs that contributed
+  // Payment and payout tracking
+  payoutMethod: text("payout_method"), // "balance_credit", "stripe_transfer", "paypal", "manual"
+  payoutReference: text("payout_reference"), // External payment reference
+  paidAt: timestamp("paid_at"), // When reward was paid
+  // Metadata and audit
+  calculationMetadata: jsonb("calculation_metadata"), // Details about how reward was calculated
+  adminNotes: text("admin_notes"), // Admin notes for manual reviews
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  // Indexes for efficient querying
+  userIdIdx: index('referral_rewards_user_id_idx').on(table.userId),
+  statusIdx: index('referral_rewards_status_idx').on(table.status),
+  rewardTypeIdx: index('referral_rewards_reward_type_idx').on(table.rewardType),
+  calculationPeriodIdx: index('referral_rewards_calculation_period_idx').on(table.calculationPeriod, table.periodStartDate),
+  paidAtIdx: index('referral_rewards_paid_at_idx').on(table.paidAt),
+}));
+
+// Referral Payouts - Track payout history and payment processing
+export const referralPayouts = pgTable("referral_payouts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id), // User receiving the payout
+  // Payout batch information
+  payoutBatchId: text("payout_batch_id").notNull(), // Group payouts for batch processing
+  payoutMethod: text("payout_method").notNull(), // "balance_credit", "stripe_transfer", "paypal", "bank_transfer", "manual"
+  // Amount details
+  totalRewardsAmount: decimal("total_rewards_amount", { precision: 12, scale: 2 }).notNull(), // Sum of rewards
+  processingFees: decimal("processing_fees", { precision: 12, scale: 2 }).default("0.00"), // Payment processing fees
+  netPayoutAmount: decimal("net_payout_amount", { precision: 12, scale: 2 }).notNull(), // Final payout amount
+  currency: text("currency").notNull().default("USD"),
+  // Status and processing
+  status: text("status").notNull().default("pending"), // "pending", "processing", "completed", "failed", "cancelled"
+  processingStartedAt: timestamp("processing_started_at"), // When payout processing began
+  completedAt: timestamp("completed_at"), // When payout was completed
+  failedAt: timestamp("failed_at"), // When payout failed
+  // Payment provider details
+  paymentProvider: text("payment_provider"), // "stripe", "paypal", "wise", "manual"
+  externalPaymentId: text("external_payment_id"), // Payment provider's transaction ID
+  externalPaymentStatus: text("external_payment_status"), // Provider's status
+  paymentMetadata: jsonb("payment_metadata"), // Provider-specific metadata
+  // Recipient details (stored at time of payout)
+  recipientEmail: text("recipient_email").notNull(), // Email for payout
+  recipientName: text("recipient_name"), // Name for payout
+  recipientPaymentDetails: jsonb("recipient_payment_details"), // Encrypted payment details
+  // Error handling and retry
+  errorMessage: text("error_message"), // Error details if payout failed
+  retryCount: integer("retry_count").default(0), // Number of retry attempts
+  maxRetries: integer("max_retries").default(3), // Maximum retry attempts
+  nextRetryAt: timestamp("next_retry_at"), // When to retry failed payout
+  // Audit and compliance
+  rewardIds: text("reward_ids").array(), // IDs of referralRewards included in this payout
+  adminApprovalRequired: boolean("admin_approval_required").default(false), // Large payouts need approval
+  adminApprovedBy: varchar("admin_approved_by").references(() => users.id), // Admin who approved
+  adminApprovedAt: timestamp("admin_approved_at"), // When approved
+  complianceStatus: text("compliance_status"), // "cleared", "under_review", "flagged"
+  taxReportingRequired: boolean("tax_reporting_required").default(false), // For tax reporting
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  // Indexes for efficient querying
+  userIdIdx: index('referral_payouts_user_id_idx').on(table.userId),
+  statusIdx: index('referral_payouts_status_idx').on(table.status),
+  payoutBatchIdIdx: index('referral_payouts_batch_id_idx').on(table.payoutBatchId),
+  paymentProviderIdx: index('referral_payouts_payment_provider_idx').on(table.paymentProvider),
+  completedAtIdx: index('referral_payouts_completed_at_idx').on(table.completedAt),
+  nextRetryAtIdx: index('referral_payouts_next_retry_at_idx').on(table.nextRetryAt),
+}));
+
+// Referral Reward Configuration - Configurable reward rates and rules
+export const referralRewardConfig = pgTable("referral_reward_config", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  // Configuration scope
+  userType: text("user_type").notNull(), // "creator", "brand", "publisher", "global"
+  tierLevel: text("tier_level").default("standard"), // "standard", "premium", "enterprise"
+  // Event reward rates
+  viewRewardRate: decimal("view_reward_rate", { precision: 10, scale: 4 }).default("0.0100"), // $0.01 per view
+  clickRewardRate: decimal("click_reward_rate", { precision: 10, scale: 4 }).default("0.0500"), // $0.05 per click
+  conversionRewardRate: decimal("conversion_reward_rate", { precision: 10, scale: 4 }).default("1.0000"), // $1.00 per conversion
+  saleCommissionRate: decimal("sale_commission_rate", { precision: 5, scale: 4 }).default("0.0500"), // 5% of sale value
+  // Rate multipliers and bonuses
+  volumeBonusThreshold: integer("volume_bonus_threshold").default(1000), // Events needed for bonus
+  volumeBonusMultiplier: decimal("volume_bonus_multiplier", { precision: 3, scale: 2 }).default("1.20"), // 20% bonus
+  qualityScoreMultiplier: decimal("quality_score_multiplier", { precision: 3, scale: 2 }).default("1.00"), // Based on engagement quality
+  // Limits and caps
+  dailyRewardCap: decimal("daily_reward_cap", { precision: 10, scale: 2 }).default("100.00"), // Daily earning limit
+  monthlyRewardCap: decimal("monthly_reward_cap", { precision: 12, scale: 2 }).default("5000.00"), // Monthly earning limit
+  minimumPayoutThreshold: decimal("minimum_payout_threshold", { precision: 10, scale: 2 }).default("25.00"), // $25 minimum
+  // Fraud and quality controls
+  maxEventsPerSession: integer("max_events_per_session").default(50), // Prevent spam
+  cooldownPeriodHours: integer("cooldown_period_hours").default(24), // Hours between same-user events
+  requireUniqueVisitors: boolean("require_unique_visitors").default(true), // Unique visitor requirement
+  fraudDetectionEnabled: boolean("fraud_detection_enabled").default(true), // Enable fraud detection
+  // Status and metadata
+  isActive: boolean("is_active").default(true),
+  effectiveFromDate: timestamp("effective_from_date").defaultNow(), // When config becomes effective
+  effectiveToDate: timestamp("effective_to_date"), // When config expires
+  configMetadata: jsonb("config_metadata"), // Additional configuration
+  createdBy: varchar("created_by").references(() => users.id), // Admin who created config
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  // Ensure one active config per userType/tierLevel combination
+  uniqueActiveConfig: uniqueIndex('referral_reward_config_unique_active').on(
+    table.userType, 
+    table.tierLevel, 
+    table.isActive
+  ).where(sql`${table.isActive} = true`),
+  userTypeIdx: index('referral_reward_config_user_type_idx').on(table.userType),
+  effectiveDatesIdx: index('referral_reward_config_effective_dates_idx').on(table.effectiveFromDate, table.effectiveToDate),
+}));
+
+// Event Fingerprints for Deduplication (SECURITY)
+export const eventFingerprints = pgTable("event_fingerprints", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fingerprint: varchar("fingerprint", { length: 64 }).notNull().unique(), // SHA-256 hash
+  userId: varchar("user_id").notNull().references(() => users.id),
+  videoId: varchar("video_id").notNull().references(() => videos.id),
+  eventType: text("event_type").notNull(), // 'view', 'click', 'conversion', 'sale'
+  sessionId: varchar("session_id").notNull(),
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+  metadata: jsonb("metadata"), // Additional deduplication context
+}, (table) => ({
+  fingerprintIdx: index('event_fingerprints_fingerprint_idx').on(table.fingerprint),
+  userEventIdx: index('event_fingerprints_user_event_idx').on(table.userId, table.eventType),
+  timestampIdx: index('event_fingerprints_timestamp_idx').on(table.timestamp),
+  sessionIdx: index('event_fingerprints_session_idx').on(table.sessionId),
+}));
+
+// =====================================================
+// REFERRAL REWARDS ZODE SCHEMAS
+// =====================================================
+
+// Referral Event schemas
+export const insertReferralEventSchema = createInsertSchema(referralEvents).pick({
+  referrerUserId: true,
+  videoId: true,
+  productId: true,
+  eventType: true,
+  eventSource: true,
+  utmSource: true,
+  utmMedium: true,
+  utmCampaign: true,
+  utmContent: true,
+  transactionValue: true,
+  currency: true,
+  visitorSessionId: true,
+  visitorIpAddress: true,
+  visitorUserAgent: true,
+  visitorCountry: true,
+  referrerUrl: true,
+  destinationUrl: true,
+  embedWebsiteDomain: true,
+  metadata: true,
+}).extend({
+  eventType: z.enum(["view", "click", "conversion", "sale"]),
+  eventSource: z.enum(["video_embed", "affiliate_link", "social_share", "direct_link"]),
+  currency: z.string().length(3, "Currency must be 3-letter code").default("USD"),
+  transactionValue: z.string().optional().transform((val) => val ? val : null),
+});
+
+// Referral Reward schemas
+export const insertReferralRewardSchema = createInsertSchema(referralRewards).pick({
+  userId: true,
+  rewardType: true,
+  calculationPeriod: true,
+  periodStartDate: true,
+  periodEndDate: true,
+  baseRewardRate: true,
+  eventCount: true,
+  grossRewardAmount: true,
+  deductions: true,
+  netRewardAmount: true,
+  sourceVideoIds: true,
+  sourceProductIds: true,
+  sourceEventIds: true,
+  calculationMetadata: true,
+}).extend({
+  rewardType: z.enum(["view", "click", "conversion", "sale", "bonus", "adjustment"]),
+  calculationPeriod: z.enum(["real_time", "daily", "weekly", "monthly"]),
+});
+
+// Referral Payout schemas
+export const insertReferralPayoutSchema = createInsertSchema(referralPayouts).pick({
+  userId: true,
+  payoutBatchId: true,
+  payoutMethod: true,
+  totalRewardsAmount: true,
+  processingFees: true,
+  netPayoutAmount: true,
+  currency: true,
+  paymentProvider: true,
+  recipientEmail: true,
+  recipientName: true,
+  rewardIds: true,
+}).extend({
+  payoutMethod: z.enum(["balance_credit", "stripe_transfer", "paypal", "bank_transfer", "manual"]),
+  paymentProvider: z.enum(["stripe", "paypal", "wise", "manual"]).optional(),
+  currency: z.string().length(3, "Currency must be 3-letter code").default("USD"),
+  recipientEmail: z.string().email("Invalid email format"),
+});
+
+// Referral Reward Configuration schemas
+export const insertReferralRewardConfigSchema = createInsertSchema(referralRewardConfig).pick({
+  userType: true,
+  tierLevel: true,
+  viewRewardRate: true,
+  clickRewardRate: true,
+  conversionRewardRate: true,
+  saleCommissionRate: true,
+  volumeBonusThreshold: true,
+  volumeBonusMultiplier: true,
+  qualityScoreMultiplier: true,
+  dailyRewardCap: true,
+  monthlyRewardCap: true,
+  minimumPayoutThreshold: true,
+  maxEventsPerSession: true,
+  cooldownPeriodHours: true,
+  requireUniqueVisitors: true,
+  fraudDetectionEnabled: true,
+  effectiveFromDate: true,
+  effectiveToDate: true,
+  configMetadata: true,
+}).extend({
+  userType: z.enum(["creator", "brand", "publisher", "global"]),
+  tierLevel: z.enum(["standard", "premium", "enterprise"]).default("standard"),
+});
+
+// Update schemas for modifying existing records
+export const updateReferralRewardSchema = z.object({
+  status: z.enum(["pending", "approved", "rejected", "paid"]).optional(),
+  approvalStatus: z.enum(["auto_approved", "manual_review", "fraud_review"]).optional(),
+  payoutMethod: z.enum(["balance_credit", "stripe_transfer", "paypal", "manual"]).optional(),
+  payoutReference: z.string().optional(),
+  adminNotes: z.string().max(1000, "Admin notes cannot exceed 1000 characters").optional(),
+});
+
+export const updateReferralPayoutSchema = z.object({
+  status: z.enum(["pending", "processing", "completed", "failed", "cancelled"]).optional(),
+  externalPaymentId: z.string().optional(),
+  externalPaymentStatus: z.string().optional(),
+  errorMessage: z.string().optional(),
+  complianceStatus: z.enum(["cleared", "under_review", "flagged"]).optional(),
+  adminApprovalRequired: z.boolean().optional(),
+});
+
+// Query and analytics schemas
+export const referralAnalyticsQuerySchema = z.object({
+  userId: z.string().uuid("User ID must be a valid UUID").optional(),
+  eventType: z.enum(["view", "click", "conversion", "sale"]).optional(),
+  dateFrom: z.string().datetime("Invalid start date").optional(),
+  dateTo: z.string().datetime("Invalid end date").optional(),
+  videoId: z.string().uuid("Video ID must be a valid UUID").optional(),
+  groupBy: z.enum(["day", "week", "month", "video", "event_type"]).default("day"),
+  limit: z.number().min(1).max(1000).default(100),
+  offset: z.number().min(0).default(0),
+});
+
+// Referral event tracking schema for webhook/API endpoints
+export const referralEventTrackingSchema = z.object({
+  // Required fields
+  eventType: z.enum(["view", "click", "conversion", "sale"]),
+  eventSource: z.enum(["video_embed", "affiliate_link", "social_share", "direct_link"]),
+  // UTM parameters for attribution (extracted from URL or provided directly)
+  utmSource: z.string().min(1, "UTM source is required for attribution"),
+  utmMedium: z.string().optional(),
+  utmCampaign: z.string().optional(),
+  utmContent: z.string().optional(),
+  // Optional context
+  videoId: z.string().uuid("Invalid video ID").optional(),
+  productId: z.string().uuid("Invalid product ID").optional(),
+  transactionValue: z.number().positive("Transaction value must be positive").optional(),
+  currency: z.string().length(3, "Currency must be 3-letter code").default("USD"),
+  // Visitor context
+  visitorSessionId: z.string().optional(),
+  visitorCountry: z.string().length(2, "Country must be 2-letter ISO code").optional(),
+  referrerUrl: z.string().url("Invalid referrer URL").optional(),
+  destinationUrl: z.string().url("Invalid destination URL").optional(),
+  embedWebsiteDomain: z.string().optional(),
+  // Additional metadata
+  metadata: z.record(z.any()).optional(),
+});
+
+// Export types
+export type ReferralEvent = typeof referralEvents.$inferSelect;
+export type InsertReferralEvent = z.infer<typeof insertReferralEventSchema>;
+
+export type ReferralReward = typeof referralRewards.$inferSelect;
+export type InsertReferralReward = z.infer<typeof insertReferralRewardSchema>;
+export type UpdateReferralReward = z.infer<typeof updateReferralRewardSchema>;
+
+export type ReferralPayout = typeof referralPayouts.$inferSelect;
+export type InsertReferralPayout = z.infer<typeof insertReferralPayoutSchema>;
+export type UpdateReferralPayout = z.infer<typeof updateReferralPayoutSchema>;
+
+export type ReferralRewardConfig = typeof referralRewardConfig.$inferSelect;
+
+// Event Fingerprint schemas for deduplication
+export const insertEventFingerprintSchema = createInsertSchema(eventFingerprints).pick({
+  fingerprint: true,
+  userId: true,
+  videoId: true,
+  eventType: true,
+  sessionId: true,
+  timestamp: true,
+  metadata: true,
+});
+
+export type InsertEventFingerprint = z.infer<typeof insertEventFingerprintSchema>;
+export type EventFingerprint = typeof eventFingerprints.$inferSelect;
+
+export type InsertReferralRewardConfig = z.infer<typeof insertReferralRewardConfigSchema>;
+export type ReferralAnalyticsQuery = z.infer<typeof referralAnalyticsQuerySchema>;
+export type ReferralEventTracking = z.infer<typeof referralEventTrackingSchema>;
+
+// =====================================================
+// EMBED DOMAIN ALLOWLIST SCHEMA (SECURITY)
+// =====================================================
+
+export const embedDomainAllowlist = pgTable("embed_domain_allowlist", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  domain: text("domain").notNull(), // e.g. "example.com", "*.example.com"
+  isActive: boolean("is_active").default(true).notNull(),
+  allowEmbeds: boolean("allow_embeds").default(true).notNull(),
+  allowTracking: boolean("allow_tracking").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdBy: text("created_by"), // Admin who added the domain
+  notes: text("notes") // Admin notes about this domain allowlist entry
+});
+
+// Create insert and update schemas
+export const insertEmbedDomainAllowlistSchema = createInsertSchema(embedDomainAllowlist, {
+  domain: z.string().min(1, "Domain is required"),
+  isActive: z.boolean(),
+  allowEmbeds: z.boolean(),  
+  allowTracking: z.boolean(),
+  notes: z.string().optional()
+}).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const updateEmbedDomainAllowlistSchema = insertEmbedDomainAllowlistSchema.partial();
+
+export type EmbedDomainAllowlist = typeof embedDomainAllowlist.$inferSelect;
+export type InsertEmbedDomainAllowlist = z.infer<typeof insertEmbedDomainAllowlistSchema>;
+export type UpdateEmbedDomainAllowlist = z.infer<typeof updateEmbedDomainAllowlistSchema>;

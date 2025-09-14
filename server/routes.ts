@@ -79,7 +79,14 @@ import {
   apiSyncRequestSchema,
   insertReferralSchema,
   insertPlaylistSchema,
-  insertPlaylistVideoSchema
+  insertPlaylistVideoSchema,
+  // Referral rewards schemas
+  insertReferralEventSchema,
+  insertReferralRewardSchema,
+  insertReferralPayoutSchema,
+  insertReferralRewardConfigSchema,
+  referralEventTrackingSchema,
+  referralAnalyticsQuerySchema
 } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
@@ -109,6 +116,27 @@ import {
   type GenerateUTMOptions,
   type UTMParameters
 } from "@shared/utm-utils";
+import { 
+  generateSecureEmbedParams, 
+  validateTrackingTokenMiddleware, 
+  verifyTrackingToken,
+  extractVerifiedReferrer
+} from "./secureTracking";
+import { 
+  referralTrackingLimiter, 
+  bulkTrackingLimiter, 
+  sensitiveOperationsLimiter,
+  authenticatedApiLimiter
+} from "./rateLimiting";
+import { deduplicationMiddleware } from "./eventDeduplication";
+import { 
+  requireAdminRole, 
+  requireFinancialAccess, 
+  auditLogger,
+  requireSubscriptionAndRole
+} from "./authorizationEnhancement";
+import { buildSecureVisitorContext, shouldProcessReferralEvent } from "./serverSideVerification";
+import { requireAuthorizedDomain } from "./embedDomainSecurity";
 import multer from "multer";
 import Stripe from "stripe";
 import { randomUUID } from "crypto";
@@ -2424,7 +2452,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Embed code generation
-  app.post("/api/embed/generate", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+  app.post("/api/embed/generate", 
+    isAuthenticatedUser, 
+    requireUserSubscription,
+    requireAuthorizedDomain('embed'),
+    async (req: any, res) => {
     try {
       // Validate request body with Zod
       const validatedData = embedGenerateSchema.parse({
@@ -2463,18 +2495,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         video.baseAffiliateUrl
       );
 
-      // Use provided UTM parameters or fallback to generated tracking data
+      // SECURITY FIX: Generate secure signed tracking token instead of trusting UTM parameters
+      const { trackingToken, trackingData: secureTrackingData } = generateSecureEmbedParams(
+        userId, 
+        videoId, 
+        req.get('origin') || req.get('referer') // Capture embed domain for validation
+      );
+
+      // Use provided UTM parameters for display/analytics (non-security-critical)
       const finalUtmSource = utmSource || trackingData.utmSource || 'embed';
       const finalUtmMedium = utmMedium || trackingData.utmMedium || 'iframe';
       const finalUtmCampaign = utmCampaign || trackingData.utmCampaign || `embed_${videoId.slice(0, 8)}`;
       const finalUtmTerm = utmTerm || trackingData.utmTerm;
       const finalUtmContent = utmContent || trackingData.utmContent;
 
-      // Generate embed URL with enhanced tracking parameters
+      // Generate embed URL with secure tracking token
       const baseUrl = process.env.REPLIT_DOMAINS?.split(',')[0] || 'localhost:5000';
       let embedUrl = `https://${baseUrl}/embed/${videoId}`;
       
       const params = new URLSearchParams();
+      
+      // SECURITY: Add signed tracking token for secure attribution
+      params.append('tracking_token', trackingToken);
       
       // Add affiliate tracking (prioritize provided affiliateId, then user's tracking ID)
       const finalAffiliateId = affiliateId || trackingData.trackingId;
@@ -2487,15 +2529,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (autoplay) params.append('autoplay', 'true');
       if (!showControls) params.append('controls', 'false');
 
-      // Add comprehensive UTM tracking
+      // Add UTM tracking for analytics (non-security-critical display purposes)
       params.append('utm_source', finalUtmSource);
       params.append('utm_medium', finalUtmMedium);
       params.append('utm_campaign', finalUtmCampaign);
       if (finalUtmTerm) params.append('utm_term', finalUtmTerm);
       if (finalUtmContent) params.append('utm_content', finalUtmContent);
-
-      // Add tracking ID for analytics
-      params.append('tracking_id', trackingData.trackingId);
 
       embedUrl += `?${params.toString()}`;
 
@@ -2506,6 +2545,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   frameborder="0"
   allow="autoplay; fullscreen"
   data-video-id="${videoId}"
+  data-tracking-token="${trackingToken}"
   data-tracking-id="${trackingData.trackingId}">
 </iframe>`;
 
@@ -2515,12 +2555,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         previewUrl: embedUrl,
         trackingData: {
           trackingId: trackingData.trackingId,
+          trackingToken: trackingToken, // Include secure token for client-side tracking
           utmSource: finalUtmSource,
           utmMedium: finalUtmMedium,
           utmCampaign: finalUtmCampaign,
           utmTerm: finalUtmTerm,
           utmContent: finalUtmContent,
           affiliateUrl: trackingData.affiliateUrl
+        },
+        security: {
+          tokenExpiry: secureTrackingData.timestamp + (60 * 60 * 1000), // 1 hour from generation
+          sessionId: secureTrackingData.sessionId
         }
       });
     } catch (error) {
@@ -4598,7 +4643,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Stripe Webhook Handler with Enhanced Security and Idempotency
   // Note: This endpoint requires raw body parsing for signature verification
-  app.post("/api/stripe/webhooks", async (req, res) => {
+  app.post("/api/stripe/webhooks", 
+    auditLogger('STRIPE_WEBHOOK', 'webhooks'),
+    async (req, res) => {
     const sig = req.headers['stripe-signature'] as string;
     
     // Security validations
@@ -5086,7 +5133,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Payout History
-  app.get("/api/payouts", requireUserSubscription, async (req: any, res) => {
+  app.get("/api/payouts", 
+    auditLogger('VIEW_PAYOUTS', 'payouts'),
+    requireFinancialAccess,
+    async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { status, search, limit = 50, offset = 0 } = req.query;
@@ -5154,7 +5204,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/payouts/summary", requireUserSubscription, async (req: any, res) => {
+  app.get("/api/payouts/summary", 
+    auditLogger('VIEW_PAYOUT_SUMMARY', 'payouts'),
+    requireFinancialAccess,
+    async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       
@@ -5283,6 +5336,451 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting account:", error);
       res.status(500).json({ error: "Failed to delete account" });
+    }
+  });
+
+  // =====================================================
+  // REFERRAL REWARDS TRACKING API ENDPOINTS
+  // =====================================================
+
+  // Import referral rewards functionality
+  const { referralRewardEngine } = await import("./referralRewards");
+
+  // SECURITY-HARDENED endpoint for tracking referral events from embedded videos
+  app.post("/api/referral/track", 
+    referralTrackingLimiter,
+    requireAuthorizedDomain('tracking'),
+    async (req, res) => {
+    try {
+      // SECURITY FIX: Verify signed tracking token to prevent attribution spoofing
+      const trackingToken = req.body.trackingToken;
+      if (!trackingToken) {
+        return res.status(400).json({
+          success: false,
+          error: "Missing required tracking token",
+          code: "MISSING_TOKEN"
+        });
+      }
+
+      const verification = verifyTrackingToken(trackingToken);
+      if (!verification.isValid) {
+        return res.status(401).json({
+          success: false,
+          error: `Invalid tracking token: ${verification.error}`,
+          code: "INVALID_TOKEN"
+        });
+      }
+
+      // Extract verified referrer information from signed token
+      const verifiedReferrer = extractVerifiedReferrer(verification.payload);
+      
+      // Parse and validate event data (excluding UTM source - use verified token instead)
+      const eventData = referralEventTrackingSchema.parse(req.body);
+      
+      // SECURITY: Use server-side verification instead of trusting client data
+      const secureVisitorContext = buildSecureVisitorContext(
+        req, 
+        verifiedReferrer.sessionId, 
+        req.get('Referer')
+      );
+
+      // SECURITY: Check if visitor should be processed (block bots, untrusted IPs)
+      const processingCheck = shouldProcessReferralEvent(secureVisitorContext);
+      if (!processingCheck.canProcess) {
+        return res.status(400).json({
+          success: false,
+          error: `Traffic not eligible for processing: ${processingCheck.reason}`,
+          code: "INELIGIBLE_TRAFFIC",
+          reason: processingCheck.reason,
+          metadata: {
+            isBot: secureVisitorContext.isBot,
+            isTrustedIP: secureVisitorContext.isTrustedIP,
+            country: secureVisitorContext.country
+          }
+        });
+      }
+
+      // Additional context for tracking (legacy format for compatibility)
+      const visitorContext = {
+        visitorIpAddress: secureVisitorContext.ipAddress, // Server-verified IP
+        visitorUserAgent: secureVisitorContext.userAgent, // Server-verified user agent
+        visitorSessionId: secureVisitorContext.sessionId, // From verified token
+        visitorCountry: secureVisitorContext.country, // Server-side GeoIP lookup (SECURITY FIX)
+        referrerUrl: secureVisitorContext.referrerUrl, // Server-provided referer
+        destinationUrl: req.body.destinationUrl,
+        embedWebsiteDomain: verifiedReferrer.embedDomain || req.get('origin'), // From verified token or server header
+        // Additional security metadata
+        verificationSource: secureVisitorContext.verificationSource,
+        verifiedAt: secureVisitorContext.verifiedAt
+      };
+
+      // SECURITY: Use verified tracking data instead of client-supplied UTM parameters
+      const secureEventData = {
+        ...eventData,
+        // Override with verified data from signed token
+        utmSource: verifiedReferrer.userId, // Use verified user ID as UTM source
+        videoId: verifiedReferrer.videoId, // Use verified video ID
+        sessionId: verifiedReferrer.sessionId, // Use verified session ID
+        userId: verifiedReferrer.userId, // Add verified user ID for deduplication
+        ...visitorContext
+      };
+
+      // SECURITY: Check for duplicate events to prevent reward inflation
+      const deduplicationCheck = await deduplicationMiddleware(secureEventData, visitorContext);
+      if (!deduplicationCheck.canProcess) {
+        return res.status(400).json({
+          success: false,
+          error: `Duplicate event detected: ${deduplicationCheck.reason}`,
+          code: "DUPLICATE_EVENT",
+          fingerprint: deduplicationCheck.fingerprint
+        });
+      }
+
+      // Process the referral event with verified attribution and deduplication
+      const result = await referralRewardEngine.processReferralEvent(secureEventData);
+
+      if (result.success) {
+        res.status(201).json({
+          success: true,
+          eventId: result.eventId,
+          rewardId: result.rewardId,
+          rewardAmount: result.rewardAmount,
+          verifiedUserId: verifiedReferrer.userId // Include verified user for transparency
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          error: result.error
+        });
+      }
+    } catch (error) {
+      console.error("[REFERRAL API] Error tracking referral event:", error);
+      res.status(400).json({
+        success: false,
+        error: error instanceof Error ? error.message : "Invalid event data"
+      });
+    }
+  });
+
+  // Bulk referral event tracking endpoint with enhanced rate limiting
+  app.post("/api/referral/track-bulk", bulkTrackingLimiter, async (req, res) => {
+    try {
+      if (!Array.isArray(req.body) || req.body.length === 0) {
+        return res.status(400).json({ error: "Request body must be an array of events" });
+      }
+
+      const events = req.body.map(eventData => referralEventTrackingSchema.parse(eventData));
+      const result = await referralRewardEngine.processBulkReferralEvents(events);
+
+      res.status(200).json({
+        processedCount: result.processedCount,
+        successCount: result.successCount,
+        failedCount: result.failedCount,
+        totalRewardAmount: result.totalRewardAmount,
+        errors: result.errors
+      });
+    } catch (error) {
+      console.error("[REFERRAL API] Error processing bulk referral events:", error);
+      res.status(400).json({ error: "Failed to process bulk referral events" });
+    }
+  });
+
+  // Get user's referral events
+  app.get("/api/users/:userId/referral-events", requireUserSubscription, async (req: any, res) => {
+    try {
+      const requestedUserId = req.params.userId;
+      const currentUserId = req.dbUser.id;
+
+      if (requestedUserId !== currentUserId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const { eventType, dateFrom, dateTo, limit = 50, offset = 0 } = req.query;
+      const options: any = { limit: parseInt(limit), offset: parseInt(offset) };
+
+      if (eventType) options.eventType = eventType;
+      if (dateFrom) options.dateFrom = new Date(dateFrom);
+      if (dateTo) options.dateTo = new Date(dateTo);
+
+      const events = await storage.getReferralEventsByUser(requestedUserId, options);
+      res.json({ events, total: events.length });
+    } catch (error) {
+      console.error("[REFERRAL API] Error fetching referral events:", error);
+      res.status(500).json({ error: "Failed to fetch referral events" });
+    }
+  });
+
+  // Get user's referral rewards
+  app.get("/api/users/:userId/referral-rewards", requireUserSubscription, async (req: any, res) => {
+    try {
+      const requestedUserId = req.params.userId;
+      const currentUserId = req.dbUser.id;
+
+      if (requestedUserId !== currentUserId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const { status, rewardType, dateFrom, dateTo, limit = 50, offset = 0 } = req.query;
+      const options: any = { limit: parseInt(limit), offset: parseInt(offset) };
+
+      if (status) options.status = status;
+      if (rewardType) options.rewardType = rewardType;
+      if (dateFrom) options.dateFrom = new Date(dateFrom);
+      if (dateTo) options.dateTo = new Date(dateTo);
+
+      const rewards = await storage.getReferralRewardsByUser(requestedUserId, options);
+      res.json({ rewards, total: rewards.length });
+    } catch (error) {
+      console.error("[REFERRAL API] Error fetching referral rewards:", error);
+      res.status(500).json({ error: "Failed to fetch referral rewards" });
+    }
+  });
+
+  // Get user's referral balance and metrics
+  app.get("/api/users/:userId/referral-balance", requireUserSubscription, async (req: any, res) => {
+    try {
+      const requestedUserId = req.params.userId;
+      const currentUserId = req.dbUser.id;
+
+      if (requestedUserId !== currentUserId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const user = await storage.getUser(requestedUserId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const metrics = await storage.getUserReferralMetrics(requestedUserId);
+
+      res.json({
+        currentBalance: user.referralRewardsBalance,
+        totalEarned: user.totalReferralRewards,
+        lastRewardAt: user.lastReferralRewardAt,
+        metrics: metrics || {
+          totalEvents: 0,
+          totalClicks: 0,
+          totalConversions: 0,
+          totalRevenue: 0,
+          conversionRate: 0,
+          averageRevenuePerClick: 0
+        }
+      });
+    } catch (error) {
+      console.error("[REFERRAL API] Error fetching referral balance:", error);
+      res.status(500).json({ error: "Failed to fetch referral balance" });
+    }
+  });
+
+  // Get user's referral analytics
+  app.get("/api/users/:userId/referral-analytics", requireUserSubscription, async (req: any, res) => {
+    try {
+      const requestedUserId = req.params.userId;
+      const currentUserId = req.dbUser.id;
+
+      if (requestedUserId !== currentUserId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const query = referralAnalyticsQuerySchema.parse({
+        userId: requestedUserId,
+        ...req.query
+      });
+
+      const analytics = await storage.getReferralAnalyticsByUser(query.userId, query);
+      res.json({ analytics });
+    } catch (error) {
+      console.error("[REFERRAL API] Error fetching referral analytics:", error);
+      if (error.name === 'ZodError') {
+        res.status(400).json({ error: "Invalid query parameters" });
+      } else {
+        res.status(500).json({ error: "Failed to fetch referral analytics" });
+      }
+    }
+  });
+
+  // Get referral leaderboard
+  app.get("/api/referral/leaderboard", async (req, res) => {
+    try {
+      const { userType, timeframe = 'week', metric = 'rewards', limit = 10 } = req.query;
+      
+      const leaderboard = await storage.getReferralLeaderboard({
+        userType: userType as string,
+        timeframe: timeframe as 'day' | 'week' | 'month' | 'all',
+        metric: metric as 'events' | 'rewards' | 'conversions',
+        limit: parseInt(limit as string) || 10
+      });
+
+      res.json({ leaderboard });
+    } catch (error) {
+      console.error("[REFERRAL API] Error fetching referral leaderboard:", error);
+      res.status(500).json({ error: "Failed to fetch referral leaderboard" });
+    }
+  });
+
+  // Get user's referral payouts
+  app.get("/api/users/:userId/referral-payouts", requireUserSubscription, async (req: any, res) => {
+    try {
+      const requestedUserId = req.params.userId;
+      const currentUserId = req.dbUser.id;
+
+      if (requestedUserId !== currentUserId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const { status, dateFrom, dateTo, limit = 20 } = req.query;
+      const options: any = { limit: parseInt(limit) };
+
+      if (status) options.status = status;
+      if (dateFrom) options.dateFrom = new Date(dateFrom);
+      if (dateTo) options.dateTo = new Date(dateTo);
+
+      const payouts = await storage.getReferralPayoutsByUser(requestedUserId, options);
+      res.json({ payouts });
+    } catch (error) {
+      console.error("[REFERRAL API] Error fetching referral payouts:", error);
+      res.status(500).json({ error: "Failed to fetch referral payouts" });
+    }
+  });
+
+  // Request referral payout with enhanced security
+  app.post("/api/users/:userId/referral-payout", 
+    sensitiveOperationsLimiter,
+    auditLogger('CREATE_REFERRAL_PAYOUT', 'payouts'),
+    requireSubscriptionAndRole('admin'),
+    async (req: any, res) => {
+    try {
+      const requestedUserId = req.params.userId;
+      const currentUserId = req.dbUser.id;
+
+      if (requestedUserId !== currentUserId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const user = await storage.getUser(requestedUserId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const currentBalance = parseFloat(user.referralRewardsBalance || '0');
+      const minimumThreshold = 25.00; // Default minimum payout threshold
+
+      if (currentBalance < minimumThreshold) {
+        return res.status(400).json({ 
+          error: `Minimum balance of $${minimumThreshold} required for payout`,
+          currentBalance,
+          minimumThreshold 
+        });
+      }
+
+      const { payoutMethod = 'balance_credit', recipientEmail, recipientName } = req.body;
+
+      // Create payout request
+      const payoutData = insertReferralPayoutSchema.parse({
+        userId: requestedUserId,
+        payoutBatchId: `batch_${Date.now()}_${randomUUID().slice(0, 8)}`,
+        payoutMethod,
+        totalRewardsAmount: currentBalance.toString(),
+        processingFees: '0.00',
+        netPayoutAmount: currentBalance.toString(),
+        currency: 'USD',
+        recipientEmail: recipientEmail || user.email,
+        recipientName: recipientName || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+        rewardIds: [] // TODO: Get recent reward IDs
+      });
+
+      const payout = await storage.createReferralPayout(payoutData);
+
+      // Update user balance (subtract the payout amount)
+      await storage.updateUserReferralBalance(requestedUserId, -currentBalance);
+
+      res.status(201).json({
+        message: "Payout request created successfully",
+        payout: {
+          id: payout.id,
+          amount: payout.netPayoutAmount,
+          method: payout.payoutMethod,
+          status: payout.status
+        }
+      });
+    } catch (error) {
+      console.error("[REFERRAL API] Error creating referral payout:", error);
+      res.status(400).json({ error: "Failed to create payout request" });
+    }
+  });
+
+  // Admin endpoint to get referral reward configurations with enhanced security
+  app.get("/api/admin/referral-configs", 
+    sensitiveOperationsLimiter,
+    auditLogger('VIEW_ADMIN_CONFIGS', 'admin'),
+    requireSubscriptionAndRole('admin'),
+    async (req: any, res) => {
+    try {
+      // Check if user has admin privileges (you may want to add admin role check)
+      const { userType, tierLevel } = req.query;
+      
+      if (userType && tierLevel) {
+        const config = await storage.getActiveRewardConfig(userType, tierLevel);
+        res.json({ config });
+      } else {
+        // Return all configurations (in real app, restrict to admins only)
+        res.json({ error: "Specify userType and tierLevel parameters" });
+      }
+    } catch (error) {
+      console.error("[REFERRAL API] Error fetching referral configs:", error);
+      res.status(500).json({ error: "Failed to fetch referral configurations" });
+    }
+  });
+
+  // SECURITY: Admin endpoint to view audit logs for security monitoring
+  app.get("/api/admin/audit-logs", 
+    sensitiveOperationsLimiter,
+    auditLogger('VIEW_AUDIT_LOGS', 'admin'),
+    requireSubscriptionAndRole('admin'),
+    async (req: any, res) => {
+    try {
+      const { getAuditLogs } = await import("./authorizationEnhancement");
+      const { userId, action, startDate, endDate, limit } = req.query;
+      
+      const filters: any = {};
+      if (userId) filters.userId = userId;
+      if (action) filters.action = action;
+      if (startDate) filters.startDate = new Date(startDate);
+      if (endDate) filters.endDate = new Date(endDate);
+      if (limit) filters.limit = parseInt(limit);
+
+      const auditLogs = getAuditLogs(filters);
+      
+      res.json({
+        success: true,
+        data: auditLogs,
+        total: auditLogs.length,
+        message: "Audit logs retrieved successfully"
+      });
+    } catch (error) {
+      console.error("[SECURITY] Error fetching audit logs:", error);
+      res.status(500).json({ error: "Failed to fetch audit logs" });
+    }
+  });
+
+  // Health check endpoint for referral system
+  app.get("/api/referral/health", async (req, res) => {
+    try {
+      const stats = {
+        system: "referral-rewards",
+        status: "operational",
+        timestamp: new Date().toISOString(),
+        version: "1.0.0"
+      };
+
+      res.json(stats);
+    } catch (error) {
+      console.error("[REFERRAL API] Health check failed:", error);
+      res.status(500).json({ 
+        system: "referral-rewards",
+        status: "error", 
+        error: error.message 
+      });
     }
   });
 

@@ -24,7 +24,16 @@ import {
   type WebhookEvent, type InsertWebhookEvent,
   type UpdateUserProfile,
   type Playlist, type InsertPlaylist,
-  type PlaylistVideo, type InsertPlaylistVideo
+  type PlaylistVideo, type InsertPlaylistVideo,
+  // New referral rewards types
+  type ReferralEvent, type InsertReferralEvent,
+  type ReferralReward, type InsertReferralReward,
+  type ReferralPayout, type InsertReferralPayout,
+  type ReferralRewardConfig, type InsertReferralRewardConfig,
+  // Event fingerprints for deduplication
+  type EventFingerprint, type InsertEventFingerprint,
+  // Embed domain allowlist for security
+  type EmbedDomainAllowlist, type InsertEmbedDomainAllowlist, type UpdateEmbedDomainAllowlist
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { 
@@ -270,6 +279,106 @@ export interface IStorage {
   getPlaylistVideos(playlistId: string): Promise<Array<PlaylistVideo & { video: Video }>>;
   addVideoToPlaylist(playlistVideo: InsertPlaylistVideo): Promise<PlaylistVideo>;
   removeVideoFromPlaylist(playlistId: string, videoId: string): Promise<boolean>;
+
+  // =====================================================
+  // REFERRAL REWARDS TRACKING
+  // =====================================================
+
+  // Referral Event Management
+  createReferralEvent(event: InsertReferralEvent): Promise<ReferralEvent>;
+  getReferralEvent(id: string): Promise<ReferralEvent | undefined>;
+  getReferralEventsByUser(userId: string, options?: {
+    eventType?: string;
+    dateFrom?: Date;
+    dateTo?: Date;
+    limit?: number;
+    offset?: number;
+  }): Promise<ReferralEvent[]>;
+  getRecentReferralEvents(userId: string, timeframeMs: number): Promise<ReferralEvent[]>;
+  getUserReferralEventStats(userId: string, startDate: Date, endDate: Date): Promise<{
+    eventCount: number;
+    rewardTotal: number;
+    lastEventTime?: Date;
+  }>;
+
+  // Referral Reward Management
+  createReferralReward(reward: InsertReferralReward): Promise<ReferralReward>;
+  getReferralReward(id: string): Promise<ReferralReward | undefined>;
+  getReferralRewardsByUser(userId: string, options?: {
+    status?: string;
+    rewardType?: string;
+    dateFrom?: Date;
+    dateTo?: Date;
+    limit?: number;
+    offset?: number;
+  }): Promise<ReferralReward[]>;
+  updateReferralRewardStatus(id: string, status: string, metadata?: Record<string, any>): Promise<ReferralReward | undefined>;
+
+  // Referral Payout Management
+  createReferralPayout(payout: InsertReferralPayout): Promise<ReferralPayout>;
+  getReferralPayout(id: string): Promise<ReferralPayout | undefined>;
+  getReferralPayoutsByUser(userId: string, options?: {
+    status?: string;
+    dateFrom?: Date;
+    dateTo?: Date;
+    limit?: number;
+  }): Promise<ReferralPayout[]>;
+  updateReferralPayoutStatus(id: string, status: string, metadata?: Record<string, any>): Promise<ReferralPayout | undefined>;
+
+  // Referral Reward Configuration
+  createReferralRewardConfig(config: InsertReferralRewardConfig): Promise<ReferralRewardConfig>;
+  getReferralRewardConfig(id: string): Promise<ReferralRewardConfig | undefined>;
+  getActiveRewardConfig(userType: string, tierLevel: string): Promise<ReferralRewardConfig | null>;
+  updateReferralRewardConfig(id: string, updates: Partial<ReferralRewardConfig>): Promise<ReferralRewardConfig | undefined>;
+
+  // User Balance Management
+  updateUserReferralBalance(userId: string, rewardAmount: number): Promise<User | undefined>;
+  getUserReferralMetrics(userId: string): Promise<{
+    totalEvents: number;
+    totalClicks: number;
+    totalConversions: number;
+    totalRevenue: number;
+    conversionRate: number;
+    averageRevenuePerClick: number;
+  } | null>;
+
+  // Referral Analytics and Reporting
+  getReferralAnalyticsByUser(userId: string, options: {
+    groupBy: 'day' | 'week' | 'month' | 'video' | 'event_type';
+    dateFrom?: Date;
+    dateTo?: Date;
+    limit?: number;
+  }): Promise<Array<{
+    period: string;
+    eventCount: number;
+    rewardAmount: number;
+    eventType?: string;
+    videoId?: string;
+  }>>;
+  getReferralLeaderboard(options: {
+    userType?: string;
+    timeframe: 'day' | 'week' | 'month' | 'all';
+    metric: 'events' | 'rewards' | 'conversions';
+    limit?: number;
+  }): Promise<Array<{
+    userId: string;
+    userName: string;
+    userType: string;
+    totalValue: number;
+    rank: number;
+  }>>;
+
+  // Event Fingerprints for Deduplication (SECURITY)
+  getEventFingerprint(fingerprint: string): Promise<EventFingerprint | undefined>;
+  createEventFingerprint(fingerprint: InsertEventFingerprint): Promise<EventFingerprint>;
+  cleanupExpiredFingerprints(retentionMs: number): Promise<number>;
+
+  // Embed Domain Allowlist (SECURITY)
+  getEmbedDomainAllowlist(userId: string): Promise<EmbedDomainAllowlist[]>;
+  createEmbedDomainAllowlist(allowlist: InsertEmbedDomainAllowlist): Promise<EmbedDomainAllowlist>;
+  updateEmbedDomainAllowlist(id: string, updates: UpdateEmbedDomainAllowlist): Promise<EmbedDomainAllowlist | undefined>;
+  deleteEmbedDomainAllowlist(id: string): Promise<boolean>;
+  getAllEmbedDomainAllowlists(): Promise<EmbedDomainAllowlist[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -298,11 +407,22 @@ export class MemStorage implements IStorage {
   private webhookEvents: Map<string, WebhookEvent> = new Map();
   private playlists: Map<string, Playlist> = new Map();
   private playlistVideos: Map<string, PlaylistVideo> = new Map();
+  
+  // New referral rewards data structures
+  private referralEvents: Map<string, ReferralEvent> = new Map();
+  private referralRewards: Map<string, ReferralReward> = new Map();
+  private referralPayouts: Map<string, ReferralPayout> = new Map();
+  private referralRewardConfigs: Map<string, ReferralRewardConfig> = new Map();
+  // Event fingerprints for deduplication (SECURITY)
+  private eventFingerprints: Map<string, EventFingerprint> = new Map();
+  // Embed domain allowlist for security (SECURITY)
+  private embedDomainAllowlists: Map<string, EmbedDomainAllowlist> = new Map();
 
   constructor() {
     this.initializeSampleData();
     this.initializeDefaultPlans();
     this.initializeMockAnalyticsData();
+    this.initializeDefaultRewardConfigs();
   }
 
   // Users
@@ -2862,6 +2982,672 @@ export class MemStorage implements IStorage {
     }
 
     return true;
+  }
+
+  // =====================================================
+  // REFERRAL REWARDS TRACKING IMPLEMENTATION
+  // =====================================================
+
+  // Referral Event Management
+  async createReferralEvent(eventData: InsertReferralEvent): Promise<ReferralEvent> {
+    const id = randomUUID();
+    const event: ReferralEvent = {
+      ...eventData,
+      id,
+      isEligibleForReward: eventData.isEligibleForReward ?? true,
+      rewardCalculated: false,
+      rewardAmount: eventData.rewardAmount ?? null,
+      rewardProcessedAt: null,
+      visitorIpAddress: null,
+      visitorUserAgent: null,
+      eventTimestamp: new Date(),
+      createdAt: new Date()
+    };
+    this.referralEvents.set(id, event);
+    return event;
+  }
+
+  async getReferralEvent(id: string): Promise<ReferralEvent | undefined> {
+    return this.referralEvents.get(id);
+  }
+
+  async getReferralEventsByUser(userId: string, options: {
+    eventType?: string;
+    dateFrom?: Date;
+    dateTo?: Date;
+    limit?: number;
+    offset?: number;
+  } = {}): Promise<ReferralEvent[]> {
+    let events = Array.from(this.referralEvents.values())
+      .filter(event => event.referrerUserId === userId);
+
+    // Apply filters
+    if (options.eventType) {
+      events = events.filter(event => event.eventType === options.eventType);
+    }
+    if (options.dateFrom) {
+      events = events.filter(event => event.eventTimestamp >= options.dateFrom);
+    }
+    if (options.dateTo) {
+      events = events.filter(event => event.eventTimestamp <= options.dateTo);
+    }
+
+    // Sort by timestamp descending
+    events.sort((a, b) => b.eventTimestamp.getTime() - a.eventTimestamp.getTime());
+
+    // Apply pagination
+    const offset = options.offset || 0;
+    const limit = options.limit || 100;
+    return events.slice(offset, offset + limit);
+  }
+
+  async getRecentReferralEvents(userId: string, timeframeMs: number): Promise<ReferralEvent[]> {
+    const cutoffTime = new Date(Date.now() - timeframeMs);
+    return Array.from(this.referralEvents.values())
+      .filter(event => 
+        event.referrerUserId === userId && 
+        event.eventTimestamp >= cutoffTime
+      )
+      .sort((a, b) => b.eventTimestamp.getTime() - a.eventTimestamp.getTime());
+  }
+
+  async getUserReferralEventStats(userId: string, startDate: Date, endDate: Date): Promise<{
+    eventCount: number;
+    rewardTotal: number;
+    lastEventTime?: Date;
+  }> {
+    const events = Array.from(this.referralEvents.values())
+      .filter(event => 
+        event.referrerUserId === userId &&
+        event.eventTimestamp >= startDate &&
+        event.eventTimestamp <= endDate
+      );
+
+    const eventCount = events.length;
+    const rewardTotal = events.reduce((total, event) => {
+      return total + (event.rewardAmount ? parseFloat(event.rewardAmount) : 0);
+    }, 0);
+    const lastEventTime = events.length > 0 
+      ? new Date(Math.max(...events.map(e => e.eventTimestamp.getTime())))
+      : undefined;
+
+    return { eventCount, rewardTotal, lastEventTime };
+  }
+
+  // Referral Reward Management
+  async createReferralReward(rewardData: InsertReferralReward): Promise<ReferralReward> {
+    const id = randomUUID();
+    const reward: ReferralReward = {
+      ...rewardData,
+      id,
+      status: 'pending',
+      approvalStatus: null,
+      sourceVideoIds: rewardData.sourceVideoIds ?? [],
+      sourceProductIds: rewardData.sourceProductIds ?? [],
+      sourceEventIds: rewardData.sourceEventIds ?? [],
+      payoutMethod: null,
+      payoutReference: null,
+      paidAt: null,
+      adminNotes: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.referralRewards.set(id, reward);
+    return reward;
+  }
+
+  async getReferralReward(id: string): Promise<ReferralReward | undefined> {
+    return this.referralRewards.get(id);
+  }
+
+  async getReferralRewardsByUser(userId: string, options: {
+    status?: string;
+    rewardType?: string;
+    dateFrom?: Date;
+    dateTo?: Date;
+    limit?: number;
+    offset?: number;
+  } = {}): Promise<ReferralReward[]> {
+    let rewards = Array.from(this.referralRewards.values())
+      .filter(reward => reward.userId === userId);
+
+    // Apply filters
+    if (options.status) {
+      rewards = rewards.filter(reward => reward.status === options.status);
+    }
+    if (options.rewardType) {
+      rewards = rewards.filter(reward => reward.rewardType === options.rewardType);
+    }
+    if (options.dateFrom) {
+      rewards = rewards.filter(reward => reward.createdAt >= options.dateFrom);
+    }
+    if (options.dateTo) {
+      rewards = rewards.filter(reward => reward.createdAt <= options.dateTo);
+    }
+
+    // Sort by creation date descending
+    rewards.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    // Apply pagination
+    const offset = options.offset || 0;
+    const limit = options.limit || 100;
+    return rewards.slice(offset, offset + limit);
+  }
+
+  async updateReferralRewardStatus(id: string, status: string, metadata?: Record<string, any>): Promise<ReferralReward | undefined> {
+    const reward = this.referralRewards.get(id);
+    if (!reward) return undefined;
+
+    const updatedReward: ReferralReward = {
+      ...reward,
+      status,
+      updatedAt: new Date(),
+      ...(metadata && { calculationMetadata: { ...reward.calculationMetadata, ...metadata } })
+    };
+
+    if (status === 'paid') {
+      updatedReward.paidAt = new Date();
+    }
+
+    this.referralRewards.set(id, updatedReward);
+    return updatedReward;
+  }
+
+  // Referral Payout Management
+  async createReferralPayout(payoutData: InsertReferralPayout): Promise<ReferralPayout> {
+    const id = randomUUID();
+    const payout: ReferralPayout = {
+      ...payoutData,
+      id,
+      status: 'pending',
+      processingStartedAt: null,
+      completedAt: null,
+      failedAt: null,
+      externalPaymentId: null,
+      externalPaymentStatus: null,
+      paymentMetadata: null,
+      recipientPaymentDetails: null,
+      errorMessage: null,
+      retryCount: 0,
+      maxRetries: 3,
+      nextRetryAt: null,
+      rewardIds: payoutData.rewardIds ?? [],
+      adminApprovalRequired: false,
+      adminApprovedBy: null,
+      adminApprovedAt: null,
+      complianceStatus: null,
+      taxReportingRequired: false,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.referralPayouts.set(id, payout);
+    return payout;
+  }
+
+  async getReferralPayout(id: string): Promise<ReferralPayout | undefined> {
+    return this.referralPayouts.get(id);
+  }
+
+  async getReferralPayoutsByUser(userId: string, options: {
+    status?: string;
+    dateFrom?: Date;
+    dateTo?: Date;
+    limit?: number;
+  } = {}): Promise<ReferralPayout[]> {
+    let payouts = Array.from(this.referralPayouts.values())
+      .filter(payout => payout.userId === userId);
+
+    // Apply filters
+    if (options.status) {
+      payouts = payouts.filter(payout => payout.status === options.status);
+    }
+    if (options.dateFrom) {
+      payouts = payouts.filter(payout => payout.createdAt >= options.dateFrom);
+    }
+    if (options.dateTo) {
+      payouts = payouts.filter(payout => payout.createdAt <= options.dateTo);
+    }
+
+    // Sort by creation date descending
+    payouts.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    // Apply limit
+    const limit = options.limit || 100;
+    return payouts.slice(0, limit);
+  }
+
+  async updateReferralPayoutStatus(id: string, status: string, metadata?: Record<string, any>): Promise<ReferralPayout | undefined> {
+    const payout = this.referralPayouts.get(id);
+    if (!payout) return undefined;
+
+    const updatedPayout: ReferralPayout = {
+      ...payout,
+      status,
+      updatedAt: new Date(),
+      ...(metadata && { paymentMetadata: { ...payout.paymentMetadata, ...metadata } })
+    };
+
+    // Update status-specific timestamps
+    switch (status) {
+      case 'processing':
+        updatedPayout.processingStartedAt = new Date();
+        break;
+      case 'completed':
+        updatedPayout.completedAt = new Date();
+        break;
+      case 'failed':
+        updatedPayout.failedAt = new Date();
+        break;
+    }
+
+    this.referralPayouts.set(id, updatedPayout);
+    return updatedPayout;
+  }
+
+  // Referral Reward Configuration
+  async createReferralRewardConfig(configData: InsertReferralRewardConfig): Promise<ReferralRewardConfig> {
+    const id = randomUUID();
+    const config: ReferralRewardConfig = {
+      ...configData,
+      id,
+      tierLevel: configData.tierLevel ?? 'standard',
+      viewRewardRate: configData.viewRewardRate ?? '0.0100',
+      clickRewardRate: configData.clickRewardRate ?? '0.0500',
+      conversionRewardRate: configData.conversionRewardRate ?? '1.0000',
+      saleCommissionRate: configData.saleCommissionRate ?? '0.0500',
+      volumeBonusThreshold: configData.volumeBonusThreshold ?? 1000,
+      volumeBonusMultiplier: configData.volumeBonusMultiplier ?? '1.20',
+      qualityScoreMultiplier: configData.qualityScoreMultiplier ?? '1.00',
+      dailyRewardCap: configData.dailyRewardCap ?? '100.00',
+      monthlyRewardCap: configData.monthlyRewardCap ?? '5000.00',
+      minimumPayoutThreshold: configData.minimumPayoutThreshold ?? '25.00',
+      maxEventsPerSession: configData.maxEventsPerSession ?? 50,
+      cooldownPeriodHours: configData.cooldownPeriodHours ?? 24,
+      requireUniqueVisitors: configData.requireUniqueVisitors ?? true,
+      fraudDetectionEnabled: configData.fraudDetectionEnabled ?? true,
+      isActive: true,
+      effectiveFromDate: configData.effectiveFromDate ?? new Date(),
+      effectiveToDate: configData.effectiveToDate ?? null,
+      configMetadata: configData.configMetadata ?? null,
+      createdBy: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.referralRewardConfigs.set(id, config);
+    return config;
+  }
+
+  async getReferralRewardConfig(id: string): Promise<ReferralRewardConfig | undefined> {
+    return this.referralRewardConfigs.get(id);
+  }
+
+  async getActiveRewardConfig(userType: string, tierLevel: string): Promise<ReferralRewardConfig | null> {
+    const configs = Array.from(this.referralRewardConfigs.values())
+      .filter(config => 
+        config.userType === userType &&
+        config.tierLevel === tierLevel &&
+        config.isActive &&
+        config.effectiveFromDate <= new Date() &&
+        (config.effectiveToDate === null || config.effectiveToDate > new Date())
+      );
+    
+    // Return the most recent config
+    return configs.length > 0 
+      ? configs.sort((a, b) => b.effectiveFromDate.getTime() - a.effectiveFromDate.getTime())[0]
+      : null;
+  }
+
+  async updateReferralRewardConfig(id: string, updates: Partial<ReferralRewardConfig>): Promise<ReferralRewardConfig | undefined> {
+    const config = this.referralRewardConfigs.get(id);
+    if (!config) return undefined;
+
+    const updatedConfig: ReferralRewardConfig = {
+      ...config,
+      ...updates,
+      updatedAt: new Date()
+    };
+
+    this.referralRewardConfigs.set(id, updatedConfig);
+    return updatedConfig;
+  }
+
+  // User Balance Management
+  async updateUserReferralBalance(userId: string, rewardAmount: number): Promise<User | undefined> {
+    const user = this.users.get(userId);
+    if (!user) return undefined;
+
+    const currentBalance = parseFloat(user.referralRewardsBalance || '0');
+    const currentTotal = parseFloat(user.totalReferralRewards || '0');
+
+    const updatedUser: User = {
+      ...user,
+      referralRewardsBalance: (currentBalance + rewardAmount).toFixed(2),
+      totalReferralRewards: (currentTotal + rewardAmount).toFixed(2),
+      lastReferralRewardAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+
+  async getUserReferralMetrics(userId: string): Promise<{
+    totalEvents: number;
+    totalClicks: number;
+    totalConversions: number;
+    totalRevenue: number;
+    conversionRate: number;
+    averageRevenuePerClick: number;
+  } | null> {
+    const events = Array.from(this.referralEvents.values())
+      .filter(event => event.referrerUserId === userId);
+
+    if (events.length === 0) return null;
+
+    const totalEvents = events.length;
+    const totalClicks = events.filter(e => e.eventType === 'click').length;
+    const totalConversions = events.filter(e => e.eventType === 'conversion' || e.eventType === 'sale').length;
+    const totalRevenue = events.reduce((total, event) => {
+      if (event.eventType === 'sale' && event.transactionValue) {
+        return total + parseFloat(event.transactionValue);
+      }
+      return total;
+    }, 0);
+
+    const conversionRate = totalClicks > 0 ? totalConversions / totalClicks : 0;
+    const averageRevenuePerClick = totalClicks > 0 ? totalRevenue / totalClicks : 0;
+
+    return {
+      totalEvents,
+      totalClicks,
+      totalConversions,
+      totalRevenue,
+      conversionRate,
+      averageRevenuePerClick
+    };
+  }
+
+  // Referral Analytics and Reporting
+  async getReferralAnalyticsByUser(userId: string, options: {
+    groupBy: 'day' | 'week' | 'month' | 'video' | 'event_type';
+    dateFrom?: Date;
+    dateTo?: Date;
+    limit?: number;
+  }): Promise<Array<{
+    period: string;
+    eventCount: number;
+    rewardAmount: number;
+    eventType?: string;
+    videoId?: string;
+  }>> {
+    let events = Array.from(this.referralEvents.values())
+      .filter(event => event.referrerUserId === userId);
+
+    // Apply date filters
+    if (options.dateFrom) {
+      events = events.filter(event => event.eventTimestamp >= options.dateFrom);
+    }
+    if (options.dateTo) {
+      events = events.filter(event => event.eventTimestamp <= options.dateTo);
+    }
+
+    // Group and aggregate data
+    const grouped = new Map<string, { eventCount: number; rewardAmount: number; eventType?: string; videoId?: string }>();
+
+    events.forEach(event => {
+      let key: string;
+      let groupData: { eventType?: string; videoId?: string } = {};
+
+      switch (options.groupBy) {
+        case 'day':
+          key = event.eventTimestamp.toISOString().split('T')[0];
+          break;
+        case 'week':
+          const weekStart = new Date(event.eventTimestamp);
+          weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+          key = weekStart.toISOString().split('T')[0];
+          break;
+        case 'month':
+          key = `${event.eventTimestamp.getFullYear()}-${String(event.eventTimestamp.getMonth() + 1).padStart(2, '0')}`;
+          break;
+        case 'video':
+          key = event.videoId || 'unknown';
+          groupData.videoId = event.videoId;
+          break;
+        case 'event_type':
+          key = event.eventType;
+          groupData.eventType = event.eventType;
+          break;
+        default:
+          key = 'all';
+      }
+
+      const existing = grouped.get(key) || { eventCount: 0, rewardAmount: 0, ...groupData };
+      existing.eventCount++;
+      existing.rewardAmount += event.rewardAmount ? parseFloat(event.rewardAmount) : 0;
+      grouped.set(key, existing);
+    });
+
+    // Convert to array and sort
+    const result = Array.from(grouped.entries()).map(([period, data]) => ({
+      period,
+      ...data
+    }));
+
+    // Sort by period/key
+    result.sort((a, b) => a.period.localeCompare(b.period));
+
+    // Apply limit
+    if (options.limit) {
+      return result.slice(0, options.limit);
+    }
+
+    return result;
+  }
+
+  async getReferralLeaderboard(options: {
+    userType?: string;
+    timeframe: 'day' | 'week' | 'month' | 'all';
+    metric: 'events' | 'rewards' | 'conversions';
+    limit?: number;
+  }): Promise<Array<{
+    userId: string;
+    userName: string;
+    userType: string;
+    totalValue: number;
+    rank: number;
+  }>> {
+    // Calculate timeframe cutoff
+    let cutoffDate: Date | undefined;
+    const now = new Date();
+    
+    switch (options.timeframe) {
+      case 'day':
+        cutoffDate = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        break;
+      case 'week':
+        cutoffDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        break;
+      case 'month':
+        cutoffDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        break;
+      case 'all':
+      default:
+        cutoffDate = undefined;
+    }
+
+    // Filter users by type if specified
+    let users = Array.from(this.users.values());
+    if (options.userType) {
+      users = users.filter(user => user.userType === options.userType);
+    }
+
+    // Calculate metrics for each user
+    const userMetrics = await Promise.all(users.map(async (user) => {
+      let events = Array.from(this.referralEvents.values())
+        .filter(event => event.referrerUserId === user.id);
+
+      if (cutoffDate) {
+        events = events.filter(event => event.eventTimestamp >= cutoffDate);
+      }
+
+      let totalValue = 0;
+      switch (options.metric) {
+        case 'events':
+          totalValue = events.length;
+          break;
+        case 'rewards':
+          totalValue = events.reduce((total, event) => {
+            return total + (event.rewardAmount ? parseFloat(event.rewardAmount) : 0);
+          }, 0);
+          break;
+        case 'conversions':
+          totalValue = events.filter(event => 
+            event.eventType === 'conversion' || event.eventType === 'sale'
+          ).length;
+          break;
+      }
+
+      return {
+        userId: user.id,
+        userName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username || 'Unknown',
+        userType: user.userType || 'creator',
+        totalValue
+      };
+    }));
+
+    // Sort by totalValue descending and add rank
+    const sorted = userMetrics
+      .filter(metric => metric.totalValue > 0)
+      .sort((a, b) => b.totalValue - a.totalValue)
+      .map((metric, index) => ({
+        ...metric,
+        rank: index + 1
+      }));
+
+    // Apply limit
+    const limit = options.limit || 10;
+    return sorted.slice(0, limit);
+  }
+
+  // Initialize default reward configurations
+  private initializeDefaultRewardConfigs(): void {
+    const defaultConfigs = [
+      {
+        userType: 'creator',
+        tierLevel: 'standard',
+        viewRewardRate: '0.0100', // $0.01 per view
+        clickRewardRate: '0.0500', // $0.05 per click
+        conversionRewardRate: '1.0000', // $1.00 per conversion
+        saleCommissionRate: '0.0500' // 5% commission on sales
+      },
+      {
+        userType: 'brand',
+        tierLevel: 'standard', 
+        viewRewardRate: '0.0050', // $0.005 per view
+        clickRewardRate: '0.0250', // $0.025 per click
+        conversionRewardRate: '0.5000', // $0.50 per conversion
+        saleCommissionRate: '0.0300' // 3% commission on sales
+      },
+      {
+        userType: 'publisher',
+        tierLevel: 'standard',
+        viewRewardRate: '0.0075', // $0.0075 per view
+        clickRewardRate: '0.0375', // $0.0375 per click
+        conversionRewardRate: '0.7500', // $0.75 per conversion
+        saleCommissionRate: '0.0400' // 4% commission on sales
+      }
+    ];
+
+    defaultConfigs.forEach(async (config) => {
+      await this.createReferralRewardConfig(config);
+    });
+  }
+
+  // =====================================================
+  // EVENT FINGERPRINTS FOR DEDUPLICATION (SECURITY)
+  // =====================================================
+
+  async getEventFingerprint(fingerprint: string): Promise<EventFingerprint | undefined> {
+    return this.eventFingerprints.get(fingerprint);
+  }
+
+  async createEventFingerprint(fingerprintData: InsertEventFingerprint): Promise<EventFingerprint> {
+    const newFingerprint: EventFingerprint = {
+      id: randomUUID(),
+      ...fingerprintData,
+      timestamp: fingerprintData.timestamp || new Date(),
+    };
+    
+    this.eventFingerprints.set(newFingerprint.fingerprint, newFingerprint);
+    return newFingerprint;
+  }
+
+  async cleanupExpiredFingerprints(retentionMs: number): Promise<number> {
+    const now = Date.now();
+    let cleanedCount = 0;
+    
+    for (const [fingerprint, fingerprintData] of this.eventFingerprints.entries()) {
+      const age = now - fingerprintData.timestamp.getTime();
+      if (age > retentionMs) {
+        this.eventFingerprints.delete(fingerprint);
+        cleanedCount++;
+      }
+    }
+    
+    return cleanedCount;
+  }
+
+  // =====================================================
+  // EMBED DOMAIN ALLOWLIST (SECURITY)
+  // =====================================================
+
+  async getEmbedDomainAllowlist(userId: string): Promise<EmbedDomainAllowlist[]> {
+    return Array.from(this.embedDomainAllowlists.values())
+      .filter(allowlist => allowlist.userId === userId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async createEmbedDomainAllowlist(allowlistData: InsertEmbedDomainAllowlist): Promise<EmbedDomainAllowlist> {
+    const newAllowlist: EmbedDomainAllowlist = {
+      id: randomUUID(),
+      ...allowlistData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.embedDomainAllowlists.set(newAllowlist.id, newAllowlist);
+    
+    console.log(`[SECURITY] Created domain allowlist entry: ${allowlistData.domain} for user ${allowlistData.userId}`);
+    return newAllowlist;
+  }
+
+  async updateEmbedDomainAllowlist(id: string, updates: UpdateEmbedDomainAllowlist): Promise<EmbedDomainAllowlist | undefined> {
+    const allowlist = this.embedDomainAllowlists.get(id);
+    if (!allowlist) return undefined;
+    
+    const updatedAllowlist = { 
+      ...allowlist, 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    this.embedDomainAllowlists.set(id, updatedAllowlist);
+    
+    console.log(`[SECURITY] Updated domain allowlist entry: ${id}`);
+    return updatedAllowlist;
+  }
+
+  async deleteEmbedDomainAllowlist(id: string): Promise<boolean> {
+    const deleted = this.embedDomainAllowlists.delete(id);
+    if (deleted) {
+      console.log(`[SECURITY] Deleted domain allowlist entry: ${id}`);
+    }
+    return deleted;
+  }
+
+  async getAllEmbedDomainAllowlists(): Promise<EmbedDomainAllowlist[]> {
+    return Array.from(this.embedDomainAllowlists.values())
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 }
 
