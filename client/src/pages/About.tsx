@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import bethanieProfilePath from "@assets/Bethanie profile headshot2_1757846498292.jpg";
+import bulletPointPath from "@assets/MATERIALIZED bullet points_1757862897832.png";
 
 export default function About() {
   return (
@@ -191,15 +192,15 @@ export default function About() {
                 <h4 className="font-black text-[#404040] text-xl mb-6">Active Initiatives</h4>
                 <ul className="space-y-4">
                   <li className="flex items-center gap-4">
-                    <div className="w-3 h-3 rounded-full bg-[#404040] flex-shrink-0"></div>
+                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
                     <span className="text-black text-lg">Cultural Exploration Showcases with Embassy Partners</span>
                   </li>
                   <li className="flex items-center gap-4">
-                    <div className="w-3 h-3 rounded-full bg-[#404040] flex-shrink-0"></div>
+                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
                     <span className="text-black text-lg">VIP Lounge Productions at Major Events</span>
                   </li>
                   <li className="flex items-center gap-4">
-                    <div className="w-3 h-3 rounded-full bg-[#404040] flex-shrink-0"></div>
+                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
                     <span className="text-black text-lg">AI-Powered Video Commerce Platform Development</span>
                   </li>
                 </ul>
@@ -208,15 +209,15 @@ export default function About() {
                 <h4 className="font-black text-[#404040] text-xl mb-6">Strategic Partnerships</h4>
                 <ul className="space-y-4">
                   <li className="flex items-center gap-4">
-                    <div className="w-3 h-3 rounded-full bg-[#404040] flex-shrink-0"></div>
+                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
                     <span className="text-black text-lg">International Embassy Collaborations</span>
                   </li>
                   <li className="flex items-center gap-4">
-                    <div className="w-3 h-3 rounded-full bg-[#404040] flex-shrink-0"></div>
+                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
                     <span className="text-black text-lg">Paris Fashion Week & Cannes Film Festival</span>
                   </li>
                   <li className="flex items-center gap-4">
-                    <div className="w-3 h-3 rounded-full bg-[#404040] flex-shrink-0"></div>
+                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
                     <span className="text-black text-lg">Emerging Designer Support Programs</span>
                   </li>
                 </ul>
