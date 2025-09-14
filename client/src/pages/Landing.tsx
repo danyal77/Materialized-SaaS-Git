@@ -22,6 +22,7 @@ import SubscriptionPopup from "@/components/SubscriptionPopup";
 
 export default function Landing() {
   const [isSubscriptionPopupOpen, setIsSubscriptionPopupOpen] = useState(false);
+  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
 
   const handleLogin = () => {
     window.location.href = "/api/login";
@@ -108,6 +109,24 @@ export default function Landing() {
       popular: false
     }
   ];
+
+  const calculatePrice = (basePrice: number) => {
+    if (billingPeriod === 'annual') {
+      const annualPrice = Math.round(basePrice * 12 * 0.9); // 10% discount
+      return {
+        monthly: basePrice,
+        annual: annualPrice,
+        savings: (basePrice * 12) - annualPrice,
+        displayPrice: Math.round(annualPrice / 12)
+      };
+    }
+    return {
+      monthly: basePrice,
+      annual: basePrice * 12,
+      savings: 0,
+      displayPrice: basePrice
+    };
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -246,9 +265,56 @@ export default function Landing() {
             <h2 className="text-4xl font-black text-gray-900 mb-4">
               Choose Your Plan
             </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-6">
               Select the perfect plan for your needs. All plans include our core features with different usage limits and support levels.
             </p>
+            
+            {/* 3D Billing Period Toggle */}
+            <div className="flex justify-center mb-4">
+              <div className="flex items-center gap-4">
+                <span className={`text-sm font-medium transition-all ${billingPeriod === 'monthly' ? 'text-[#404040]' : 'text-gray-500'}`}>
+                  Monthly
+                </span>
+                
+                {/* 3D Toggle Switch */}
+                <div 
+                  className="relative w-20 h-10 cursor-pointer"
+                  onClick={() => setBillingPeriod(billingPeriod === 'monthly' ? 'annual' : 'monthly')}
+                  data-testid="toggle-billing-period"
+                >
+                  {/* Toggle Background Track */}
+                  <div className="absolute inset-0 bg-gradient-to-b from-gray-200 via-gray-300 to-gray-400 rounded-full shadow-inner border border-gray-300/50" 
+                       style={{
+                         boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.15), inset 0 -2px 4px rgba(255,255,255,0.5), 0 1px 2px rgba(0,0,0,0.1)'
+                       }}>
+                    {/* Inner track with darker gradient for depth */}
+                    <div className="absolute inset-1 bg-gradient-to-b from-gray-300 to-gray-200 rounded-full" />
+                  </div>
+                  
+                  {/* Sliding Toggle Knob */}
+                  <div 
+                    className={`absolute top-1 w-8 h-8 bg-gradient-to-b from-white via-gray-50 to-gray-100 rounded-full transition-all duration-300 ease-in-out shadow-lg border border-gray-200 ${
+                      billingPeriod === 'annual' ? 'translate-x-10' : 'translate-x-1'
+                    }`}
+                    style={{
+                      boxShadow: '0 4px 8px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.1), inset 0 1px 2px rgba(255,255,255,0.8)'
+                    }}
+                  >
+                    {/* Knob highlight */}
+                    <div className="absolute inset-0.5 bg-gradient-to-b from-white/80 to-transparent rounded-full" />
+                  </div>
+                </div>
+                
+                <div className="flex flex-col items-start">
+                  <span className={`text-sm font-medium transition-all ${billingPeriod === 'annual' ? 'text-[#404040]' : 'text-gray-500'}`}>
+                    Annual
+                  </span>
+                  <span className={`text-xs bg-gradient-to-r from-green-500 to-green-600 text-white px-2 py-0.5 rounded-full shadow-sm transition-opacity ${billingPeriod === 'annual' ? 'opacity-100' : 'opacity-70'}`}>
+                    10% OFF
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {plans.map((plan) => (
@@ -281,9 +347,14 @@ export default function Landing() {
                   <p className="text-gray-600 mb-4 drop-shadow-sm">{plan.description}</p>
                   <div className="text-3xl font-bold text-[#404040] mb-4 drop-shadow-lg">
                     <span className="bg-gradient-to-r from-[#404040] to-[#303030] bg-clip-text text-transparent">
-                      ${plan.price}
+                      ${calculatePrice(plan.price).displayPrice}
                     </span>
-                    <span className="text-lg text-gray-600">/month</span>
+                    <span className="text-lg text-gray-600">/{billingPeriod === 'annual' ? 'month' : 'month'}</span>
+                    {billingPeriod === 'annual' && (
+                      <div className="text-sm text-green-600 font-medium drop-shadow-sm">
+                        Save ${calculatePrice(plan.price).savings}/year
+                      </div>
+                    )}
                   </div>
                 </CardHeader>
                 
@@ -308,7 +379,7 @@ export default function Landing() {
                     data-testid={`plan-button-${plan.id}`}
                   >
                     <span className="drop-shadow-sm">
-                      Book Demo
+                      Select
                     </span>
                   </Button>
                 </CardContent>
