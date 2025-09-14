@@ -491,7 +491,7 @@ export default function Landing() {
                 </li>
                 <li>
                   <a 
-                    href="mailto:support@materialized.com"
+                    href="mailto:partners@one30m.com"
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer"
                     data-testid="footer-support"
                   >
