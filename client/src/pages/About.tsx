@@ -57,7 +57,7 @@ export default function About() {
         <Card className="bg-section-contrast mb-8">
           <CardHeader>
             <CardTitle className="text-black">
-              The Shopifying Entertainment Vision
+              Shopifying Entertainment Today
             </CardTitle>
           </CardHeader>
           <CardContent className="text-gray-700">
@@ -65,7 +65,7 @@ export default function About() {
               Shopifying entertainment means transforming traditional media consumption into interactive commerce experiences 
               where viewers become active participants in a sustainable economic ecosystem. By seamlessly integrating 
               AI-powered product recognition with ethical sourcing verification, we create immersive experiences that 
-              benefit creators, brands, and conscious consumers through transparent revenue sharing and collaborative growth.
+              benefit creators, brands, distributors, AND communities through a donations feature, and transparent revenue sharing and collaborative growth.
             </p>
           </CardContent>
         </Card>
