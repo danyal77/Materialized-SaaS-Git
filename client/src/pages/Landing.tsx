@@ -294,9 +294,16 @@ export default function Landing() {
             <h2 className="text-4xl font-black text-gray-900 mb-4">
               Choose Your Plan
             </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-6">
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-2">
               Select the perfect plan for your needs. All plans include our core features with different usage limits and support levels.
             </p>
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <Sparkles className="h-5 w-5 text-green-600" />
+              <p className="text-lg font-semibold text-green-600">
+                All plans include a 3-day free trial
+              </p>
+              <Sparkles className="h-5 w-5 text-green-600" />
+            </div>
             
             {/* 3D Billing Period Toggle */}
             <div className="flex justify-center mb-4">
@@ -376,18 +383,32 @@ export default function Landing() {
                   <CardTitle className="text-2xl font-bold text-gray-900 mb-2 drop-shadow-sm">
                     {plan.title}
                   </CardTitle>
-                  <p className="text-gray-600 mb-4 drop-shadow-sm">{plan.description}</p>
-                  <div className="text-3xl font-bold text-[#404040] mb-4 drop-shadow-lg">
+                  <p className="text-gray-600 mb-3 drop-shadow-sm">{plan.description}</p>
+                  
+                  {/* Free Trial Badge */}
+                  <div className="mb-3">
+                    <Badge className="bg-gradient-to-r from-green-100 to-green-200 text-green-800 border-green-300 font-medium px-3 py-1 text-sm shadow-sm">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      3-Day Free Trial
+                    </Badge>
+                  </div>
+                  
+                  <div className="text-3xl font-bold text-[#404040] mb-2 drop-shadow-lg">
                     <span className="bg-gradient-to-r from-[#404040] to-[#303030] bg-clip-text text-transparent">
                       ${calculatePrice(plan.price).displayPrice}
                     </span>
                     <span className="text-lg text-gray-600">/{billingPeriod === 'annual' ? 'month' : 'month'}</span>
-                    {billingPeriod === 'annual' && (
-                      <div className="text-sm text-green-600 font-medium drop-shadow-sm">
-                        Save ${calculatePrice(plan.price).savings}/year
-                      </div>
-                    )}
                   </div>
+                  
+                  <div className="text-sm text-gray-500 mb-3">
+                    Free for 3 days, then ${calculatePrice(plan.price).displayPrice}/month
+                  </div>
+                  
+                  {billingPeriod === 'annual' && (
+                    <div className="text-sm text-green-600 font-medium drop-shadow-sm mb-2">
+                      Save ${calculatePrice(plan.price).savings}/year
+                    </div>
+                  )}
                 </CardHeader>
                 
                 <CardContent className="relative z-10">
@@ -413,8 +434,9 @@ export default function Landing() {
                     }}
                     data-testid={`plan-button-${plan.id}`}
                   >
-                    <span className="drop-shadow-sm">
-                      Select
+                    <span className="drop-shadow-sm flex items-center gap-2">
+                      <Play className="h-4 w-4" />
+                      Start Free Trial
                     </span>
                   </Button>
                 </CardContent>

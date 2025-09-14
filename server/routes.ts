@@ -3392,7 +3392,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Create subscription
+      // Create subscription with 3-day free trial
       const subscription = await stripe.subscriptions.create({
         customer: stripeCustomerId,
         items: [{ price: priceId }],
@@ -3400,11 +3400,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         payment_settings: {
           save_default_payment_method: 'on_subscription',
         },
+        trial_period_days: 3, // 3-day free trial for all subscriptions
         expand: ['latest_invoice.payment_intent'],
         metadata: {
           userId: userId,
           planId: planId,
           billingPeriod: billingPeriod,
+          hasTrial: 'true',
         },
       });
 

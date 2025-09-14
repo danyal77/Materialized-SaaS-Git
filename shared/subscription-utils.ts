@@ -18,6 +18,7 @@ export interface SubscriptionPlan {
   features: string[];
   videoLimit: number;
   popular?: boolean;
+  trialDays: number;
 }
 
 // Define subscription plans with features and pricing
@@ -36,7 +37,8 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, SubscriptionPlan> = {
       'Up to 10 videos/month'
     ],
     videoLimit: 10,
-    popular: false
+    popular: false,
+    trialDays: 3
   },
   [SUBSCRIPTION_TIERS.BRAND]: {
     id: SUBSCRIPTION_TIERS.BRAND,
@@ -53,7 +55,8 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, SubscriptionPlan> = {
       'API Access'
     ],
     videoLimit: 15,
-    popular: false
+    popular: false,
+    trialDays: 3
   },
   [SUBSCRIPTION_TIERS.PUBLISHER]: {
     id: SUBSCRIPTION_TIERS.PUBLISHER,
@@ -69,7 +72,8 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, SubscriptionPlan> = {
       'Enterprise SLA'
     ],
     videoLimit: Infinity,
-    popular: false
+    popular: false,
+    trialDays: 3
   }
 };
 
@@ -170,10 +174,13 @@ export interface SubscriptionStatus {
   daysUntilExpiry?: number;
   subscriptionTier?: string;
   requiresUpgrade: boolean;
+  isInTrial?: boolean;
+  trialDaysRemaining?: number;
+  trialEndsAt?: Date;
 }
 
 /**
- * Check if a user has an active subscription
+ * Check if a user has an active subscription, including trial status
  */
 export function checkSubscriptionStatus(user: User | null | undefined): SubscriptionStatus {
   if (!user) {
@@ -182,24 +189,29 @@ export function checkSubscriptionStatus(user: User | null | undefined): Subscrip
       isExpired: false,
       isInactive: true,
       requiresUpgrade: true,
+      isInTrial: false,
     };
   }
 
   const { subscriptionStatus, subscriptionEndsAt, subscriptionTier } = user;
+  const now = new Date();
   
-  // If subscription status is not active, return immediately
+  // If subscription status is not active, check for trial status
   if (subscriptionStatus !== 'active') {
+    // Check if user might be in trial (status could be 'trialing' in some systems)
+    const isTrialing = subscriptionStatus === 'trialing' || subscriptionStatus === 'trial';
+    
     return {
-      hasActiveSubscription: false,
+      hasActiveSubscription: isTrialing, // Users in trial have access
       isExpired: subscriptionStatus === 'cancelled' || subscriptionStatus === 'expired',
       isInactive: subscriptionStatus === 'inactive',
       subscriptionTier: subscriptionTier || undefined,
-      requiresUpgrade: true,
+      requiresUpgrade: !isTrialing,
+      isInTrial: isTrialing,
     };
   }
 
   // Check if subscription has expired based on end date
-  const now = new Date();
   const endDate = subscriptionEndsAt ? new Date(subscriptionEndsAt) : null;
   
   if (endDate && endDate < now) {
@@ -209,14 +221,35 @@ export function checkSubscriptionStatus(user: User | null | undefined): Subscrip
       isInactive: false,
       subscriptionTier: subscriptionTier || undefined,
       requiresUpgrade: true,
+      isInTrial: false,
     };
   }
 
+  // For active subscriptions, check if they might be in trial period
+  // This is a heuristic: if subscription is very recent, it might be in trial
+  const isLikelyInTrial = endDate && (endDate.getTime() - now.getTime()) > (25 * 24 * 60 * 60 * 1000); // More than 25 days remaining suggests trial + first billing period
+  
   // Calculate days until expiry
   let daysUntilExpiry: number | undefined;
   if (endDate) {
     const diffInMs = endDate.getTime() - now.getTime();
     daysUntilExpiry = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+  }
+
+  // Calculate trial days remaining if in trial
+  let trialDaysRemaining: number | undefined;
+  let trialEndsAt: Date | undefined;
+  
+  if (isLikelyInTrial && endDate) {
+    // Estimate trial end (3 days from now or subscription start)
+    const estimatedTrialEnd = new Date();
+    estimatedTrialEnd.setDate(estimatedTrialEnd.getDate() + 3);
+    
+    if (estimatedTrialEnd < endDate) {
+      trialEndsAt = estimatedTrialEnd;
+      const trialDiffInMs = estimatedTrialEnd.getTime() - now.getTime();
+      trialDaysRemaining = Math.max(0, Math.ceil(trialDiffInMs / (1000 * 60 * 60 * 24)));
+    }
   }
 
   return {
@@ -226,6 +259,9 @@ export function checkSubscriptionStatus(user: User | null | undefined): Subscrip
     daysUntilExpiry,
     subscriptionTier: subscriptionTier || undefined,
     requiresUpgrade: false,
+    isInTrial: !!trialDaysRemaining && trialDaysRemaining > 0,
+    trialDaysRemaining,
+    trialEndsAt,
   };
 }
 
@@ -280,5 +316,54 @@ export function getSubscriptionCTA(user: User | null | undefined): string {
     return "Renew Subscription";
   }
   
-  return "Subscribe Now";
+  if (status.isInTrial) {
+    return "Continue Trial";
+  }
+  
+  return "Start Free Trial";
+}
+
+/**
+ * Get trial status message for display
+ */
+export function getTrialStatusMessage(user: User | null | undefined): string | null {
+  const status = checkSubscriptionStatus(user);
+  
+  if (status.isInTrial && status.trialDaysRemaining !== undefined) {
+    const days = status.trialDaysRemaining;
+    if (days > 1) {
+      return `${days} days left in your free trial`;
+    } else if (days === 1) {
+      return "Last day of your free trial";
+    } else {
+      return "Your free trial expires today";
+    }
+  }
+  
+  return null;
+}
+
+/**
+ * Check if user is eligible for a free trial
+ */
+export function isEligibleForTrial(user: User | null | undefined): boolean {
+  if (!user) {
+    return true; // New users are eligible
+  }
+  
+  const status = checkSubscriptionStatus(user);
+  return !status.hasActiveSubscription && !status.isExpired;
+}
+
+/**
+ * Get trial information for a specific plan
+ */
+export function getTrialInfo(tier: SubscriptionTier): { days: number; message: string } {
+  const plan = getPlanByTier(tier);
+  const days = plan?.trialDays || 3;
+  
+  return {
+    days,
+    message: `${days}-day free trial included`
+  };
 }
