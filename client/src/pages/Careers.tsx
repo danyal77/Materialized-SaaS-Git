@@ -3,7 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Briefcase, MapPin, DollarSign, Users, TrendingUp, X, Camera, ArrowLeft } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Briefcase, MapPin, DollarSign, Users, TrendingUp, X, Camera, ArrowLeft, Upload, Send } from "lucide-react";
 import { SiInstagram, SiLinkedin } from "react-icons/si";
 import { Link } from "wouter";
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
@@ -123,6 +126,19 @@ export default function Careers() {
   const [selectedLocation, setSelectedLocation] = useState<string>("All");
   const [selectedLevel, setSelectedLevel] = useState<string>("All");
   const [selectedSalary, setSelectedSalary] = useState<string>("All");
+  
+  // Application form state
+  const [showApplicationForm, setShowApplicationForm] = useState(false);
+  const [applicationData, setApplicationData] = useState({
+    name: "",
+    origin: "",
+    email: "",
+    position: "",
+    coverLetterText: ""
+  });
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [coverLetterFile, setCoverLetterFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const filteredJobs = jobListings.filter(job => {
     if (selectedDepartment !== "All" && job.department !== selectedDepartment) return false;
@@ -144,6 +160,58 @@ export default function Careers() {
     setSelectedLocation("All");
     setSelectedLevel("All");
     setSelectedSalary("All");
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      // Create FormData for file uploads
+      const formData = new FormData();
+      formData.append('name', applicationData.name);
+      formData.append('origin', applicationData.origin);
+      formData.append('email', applicationData.email);
+      formData.append('position', applicationData.position);
+      formData.append('coverLetterText', applicationData.coverLetterText);
+      
+      if (cvFile) {
+        formData.append('cv', cvFile);
+      }
+      if (coverLetterFile) {
+        formData.append('coverLetter', coverLetterFile);
+      }
+
+      // Send to media@one30m.com (this would be handled by backend)
+      console.log('Application submitted:', {
+        ...applicationData,
+        cvFile: cvFile?.name,
+        coverLetterFile: coverLetterFile?.name
+      });
+
+      // Reset form
+      setApplicationData({
+        name: "",
+        origin: "",
+        email: "",
+        position: "",
+        coverLetterText: ""
+      });
+      setCvFile(null);
+      setCoverLetterFile(null);
+      setShowApplicationForm(false);
+    } catch (error) {
+      console.error('Error submitting application:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setApplicationData(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
   return (
@@ -325,6 +393,7 @@ export default function Careers() {
                   </div>
                   <Button 
                     className="apply-now-3d text-white md:w-auto w-full"
+                    onClick={() => setShowApplicationForm(true)}
                     data-testid={`apply-${job.id}`}
                   >
                     Apply Now
@@ -413,6 +482,180 @@ export default function Careers() {
       </div>
       
       <div className="h-5"></div>
+      
+      {/* Application Form Popup */}
+      {showApplicationForm && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="application-form-container relative max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <Card className="border-0 shadow-2xl">
+              <CardContent className="p-8">
+                {/* Close Button */}
+                <button
+                  onClick={() => setShowApplicationForm(false)}
+                  className="absolute top-4 right-4 w-8 h-8 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center transition-colors"
+                  data-testid="close-application-form"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+
+                {/* Pixelated Heading */}
+                <h1 className="pixelated-heading text-3xl font-bold text-center mb-8 text-black">
+                  Submit Application
+                </h1>
+
+                <form onSubmit={handleFormSubmit} className="space-y-6">
+                  {/* Name Field */}
+                  <div>
+                    <Label htmlFor="name" className="text-sm font-medium text-gray-700">
+                      Full Name *
+                    </Label>
+                    <Input
+                      id="name"
+                      type="text"
+                      required
+                      value={applicationData.name}
+                      onChange={(e) => handleInputChange('name', e.target.value)}
+                      className="mt-1"
+                      placeholder="Enter your full name"
+                      data-testid="input-name"
+                    />
+                  </div>
+
+                  {/* Origin Field */}
+                  <div>
+                    <Label htmlFor="origin" className="text-sm font-medium text-gray-700">
+                      Location/Origin *
+                    </Label>
+                    <Input
+                      id="origin"
+                      type="text"
+                      required
+                      value={applicationData.origin}
+                      onChange={(e) => handleInputChange('origin', e.target.value)}
+                      className="mt-1"
+                      placeholder="City, Country"
+                      data-testid="input-origin"
+                    />
+                  </div>
+
+                  {/* Email Field */}
+                  <div>
+                    <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                      Email Address *
+                    </Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      required
+                      value={applicationData.email}
+                      onChange={(e) => handleInputChange('email', e.target.value)}
+                      className="mt-1"
+                      placeholder="your.email@example.com"
+                      data-testid="input-email"
+                    />
+                  </div>
+
+                  {/* Position Dropdown */}
+                  <div>
+                    <Label htmlFor="position" className="text-sm font-medium text-gray-700">
+                      Position *
+                    </Label>
+                    <Select value={applicationData.position} onValueChange={(value) => handleInputChange('position', value)}>
+                      <SelectTrigger className="mt-1" data-testid="select-position">
+                        <SelectValue placeholder="Select a position" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {jobListings.map((job) => (
+                          <SelectItem key={job.id} value={job.title}>
+                            {job.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* CV Upload */}
+                  <div>
+                    <Label htmlFor="cv" className="text-sm font-medium text-gray-700">
+                      CV/Resume (PDF) *
+                    </Label>
+                    <div className="mt-1 flex items-center gap-3">
+                      <label htmlFor="cv" className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-md border transition-colors">
+                        <Upload className="w-4 h-4" />
+                        <span className="text-sm">Choose PDF</span>
+                      </label>
+                      <input
+                        id="cv"
+                        type="file"
+                        accept=".pdf"
+                        className="hidden"
+                        onChange={(e) => setCvFile(e.target.files?.[0] || null)}
+                        required
+                        data-testid="upload-cv"
+                      />
+                      {cvFile && (
+                        <span className="text-sm text-gray-600">{cvFile.name}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Cover Letter Upload (Optional) */}
+                  <div>
+                    <Label htmlFor="coverLetter" className="text-sm font-medium text-gray-700">
+                      Cover Letter (PDF) - Optional
+                    </Label>
+                    <div className="mt-1 flex items-center gap-3">
+                      <label htmlFor="coverLetter" className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-md border transition-colors">
+                        <Upload className="w-4 h-4" />
+                        <span className="text-sm">Choose PDF</span>
+                      </label>
+                      <input
+                        id="coverLetter"
+                        type="file"
+                        accept=".pdf"
+                        className="hidden"
+                        onChange={(e) => setCoverLetterFile(e.target.files?.[0] || null)}
+                        data-testid="upload-cover-letter"
+                      />
+                      {coverLetterFile && (
+                        <span className="text-sm text-gray-600">{coverLetterFile.name}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Cover Letter Text Area */}
+                  <div>
+                    <Label htmlFor="coverLetterText" className="text-sm font-medium text-gray-700">
+                      Or paste your cover letter here
+                    </Label>
+                    <Textarea
+                      id="coverLetterText"
+                      value={applicationData.coverLetterText}
+                      onChange={(e) => handleInputChange('coverLetterText', e.target.value)}
+                      className="mt-1 min-h-[120px]"
+                      placeholder="Tell us why you're interested in this position..."
+                      data-testid="textarea-cover-letter"
+                    />
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="pt-4">
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="submit-application-btn w-full"
+                      data-testid="button-submit-application"
+                    >
+                      <Send className="w-4 h-4 mr-2" />
+                      {isSubmitting ? 'Submitting...' : 'Submit Application'}
+                    </button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
       
       {/* Footer */}
       <footer className="bg-[#303030] text-white py-12 -mx-6">
