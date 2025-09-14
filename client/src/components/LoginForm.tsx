@@ -7,7 +7,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Zap } from "lucide-react";
+import { Loader2, Zap, Mail } from "lucide-react";
+import { FaGoogle, FaFacebook } from "react-icons/fa";
 import { useToast } from "@/hooks/use-toast";
 
 const loginSchema = z.object({
@@ -77,13 +78,48 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
     <Card className="w-full max-w-md mx-auto backdrop-blur-sm bg-white/95 border border-white/20 shadow-2xl">
       <CardHeader className="text-center">
         <CardTitle className="text-2xl font-black text-gray-900">
-          Sign In
+          Welcome Back
         </CardTitle>
         <p className="text-gray-600 text-sm leading-relaxed">
-          Enter your username and password that were emailed to you when you first subscribed
+          Already a user? Login with your credentials or social accounts
         </p>
       </CardHeader>
       <CardContent>
+        {/* Social Login Options */}
+        <div className="space-y-3 mb-6">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => window.location.href = '/api/login'}
+            className="w-full h-12 text-base border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all duration-200"
+            data-testid="button-google-login"
+          >
+            <FaGoogle className="mr-3 h-5 w-5 text-red-500" />
+            Continue with Google
+          </Button>
+          
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => window.location.href = '/api/login'}
+            className="w-full h-12 text-base border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all duration-200"
+            data-testid="button-facebook-login"
+          >
+            <FaFacebook className="mr-3 h-5 w-5 text-blue-600" />
+            Continue with Facebook
+          </Button>
+        </div>
+        
+        {/* Divider */}
+        <div className="relative mb-6">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-gray-200" />
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="bg-white px-4 text-gray-500">Or continue with credentials</span>
+          </div>
+        </div>
+        
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
@@ -137,7 +173,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
                   </FormControl>
                   <div className="space-y-1 leading-none">
                     <FormLabel className="text-sm font-medium text-gray-700 cursor-pointer">
-                      Remember my password
+                      Remember me
                     </FormLabel>
                   </div>
                 </FormItem>
