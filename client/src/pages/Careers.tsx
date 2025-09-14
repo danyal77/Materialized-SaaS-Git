@@ -65,7 +65,7 @@ const jobListings: Job[] = [
     title: "Videographer",
     department: "Marketing",
     location: "Paris",
-    salary: "$45,000",
+    salary: "$60,000",
     level: "Mid-level",
     description: "Create stunning video content for luxury brands and fashion events in Paris. Capture product showcases, brand stories, and fashion experiences that align with our ethical commerce mission.",
     requirements: ["3+ years videography experience", "Professional video equipment", "Fashion/luxury brand experience", "French language preferred"]
