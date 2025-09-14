@@ -79,16 +79,19 @@ export default function About() {
             
             {/* Founder Story Text - Right side */}
             <div className="lg:w-1/2 flex flex-col justify-center">
-              <h2 className="text-2xl font-black text-[#404040] mb-6">Founder Story</h2>
+              <h2 className="text-[24px] font-black text-[#404040] mb-6">Founder Story</h2>
               <div className="text-[#404040] space-y-4 leading-relaxed">
                 <p className="text-base">
-                  A pioneering ad-tech agency connecting entertainment with commerce through AI-powered interactive video experiences that transform how audiences engage with culture globally.
+                  Bethanie is a trained multi-disciplinary performer, raised on the stage as a pianist, vocalist, in ballet and contemporary dance, and actor in theatre and film. Her artistic foundation spans decades of creative expression across multiple performance disciplines.
                 </p>
                 <p className="text-base">
-                  What began as a broadcasting platform for shoppable video in 2016 has evolved into a global ad-tech agency transforming how audiences engage with fashion, culture, and entertainment.
+                  As an early investor in video AI, Ashton has directed more than 25 short films and documentaries that incorporate shoppable product placements, cultural storytelling and geopolitical subjects. Her pioneering work bridges the gap between entertainment and commerce through innovative video technology.
                 </p>
                 <p className="text-base">
-                  From delivering innovative case studies to Sony and Universal to creating radically transparent marketplaces, we've consistently pushed the boundaries of commerce and cultural connectivity.
+                  As the founder of global impact agency, ONE30M, she has led her team in producing immersive programs and media at Milan, New York, Miami, and Paris Fashion Weeks, Cannes Film Festival and Dubai Fashion Week. Her agency consistently delivers transformative experiences at the world's most prestigious cultural events.
+                </p>
+                <p className="text-base">
+                  As an environmentalist and mother to twin girls, Ashton leads with EQ and worldly perspective to ensure ONE30M and its tech products meet social and environmental impact goals. Her leadership philosophy combines artistic vision with meaningful purpose for global positive change.
                 </p>
               </div>
             </div>
