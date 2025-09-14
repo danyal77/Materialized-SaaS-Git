@@ -276,10 +276,9 @@ export default function Dashboard() {
 
         {/* Subscription Onboarding Card */}
         <div className="mb-8">
-          <Card className="border-2 border-[#404040] bg-gradient-to-r from-[#eeeae3] to-[#dcd5cf]">
+          <Card className="border-2 border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[#404040]">
-                <Users className="w-6 h-6" />
+              <CardTitle className="text-[#404040]">
                 Choose Your Profile Type
               </CardTitle>
             </CardHeader>
@@ -327,11 +326,10 @@ export default function Dashboard() {
 
         {/* Referral Analytics Section */}
         <div className="mb-8">
-          <Card className="border-2 border-[#404040] bg-gradient-to-r from-[#eeeae3] to-[#dcd5cf]">
+          <Card className="border-2 border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2 text-[#404040]">
-                  <Gift className="w-6 h-6" />
+                <CardTitle className="text-[#404040]">
                   Referral Program Analytics
                 </CardTitle>
                 <Button 
@@ -593,8 +591,7 @@ export default function Dashboard() {
           <div className="mb-8">
             <Card data-testid="charity-setup-card">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Heart className="h-5 w-5 text-gray-400" />
+                <CardTitle>
                   Support a Charity
                 </CardTitle>
               </CardHeader>
@@ -626,8 +623,7 @@ export default function Dashboard() {
         <div className="mb-8">
           <Card data-testid="video-of-the-week-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Video className="h-5 w-5 text-brand-brown" />
+              <CardTitle>
                 Video of the Week - AI Product Recognition Demo
               </CardTitle>
               <p className="text-gray-600 text-sm mt-1">
