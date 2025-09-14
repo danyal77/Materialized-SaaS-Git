@@ -240,7 +240,7 @@ export default function Dashboard() {
             <Link href="/subscription">
               <Button 
                 variant="outline" 
-                className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white"
+                className="border-gray-300 text-[#404040] hover:bg-[#404040] hover:text-white"
                 data-testid="button-choose-plan"
               >
                 <Users className="w-4 h-4 mr-2" />

@@ -180,7 +180,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <Link href="/subscription">
               <Button 
                 variant="outline" 
-                className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white text-xs rounded-[50px] h-8 px-3 pt-[10px] pb-[10px] cta-button"
+                className="border-gray-300 text-[#404040] hover:bg-[#404040] hover:text-white text-xs rounded-[50px] h-8 px-3 pt-[10px] pb-[10px]"
               >
                 Upgrade
               </Button>
@@ -251,7 +251,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <Button
               variant="outline"
               size="sm"
-              className="w-full border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white shadow-none"
+              className="w-full border-gray-300 text-[#404040] hover:bg-[#404040] hover:text-white shadow-none"
               style={{ boxShadow: 'none' }}
               data-testid="sidebar-help"
             >
