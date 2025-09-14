@@ -51,6 +51,15 @@ export const users = pgTable("users", {
   companySize: text("company_size"), // '1-10', '11-50', '51-200', '201-1000', '1000+'
   yearsInBusiness: integer("years_in_business"), // Number of years in business
   avatarUrl: text("avatar_url"), // Profile avatar image URL
+  // Affiliate and Referral Tracking fields
+  referralCode: text("referral_code").unique(), // Auto-generated unique referral code for user
+  affiliateTrackingId: text("affiliate_tracking_id").unique(), // Auto-generated tracking ID for affiliate attribution
+  defaultUtmSource: text("default_utm_source").unique(), // Default UTM source for this user's content
+  defaultUtmMedium: text("default_utm_medium").default("video"), // Default UTM medium (defaults to 'video')
+  defaultUtmCampaign: text("default_utm_campaign"), // Default UTM campaign template
+  totalReferralRewards: decimal("total_referral_rewards", { precision: 12, scale: 2 }).default("0.00"), // Total referral rewards earned
+  referralRewardsBalance: decimal("referral_rewards_balance", { precision: 12, scale: 2 }).default("0.00"), // Current available referral rewards balance
+  lastReferralRewardAt: timestamp("last_referral_reward_at"), // Timestamp of last referral reward
 });
 
 export const videos = pgTable("videos", {
@@ -301,6 +310,11 @@ export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
   password: true,
   userType: true,
+  referralCode: true,
+  affiliateTrackingId: true,
+  defaultUtmSource: true,
+  defaultUtmMedium: true,
+  defaultUtmCampaign: true,
 });
 
 export const insertVideoSchema = createInsertSchema(videos).pick({
@@ -442,6 +456,26 @@ export const updateUserProfileSchema = createInsertSchema(users).pick({
   companySize: true,
   yearsInBusiness: true,
   avatarUrl: true,
+  referralCode: true,
+  affiliateTrackingId: true,
+  defaultUtmSource: true,
+  defaultUtmMedium: true,
+  defaultUtmCampaign: true,
+  totalReferralRewards: true,
+  referralRewardsBalance: true,
+  lastReferralRewardAt: true,
+});
+
+// Affiliate and Referral Tracking Update Schema
+export const updateUserTrackingSchema = createInsertSchema(users).pick({
+  referralCode: true,
+  affiliateTrackingId: true,
+  defaultUtmSource: true,
+  defaultUtmMedium: true,
+  defaultUtmCampaign: true,
+  totalReferralRewards: true,
+  referralRewardsBalance: true,
+  lastReferralRewardAt: true,
 });
 
 // Replit Auth UpsertUser type - MANDATORY for Replit Auth
@@ -484,6 +518,7 @@ export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 export type CarouselConfig = z.infer<typeof carouselConfigSchema>;
 
 export type UpdateUserProfile = z.infer<typeof updateUserProfileSchema>;
+export type UpdateUserTracking = z.infer<typeof updateUserTrackingSchema>;
 
 // AI Video Analysis Types
 export const detectedProductSchema = z.object({
@@ -1058,3 +1093,77 @@ export const insertWebhookEventSchema = createInsertSchema(webhookEvents).pick({
 
 export type InsertWebhookEvent = z.infer<typeof insertWebhookEventSchema>;
 export type WebhookEvent = typeof webhookEvents.$inferSelect;
+
+// Helper functions for auto-generating affiliate and referral tracking fields
+/**
+ * Generates a unique referral code for a user
+ * Format: REF_[8-char-substring] for easy sharing
+ */
+export function generateReferralCode(): string {
+  const uuid = crypto.randomUUID();
+  return `REF_${uuid.replace(/-/g, '').substring(0, 8).toUpperCase()}`;
+}
+
+/**
+ * Generates a unique affiliate tracking ID for a user
+ * Uses the existing UTM utility function
+ */
+export function generateAffiliateTrackingId(): string {
+  // Leveraging existing UTM utility function
+  return crypto.randomUUID();
+}
+
+/**
+ * Generates default UTM source for a user based on their ID
+ * Format: materialized_[8-char-user-id-prefix]
+ */
+export function generateDefaultUtmSource(userId: string): string {
+  return `materialized_${userId.slice(0, 8)}`;
+}
+
+/**
+ * Generates default UTM campaign template for a user
+ * Format: user_[8-char-user-id-prefix]_content
+ */
+export function generateDefaultUtmCampaign(userId: string): string {
+  return `user_${userId.slice(0, 8)}_content`;
+}
+
+/**
+ * Creates a complete set of tracking fields for a new user
+ * Leverages existing UTM utilities and follows established patterns
+ */
+export function generateUserTrackingFields(userId: string, userType: 'creator' | 'brand' | 'publisher' = 'creator') {
+  return {
+    referralCode: generateReferralCode(),
+    affiliateTrackingId: generateAffiliateTrackingId(),
+    defaultUtmSource: generateDefaultUtmSource(userId),
+    defaultUtmMedium: 'video', // Default medium for video commerce
+    defaultUtmCampaign: generateDefaultUtmCampaign(userId),
+    totalReferralRewards: '0.00',
+    referralRewardsBalance: '0.00',
+    lastReferralRewardAt: null,
+  };
+}
+
+/**
+ * Updates referral reward tracking for a user
+ */
+export function updateReferralRewardTracking(
+  currentTotalRewards: string,
+  currentBalance: string, 
+  newRewardAmount: number
+): {
+  totalReferralRewards: string;
+  referralRewardsBalance: string;
+  lastReferralRewardAt: Date;
+} {
+  const currentTotal = parseFloat(currentTotalRewards);
+  const currentBalanceNum = parseFloat(currentBalance);
+  
+  return {
+    totalReferralRewards: (currentTotal + newRewardAmount).toFixed(2),
+    referralRewardsBalance: (currentBalanceNum + newRewardAmount).toFixed(2),
+    lastReferralRewardAt: new Date(),
+  };
+}
