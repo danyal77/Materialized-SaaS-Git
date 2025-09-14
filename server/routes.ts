@@ -3312,7 +3312,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
-      const { planId, userType, paymentMethodId } = req.body;
+      const { planId, billingPeriod, customerData } = req.body;
       const userId = req.user.id;
       const user = await storage.getUser(userId);
       
@@ -3320,44 +3320,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Get subscription plan
-      const plans = await storage.getSubscriptionPlansByUserType(userType);
-      const plan = plans.find(p => p.id === planId);
-      
-      if (!plan || !plan.stripePriceId) {
-        return res.status(404).json({ error: "Subscription plan not found" });
+      // Define plan pricing - these should match your Stripe product prices
+      const planPricing = {
+        creator: { 
+          monthly: process.env.STRIPE_CREATOR_MONTHLY_PRICE_ID || 'price_creator_monthly',
+          annual: process.env.STRIPE_CREATOR_ANNUAL_PRICE_ID || 'price_creator_annual',
+          monthlyPrice: 129,
+          annualPrice: Math.round(129 * 12 * 0.9) // 10% discount
+        },
+        brand: { 
+          monthly: process.env.STRIPE_BRAND_MONTHLY_PRICE_ID || 'price_brand_monthly',
+          annual: process.env.STRIPE_BRAND_ANNUAL_PRICE_ID || 'price_brand_annual',
+          monthlyPrice: 250,
+          annualPrice: Math.round(250 * 12 * 0.9) // 10% discount
+        },
+        publisher: { 
+          monthly: process.env.STRIPE_PUBLISHER_MONTHLY_PRICE_ID || 'price_publisher_monthly',
+          annual: process.env.STRIPE_PUBLISHER_ANNUAL_PRICE_ID || 'price_publisher_annual',
+          monthlyPrice: 499,
+          annualPrice: Math.round(499 * 12 * 0.9) // 10% discount
+        }
+      };
+
+      const selectedPlan = planPricing[planId as keyof typeof planPricing];
+      if (!selectedPlan) {
+        return res.status(400).json({ error: "Invalid plan ID" });
       }
 
-      // Create or get Stripe customer
+      const priceId = billingPeriod === 'annual' ? selectedPlan.annual : selectedPlan.monthly;
+
+      // Create or update Stripe customer
       let stripeCustomerId = user.stripeCustomerId;
       if (!stripeCustomerId) {
         const customer = await stripe.customers.create({
-          email: user.email || undefined,
-          name: user.username || undefined,
+          email: customerData.email || user.email,
+          name: customerData.name || user.username,
+          metadata: {
+            userId: userId,
+            businessName: customerData.businessName || '',
+            businessType: customerData.businessType || '',
+          },
         });
         stripeCustomerId = customer.id;
+        await storage.updateUser(userId, { stripeCustomerId });
+      } else {
+        // Update existing customer with new data
+        await stripe.customers.update(stripeCustomerId, {
+          email: customerData.email || user.email,
+          name: customerData.name || user.username,
+          metadata: {
+            userId: userId,
+            businessName: customerData.businessName || '',
+            businessType: customerData.businessType || '',
+          },
+        });
       }
 
       // Create subscription
       const subscription = await stripe.subscriptions.create({
         customer: stripeCustomerId,
-        items: [{ price: plan.stripePriceId }],
+        items: [{ price: priceId }],
         payment_behavior: 'default_incomplete',
+        payment_settings: {
+          save_default_payment_method: 'on_subscription',
+        },
         expand: ['latest_invoice.payment_intent'],
+        metadata: {
+          userId: userId,
+          planId: planId,
+          billingPeriod: billingPeriod,
+        },
       });
 
       // Update user with subscription info
       const subscriptionEndDate = new Date();
-      subscriptionEndDate.setMonth(subscriptionEndDate.getMonth() + (plan.billingCycle === 'yearly' ? 12 : 1));
+      if (billingPeriod === 'annual') {
+        subscriptionEndDate.setFullYear(subscriptionEndDate.getFullYear() + 1);
+      } else {
+        subscriptionEndDate.setMonth(subscriptionEndDate.getMonth() + 1);
+      }
+      
+      const tier = planId === 'creator' ? 'basic' : planId === 'brand' ? 'premium' : 'enterprise';
       
       await storage.updateUserSubscription(
         userId,
         stripeCustomerId,
         subscription.id,
-        plan.tier,
+        tier,
         'active',
         subscriptionEndDate
       );
+
+      // Update user type
+      await storage.updateUser(userId, { 
+        userType: planId,
+        email: customerData.email || user.email,
+      });
 
       res.json({
         subscriptionId: subscription.id,
@@ -3365,7 +3423,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error creating subscription:", error);
-      res.status(500).json({ error: "Failed to create subscription" });
+      res.status(500).json({ 
+        error: "Failed to create subscription",
+        message: error instanceof Error ? error.message : "Unknown error occurred" 
+      });
     }
   });
 
