@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Heart, Sparkles, Target, Film, Zap } from "lucide-react";
 import bethanieHeadshot from "@assets/Bethanie profile headshot2_1757808501039.jpg";
 
 export default function About() {
@@ -16,9 +15,12 @@ export default function About() {
               data-testid="bethanie-headshot"
             />
           </div>
-          <h1 className="text-4xl lg:text-5xl font-black text-black mb-4" data-testid="page-title">
-            Founder & Visionary: Bethanie Ashton
+          <h1 className="text-4xl lg:text-5xl font-black text-black mb-2" data-testid="page-title">
+            FOUNDER & VISIONARY
           </h1>
+          <h2 className="text-2xl lg:text-3xl font-bold text-gray-800 mb-4" data-testid="founder-name">
+            Bethanie Ashton
+          </h2>
           <p className="text-lg text-gray-700 max-w-2xl mx-auto">
             Transforming the intersection of entertainment and commerce through AI innovation and ethical business practices.
           </p>
@@ -27,27 +29,26 @@ export default function About() {
         {/* Background Story */}
         <Card className="bg-section-contrast mb-8">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3">
-              <Film className="w-6 h-6 text-[#404040]" />
+            <CardTitle className="text-black">
               From Performance to Platform Innovation
             </CardTitle>
           </CardHeader>
           <CardContent className="text-gray-700">
             <p className="text-lg mb-4" data-testid="background-story">
-              Raised as a performer, Bethanie began her career in the film and advertising industry before exploring 
-              AI in 2016 with the revolutionary idea to shopify entertainment and create an ecosystem that benefited 
-              from collaboration and shared earnings.
+              Award-winning international producer, documentary filmmaker, and screenwriter, Bethanie is an early 
+              investor in video AI and shopified film entertainment. Trained as a stage actor and multi-disciplinary 
+              performer, she has directed more than 25 short films and documentaries that incorporate fashion and 
+              shoppable product placements.
             </p>
             <p className="mb-4">
-              Her unique background as a performer gave her deep insights into the entertainment industry's challenges 
-              and opportunities. Recognizing the potential for AI to transform how consumers interact with products 
-              through video content, she envisioned a platform that would bridge entertainment and commerce while 
-              maintaining ethical standards.
+              Her global impact agency, ONE30M, has produced programs at Milan, New York, Miami, and Paris Fashion Weeks. 
+              She has appeared in TVCs and presented red carpet and studio interviews for major media outlets. Her most 
+              recent biopic "Cruel Beautiful" won several awards, cementing her reputation as a visionary storyteller.
             </p>
             <p>
-              This vision culminated in Materialized - a platform that not only revolutionizes video commerce but 
-              ensures that all participants in the ecosystem, from creators to brands to consumers, benefit from 
-              collaborative success.
+              Currently working between Chicago headquarters and events in the French capital, Bethanie runs Backstage Tango, 
+              offering introspective insights into daily happenings while running a global impact agency. Her media partners 
+              include L'Officiel Arabia, Fashion Revolution Global, Schon, and Luxiders.
             </p>
           </CardContent>
         </Card>
@@ -55,8 +56,7 @@ export default function About() {
         {/* Shopifying Entertainment Concept */}
         <Card className="bg-section-contrast mb-8">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3">
-              <Sparkles className="w-6 h-6 text-[#404040]" />
+            <CardTitle className="text-black">
               The Shopifying Entertainment Vision
             </CardTitle>
           </CardHeader>
@@ -74,8 +74,7 @@ export default function About() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card className="bg-section-contrast">
             <CardHeader>
-              <CardTitle className="text-black flex items-center gap-2">
-                <Target className="w-5 h-5 text-[#404040]" />
+              <CardTitle className="text-black">
                 Visionary Leadership
               </CardTitle>
             </CardHeader>
@@ -88,8 +87,7 @@ export default function About() {
 
           <Card className="bg-section-contrast">
             <CardHeader>
-              <CardTitle className="text-black flex items-center gap-2">
-                <Heart className="w-5 h-5 text-[#404040]" />
+              <CardTitle className="text-black">
                 Ethical Innovation
               </CardTitle>
             </CardHeader>
@@ -102,8 +100,7 @@ export default function About() {
 
           <Card className="bg-section-contrast">
             <CardHeader>
-              <CardTitle className="text-black flex items-center gap-2">
-                <Zap className="w-5 h-5 text-[#404040]" />
+              <CardTitle className="text-black">
                 Collaborative Success
               </CardTitle>
             </CardHeader>
@@ -118,8 +115,7 @@ export default function About() {
         {/* Company Timeline */}
         <Card className="bg-section-contrast mb-8">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3">
-              <User className="w-6 h-6 text-[#404040]" />
+            <CardTitle className="text-black">
               Journey to Materialized
             </CardTitle>
           </CardHeader>
@@ -128,37 +124,36 @@ export default function About() {
               <div className="flex items-start gap-4" data-testid="timeline-item-performance">
                 <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
                 <div>
-                  <h4 className="font-semibold text-black mb-1">Early Career - Performance Arts</h4>
-                  <p className="text-gray-700">Built foundational understanding of entertainment industry dynamics 
-                  and audience engagement through professional performance work.</p>
+                  <h4 className="font-semibold text-black mb-1">Early Career - Stage & Screen</h4>
+                  <p className="text-gray-700">Trained as a stage actor and multi-disciplinary performer, appearing 
+                  in TVCs and presenting red carpet & studio interviews for major media outlets.</p>
                 </div>
               </div>
               
               <div className="flex items-start gap-4" data-testid="timeline-item-film">
                 <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
                 <div>
-                  <h4 className="font-semibold text-black mb-1">Film & Advertising Industry</h4>
-                  <p className="text-gray-700">Gained deep insights into content creation, brand partnerships, 
-                  and the commercial side of entertainment through industry experience.</p>
+                  <h4 className="font-semibold text-black mb-1">Film & Documentary Career</h4>
+                  <p className="text-gray-700">Directed more than 25 short films and documentaries incorporating 
+                  fashion & shoppable product placements. Recent biopic "Cruel Beautiful" won several awards.</p>
                 </div>
               </div>
               
               <div className="flex items-start gap-4" data-testid="timeline-item-ai">
                 <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
                 <div>
-                  <h4 className="font-semibold text-black mb-1">2016 - AI Exploration Begins</h4>
-                  <p className="text-gray-700">Started exploring AI applications in entertainment, recognizing 
-                  the potential to revolutionize how audiences interact with content and commerce.</p>
+                  <h4 className="font-semibold text-black mb-1">2019 - ONE30M Global Impact Agency</h4>
+                  <p className="text-gray-700">Founded global impact agency producing programs at Milan, New York, 
+                  Miami, and Paris Fashion Weeks. Relocated from West LA to Italy with 5-month old identical twins.</p>
                 </div>
               </div>
               
               <div className="flex items-start gap-4" data-testid="timeline-item-materialized">
                 <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
                 <div>
-                  <h4 className="font-semibold text-black mb-1">2024 - Materialized Founded</h4>
-                  <p className="text-gray-700">Launched Materialized as the first platform to successfully 
-                  combine AI-powered product recognition with mandatory ethical sourcing verification, 
-                  creating the "shopifying entertainment" ecosystem.</p>
+                  <h4 className="font-semibold text-black mb-1">Present - Materialized & Backstage Tango</h4>
+                  <p className="text-gray-700">Operating between Chicago headquarters and Paris, running Backstage Tango 
+                  and producing at Paris Fashion Week and F1 Grand Prix Monte Carlo while launching Materialized platform.</p>
                 </div>
               </div>
             </div>
@@ -168,48 +163,48 @@ export default function About() {
         {/* Impact & Vision */}
         <Card className="bg-section-contrast">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3">
-              <Heart className="w-6 h-6 text-[#404040]" />
+            <CardTitle className="text-black">
               Impact & Future Vision
             </CardTitle>
           </CardHeader>
           <CardContent className="text-gray-700">
             <p className="text-lg mb-4">
-              Under Bethanie's leadership, Materialized has become more than a platform—it's a movement toward 
-              conscious commerce and collaborative success.
+              Currently dividing her time between Chicago headquarters and the French capital, Bethanie leads 
+              Materialized while managing life as an American in Paris with hip-height twins. Her work spans 
+              productions at Paris Fashion Week and F1 Grand Prix Monte Carlo.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h4 className="font-semibold text-black mb-2">Current Impact</h4>
+                <h4 className="font-semibold text-black mb-2">Current Projects</h4>
                 <ul className="space-y-2">
                   <li className="flex items-center gap-2">
                     <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>500+ Ethical brands verified and supported</span>
+                    <span>Backstage Tango - Global impact agency insights</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>1M+ Conscious consumers reached</span>
+                    <span>Paris Fashion Week productions</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>10,000+ Creators earning collaborative revenue</span>
+                    <span>F1 Grand Prix Monte Carlo events</span>
                   </li>
                 </ul>
               </div>
               <div>
-                <h4 className="font-semibold text-black mb-2">Future Goals</h4>
+                <h4 className="font-semibold text-black mb-2">Media Partnerships</h4>
                 <ul className="space-y-2">
                   <li className="flex items-center gap-2">
                     <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>Global expansion of ethical commerce ecosystem</span>
+                    <span>L'Officiel Arabia</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>Industry-wide adoption of ethical verification</span>
+                    <span>Fashion Revolution Global</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>Redefining entertainment-commerce integration</span>
+                    <span>Schon and Luxiders</span>
                   </li>
                 </ul>
               </div>
