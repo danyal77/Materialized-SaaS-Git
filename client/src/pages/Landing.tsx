@@ -431,10 +431,6 @@ export default function Landing() {
               <p className="text-gray-400 mb-4">
                 The future of video commerce is here. Transform your content into revenue with AI-powered interactive experiences.
               </p>
-              <div className="flex items-center space-x-4">
-                <DollarSign className="h-5 w-5 text-green-400" />
-                <span className="text-sm text-gray-400">Trusted by 10,000+ creators</span>
-              </div>
             </div>
             <div>
               <h4 className="font-semibold mb-4">Product</h4>
