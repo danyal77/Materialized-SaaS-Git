@@ -122,51 +122,86 @@ export default function About() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-              {/* 2016-2018 */}
-              <div className="space-y-8">
-                <div data-testid="timeline-item-2016">
-                  <h4 className="font-black text-[#404040] mb-3 text-lg">2016 - Shoppable Video Platform</h4>
-                  <p className="text-black leading-relaxed">Launched pioneering broadcasting platform for interactive commerce experiences.</p>
-                </div>
-                
-                <div data-testid="timeline-item-2017">
-                  <h4 className="font-black text-[#404040] mb-3 text-lg">2017 - Studio Partnerships</h4>
-                  <p className="text-black leading-relaxed">Case studies delivered to Sony, Universal Music, and major production studios.</p>
-                </div>
-                
-                <div data-testid="timeline-item-2018">
-                  <h4 className="font-black text-[#404040] mb-3 text-lg">2018 - Transparent Marketplace</h4>
-                  <p className="text-black leading-relaxed">Built radically transparent fashion marketplace showcasing ethical commitments.</p>
-                </div>
-                
-                <div data-testid="timeline-item-2021">
-                  <h4 className="font-black text-[#404040] mb-3 text-lg">2021 - Global Fashion Expansion</h4>
-                  <p className="text-black leading-relaxed">Presented at Dubai Fashion Week, NYFW, and Miami Swim Week.</p>
+            {/* Horizontal Timeline Container */}
+            <div className="relative">
+              {/* Timeline Line */}
+              <div className="absolute top-8 left-0 right-0 h-0.5 bg-[#404040]/30"></div>
+              
+              {/* Horizontal Scrolling Container */}
+              <div className="overflow-x-auto pb-4">
+                <div className="flex gap-12 min-w-max">
+                  
+                  <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2016">
+                    {/* Timeline Node */}
+                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <div className="pt-16 px-6">
+                      <h4 className="font-black text-[#404040] mb-3 text-lg">2016 - Shoppable Video Platform</h4>
+                      <p className="text-black leading-relaxed">Launched pioneering broadcasting platform for interactive commerce experiences.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2017">
+                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <div className="pt-16 px-6">
+                      <h4 className="font-black text-[#404040] mb-3 text-lg">2017 - Studio Partnerships</h4>
+                      <p className="text-black leading-relaxed">Case studies delivered to Sony, Universal Music, and major production studios.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2018">
+                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <div className="pt-16 px-6">
+                      <h4 className="font-black text-[#404040] mb-3 text-lg">2018 - Transparent Marketplace</h4>
+                      <p className="text-black leading-relaxed">Built radically transparent fashion marketplace showcasing ethical commitments.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2021">
+                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <div className="pt-16 px-6">
+                      <h4 className="font-black text-[#404040] mb-3 text-lg">2021 - Global Fashion Expansion</h4>
+                      <p className="text-black leading-relaxed">Presented at Dubai Fashion Week, NYFW, and Miami Swim Week.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2022">
+                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <div className="pt-16 px-6">
+                      <h4 className="font-black text-[#404040] mb-3 text-lg">2022 - Ethique Magazine</h4>
+                      <p className="text-black leading-relaxed">Published industry mindful-living publication covering fashion and lifestyle sectors.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2023">
+                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <div className="pt-16 px-6">
+                      <h4 className="font-black text-[#404040] mb-3 text-lg">2023 - Milan VIP Lounge</h4>
+                      <p className="text-black leading-relaxed">Launched VIP creator events fostering connections between emerging and established designers.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2024">
+                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <div className="pt-16 px-6">
+                      <h4 className="font-black text-[#404040] mb-3 text-lg">2024 - Fashion ReWeek</h4>
+                      <p className="text-black leading-relaxed">Sponsored 6 minority-owned designers for their first Paris Fashion Week showcase.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2025">
+                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <div className="pt-16 px-6">
+                      <h4 className="font-black text-[#404040] mb-3 text-lg">2025 - Cultural AI Platform</h4>
+                      <p className="text-black leading-relaxed">Embassy partnerships delivering Cultural Exploration showcases, making Culture Clickable through AI video tools.</p>
+                    </div>
+                  </div>
+                  
                 </div>
               </div>
               
-              {/* 2022-2025 */}
-              <div className="space-y-8">
-                <div data-testid="timeline-item-2022">
-                  <h4 className="font-black text-[#404040] mb-3 text-lg">2022 - Ethique Magazine</h4>
-                  <p className="text-black leading-relaxed">Published industry mindful-living publication covering fashion and lifestyle sectors.</p>
-                </div>
-                
-                <div data-testid="timeline-item-2023">
-                  <h4 className="font-black text-[#404040] mb-3 text-lg">2023 - Milan VIP Lounge</h4>
-                  <p className="text-black leading-relaxed">Launched VIP creator events fostering connections between emerging and established designers.</p>
-                </div>
-                
-                <div data-testid="timeline-item-2024">
-                  <h4 className="font-black text-[#404040] mb-3 text-lg">2024 - Fashion ReWeek</h4>
-                  <p className="text-black leading-relaxed">Sponsored 6 minority-owned designers for their first Paris Fashion Week showcase.</p>
-                </div>
-                
-                <div data-testid="timeline-item-2025">
-                  <h4 className="font-black text-[#404040] mb-3 text-lg">2025 - Cultural AI Platform</h4>
-                  <p className="text-black leading-relaxed">Embassy partnerships delivering Cultural Exploration showcases, making Culture Clickable through AI video tools.</p>
-                </div>
+              {/* Scroll Indicator */}
+              <div className="text-center mt-4">
+                <p className="text-[#404040]/60 text-sm">← Scroll horizontally to explore our journey →</p>
               </div>
             </div>
           </CardContent>
