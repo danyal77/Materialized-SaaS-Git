@@ -14,17 +14,15 @@ export default function About() {
         {/* Header Padding */}
         <div className="h-24"></div>
 
-        {/* Return Button */}
+        {/* Return Arrow */}
         <div className="mb-8">
           <Link href="/">
-            <Button
-              variant="outline"
-              className="text-black border-[#404040] bg-white hover:bg-[#404040] hover:text-white transition-all duration-300 shadow-lg"
-              data-testid="return-button"
+            <button
+              className="p-3 hover:bg-black/5 rounded-full transition-all duration-200 active:scale-95 active:bg-black/10"
+              data-testid="return-arrow"
             >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Return
-            </Button>
+              <ArrowLeft className="h-6 w-6 text-black" />
+            </button>
           </Link>
         </div>
         
@@ -53,7 +51,7 @@ export default function About() {
             {/* Founder Story Text - Right side */}
             <div className="lg:w-1/2 flex flex-col justify-center">
               <h2 className="font-black text-[#404040] mb-8 text-[24px]">Founder Story</h2>
-              <div className="text-[#404040] space-y-6 leading-relaxed">
+              <div className="text-[#404040] space-y-6 text-[14px]">
                 <p className="text-lg">
                   A pioneering ad-tech agency connecting entertainment with commerce through AI-powered interactive video experiences that transform how audiences engage with culture globally.
                 </p>
