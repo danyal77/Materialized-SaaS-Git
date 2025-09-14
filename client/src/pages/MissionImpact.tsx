@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Building2, Lightbulb, TrendingUp, Handshake, Globe2, Users, Target, Brain, Monitor } from "lucide-react";
 
 export default function MissionImpact() {
   return (
@@ -17,10 +16,9 @@ export default function MissionImpact() {
         </div>
 
         {/* Executive Summary */}
-        <Card className="bg-section-contrast mb-12 border-l-4 border-l-[#404040]">
+        <Card className="bg-gradient-to-r from-[#eeeae3] to-section-contrast mb-12 border-l-4 border-l-[#404040] shadow-lg">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3 text-2xl">
-              <Target className="w-7 h-7 text-[#404040]" />
+            <CardTitle className="text-black text-2xl font-bold">
               Executive Summary
             </CardTitle>
           </CardHeader>
@@ -39,10 +37,9 @@ export default function MissionImpact() {
         </Card>
 
         {/* The Global Education Challenge */}
-        <Card className="bg-section-contrast mb-12">
+        <Card className="bg-gradient-to-br from-white to-[#eeeae3] mb-12 shadow-lg border border-gray-200">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3 text-2xl">
-              <BookOpen className="w-7 h-7 text-[#404040]" />
+            <CardTitle className="text-black text-2xl font-bold">
               Addressing the Global Education Crisis
             </CardTitle>
           </CardHeader>
@@ -89,14 +86,13 @@ export default function MissionImpact() {
         </Card>
 
         {/* Enterprise Responsibility in the Digital Age */}
-        <Card className="bg-section-contrast mb-12">
+        <Card className="bg-gradient-to-r from-[#404040] to-[#303030] mb-12 text-white shadow-xl">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3 text-2xl">
-              <Building2 className="w-7 h-7 text-[#404040]" />
+            <CardTitle className="text-white text-2xl font-bold">
               Enterprise Responsibility in the Digital Age
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-gray-700">
+          <CardContent className="text-white">
             <p className="text-lg mb-6 leading-relaxed" data-testid="enterprise-responsibility-intro">
               As artificial intelligence reshapes global commerce, forward-thinking enterprises recognize that 
               technological advancement must be accompanied by social responsibility. The question is not whether 
@@ -105,41 +101,41 @@ export default function MissionImpact() {
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="text-center p-6 bg-white rounded-lg border border-gray-200">
+              <div className="text-center p-6 bg-white/90 rounded-lg border border-gray-200 shadow-md">
                 <div className="text-3xl font-bold text-[#404040] mb-2" data-testid="metric-revenue-impact">
                   15-25%
                 </div>
-                <div className="text-sm text-gray-600">Revenue impact from purpose-driven initiatives</div>
+                <div className="text-sm text-gray-700">Revenue impact from purpose-driven initiatives</div>
               </div>
-              <div className="text-center p-6 bg-white rounded-lg border border-gray-200">
+              <div className="text-center p-6 bg-white/90 rounded-lg border border-gray-200 shadow-md">
                 <div className="text-3xl font-bold text-[#404040] mb-2" data-testid="metric-consumer-preference">
                   73%
                 </div>
-                <div className="text-sm text-gray-600">Global consumers prefer purpose-driven brands</div>
+                <div className="text-sm text-gray-700">Global consumers prefer purpose-driven brands</div>
               </div>
-              <div className="text-center p-6 bg-white rounded-lg border border-gray-200">
+              <div className="text-center p-6 bg-white/90 rounded-lg border border-gray-200 shadow-md">
                 <div className="text-3xl font-bold text-[#404040] mb-2" data-testid="metric-investment-return">
                   4.2x
                 </div>
-                <div className="text-sm text-gray-600">Return on investment in sustainable technology</div>
+                <div className="text-sm text-gray-700">Return on investment in sustainable technology</div>
               </div>
             </div>
 
             <div className="mt-8 space-y-4">
-              <h3 className="text-xl font-semibold text-black">Strategic Imperatives for Modern Enterprises</h3>
+              <h3 className="text-xl font-semibold text-white">Strategic Imperatives for Modern Enterprises</h3>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="space-y-3">
                   <div className="flex items-start gap-3" data-testid="imperative-1">
                     <div className="w-2 h-2 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
                     <div>
-                      <strong className="text-black">Technology for Good:</strong> Deploy AI and automation to solve 
+                      <strong className="text-white">Technology for Good:</strong> Deploy AI and automation to solve 
                       societal challenges while maintaining competitive advantage
                     </div>
                   </div>
                   <div className="flex items-start gap-3" data-testid="imperative-2">
                     <div className="w-2 h-2 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
                     <div>
-                      <strong className="text-black">Sustainable Innovation:</strong> Develop solutions that generate 
+                      <strong className="text-white">Sustainable Innovation:</strong> Develop solutions that generate 
                       both commercial returns and measurable social impact
                     </div>
                   </div>
@@ -148,14 +144,14 @@ export default function MissionImpact() {
                   <div className="flex items-start gap-3" data-testid="imperative-3">
                     <div className="w-2 h-2 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
                     <div>
-                      <strong className="text-black">Stakeholder Capitalism:</strong> Balance shareholder returns with 
+                      <strong className="text-white">Stakeholder Capitalism:</strong> Balance shareholder returns with 
                       broader stakeholder benefits including communities and environment
                     </div>
                   </div>
                   <div className="flex items-start gap-3" data-testid="imperative-4">
                     <div className="w-2 h-2 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
                     <div>
-                      <strong className="text-black">Digital Responsibility:</strong> Ensure AI deployment respects 
+                      <strong className="text-white">Digital Responsibility:</strong> Ensure AI deployment respects 
                       privacy, promotes inclusion, and enhances human capabilities
                     </div>
                   </div>
@@ -166,19 +162,17 @@ export default function MissionImpact() {
         </Card>
 
         {/* AI & Entertainment Solutions */}
-        <Card className="bg-section-contrast mb-12">
+        <Card className="bg-gradient-to-br from-[#eeeae3] to-white mb-12 shadow-lg border border-gray-200">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3 text-2xl">
-              <Brain className="w-7 h-7 text-[#404040]" />
+            <CardTitle className="text-black text-2xl font-bold">
               AI & Entertainment: The Convergence Solution
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-              <Card className="bg-white border border-gray-200">
+              <Card className="bg-white border border-gray-200 shadow-md hover:shadow-lg transition-shadow">
                 <CardHeader>
-                  <CardTitle className="text-black flex items-center gap-2 text-lg">
-                    <Monitor className="w-5 h-5 text-[#404040]" />
+                  <CardTitle className="text-black text-lg font-semibold">
                     Content Intelligence
                   </CardTitle>
                 </CardHeader>
@@ -191,10 +185,9 @@ export default function MissionImpact() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white border border-gray-200">
+              <Card className="bg-white border border-gray-200 shadow-md hover:shadow-lg transition-shadow">
                 <CardHeader>
-                  <CardTitle className="text-black flex items-center gap-2 text-lg">
-                    <Lightbulb className="w-5 h-5 text-[#404040]" />
+                  <CardTitle className="text-black text-lg font-semibold">
                     Adaptive Learning
                   </CardTitle>
                 </CardHeader>
@@ -207,10 +200,9 @@ export default function MissionImpact() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white border border-gray-200">
+              <Card className="bg-white border border-gray-200 shadow-md hover:shadow-lg transition-shadow">
                 <CardHeader>
-                  <CardTitle className="text-black flex items-center gap-2 text-lg">
-                    <TrendingUp className="w-5 h-5 text-[#404040]" />
+                  <CardTitle className="text-black text-lg font-semibold">
                     Impact Analytics
                   </CardTitle>
                 </CardHeader>
@@ -223,7 +215,7 @@ export default function MissionImpact() {
               </Card>
             </div>
 
-            <div className="bg-white p-6 rounded-lg border border-gray-200">
+            <div className="bg-gradient-to-r from-white to-[#eeeae3] p-6 rounded-lg border border-gray-200 shadow-md">
               <h3 className="text-xl font-semibold text-black mb-4">Platform Architecture for Scale</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-700">
                 <div>
@@ -274,10 +266,9 @@ export default function MissionImpact() {
         </Card>
 
         {/* Measurable Impact */}
-        <Card className="bg-section-contrast mb-12">
+        <Card className="bg-gradient-to-r from-[#eeeae3] to-section-contrast mb-12 shadow-lg border border-gray-200">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3 text-2xl">
-              <TrendingUp className="w-7 h-7 text-[#404040]" />
+            <CardTitle className="text-black text-2xl font-bold">
               Measurable Impact & ROI
             </CardTitle>
           </CardHeader>
@@ -286,19 +277,19 @@ export default function MissionImpact() {
               <div>
                 <h3 className="text-xl font-semibold text-black mb-4">Educational Outcomes</h3>
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200">
+                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <span className="font-medium text-black">Learning Retention Rate</span>
                     <span className="text-2xl font-bold text-[#404040]" data-testid="retention-rate">89%</span>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200">
+                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <span className="font-medium text-black">Content Completion Rate</span>
                     <span className="text-2xl font-bold text-[#404040]" data-testid="completion-rate">76%</span>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200">
+                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <span className="font-medium text-black">Skill Development Improvement</span>
                     <span className="text-2xl font-bold text-[#404040]" data-testid="skill-improvement">3.2x</span>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200">
+                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <span className="font-medium text-black">Global Reach (Countries)</span>
                     <span className="text-2xl font-bold text-[#404040]" data-testid="global-reach">127</span>
                   </div>
@@ -308,19 +299,19 @@ export default function MissionImpact() {
               <div>
                 <h3 className="text-xl font-semibold text-black mb-4">Business Performance</h3>
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200">
+                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <span className="font-medium text-black">Enterprise Client Growth</span>
                     <span className="text-2xl font-bold text-[#404040]" data-testid="client-growth">312%</span>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200">
+                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <span className="font-medium text-black">Platform Revenue Growth</span>
                     <span className="text-2xl font-bold text-[#404040]" data-testid="revenue-growth">847%</span>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200">
+                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <span className="font-medium text-black">Social Impact Investment ROI</span>
                     <span className="text-2xl font-bold text-[#404040]" data-testid="impact-roi">4.7x</span>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200">
+                  <div className="flex justify-between items-center p-4 bg-white rounded border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                     <span className="font-medium text-black">User Engagement Increase</span>
                     <span className="text-2xl font-bold text-[#404040]" data-testid="engagement-increase">256%</span>
                   </div>
@@ -349,59 +340,58 @@ export default function MissionImpact() {
         </Card>
 
         {/* Strategic Partnerships */}
-        <Card className="bg-section-contrast mb-12">
+        <Card className="bg-gradient-to-br from-[#404040] to-[#303030] text-white mb-12 shadow-xl">
           <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3 text-2xl">
-              <Handshake className="w-7 h-7 text-[#404040]" />
+            <CardTitle className="text-white text-2xl font-bold">
               Strategic Partnerships & Ecosystem
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-lg text-gray-700 mb-6 leading-relaxed" data-testid="partnerships-intro">
+            <p className="text-lg text-white mb-6 leading-relaxed" data-testid="partnerships-intro">
               Our mission requires collaborative efforts across sectors. We have established strategic partnerships 
               with global organizations that share our commitment to leveraging technology for social good.
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               <div className="text-center">
-                <div className="bg-white p-6 rounded-lg border border-gray-200 mb-3">
-                  <Globe2 className="w-12 h-12 text-[#404040] mx-auto mb-3" />
+                <div className="bg-white/90 p-6 rounded-lg border border-gray-200 mb-3 shadow-lg">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#404040] to-[#303030] rounded-full mx-auto mb-3"></div>
                   <h4 className="font-semibold text-black">UNESCO Partnership</h4>
                 </div>
-                <p className="text-sm text-gray-600">Global education initiatives and policy development</p>
+                <p className="text-sm text-white/80">Global education initiatives and policy development</p>
               </div>
               
               <div className="text-center">
-                <div className="bg-white p-6 rounded-lg border border-gray-200 mb-3">
-                  <Users className="w-12 h-12 text-[#404040] mx-auto mb-3" />
+                <div className="bg-white/90 p-6 rounded-lg border border-gray-200 mb-3 shadow-lg">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#404040] to-[#303030] rounded-full mx-auto mb-3"></div>
                   <h4 className="font-semibold text-black">UNICEF Collaboration</h4>
                 </div>
-                <p className="text-sm text-gray-600">Child-focused educational content and protection standards</p>
+                <p className="text-sm text-white/80">Child-focused educational content and protection standards</p>
               </div>
               
               <div className="text-center">
-                <div className="bg-white p-6 rounded-lg border border-gray-200 mb-3">
-                  <Building2 className="w-12 h-12 text-[#404040] mx-auto mb-3" />
+                <div className="bg-white/90 p-6 rounded-lg border border-gray-200 mb-3 shadow-lg">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#404040] to-[#303030] rounded-full mx-auto mb-3"></div>
                   <h4 className="font-semibold text-black">World Bank Alliance</h4>
                 </div>
-                <p className="text-sm text-gray-600">Financing mechanisms and impact measurement frameworks</p>
+                <p className="text-sm text-white/80">Financing mechanisms and impact measurement frameworks</p>
               </div>
               
               <div className="text-center">
-                <div className="bg-white p-6 rounded-lg border border-gray-200 mb-3">
-                  <Lightbulb className="w-12 h-12 text-[#404040] mx-auto mb-3" />
+                <div className="bg-white/90 p-6 rounded-lg border border-gray-200 mb-3 shadow-lg">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#404040] to-[#303030] rounded-full mx-auto mb-3"></div>
                   <h4 className="font-semibold text-black">MIT Media Lab</h4>
                 </div>
-                <p className="text-sm text-gray-600">Advanced AI research and ethical technology development</p>
+                <p className="text-sm text-white/80">Advanced AI research and ethical technology development</p>
               </div>
             </div>
 
-            <div className="bg-white p-6 rounded-lg border border-gray-200">
+            <div className="bg-white/95 p-6 rounded-lg border border-gray-200 shadow-lg">
               <h3 className="text-xl font-semibold text-black mb-4">Enterprise Integration Program</h3>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div>
                   <h4 className="font-medium text-black mb-3">Fortune 500 Partnerships</h4>
-                  <ul className="space-y-2 text-gray-700 text-sm">
+                  <ul className="space-y-2 text-black text-sm">
                     <li className="flex items-center gap-2">
                       <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
                       <span>Microsoft - Cloud infrastructure and AI services</span>
@@ -422,7 +412,7 @@ export default function MissionImpact() {
                 </div>
                 <div>
                   <h4 className="font-medium text-black mb-3">Academic Institutions</h4>
-                  <ul className="space-y-2 text-gray-700 text-sm">
+                  <ul className="space-y-2 text-black text-sm">
                     <li className="flex items-center gap-2">
                       <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
                       <span>Stanford AI Lab - Research collaboration</span>
@@ -447,7 +437,7 @@ export default function MissionImpact() {
         </Card>
 
         {/* Call to Action */}
-        <Card className="bg-gradient-to-r from-[#404040] to-[#303030] text-white">
+        <Card className="bg-gradient-to-r from-[#404040] via-[#353535] to-[#303030] text-white shadow-2xl">
           <CardContent className="p-12 text-center">
             <h2 className="text-3xl font-bold mb-4" data-testid="cta-title">
               Join the Movement for Responsible Innovation
