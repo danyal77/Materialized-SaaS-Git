@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Briefcase, MapPin, DollarSign, Users, TrendingUp, X, Camera } from "lucide-react";
+import { Briefcase, MapPin, DollarSign, Users, TrendingUp, X, Camera, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 
@@ -147,6 +147,17 @@ export default function Careers() {
   return (
     <div className="min-h-screen bg-section p-6">
       <div className="max-w-7xl mx-auto">
+        {/* Back to Home */}
+        <div className="mb-8">
+          <Link 
+            href="/" 
+            className="inline-flex items-center text-[#404040] hover:text-black transition-colors duration-300"
+            data-testid="back-home"
+          >
+            <ArrowLeft className="w-5 h-5 mr-2" />
+            Back to Home
+          </Link>
+        </div>
         {/* Hero Section */}
         <div className="text-center mb-12">
           <h1 className="text-4xl lg:text-5xl font-black text-black mb-4" data-testid="page-title">
@@ -376,8 +387,8 @@ export default function Careers() {
       </div>
       
       {/* Footer */}
-      <footer className="bg-[#303030] text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <footer className="bg-[#303030] text-white py-12 -mx-6">
+        <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="md:col-span-2">
               <img 
