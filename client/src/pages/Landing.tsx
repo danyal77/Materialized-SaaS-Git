@@ -20,11 +20,14 @@ import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.
 import { useState } from "react";
 import { Link } from "wouter";
 import LoginForm from "@/components/LoginForm";
+import PaymentPopup from "@/components/PaymentPopup";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Landing() {
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
   const [showLoginForm, setShowLoginForm] = useState(false);
+  const [showPaymentPopup, setShowPaymentPopup] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [loadingCheckout, setLoadingCheckout] = useState<string | null>(null); // Track which plan is loading
   const { toast } = useToast();
 
@@ -33,47 +36,21 @@ export default function Landing() {
     window.location.href = "/dashboard";
   };
 
-  // Handle checkout session creation and redirect to Stripe
-  const handleStartFreeTrial = async (planId: 'creator' | 'brand' | 'publisher') => {
-    try {
-      setLoadingCheckout(planId);
-      
-      const response = await fetch('/api/create-checkout-session', {
-        method: 'POST',
-        body: JSON.stringify({
-          tier: planId,
-          billingPeriod: billingPeriod,
-          successUrl: `${window.location.origin}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
-          cancelUrl: `${window.location.origin}/?cancelled=true`
-        }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
+  // Handle opening payment popup instead of external redirect
+  const handleStartFreeTrial = (planId: 'creator' | 'brand' | 'publisher') => {
+    const plan = plans.find(p => p.id === planId);
+    if (plan) {
+      setSelectedPlan({
+        ...plan,
+        billingPeriod
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to create checkout session');
-      }
-
-      if (data.url) {
-        // Redirect to Stripe checkout
-        window.location.href = data.url;
-      } else {
-        throw new Error('No checkout URL received');
-      }
-    } catch (error) {
-      console.error('Checkout error:', error);
-      
-      toast({
-        title: "Checkout Error",
-        description: error instanceof Error ? error.message : "Failed to start checkout process. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoadingCheckout(null);
+      setShowPaymentPopup(true);
     }
+  };
+
+  const handleClosePaymentPopup = () => {
+    setShowPaymentPopup(false);
+    setSelectedPlan(null);
   };
 
   const features = [
@@ -604,7 +581,15 @@ export default function Landing() {
         </div>
       </footer>
 
-      {/* Subscription Popup */}
+      {/* Payment Popup */}
+      {selectedPlan && (
+        <PaymentPopup
+          isOpen={showPaymentPopup}
+          onClose={handleClosePaymentPopup}
+          plan={selectedPlan}
+          billingPeriod={billingPeriod}
+        />
+      )}
     </div>
   );
 }
