@@ -63,6 +63,9 @@ async function upsertUser(
     firstName: claims["first_name"],
     lastName: claims["last_name"],
     profileImageUrl: claims["profile_image_url"],
+    // Replit Auth users don't have username/password
+    username: null,
+    password: null,
   });
 }
 

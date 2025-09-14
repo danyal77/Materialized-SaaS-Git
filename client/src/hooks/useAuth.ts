@@ -1,20 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { checkSubscriptionStatus, type SubscriptionStatus } from "@shared/subscription-utils";
+import type { User } from "@shared/schema";
 
 export function useAuth() {
-  const { data: user, isLoading } = useQuery({
+  const { data: user, isLoading } = useQuery<User | null>({
     queryKey: ["/api/auth/user"],
     retry: false,
   });
-
-  const subscriptionStatus: SubscriptionStatus = checkSubscriptionStatus(user);
 
   return {
     user,
     isLoading,
     isAuthenticated: !!user,
-    subscriptionStatus,
-    hasActiveSubscription: subscriptionStatus.hasActiveSubscription,
-    requiresSubscription: !subscriptionStatus.hasActiveSubscription,
+    userType: user?.userType || "creator",
   };
 }

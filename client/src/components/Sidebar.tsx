@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import ReferralForm from "@/components/ReferralForm";
 import materializedLogoPath from "@assets/Materialized short logo_1754593436693.png";
+import { useAuth } from "@/hooks/useAuth";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: Home, category: "main" },
@@ -65,14 +66,16 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
 
-  // Mock user data - in production this would come from auth context
+  // Use real authentication data
+  const { user: authUser, isAuthenticated } = useAuth();
+  
+  // Default values for when user data is not available
   const user = {
-    name: "Brand Manager",
-    email: "brand@materialized.com",
-    avatar: "",
-    role: "Brand Administrator",
-    plan: "Enterprise",
-    userType: "brand" // "creator" or "brand" or "publisher"
+    name: authUser ? `${authUser.firstName || ''} ${authUser.lastName || ''}`.trim() || authUser.username || 'User' : 'User',
+    email: authUser?.email || 'user@example.com',
+    avatar: authUser?.profileImageUrl || authUser?.avatarUrl || '',
+    role: authUser?.profileType || (authUser?.userType === 'brand' ? 'Brand User' : authUser?.userType === 'publisher' ? 'Publisher User' : 'Creator'),
+    userType: authUser?.userType || 'creator'
   };
 
   const filteredNavigation = navigation
@@ -175,16 +178,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         {!isCollapsed && (
           <div className="mt-2 flex items-center justify-between">
             <Badge variant="secondary" className="bg-gradient-to-r from-purple-600 to-blue-600 text-white text-xs pt-[8px] pb-[8px] pl-[12px] pr-[12px] shadow-sm border-0">
-              {user.plan}
+              {user.userType.charAt(0).toUpperCase() + user.userType.slice(1)}
             </Badge>
-            <Link href="/subscription">
-              <Button 
-                variant="outline" 
-                className="border-gray-300 text-[#404040] hover:bg-[#404040] hover:text-white text-xs rounded-[50px] h-8 px-3 pt-[10px] pb-[10px]"
-              >
-                Upgrade
-              </Button>
-            </Link>
           </div>
         )}
       </div>

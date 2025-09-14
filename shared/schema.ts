@@ -14,17 +14,16 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table - Updated for Replit Auth compatibility while preserving existing fields
+// User storage table - Updated for username/password authentication
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`), // Keep default as per blueprint
-  // Replit Auth fields
-  email: text("email").unique(), // Made nullable for Replit Auth compatibility
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  // Core authentication fields - nullable for Replit Auth users
+  username: text("username").unique(), // Required for username/password login, nullable for Replit Auth
+  password: text("password"), // Required for username/password authentication, nullable for Replit Auth
+  email: text("email").unique(),
   firstName: text("first_name"),
   lastName: text("last_name"),
   profileImageUrl: text("profile_image_url"),
-  // Legacy auth fields (kept for backward compatibility)
-  username: text("username").unique(), // Made nullable since Replit Auth doesn't require username
-  password: text("password"), // Made nullable since Replit Auth handles authentication
   // Application fields
   userType: text("user_type").notNull().default("creator"), // "brand" or "creator"
   subscriptionTier: text("subscription_tier"), // "basic", "premium", "enterprise"

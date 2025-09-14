@@ -18,14 +18,15 @@ import {
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.mp4";
 import { useState } from "react";
-import SubscriptionPopup from "@/components/SubscriptionPopup";
+import LoginForm from "@/components/LoginForm";
 
 export default function Landing() {
-  const [isSubscriptionPopupOpen, setIsSubscriptionPopupOpen] = useState(false);
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
+  const [showLoginForm, setShowLoginForm] = useState(false);
 
-  const handleLogin = () => {
-    window.location.href = "/api/login";
+  const handleLoginSuccess = () => {
+    // Redirect to dashboard after successful login
+    window.location.href = "/dashboard";
   };
 
   const features = [
@@ -144,14 +145,14 @@ export default function Landing() {
             <div className="flex items-center space-x-4">
               <Button
                 variant="outline"
-                onClick={handleLogin}
+                onClick={() => setShowLoginForm(true)}
                 className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white"
                 data-testid="login-button"
               >
                 Sign In
               </Button>
               <Button
-                onClick={() => setIsSubscriptionPopupOpen(true)}
+                onClick={() => setShowLoginForm(true)}
                 className="bg-black hover:bg-gray-800 text-white transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20"
                 data-testid="get-started-button"
                 style={{
@@ -206,33 +207,49 @@ export default function Landing() {
             Turn any video into an interactive shopping experience with AI-powered product recognition. 
             Boost engagement and drive sales with clickable product overlays that your audience will love.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              size="lg"
-              onClick={() => setIsSubscriptionPopupOpen(true)}
-              className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm"
-              data-testid="hero-get-started"
-              style={{
-                background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
-              }}
-            >
-              Book Demo
-              <Play className="ml-2 h-5 w-5" />
-            </Button>
-            <Button
-              size="lg"
-              onClick={handleLogin}
-              className="bg-white/90 hover:bg-white text-[#404040] hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/40 backdrop-blur-sm"
-              data-testid="hero-login"
-              style={{
-                background: 'linear-gradient(145deg, rgba(255,255,255,0.95), rgba(240,240,240,0.9))',
-                boxShadow: '0 8px 25px rgba(255,255,255,0.3), 0 3px 10px rgba(255,255,255,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
-              }}
-            >
-              Sign In with Google
-            </Button>
-          </div>
+          {!showLoginForm ? (
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button
+                size="lg"
+                onClick={() => setShowLoginForm(true)}
+                className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm"
+                data-testid="hero-get-started"
+                style={{
+                  background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
+                }}
+              >
+                Book Demo
+                <Play className="ml-2 h-5 w-5" />
+              </Button>
+              <Button
+                size="lg"
+                onClick={() => setShowLoginForm(true)}
+                className="bg-white/90 hover:bg-white text-[#404040] hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/40 backdrop-blur-sm"
+                data-testid="hero-login"
+                style={{
+                  background: 'linear-gradient(145deg, rgba(255,255,255,0.95), rgba(240,240,240,0.9))',
+                  boxShadow: '0 8px 25px rgba(255,255,255,0.3), 0 3px 10px rgba(255,255,255,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
+                }}
+              >
+                Sign In
+              </Button>
+            </div>
+          ) : (
+            <div className="max-w-md mx-auto mt-8">
+              <LoginForm onLoginSuccess={handleLoginSuccess} />
+              <div className="mt-4 text-center">
+                <Button
+                  variant="ghost"
+                  onClick={() => setShowLoginForm(false)}
+                  className="text-white/80 hover:text-white backdrop-blur-sm"
+                  data-testid="button-back-to-hero"
+                >
+                  ← Back to Home
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -335,7 +352,7 @@ export default function Landing() {
                 style={{
                   boxShadow: '0 10px 30px rgba(0,0,0,0.1), 0 1px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
                 }}
-                onClick={() => setIsSubscriptionPopupOpen(true)}
+                onClick={() => setShowLoginForm(true)}
                 data-testid={`plan-card-${plan.id}`}
               >
                 {/* Shine overlay */}
@@ -386,7 +403,7 @@ export default function Landing() {
                     style={{
                       boxShadow: '0 8px 25px rgba(64, 64, 64, 0.3), 0 3px 10px rgba(64, 64, 64, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
                     }}
-                    onClick={() => setIsSubscriptionPopupOpen(true)}
+                    onClick={() => setShowLoginForm(true)}
                     data-testid={`plan-button-${plan.id}`}
                   >
                     <span className="drop-shadow-sm">
@@ -411,7 +428,7 @@ export default function Landing() {
           </p>
           <Button
             size="lg"
-            onClick={() => setIsSubscriptionPopupOpen(true)}
+            onClick={() => window.location.href = '/api/login'}
             className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50"
             data-testid="final-cta"
             style={{
@@ -488,7 +505,7 @@ export default function Landing() {
               <ul className="space-y-2 text-sm">
                 <li>
                   <button 
-                    onClick={handleLogin}
+                    onClick={() => setShowLoginForm(true)}
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
                     data-testid="footer-about"
                   >
@@ -536,10 +553,6 @@ export default function Landing() {
       </footer>
 
       {/* Subscription Popup */}
-      <SubscriptionPopup 
-        isOpen={isSubscriptionPopupOpen} 
-        onClose={() => setIsSubscriptionPopupOpen(false)}
-      />
     </div>
   );
 }

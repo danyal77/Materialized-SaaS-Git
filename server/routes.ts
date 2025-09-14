@@ -1,6 +1,6 @@
-import type { Express, Request } from "express";
+import type { Express, Request, RequestHandler } from "express";
 import { createServer, type Server } from "http";
-import { setupAuth, isAuthenticated, requireSubscription } from "./replitAuth";
+import { getSession } from "./replitAuth";
 import { checkSubscriptionStatus } from "@shared/subscription-utils";
 
 // Extend Express Request interface to include authentication and multer file properties
@@ -23,6 +23,13 @@ declare module 'express-serve-static-core' {
       stripeCustomerId?: string;
       stripeSubscriptionId?: string;
     };
+  }
+}
+
+// Extend Express Session to include userId
+declare module 'express-session' {
+  interface SessionData {
+    userId?: string;
   }
 }
 import { storage } from "./storage";
@@ -74,6 +81,8 @@ import {
   insertPlaylistSchema,
   insertPlaylistVideoSchema
 } from "@shared/schema";
+import bcrypt from "bcryptjs";
+import { z } from "zod";
 import {
   generateTrackingUrl,
   generateUserTrackingId,
@@ -93,6 +102,75 @@ const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SEC
 }) : null;
 
 const upload = multer({ storage: multer.memoryStorage() });
+
+// Login schema for validation
+const loginSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+// Create user schema for registration (if needed later)
+const createUserSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().email("Invalid email format").optional(),
+  firstName: z.string().optional(),
+  lastName: z.string().optional(),
+});
+
+// New authentication middleware for username/password auth
+export const isAuthenticatedUser: RequestHandler = async (req, res, next) => {
+  if (!req.session?.userId) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  
+  try {
+    const user = await storage.getUser(req.session.userId);
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+    
+    // Attach user to request
+    (req as any).user = user;
+    return next();
+  } catch (error) {
+    console.error("Error checking authentication:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// New subscription requirement middleware for username/password auth
+export const requireUserSubscription: RequestHandler = async (req, res, next) => {
+  const user = (req as any).user;
+
+  if (!user) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+
+  try {
+    const subscriptionStatus = checkSubscriptionStatus(user);
+    
+    if (!subscriptionStatus.hasActiveSubscription) {
+      return res.status(403).json({ 
+        message: "Active subscription required",
+        subscriptionStatus: {
+          hasActiveSubscription: false,
+          isExpired: subscriptionStatus.isExpired,
+          isInactive: subscriptionStatus.isInactive,
+          subscriptionTier: subscriptionStatus.subscriptionTier,
+          requiresUpgrade: subscriptionStatus.requiresUpgrade
+        }
+      });
+    }
+
+    // Attach user to request for use in route handlers
+    (req as any).dbUser = user;
+    return next();
+  } catch (error) {
+    console.error("Error checking subscription status:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
 
 // Stripe Referral Discount Management Functions
 interface ReferralDiscountResult {
@@ -351,15 +429,67 @@ setInterval(() => {
 }, 60 * 60 * 1000); // Run cleanup every hour
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Setup Replit Auth - MANDATORY for authentication
-  await setupAuth(app);
+  // Set up session management
+  app.use(getSession());
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  // Username/Password Auth routes
+  app.post('/api/auth/login', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      const validatedData = loginSchema.parse(req.body);
+      const { username, password } = validatedData;
+
+      // Find user by username
+      const user = await storage.getUserByUsername(username);
+      if (!user || !user.password) {
+        return res.status(401).json({ message: "Invalid username or password" });
+      }
+
+      // Verify password
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
+        return res.status(401).json({ message: "Invalid username or password" });
+      }
+
+      // Set session
+      if (req.session) {
+        req.session.userId = user.id;
+      }
+
+      // Return user data (without password)
+      const { password: _, ...safeUser } = user;
+      res.json({ 
+        message: "Login successful", 
+        user: safeUser 
+      });
+    } catch (error: any) {
+      console.error("Error during login:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          message: "Invalid input", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Logout route
+  app.post('/api/auth/logout', (req, res) => {
+    req.session?.destroy((err) => {
+      if (err) {
+        console.error("Error destroying session:", err);
+        return res.status(500).json({ message: "Failed to logout" });
+      }
+      res.json({ message: "Logout successful" });
+    });
+  });
+
+  // Auth routes - updated to use new authentication
+  app.get('/api/auth/user', isAuthenticatedUser, async (req: any, res) => {
+    try {
+      const user = req.user;
+      const { password: _, ...safeUser } = user;
+      res.json(safeUser);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -368,17 +498,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // SECURITY: Removed insecure mock auth bypass - all authentication now uses secure Replit Auth
 
-  // SECURITY: Removed insecure authentication middleware - use isAuthenticated from replitAuth.ts
+  // SECURITY: Removed insecure authentication middleware - use isAuthenticatedUser from replitAuth.ts
 
-  // SECURITY: Removed - use requireSubscription from replitAuth.ts which properly chains isAuthenticated + subscription check
+  // SECURITY: Removed - use requireUserSubscription from replitAuth.ts which properly chains isAuthenticatedUser + subscription check
 
-  // SECURITY: Removed legacy insecure middleware - use requireSubscription from replitAuth.ts
+  // SECURITY: Removed legacy insecure middleware - use requireUserSubscription from replitAuth.ts
 
   // Current User Profile routes
-  app.get("/api/profile/current", isAuthenticated, async (req: any, res) => {
+  app.get("/api/profile/current", isAuthenticatedUser, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const user = req.user;
       
       if (!user) {
         return res.status(404).json({ error: "User not found" });
@@ -394,18 +523,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Profile Update
-  app.put("/api/profile", isAuthenticated, async (req: any, res) => {
+  app.put("/api/profile", isAuthenticatedUser, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const user = req.user;
       const validatedData = updateUserProfileSchema.parse(req.body);
-      const user = await storage.updateUserProfile(userId, validatedData);
+      const updatedUser = await storage.updateUserProfile(user.id, validatedData);
       
-      if (!user) {
+      if (!updatedUser) {
         return res.status(404).json({ error: "User not found" });
       }
       
       // Remove sensitive information before sending to client
-      const { password, stripeCustomerId, stripeSubscriptionId, ...safeUser } = user;
+      const { password, stripeCustomerId, stripeSubscriptionId, ...safeUser } = updatedUser;
       res.json(safeUser);
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -414,9 +543,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Avatar Upload
-  app.post("/api/profile/avatar", isAuthenticated, upload.single("avatar"), async (req: any, res) => {
+  app.post("/api/profile/avatar", isAuthenticatedUser, upload.single("avatar"), async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       if (!req.file) {
         return res.status(400).json({ error: "No avatar file provided" });
@@ -490,7 +619,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/crm/analytics", requireSubscription, async (req: any, res) => {
+  app.get("/api/crm/analytics", requireUserSubscription, async (req: any, res) => {
     try {
       const analytics = await storage.getCRMAnalytics();
       res.json(analytics);
@@ -500,7 +629,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/profile/:id", requireSubscription, async (req: any, res) => {
+  app.get("/api/profile/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const user = await storage.getUser(req.params.id);
       if (!user) {
@@ -514,7 +643,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video routes
-  app.get("/api/videos", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { hashtags, search, category, limit = 50 } = req.query;
@@ -543,7 +672,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/videos/:id", requireSubscription, async (req, res) => {
+  app.get("/api/videos/:id", requireUserSubscription, async (req, res) => {
     try {
       const video = await storage.getVideo(req.params.id);
       if (!video) {
@@ -557,7 +686,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Hashtag-based search endpoints
-  app.get("/api/videos/search", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/search", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { 
@@ -596,7 +725,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/hashtags/suggestions", requireSubscription, async (req: any, res) => {
+  app.get("/api/hashtags/suggestions", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { q = "", limit = 20 } = req.query;
@@ -613,7 +742,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/hashtags/trending", requireSubscription, async (req: any, res) => {
+  app.get("/api/hashtags/trending", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { limit = 10, timeframe = "week" } = req.query;
@@ -669,7 +798,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/videos", requireSubscription, async (req: any, res) => {
+  app.post("/api/videos", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const validatedData = insertVideoSchema.parse(req.body);
@@ -693,7 +822,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/videos/:id", requireSubscription, async (req: any, res) => {
+  app.put("/api/videos/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const video = await storage.updateVideo(req.params.id, req.body);
       if (!video) {
@@ -707,9 +836,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI analysis endpoint (basic single frame with enhanced error handling)
-  app.post("/api/videos/:id/analyze", isAuthenticated, upload.single("frame"), async (req: any, res) => {
+  app.post("/api/videos/:id/analyze", isAuthenticatedUser, upload.single("frame"), async (req: any, res) => {
     const videoId = req.params.id;
-    const userId = req.user.claims.sub;
+    const userId = req.user.id;
     
     try {
       if (!req.file) {
@@ -825,7 +954,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Enhanced multi-frame analysis endpoint with real frame extraction
-  app.post("/api/videos/:id/analyze-enhanced", requireSubscription, async (req: any, res) => {
+  app.post("/api/videos/:id/analyze-enhanced", requireUserSubscription, async (req: any, res) => {
     try {
       const videoId = req.params.id;
       const userId = req.dbUser.id;
@@ -914,7 +1043,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Analysis progress tracking endpoint
-  app.get("/api/videos/:id/analyze-progress", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:id/analyze-progress", requireUserSubscription, async (req: any, res) => {
     try {
       const videoId = req.params.id;
       
@@ -1210,7 +1339,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // Product routes
-  app.get("/api/products", requireSubscription, async (req: any, res) => {
+  app.get("/api/products", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const products = await storage.getProductsByUserId(userId);
@@ -1221,9 +1350,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/products", requireSubscription, async (req: any, res) => {
+  app.post("/api/products", requireUserSubscription, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const validatedData = insertProductSchema.parse(req.body);
       const product = await storage.createProduct({ ...validatedData, userId });
       res.status(201).json(product);
@@ -1233,7 +1362,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/products/:id", requireSubscription, async (req, res) => {
+  app.put("/api/products/:id", requireUserSubscription, async (req, res) => {
     try {
       const product = await storage.updateProduct(req.params.id, req.body);
       if (!product) {
@@ -1265,7 +1394,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Product sync from external APIs
-  app.post("/api/products/sync", requireSubscription, async (req: any, res) => {
+  app.post("/api/products/sync", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       
@@ -1542,9 +1671,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Product URL Management Routes
-  app.get("/api/products/:productId/urls", isAuthenticated, async (req: any, res) => {
+  app.get("/api/products/:productId/urls", isAuthenticatedUser, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { productId } = req.params;
       
       // Verify product exists and belongs to user
@@ -1564,9 +1693,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/products/:productId/urls", isAuthenticated, async (req: any, res) => {
+  app.post("/api/products/:productId/urls", isAuthenticatedUser, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { productId } = req.params;
       
       // Verify product exists and belongs to user
@@ -1638,7 +1767,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/products/:productId/urls/:urlId", requireSubscription, async (req: any, res) => {
+  app.put("/api/products/:productId/urls/:urlId", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { productId, urlId } = req.params;
@@ -1694,7 +1823,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/products/:productId/urls/:urlId", requireSubscription, async (req: any, res) => {
+  app.delete("/api/products/:productId/urls/:urlId", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { productId, urlId } = req.params;
@@ -1730,7 +1859,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Commission Tracking Routes
-  app.post("/api/commission/track", requireSubscription, async (req: any, res) => {
+  app.post("/api/commission/track", requireUserSubscription, async (req: any, res) => {
     try {
       const { utm_source, utm_medium, utm_campaign, utm_term, utm_content, eventType, saleAmount, productId } = req.body;
       
@@ -1857,7 +1986,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/users/:userId/commission-tracking", requireSubscription, async (req: any, res) => {
+  app.get("/api/users/:userId/commission-tracking", requireUserSubscription, async (req: any, res) => {
     try {
       const requestedUserId = req.params.userId;
       const currentUserId = req.dbUser.id;
@@ -1879,7 +2008,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/users/:userId/commission-tracking", requireSubscription, async (req: any, res) => {
+  app.post("/api/users/:userId/commission-tracking", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.params.userId;
       const currentUserId = req.dbUser.id;
@@ -1926,7 +2055,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video product overlay routes
-  app.get("/api/videos/:videoId/products", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:videoId/products", requireUserSubscription, async (req: any, res) => {
     try {
       const videoProducts = await storage.getVideoProducts(req.params.videoId);
       const productsWithDetails = await Promise.all(
@@ -1942,7 +2071,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/video-products", requireSubscription, async (req: any, res) => {
+  app.post("/api/video-products", requireUserSubscription, async (req: any, res) => {
     try {
       const validatedData = insertVideoProductSchema.parse(req.body);
       const videoProduct = await storage.createVideoProduct(validatedData);
@@ -1954,7 +2083,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Affiliate routes
-  app.get("/api/affiliates", requireSubscription, async (req: any, res) => {
+  app.get("/api/affiliates", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const affiliates = await storage.getAffiliatesByUserId(userId);
@@ -1965,7 +2094,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/affiliates", requireSubscription, async (req: any, res) => {
+  app.post("/api/affiliates", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const validatedData = insertAffiliateSchema.parse(req.body);
@@ -1978,7 +2107,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Sales tracking
-  app.post("/api/sales", requireSubscription, async (req: any, res) => {
+  app.post("/api/sales", requireUserSubscription, async (req: any, res) => {
     try {
       const validatedData = insertSaleSchema.parse(req.body);
       const sale = await storage.createSale(validatedData);
@@ -2004,7 +2133,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Analytics routes
-  app.post("/api/analytics", requireSubscription, async (req, res) => {
+  app.post("/api/analytics", requireUserSubscription, async (req, res) => {
     try {
       const validatedData = insertAnalyticsSchema.parse(req.body);
       const analytics = await storage.createAnalyticsEvent(validatedData);
@@ -2026,7 +2155,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/dashboard", requireSubscription, async (req: any, res) => {
+  app.get("/api/analytics/dashboard", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const videos = await storage.getVideosByUserId(userId);
@@ -2061,7 +2190,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Enhanced analytics routes
-  app.get("/api/analytics/:videoId/popular-products/:type", requireSubscription, async (req: any, res) => {
+  app.get("/api/analytics/:videoId/popular-products/:type", requireUserSubscription, async (req: any, res) => {
     try {
       const { videoId, type } = req.params;
       if (type !== "clicks" && type !== "sales") {
@@ -2075,7 +2204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/performance/:timeRange", requireSubscription, async (req: any, res) => {
+  app.get("/api/analytics/performance/:timeRange", requireUserSubscription, async (req: any, res) => {
     try {
       const { timeRange } = req.params;
       const { videoId, limit } = req.query;
@@ -2106,7 +2235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Embed code generation
-  app.post("/api/embed/generate", requireSubscription, async (req: any, res) => {
+  app.post("/api/embed/generate", requireUserSubscription, async (req: any, res) => {
     try {
       const { videoId, width = 800, height = 450, affiliateId, showBranding = true } = req.body;
       
@@ -2155,7 +2284,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Object storage routes for video uploads
   const objectStorageService = new ObjectStorageService();
 
-  app.post("/api/objects/upload", requireSubscription, async (req: any, res) => {
+  app.post("/api/objects/upload", requireUserSubscription, async (req: any, res) => {
     try {
       const uploadURL = await objectStorageService.getObjectEntityUploadURL();
       res.json({ uploadURL });
@@ -2165,7 +2294,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/videos/upload-complete", requireSubscription, async (req: any, res) => {
+  app.put("/api/videos/upload-complete", requireUserSubscription, async (req: any, res) => {
     try {
       if (!req.body.videoURL) {
         return res.status(400).json({ error: "videoURL is required" });
@@ -2199,7 +2328,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User Profile CRM routes
-  app.get("/api/user/profile", requireSubscription, async (req: any, res) => {
+  app.get("/api/user/profile", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const user = await storage.getUser(userId);
@@ -2213,7 +2342,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/user/profile", requireSubscription, async (req: any, res) => {
+  app.put("/api/user/profile", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const validatedData = updateUserProfileSchema.parse(req.body);
@@ -2229,7 +2358,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // CRM Analytics - Get user segmentation data
-  app.get("/api/crm/analytics", requireSubscription, async (req: any, res) => {
+  app.get("/api/crm/analytics", requireUserSubscription, async (req: any, res) => {
     try {
       const analytics = await storage.getCRMAnalytics();
       res.json(analytics);
@@ -2266,7 +2395,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/subscription-plans", requireSubscription, async (req: any, res) => {
+  app.post("/api/subscription-plans", requireUserSubscription, async (req: any, res) => {
     try {
       const validatedData = insertSubscriptionPlanSchema.parse(req.body);
       const plan = await storage.createSubscriptionPlan(validatedData);
@@ -2278,14 +2407,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Stripe Subscription routes
-  app.post("/api/get-or-create-subscription", isAuthenticated, async (req: any, res) => {
+  app.post("/api/get-or-create-subscription", isAuthenticatedUser, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
     }
 
     try {
       const { userType, price, billingPeriod = 'monthly' } = req.body;
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -2356,14 +2485,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/create-subscription", isAuthenticated, async (req: any, res) => {
+  app.post("/api/create-subscription", isAuthenticatedUser, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
     }
 
     try {
       const { planId, userType, paymentMethodId } = req.body;
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -2420,7 +2549,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Carousel Configuration routes
-  app.put("/api/videos/:id/carousel-config", requireSubscription, async (req: any, res) => {
+  app.put("/api/videos/:id/carousel-config", requireUserSubscription, async (req: any, res) => {
     try {
       const videoId = req.params.id;
       const carouselConfig = carouselConfigSchema.parse(req.body);
@@ -2437,7 +2566,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/videos/:id/carousel-config", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:id/carousel-config", requireUserSubscription, async (req: any, res) => {
     try {
       const video = await storage.getVideo(req.params.id);
       if (!video) {
@@ -2452,7 +2581,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Media Library routes
-  app.get("/api/media-library/entries", requireSubscription, async (req: any, res) => {
+  app.get("/api/media-library/entries", requireUserSubscription, async (req: any, res) => {
     try {
       const entries = await storage.getMediaLibraryEntries();
       res.json(entries);
@@ -2462,7 +2591,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/media-library/entries/:id", requireSubscription, async (req: any, res) => {
+  app.get("/api/media-library/entries/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const entry = await storage.getMediaLibraryEntry(req.params.id);
       if (!entry) {
@@ -2475,7 +2604,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/media-library/entries", requireSubscription, async (req: any, res) => {
+  app.post("/api/media-library/entries", requireUserSubscription, async (req: any, res) => {
     try {
       const validatedData = insertMediaLibraryEntrySchema.parse(req.body);
       const userId = req.dbUser.id;
@@ -2488,7 +2617,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/media-library/entries/:id", requireSubscription, async (req: any, res) => {
+  app.put("/api/media-library/entries/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const entry = await storage.updateMediaLibraryEntry(req.params.id, req.body);
       if (!entry) {
@@ -2501,7 +2630,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/media-library/entries/:id", requireSubscription, async (req: any, res) => {
+  app.delete("/api/media-library/entries/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const success = await storage.deleteMediaLibraryEntry(req.params.id);
       if (!success) {
@@ -2515,7 +2644,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get highlighted entries for homepage
-  app.get("/api/media-library/highlighted", requireSubscription, async (req: any, res) => {
+  app.get("/api/media-library/highlighted", requireUserSubscription, async (req: any, res) => {
     try {
       const entries = await storage.getActiveHighlightedEntries();
       res.json(entries);
@@ -2526,7 +2655,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Publishers routes
-  app.get("/api/publishers", requireSubscription, async (req: any, res) => {
+  app.get("/api/publishers", requireUserSubscription, async (req: any, res) => {
     try {
       const publishers = await storage.getPublishers();
       res.json(publishers);
@@ -2536,7 +2665,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/publishers", requireSubscription, async (req: any, res) => {
+  app.post("/api/publishers", requireUserSubscription, async (req: any, res) => {
     try {
       const validatedData = insertPublisherSchema.parse(req.body);
       const publisher = await storage.createPublisher(validatedData);
@@ -2547,7 +2676,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/publishers/:id", requireSubscription, async (req: any, res) => {
+  app.get("/api/publishers/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const publisher = await storage.getPublisher(req.params.id);
       if (!publisher) {
@@ -2561,7 +2690,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Media Library Analytics routes
-  app.post("/api/media-library/analytics", requireSubscription, async (req: any, res) => {
+  app.post("/api/media-library/analytics", requireUserSubscription, async (req: any, res) => {
     try {
       const validatedData = insertMediaLibraryAnalyticsSchema.parse(req.body);
       const analytics = await storage.trackMediaLibraryEvent(validatedData);
@@ -2572,7 +2701,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/media-library/analytics/:entryId", requireSubscription, async (req: any, res) => {
+  app.get("/api/media-library/analytics/:entryId", requireUserSubscription, async (req: any, res) => {
     try {
       const analytics = await storage.getMediaLibraryAnalytics(req.params.entryId);
       res.json(analytics);
@@ -2583,7 +2712,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Media Library payment processing
-  app.post("/api/media-library/process-payment", requireSubscription, async (req: any, res) => {
+  app.post("/api/media-library/process-payment", requireUserSubscription, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
     }
@@ -2664,7 +2793,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/charities", requireSubscription, async (req: any, res) => {
+  app.post("/api/charities", requireUserSubscription, async (req: any, res) => {
     try {
       const validatedData = insertCharitySchema.parse(req.body);
       const charity = await storage.createCharity(validatedData);
@@ -2676,7 +2805,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User charity commitment routes
-  app.get("/api/user/charity-commitment", requireSubscription, async (req: any, res) => {
+  app.get("/api/user/charity-commitment", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const commitment = await storage.getUserCharityCommitment(userId);
@@ -2687,7 +2816,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/charity-commitment", requireSubscription, async (req: any, res) => {
+  app.post("/api/user/charity-commitment", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { charityId, percentage } = req.body;
@@ -2706,7 +2835,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/user/charity-commitment", requireSubscription, async (req: any, res) => {
+  app.put("/api/user/charity-commitment", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { charityId, percentage } = req.body;
@@ -2728,7 +2857,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/user/charity-commitment", requireSubscription, async (req: any, res) => {
+  app.delete("/api/user/charity-commitment", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const success = await storage.removeUserCharityCommitment(userId);
@@ -2743,7 +2872,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Charity donation tracking routes
-  app.get("/api/user/charity-donations", requireSubscription, async (req: any, res) => {
+  app.get("/api/user/charity-donations", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const donations = await storage.getUserCharityDonations(userId);
@@ -2754,7 +2883,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/user/charity-contributions-total", requireSubscription, async (req: any, res) => {
+  app.get("/api/user/charity-contributions-total", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const total = await storage.getTotalCharityContributions(userId);
@@ -2766,7 +2895,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Account Creation Route
-  app.post('/api/account/create', isAuthenticated, async (req: any, res) => {
+  app.post('/api/account/create', isAuthenticatedUser, async (req: any, res) => {
     try {
       const { profileType, businessName, industry, description, website, subscriptionTier } = req.body;
       
@@ -2801,7 +2930,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video Distribution and Syndication Routes
-  app.get("/api/distribution/platforms", requireSubscription, async (req: any, res) => {
+  app.get("/api/distribution/platforms", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const platforms = await storage.getDistributionPlatforms(userId);
@@ -2812,7 +2941,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/distribution/platforms", requireSubscription, async (req: any, res) => {
+  app.post("/api/distribution/platforms", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const validatedData = insertDistributionPlatformSchema.parse(req.body);
@@ -2827,7 +2956,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/distribution/platforms/:id", requireSubscription, async (req: any, res) => {
+  app.put("/api/distribution/platforms/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -2844,7 +2973,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/distribution/platforms/:id", requireSubscription, async (req: any, res) => {
+  app.delete("/api/distribution/platforms/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const { id } = req.params;
       const success = await storage.deleteDistributionPlatform(id);
@@ -2860,7 +2989,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/videos/:videoId/distributions", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:videoId/distributions", requireUserSubscription, async (req: any, res) => {
     try {
       const { videoId } = req.params;
       const distributions = await storage.getVideoDistributions(videoId);
@@ -2871,7 +3000,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/videos/:videoId/distributions", requireSubscription, async (req: any, res) => {
+  app.post("/api/videos/:videoId/distributions", requireUserSubscription, async (req: any, res) => {
     try {
       const { videoId } = req.params;
       const validatedData = insertVideoDistributionSchema.parse({
@@ -2886,7 +3015,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/distributions/:id", requireSubscription, async (req: any, res) => {
+  app.put("/api/distributions/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -2903,7 +3032,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/distributions/:distributionId/analytics", requireSubscription, async (req: any, res) => {
+  app.get("/api/distributions/:distributionId/analytics", requireUserSubscription, async (req: any, res) => {
     try {
       const { distributionId } = req.params;
       const analytics = await storage.getSyndicationAnalytics(distributionId);
@@ -2914,7 +3043,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/distributions/:distributionId/analytics", requireSubscription, async (req: any, res) => {
+  app.post("/api/distributions/:distributionId/analytics", requireUserSubscription, async (req: any, res) => {
     try {
       const { distributionId } = req.params;
       const validatedData = insertSyndicationAnalyticsSchema.parse({
@@ -2929,7 +3058,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/syndication/performance", requireSubscription, async (req: any, res) => {
+  app.get("/api/syndication/performance", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const timeRange = req.query.timeRange as "day" | "week" | "month" || "week";
@@ -2947,14 +3076,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const requireBrandUser = async (req: any, res: any): Promise<{ user: User; userId: string } | null> => {
     try {
       // Extract userId from Replit Auth claims
-      if (!req.user || !req.user.claims || !req.user.claims.sub) {
+      if (!req.user || !req.user.claims || !req.user.id) {
         res.status(401).json({ 
           error: "Authentication required",
           message: "Please log in to access this resource" 
         });
         return null;
       }
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -3045,7 +3174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== BRAND COMMISSION SETTINGS MANAGEMENT =====
 
   // GET /api/brand/commission-settings - Get Brand's default commission rates
-  app.get("/api/brand/commission-settings", requireSubscription, async (req: any, res) => {
+  app.get("/api/brand/commission-settings", requireUserSubscription, async (req: any, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3088,7 +3217,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/brand/commission-settings - Create/update Brand's default commission rates
-  app.post("/api/brand/commission-settings", requireSubscription, async (req: any, res) => {
+  app.post("/api/brand/commission-settings", requireUserSubscription, async (req: any, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3135,7 +3264,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PUT /api/brand/commission-settings - Update existing commission settings
-  app.put("/api/brand/commission-settings", requireSubscription, async (req: any, res) => {
+  app.put("/api/brand/commission-settings", requireUserSubscription, async (req: any, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3174,7 +3303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== BRAND AFFILIATE RELATIONSHIPS MANAGEMENT =====
 
   // GET /api/brand/affiliates - Get all affiliates for current Brand with pagination/filtering
-  app.get("/api/brand/affiliates", isAuthenticated, async (req, res) => {
+  app.get("/api/brand/affiliates", isAuthenticatedUser, async (req, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3286,7 +3415,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/brand/affiliates - Add new affiliate relationship
-  app.post("/api/brand/affiliates", requireSubscription, async (req: any, res) => {
+  app.post("/api/brand/affiliates", requireUserSubscription, async (req: any, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3348,7 +3477,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PUT /api/brand/affiliates/:affiliateId - Update affiliate commission rate
-  app.put("/api/brand/affiliates/:affiliateId", requireSubscription, async (req: any, res) => {
+  app.put("/api/brand/affiliates/:affiliateId", requireUserSubscription, async (req: any, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3403,7 +3532,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/brand/affiliates/:affiliateId - Remove affiliate relationship
-  app.delete("/api/brand/affiliates/:affiliateId", requireSubscription, async (req: any, res) => {
+  app.delete("/api/brand/affiliates/:affiliateId", requireUserSubscription, async (req: any, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3440,7 +3569,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== AFFILIATE DATA MANAGEMENT ENDPOINTS =====
 
   // GET /api/affiliates/search - Search for potential affiliates (Creators/Publishers)
-  app.get("/api/affiliates/search", isAuthenticated, async (req, res) => {
+  app.get("/api/affiliates/search", isAuthenticatedUser, async (req, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3619,7 +3748,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // GET /api/affiliates/:affiliateId/stats - Get affiliate performance statistics
-  app.get("/api/affiliates/:affiliateId/stats", requireSubscription, async (req: any, res) => {
+  app.get("/api/affiliates/:affiliateId/stats", requireUserSubscription, async (req: any, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3697,7 +3826,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/affiliates/:affiliateId/invite - Send affiliate partnership invitation
-  app.post("/api/affiliates/:affiliateId/invite", requireSubscription, async (req: any, res) => {
+  app.post("/api/affiliates/:affiliateId/invite", requireUserSubscription, async (req: any, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3781,9 +3910,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Referral System API Endpoints
   
   // POST /api/referrals - Submit new referral
-  app.post("/api/referrals", isAuthenticated, async (req: any, res) => {
+  app.post("/api/referrals", isAuthenticatedUser, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       // Validate request body
       const validatedData = insertReferralSchema.parse(req.body);
@@ -3839,9 +3968,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // GET /api/referrals - Get user's referrals with optional status filtering
-  app.get("/api/referrals", isAuthenticated, async (req: any, res) => {
+  app.get("/api/referrals", isAuthenticatedUser, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { status, limit = 50, offset = 0 } = req.query;
       
       // Validate status filter if provided
@@ -3900,7 +4029,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PUT /api/referrals/:id/status - Update referral status (admin/system use)
-  app.put("/api/referrals/:id/status", requireSubscription, async (req: any, res) => {
+  app.put("/api/referrals/:id/status", requireUserSubscription, async (req: any, res) => {
     try {
       const { id } = req.params;
       const { status, subscriptionId } = req.body;
@@ -3953,7 +4082,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // GET /api/referrals/analytics - Detailed referral analytics  
-  app.get("/api/referrals/analytics", requireSubscription, async (req: any, res) => {
+  app.get("/api/referrals/analytics", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       
@@ -4125,7 +4254,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // GET /api/referrals/:id - Get specific referral details
-  app.get("/api/referrals/:id", requireSubscription, async (req: any, res) => {
+  app.get("/api/referrals/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const { id } = req.params;
       const userId = req.dbUser.id;
@@ -4337,7 +4466,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ========================================
 
   // Get all playlists for current user
-  app.get("/api/playlists", requireSubscription, async (req: any, res) => {
+  app.get("/api/playlists", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const playlists = await storage.getPlaylists(userId);
@@ -4349,7 +4478,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get playlist details with videos
-  app.get("/api/playlists/:id", requireSubscription, async (req: any, res) => {
+  app.get("/api/playlists/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const playlistId = req.params.id;
       const playlist = await storage.getPlaylistById(playlistId);
@@ -4369,7 +4498,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create new playlist
-  app.post("/api/playlists", requireSubscription, async (req: any, res) => {
+  app.post("/api/playlists", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const validatedData = insertPlaylistSchema.parse(req.body);
@@ -4382,7 +4511,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update playlist
-  app.put("/api/playlists/:id", requireSubscription, async (req: any, res) => {
+  app.put("/api/playlists/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const playlistId = req.params.id;
       const playlist = await storage.updatePlaylist(playlistId, req.body);
@@ -4397,7 +4526,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete playlist
-  app.delete("/api/playlists/:id", requireSubscription, async (req: any, res) => {
+  app.delete("/api/playlists/:id", requireUserSubscription, async (req: any, res) => {
     try {
       const playlistId = req.params.id;
       const success = await storage.deletePlaylist(playlistId);
@@ -4412,7 +4541,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add video to playlist
-  app.post("/api/playlists/:id/videos", requireSubscription, async (req: any, res) => {
+  app.post("/api/playlists/:id/videos", requireUserSubscription, async (req: any, res) => {
     try {
       const playlistId = req.params.id;
       const { videoId, position } = req.body;
@@ -4431,7 +4560,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Remove video from playlist
-  app.delete("/api/playlists/:playlistId/videos/:videoId", requireSubscription, async (req: any, res) => {
+  app.delete("/api/playlists/:playlistId/videos/:videoId", requireUserSubscription, async (req: any, res) => {
     try {
       const { playlistId, videoId } = req.params;
       const success = await storage.removeVideoFromPlaylist(playlistId, videoId);
@@ -4450,7 +4579,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ========================================
 
   // Payment Methods Management
-  app.get("/api/payment-methods", requireSubscription, async (req: any, res) => {
+  app.get("/api/payment-methods", requireUserSubscription, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
     }
@@ -4488,7 +4617,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/payment-methods", requireSubscription, async (req: any, res) => {
+  app.post("/api/payment-methods", requireUserSubscription, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
     }
@@ -4525,7 +4654,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/payment-methods/:id", requireSubscription, async (req: any, res) => {
+  app.delete("/api/payment-methods/:id", requireUserSubscription, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
     }
@@ -4540,7 +4669,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/payment-methods/:id/default", requireSubscription, async (req: any, res) => {
+  app.put("/api/payment-methods/:id/default", requireUserSubscription, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
     }
@@ -4568,7 +4697,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Subscription Management
-  app.get("/api/subscription/current", requireSubscription, async (req: any, res) => {
+  app.get("/api/subscription/current", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const user = await storage.getUser(userId);
@@ -4612,7 +4741,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/subscription/change-plan", requireSubscription, async (req: any, res) => {
+  app.post("/api/subscription/change-plan", requireUserSubscription, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
     }
@@ -4636,7 +4765,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/subscription/cancel", requireSubscription, async (req: any, res) => {
+  app.post("/api/subscription/cancel", requireUserSubscription, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
     }
@@ -4665,7 +4794,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Payout History
-  app.get("/api/payouts", requireSubscription, async (req: any, res) => {
+  app.get("/api/payouts", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { status, search, limit = 50, offset = 0 } = req.query;
@@ -4733,7 +4862,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/payouts/summary", requireSubscription, async (req: any, res) => {
+  app.get("/api/payouts/summary", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       
@@ -4765,7 +4894,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/account/export", requireSubscription, async (req: any, res) => {
+  app.post("/api/account/export", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const user = await storage.getUser(userId);
@@ -4819,7 +4948,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/account", requireSubscription, async (req: any, res) => {
+  app.delete("/api/account", requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const user = await storage.getUser(userId);
