@@ -30,6 +30,9 @@ export default function SocialImpact() {
   return (
     <div className="min-h-screen bg-section p-6">
       <div className="max-w-6xl mx-auto">
+        {/* Header Padding */}
+        <div className="h-8"></div>
+        
         {/* Hero Section */}
         <div className="text-center mb-12">
           <h1 className="text-4xl lg:text-5xl font-black text-black mb-4">Social Impact</h1>

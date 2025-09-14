@@ -41,7 +41,7 @@ export default function About() {
 
       <div className="max-w-7xl mx-auto p-6">
         {/* Header Padding */}
-        <div className="h-24"></div>
+        <div className="h-8"></div>
 
         {/* Return Arrow */}
         <div className="mb-8">

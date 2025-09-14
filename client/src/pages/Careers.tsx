@@ -150,7 +150,7 @@ export default function Careers() {
     <div className="min-h-screen bg-section p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header Padding */}
-        <div className="h-12"></div>
+        <div className="h-8"></div>
 
         {/* Return Arrow and Social Icons */}
         <div className="flex justify-between items-center mb-8">
