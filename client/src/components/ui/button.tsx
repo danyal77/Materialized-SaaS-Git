@@ -13,7 +13,7 @@ const buttonVariants = cva(
         destructive:
           "bg-gradient-to-r from-red-500 via-red-600 to-red-500 hover:from-red-600 hover:via-red-500 hover:to-red-600 text-white",
         outline:
-          "border-2 border-[#404040] bg-gradient-to-b from-white to-gray-50 hover:from-gray-50 hover:to-white text-[#404040] hover:text-[#303030]",
+          "border border-[#404040] bg-gradient-to-b from-white to-gray-50 hover:from-gray-50 hover:to-white text-[#404040] hover:text-[#303030]",
         secondary:
           "bg-gradient-to-r from-gray-500 via-gray-600 to-gray-500 hover:from-gray-600 hover:via-gray-500 hover:to-gray-600 text-white",
         ghost: "bg-transparent hover:bg-gradient-to-b hover:from-[#eeeae3] hover:to-[#dcd5cf] text-[#404040] hover:text-[#303030]",

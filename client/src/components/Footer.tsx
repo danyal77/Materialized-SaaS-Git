@@ -183,7 +183,7 @@ export function Footer() {
                 variant={selectedCategory === "all" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("all")}
-                className="bg-[#404040] hover:bg-[#303030] text-white border-[#404040]"
+                className={selectedCategory === "all" ? "bg-[#404040] hover:bg-[#303030] text-white border-[#404040]" : "bg-white hover:bg-gray-100 text-black hover:text-[#404040] border-[#404040]"}
               >
                 All
               </Button>
@@ -191,7 +191,7 @@ export function Footer() {
                 variant={selectedCategory === "video" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("video")}
-                className="bg-[#404040] hover:bg-[#303030] text-white border-[#404040]"
+                className={selectedCategory === "video" ? "bg-[#404040] hover:bg-[#303030] text-white border-[#404040]" : "bg-white hover:bg-gray-100 text-black hover:text-[#404040] border-[#404040]"}
               >
                 Video
               </Button>
@@ -199,7 +199,7 @@ export function Footer() {
                 variant={selectedCategory === "inventory" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("inventory")}
-                className="bg-[#404040] hover:bg-[#303030] text-white border-[#404040]"
+                className={selectedCategory === "inventory" ? "bg-[#404040] hover:bg-[#303030] text-white border-[#404040]" : "bg-white hover:bg-gray-100 text-black hover:text-[#404040] border-[#404040]"}
               >
                 Inventory
               </Button>
@@ -207,7 +207,7 @@ export function Footer() {
                 variant={selectedCategory === "api" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("api")}
-                className="bg-[#404040] hover:bg-[#303030] text-white border-[#404040]"
+                className={selectedCategory === "api" ? "bg-[#404040] hover:bg-[#303030] text-white border-[#404040]" : "bg-white hover:bg-gray-100 text-black hover:text-[#404040] border-[#404040]"}
               >
                 API
               </Button>
