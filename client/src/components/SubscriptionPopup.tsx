@@ -9,7 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { 
   ShoppingBag, 
   Video, 
-  Building2,
+  Newspaper,
   X,
   Check,
   CreditCard,
@@ -148,7 +148,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
       badge: "Creator Focused",
       badgeColor: "bg-gradient-to-br from-[#404040]/60 to-[#303030]/80 backdrop-blur-sm",
       features: [
-        "Unlimited video uploads",
+        "Up to 10 video uploads",
         "Basic analytics dashboard",
         "Video library management",
         "Basic carousel customization",
@@ -159,20 +159,18 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
     {
       id: "publisher",
       title: "Publishers",
-      subtitle: "For publishers and media companies",
-      icon: <Building2 className="w-8 h-8 text-[#404040]" />,
+      subtitle: "For magazine publishers and distributors",
+      icon: <Newspaper className="w-8 h-8 text-[#404040]" />,
       price: 499,
       badge: "Enterprise",
       badgeColor: "bg-gradient-to-br from-[#404040]/60 to-[#303030]/80 backdrop-blur-sm",
       features: [
         "White-label platform access",
-        "Multi-brand management",
         "Advanced API integrations",
-        "Custom domain hosting",
         "Enterprise analytics suite",
         "Priority support & onboarding"
       ],
-      description: "Designed for publishers, media companies, and enterprises managing multiple brands with advanced distribution needs."
+      description: "Designed for magazine publishers and distributors with advanced distribution needs."
     }
   ];
 
