@@ -94,7 +94,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   }, {} as Record<string, typeof navigation>);
 
   return (
-    <div className={`bg-[#dcd5cf] border-r border-[#eeeae3]/20 flex flex-col h-screen transition-all duration-300 ${
+    <div className={`bg-[#dcd5cf] border-r border-[#eeeae3]/20 flex flex-col h-screen min-h-screen max-h-screen transition-all duration-300 ${
       isCollapsed ? 'w-16' : 'w-64'
     }`}>
       {/* Logo and Toggle */}
@@ -205,12 +205,12 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto p-4">
-        <div className="space-y-6">
+      <nav className="flex-1 min-h-0 overflow-y-auto scrollbar-thin p-4">
+        <div className="space-y-6 pb-4">
           {Object.entries(groupedNavigation).map(([category, items]) => (
             <div key={category}>
               {!isCollapsed && (
-                <h3 className="text-gray-600 text-xs font-semibold uppercase tracking-wider mb-3">
+                <h3 className="text-gray-600 text-xs font-semibold uppercase tracking-wider mb-3 sticky top-0 bg-[#dcd5cf] py-1">
                   {categories[category as keyof typeof categories]}
                 </h3>
               )}
@@ -228,9 +228,9 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                         } ${isCollapsed ? 'px-3' : ''}`}
                         data-testid={`sidebar-nav-${item.name.toLowerCase().replace(' ', '-')}`}
                       >
-                        <Icon className={`h-4 w-4 ${isCollapsed ? '' : 'mr-3'}`} />
+                        <Icon className={`h-4 w-4 ${isCollapsed ? '' : 'mr-3'} flex-shrink-0`} />
                         {!isCollapsed && (
-                          <span className="font-medium">{item.name}</span>
+                          <span className="font-medium text-left">{item.name}</span>
                         )}
                       </Button>
                     </Link>
