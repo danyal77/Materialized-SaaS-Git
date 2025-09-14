@@ -960,16 +960,18 @@ h1:is(.page-title, .main-heading) {
 }
 
 .application-form-container .card {
-  background: linear-gradient(135deg, #fafafa, #f0f0f0, #e8e8e8);
+  background: linear-gradient(to right, #b8b5cc, #a8a1c4);
   border-radius: 20px;
-  border: 2px solid #d1d5db;
+  border: 2px solid #404040;
   box-shadow: 
-    0 25px 50px rgba(0, 0, 0, 0.25),
-    0 10px 20px rgba(0, 0, 0, 0.15),
-    inset 0 2px 4px rgba(255, 255, 255, 0.8),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.1);
-  transform: perspective(1000px) rotateX(2deg) translateZ(10px);
+    0 25px 50px rgba(0, 0, 0, 0.35),
+    0 15px 30px rgba(64, 64, 64, 0.25),
+    0 10px 20px rgba(168, 161, 196, 0.2),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.15);
+  transform: perspective(1000px) rotateX(3deg) rotateY(-1deg) translateZ(15px);
   transform-style: preserve-3d;
+  backdrop-filter: blur(10px);
 }
 
 /* Pixelated Heading */
@@ -1088,46 +1090,68 @@ h1:is(.page-title, .main-heading) {
   100% { transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(-6px) translateZ(15px) scale(1.05); }
 }
 
-/* Form Input 3D Effects */
+/* Form Input 3D Effects with Purple-Grey Theme */
 .application-form-container input,
 .application-form-container textarea,
 .application-form-container .select-trigger {
-  border: 2px solid #d1d5db;
+  border: 2px solid #9f94b8;
   border-radius: 8px;
   transition: all 0.3s ease;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(248, 247, 252, 0.8));
+  color: #2d1b47;
   box-shadow: 
-    0 2px 4px rgba(0, 0, 0, 0.1),
-    inset 0 2px 4px rgba(255, 255, 255, 0.8);
+    0 3px 6px rgba(168, 161, 196, 0.2),
+    0 1px 3px rgba(0, 0, 0, 0.1),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8),
+    inset 0 -1px 2px rgba(168, 161, 196, 0.1);
   transform: perspective(400px) rotateX(2deg) translateZ(2px);
+}
+
+.application-form-container input::placeholder,
+.application-form-container textarea::placeholder {
+  color: #7c6ba8;
+  opacity: 0.8;
 }
 
 .application-form-container input:focus,
 .application-form-container textarea:focus,
 .application-form-container .select-trigger:focus {
   border-color: #404040;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 247, 252, 0.9));
   box-shadow: 
-    0 4px 8px rgba(0, 0, 0, 0.15),
-    0 0 0 3px rgba(64, 64, 64, 0.1),
-    inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    0 6px 12px rgba(168, 161, 196, 0.3),
+    0 3px 6px rgba(64, 64, 64, 0.15),
+    0 0 0 3px rgba(168, 161, 196, 0.2),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(168, 161, 196, 0.15);
   transform: perspective(400px) rotateX(0deg) translateZ(4px);
 }
 
-/* Upload Button Styling */
+/* Upload Button Styling with Purple-Grey Theme */
 .application-form-container label[for="cv"],
 .application-form-container label[for="coverLetter"] {
+  background: linear-gradient(135deg, rgba(184, 181, 204, 0.8), rgba(168, 161, 196, 0.6));
+  border: 2px solid #9f94b8;
+  color: #2d1b47;
   transform: perspective(400px) rotateX(3deg) translateZ(2px);
   transition: all 0.3s ease;
   box-shadow: 
-    0 2px 4px rgba(0, 0, 0, 0.1),
-    inset 0 1px 2px rgba(255, 255, 255, 0.8);
+    0 3px 6px rgba(168, 161, 196, 0.2),
+    0 1px 3px rgba(0, 0, 0, 0.1),
+    inset 0 1px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -1px 2px rgba(168, 161, 196, 0.2);
 }
 
 .application-form-container label[for="cv"]:hover,
 .application-form-container label[for="coverLetter"]:hover {
+  background: linear-gradient(135deg, rgba(184, 181, 204, 0.9), rgba(168, 161, 196, 0.8));
+  border-color: #404040;
   transform: perspective(400px) rotateX(0deg) translateY(-2px) translateZ(4px);
   box-shadow: 
-    0 4px 8px rgba(0, 0, 0, 0.15),
-    inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    0 6px 12px rgba(168, 161, 196, 0.3),
+    0 3px 6px rgba(0, 0, 0, 0.15),
+    inset 0 2px 4px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 4px rgba(168, 161, 196, 0.25);
 }
 
 /* Responsive adjustments for application form */
