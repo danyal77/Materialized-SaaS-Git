@@ -237,16 +237,6 @@ export default function Dashboard() {
             <p className="text-gray-600 mt-2">Manage your video commerce platform</p>
           </div>
           <div className="flex gap-4">
-            <Link href="/subscription">
-              <Button 
-                variant="outline" 
-                className="border-gray-300 text-[#404040] hover:bg-[#404040] hover:text-white"
-                data-testid="button-choose-plan"
-              >
-                <Users className="w-4 h-4 mr-2" />
-                Choose Your Plan Type
-              </Button>
-            </Link>
             <ObjectUploader
               maxNumberOfFiles={1}
               maxFileSize={500 * 1024 * 1024} // 500MB
@@ -258,6 +248,67 @@ export default function Dashboard() {
               Upload Video
             </ObjectUploader>
           </div>
+        </div>
+
+        {/* Stats this month - TOP PRIORITY SECTION */}
+        <div className="mb-8">
+          <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
+            <CardHeader>
+              <CardTitle className="text-[#404040]">
+                Stats This Month
+              </CardTitle>
+              <p className="text-gray-700 text-sm mt-2">
+                Your key performance metrics and analytics overview
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <Card data-testid="stat-views" className="border-gray-200">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Total Views</CardTitle>
+                    <Eye className="h-4 w-4 text-brand-brown" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">{dashboardData?.totalViews?.toLocaleString() || 0}</div>
+                    <p className="text-xs text-muted-foreground">Video engagement</p>
+                  </CardContent>
+                </Card>
+
+                <Card data-testid="stat-revenue" className="border-gray-200">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                    <DollarSign className="h-4 w-4 text-brand-brown" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">${dashboardData?.totalRevenue?.toLocaleString() || 0}</div>
+                    <p className="text-xs text-muted-foreground">Sales generated</p>
+                  </CardContent>
+                </Card>
+
+                <Card data-testid="stat-charity" className="border-gray-200">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Charity Contributions</CardTitle>
+                    <Heart className="h-4 w-4 text-gray-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">${contributionsTotal?.total?.toFixed(2) || "0.00"}</div>
+                    <p className="text-xs text-muted-foreground">Total donated</p>
+                  </CardContent>
+                </Card>
+
+                <Card data-testid="stat-ctr" className="border-gray-200">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Average CTR</CardTitle>
+                    <TrendingUp className="h-4 w-4 text-brand-brown" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">{dashboardData?.averageCtr ? `${dashboardData.averageCtr.toFixed(2)}%` : '0.00%'}</div>
+                    <p className="text-xs text-muted-foreground">Click-through rate</p>
+                  </CardContent>
+                </Card>
+              </div>
+            </CardContent>
+          </Card>
         </div>
         
         {/* Enhanced Upload Progress */}
@@ -274,57 +325,8 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Subscription Onboarding Card */}
-        <div className="mb-8">
-          <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
-            <CardHeader>
-              <CardTitle className="text-[#404040]">
-                Choose Your Profile Type
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-700 mb-4">
-                Get started by selecting your User Profile that matches your business or personal needs:
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
-                  <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <Package className="w-6 h-6 text-gray-600" />
-                  </div>
-                  <h4 className="font-semibold text-gray-900 mb-1">Brands</h4>
-                  <p className="text-sm text-gray-600 mb-2">Product inventory & influencer marketing</p>
-                  <p className="text-lg font-bold text-[#404040]">$250/mo</p>
-                </div>
-                <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
-                  <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <Video className="w-6 h-6 text-gray-600" />
-                  </div>
-                  <h4 className="font-semibold text-gray-900 mb-1">Creators</h4>
-                  <p className="text-sm text-gray-600 mb-2">Shopify your videos & earn commissions</p>
-                  <p className="text-lg font-bold text-[#404040]">$129/mo</p>
-                </div>
-                <div className="text-center p-4 bg-[#ffffff] rounded-lg border">
-                  <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <BarChart3 className="w-6 h-6 text-gray-600" />
-                  </div>
-                  <h4 className="font-semibold text-gray-900 mb-1">Publishers</h4>
-                  <p className="text-sm text-gray-600 mb-2">Curate your video playlist & generate royalties</p>
-                  <p className="text-lg font-bold text-[#404040]">$499/mo</p>
-                </div>
-              </div>
-              <div className="flex justify-center">
-                <Link href="/subscription">
-                  <Button className="btn-materialized px-8">
-                    <Users className="w-4 h-4 mr-2" />
-                    Select Your Plan Type
-                  </Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
 
-        {/* Referral Analytics Section */}
+        {/* Referral Analytics Section - Moved below Stats */}
         <div className="mb-8">
           <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
@@ -498,67 +500,6 @@ export default function Dashboard() {
                   </Button>
                 </div>
               )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Stats this month - Priority Section */}
-        <div className="mb-8">
-          <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
-            <CardHeader>
-              <CardTitle className="text-[#404040]">
-                Stats This Month
-              </CardTitle>
-              <p className="text-gray-700 text-sm mt-2">
-                Your key performance metrics and analytics overview
-              </p>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card data-testid="stat-views" className="border-gray-200">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Views</CardTitle>
-                    <Eye className="h-4 w-4 text-brand-brown" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">{dashboardData?.totalViews?.toLocaleString() || 0}</div>
-                    <p className="text-xs text-muted-foreground">Video engagement</p>
-                  </CardContent>
-                </Card>
-
-                <Card data-testid="stat-revenue" className="border-gray-200">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-                    <DollarSign className="h-4 w-4 text-brand-brown" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">${dashboardData?.totalRevenue?.toLocaleString() || 0}</div>
-                    <p className="text-xs text-muted-foreground">Sales generated</p>
-                  </CardContent>
-                </Card>
-
-                <Card data-testid="stat-charity" className="border-gray-200">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Charity Contributions</CardTitle>
-                    <Heart className="h-4 w-4 text-gray-500" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">${contributionsTotal?.total?.toFixed(2) || "0.00"}</div>
-                    <p className="text-xs text-muted-foreground">Total donated</p>
-                  </CardContent>
-                </Card>
-
-                <Card data-testid="stat-ctr" className="border-gray-200">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Average CTR</CardTitle>
-                    <TrendingUp className="h-4 w-4 text-brand-brown" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">{dashboardData?.averageCtr ? `${dashboardData.averageCtr.toFixed(2)}%` : '0.00%'}</div>
-                    <p className="text-xs text-muted-foreground">Click-through rate</p>
-                  </CardContent>
-                </Card>
-              </div>
             </CardContent>
           </Card>
         </div>
