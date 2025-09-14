@@ -18,11 +18,11 @@ export default function About() {
             href="https://calendly.com/one30million/consultation" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="inline-block font-black text-sm md:text-base hover:text-gray-300 transition-colors duration-300"
+            className="inline-block font-black text-base hover:text-gray-300 transition-colors duration-300"
             data-testid="announcement-bar-link"
-            style={{ fontFamily: '"SCR-N Five", "Courier New", monospace' }}
+            style={{ fontFamily: '"SCR-N Five", "Courier New", monospace', fontSize: '16px' }}
           >
-            📺 Book Demo and Monetize your Video Entertainment Today 🚀 Book Demo and Monetize your Video Entertainment Today 📺 Book Demo and Monetize your Video Entertainment Today 🚀 Book Demo and Monetize your Video Entertainment Today 📺
+            Book Demo and Monetize your Video Entertainment Today • Book Demo and Monetize your Video Entertainment Today • Book Demo and Monetize your Video Entertainment Today • Book Demo and Monetize your Video Entertainment Today •
           </a>
         </div>
       </div>
