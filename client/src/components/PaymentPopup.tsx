@@ -572,15 +572,15 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
         data-testid="payment-popup"
       >
         <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-2xl font-black text-black font-heading">
+          <div className="relative flex items-center justify-center">
+            <DialogTitle className="text-2xl font-black text-black font-heading text-center">
               {currentStep === 'customer-info' ? 'Start Your Free Trial' : 'Complete Your Subscription'}
             </DialogTitle>
             <Button
               variant="ghost"
               size="sm"
               onClick={onClose}
-              className="h-8 w-8 p-0 hover:bg-black/10 rounded-full"
+              className="absolute right-0 h-8 w-8 p-0 hover:bg-black/10 rounded-full"
               data-testid="close-popup"
             >
               <X className="h-5 w-5 text-black" />
