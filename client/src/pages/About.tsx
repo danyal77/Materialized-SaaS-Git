@@ -1,6 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, ArrowLeft } from "lucide-react";
+import { Link } from "wouter";
 import bethanieProfilePath from "@assets/Bethanie profile headshot2_1757846498292.jpg";
 import bulletPointPath from "@assets/MATERIALIZED bullet points_1757862897832.png";
+import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 
 export default function About() {
   return (
@@ -8,6 +12,20 @@ export default function About() {
       <div className="max-w-7xl mx-auto p-6">
         {/* Header Padding */}
         <div className="h-24"></div>
+
+        {/* Return Button */}
+        <div className="mb-8">
+          <Link href="/">
+            <Button
+              variant="outline"
+              className="text-white border-white hover:bg-white hover:text-black transition-all duration-300"
+              data-testid="return-button"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Return
+            </Button>
+          </Link>
+        </div>
         
         {/* Hero Section */}
         <div className="text-center mb-16">
@@ -260,7 +278,136 @@ export default function About() {
             </div>
           </CardContent>
         </Card>
+
+        {/* CTA Section */}
+        <section className="py-20 bg-gradient-to-br from-[#eeeae3] via-[#dcd5cf] to-[#eeeae3] mt-16 -mx-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 className="text-4xl font-black text-gray-900 mb-6">
+              Ready to Partner with Us?
+            </h2>
+            <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto">
+              Join our network of creators, brands, and cultural institutions transforming video commerce globally.
+            </p>
+            <Button
+              size="lg"
+              onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
+              className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50"
+              data-testid="partner-cta"
+              style={{
+                background: 'linear-gradient(145deg, #2a2a2a, #000000, #1a1a1a)',
+                borderRadius: '30px',
+                boxShadow: '0 15px 35px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.3)'
+              }}
+            >
+              Partner with us
+              <ArrowRight className="ml-3 h-6 w-6" />
+            </Button>
+          </div>
+        </section>
       </div>
+
+      {/* Footer */}
+      <footer className="bg-[#303030] text-white py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div className="md:col-span-2">
+              <img 
+                src={materializedLogoPath} 
+                alt="Materialized" 
+                className="h-8 w-auto mb-4 filter brightness-0 invert"
+              />
+              <p className="text-gray-400 mb-4">
+                The future of video commerce is here. Transform your content into revenue with AI-powered interactive experiences.
+              </p>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Product</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link 
+                    href="/"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    data-testid="footer-features"
+                  >
+                    Features
+                  </Link>
+                </li>
+                <li>
+                  <Link 
+                    href="/"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    data-testid="footer-pricing"
+                  >
+                    Pricing
+                  </Link>
+                </li>
+                <li>
+                  <Link 
+                    href="/embed"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-api-docs"
+                  >
+                    API Docs
+                  </Link>
+                </li>
+                <li>
+                  <a 
+                    href="mailto:partners@one30m.com"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-support"
+                  >
+                    Support
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Company</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link 
+                    href="/about"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    data-testid="footer-about"
+                  >
+                    About
+                  </Link>
+                </li>
+                <li>
+                  <Link 
+                    href="/analytics"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-blog"
+                  >
+                    Analytics
+                  </Link>
+                </li>
+                <li>
+                  <Link 
+                    href="/profile"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-careers"
+                  >
+                    Profile
+                  </Link>
+                </li>
+                <li>
+                  <a 
+                    href="mailto:hello@materialized.com"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-contact"
+                  >
+                    Contact
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
+            <p>&copy; 2025 Materialized. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
