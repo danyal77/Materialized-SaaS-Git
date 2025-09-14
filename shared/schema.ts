@@ -333,9 +333,27 @@ export const insertVideoSchema = createInsertSchema(videos).pick({
   objectPath: true,
   hashtags: true,
   carouselConfig: true,
+  // Include affiliate/UTM tracking fields for client input
+  affiliateUrl: true,
+  baseAffiliateUrl: true,
+  utmSource: true,
+  utmMedium: true,
+  utmCampaign: true,
+  utmTerm: true,
+  utmContent: true,
+  trackingId: true,
 }).extend({
-  // Optional fields for client-provided data
-  baseAffiliateUrl: z.string().url().optional(),
+  // Transform null to undefined for TypeScript compatibility
+  affiliateUrl: z.string().url().optional().nullable().transform(val => val ?? undefined),
+  baseAffiliateUrl: z.string().url().optional().nullable().transform(val => val ?? undefined),
+  utmSource: z.string().optional().nullable().transform(val => val ?? undefined),
+  utmMedium: z.string().optional().nullable().transform(val => val ?? undefined),
+  utmCampaign: z.string().optional().nullable().transform(val => val ?? undefined),
+  utmTerm: z.string().optional().nullable().transform(val => val ?? undefined),
+  utmContent: z.string().optional().nullable().transform(val => val ?? undefined),
+  trackingId: z.string().optional().nullable().transform(val => val ?? undefined),
+  description: z.string().optional().nullable().transform(val => val ?? undefined),
+  hashtags: z.array(z.string()).optional().nullable().transform(val => val ?? undefined),
 });
 
 export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans).pick({
@@ -425,6 +443,13 @@ export const insertAnalyticsSchema = createInsertSchema(analytics).pick({
   productId: true,
   metadata: true,
   timestamp: true,
+  platform: true,
+}).extend({
+  // Transform null to undefined for TypeScript compatibility
+  productId: z.string().optional().nullable().transform(val => val ?? undefined),
+  metadata: z.any().optional().nullable().transform(val => val ?? undefined),
+  platform: z.string().optional().nullable().transform(val => val ?? undefined),
+  timestamp: z.date().optional().nullable().transform(val => val ?? undefined),
 });
 
 export const insertReferralSchema = createInsertSchema(referrals).pick({
@@ -481,7 +506,6 @@ export const updateUserProfileSchema = createInsertSchema(users).pick({
 const serverOnlyUserTrackingSchema = createInsertSchema(users).pick({
   referralCode: true,
   affiliateTrackingId: true,
-  defaultUtmSource: true,
   defaultUtmMedium: true,
   defaultUtmCampaign: true,
   totalReferralRewards: true,
@@ -1346,11 +1370,30 @@ export const insertReferralEventSchema = createInsertSchema(referralEvents).pick
   destinationUrl: true,
   embedWebsiteDomain: true,
   metadata: true,
+  isEligibleForReward: true,
+  rewardAmount: true,
 }).extend({
   eventType: z.enum(["view", "click", "conversion", "sale"]),
   eventSource: z.enum(["video_embed", "affiliate_link", "social_share", "direct_link"]),
   currency: z.string().length(3, "Currency must be 3-letter code").default("USD"),
-  transactionValue: z.string().optional().transform((val) => val ? val : null),
+  // Transform null to undefined for TypeScript compatibility
+  videoId: z.string().optional().nullable().transform(val => val ?? undefined),
+  productId: z.string().optional().nullable().transform(val => val ?? undefined),
+  utmSource: z.string().optional().nullable().transform(val => val ?? undefined),
+  utmMedium: z.string().optional().nullable().transform(val => val ?? undefined),
+  utmCampaign: z.string().optional().nullable().transform(val => val ?? undefined),
+  utmContent: z.string().optional().nullable().transform(val => val ?? undefined),
+  transactionValue: z.string().optional().nullable().transform(val => val ?? undefined),
+  visitorSessionId: z.string().optional().nullable().transform(val => val ?? undefined),
+  visitorIpAddress: z.string().optional().nullable().transform(val => val ?? undefined),
+  visitorUserAgent: z.string().optional().nullable().transform(val => val ?? undefined),
+  visitorCountry: z.string().optional().nullable().transform(val => val ?? undefined),
+  referrerUrl: z.string().optional().nullable().transform(val => val ?? undefined),
+  destinationUrl: z.string().optional().nullable().transform(val => val ?? undefined),
+  embedWebsiteDomain: z.string().optional().nullable().transform(val => val ?? undefined),
+  metadata: z.any().optional().nullable().transform(val => val ?? undefined),
+  isEligibleForReward: z.boolean().default(true),
+  rewardAmount: z.string().optional().nullable().transform(val => val ?? undefined),
 });
 
 // Referral Reward schemas

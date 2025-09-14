@@ -132,6 +132,11 @@ export interface IStorage {
   getVideoPerformanceByTimeRange(timeRange: "hour" | "day" | "week" | "month", videoId?: string): Promise<any[]>;
   getMostPopularProducts(videoId: string, type: "clicks" | "sales"): Promise<any[]>;
   getTopPerformingVideos(timeRange: "hour" | "day" | "week" | "month", limit?: number): Promise<any[]>;
+  
+  // User-specific analytics and video methods needed by routes
+  getUserVideos(userId: string): Promise<Video[]>;
+  getAnalyticsForUser(userId: string): Promise<Analytics[]>;
+  getUserReferrals(userId: string): Promise<Referral[]>;
 
   // Media Library
   getMediaLibraryEntries(): Promise<MediaLibraryEntry[]>;
@@ -902,6 +907,18 @@ export class MemStorage implements IStorage {
       distributionSettings: null,
       syncStatus: "pending",
       lastSyncedAt: null,
+      // UTM tracking fields
+      affiliateUrl: "https://app.materialized.com/v/demo",
+      utmSource: "user1_track",
+      utmMedium: "video",
+      utmCampaign: "video_product_demo_2025-09-14",
+      utmTerm: null,
+      utmContent: "demo",
+      baseAffiliateUrl: "https://app.materialized.com/v/demo",
+      trackingId: "track_demo_001",
+      totalClicks: 45,
+      totalConversions: 8,
+      totalRevenue: "120.50",
       createdAt: new Date()
     };
 
@@ -923,6 +940,18 @@ export class MemStorage implements IStorage {
       distributionSettings: null,
       syncStatus: "pending",
       lastSyncedAt: null,
+      // UTM tracking fields
+      affiliateUrl: "https://app.materialized.com/v/fashion",
+      utmSource: "user1_track",
+      utmMedium: "video",
+      utmCampaign: "video_fashion_collection_2025-09-14",
+      utmTerm: "style",
+      utmContent: "fashion",
+      baseAffiliateUrl: "https://app.materialized.com/v/fashion",
+      trackingId: "track_fashion_002",
+      totalClicks: 32,
+      totalConversions: 5,
+      totalRevenue: "89.25",
       createdAt: new Date()
     };
 
@@ -944,6 +973,18 @@ export class MemStorage implements IStorage {
       distributionSettings: null,
       syncStatus: "pending",
       lastSyncedAt: null,
+      // UTM tracking fields
+      affiliateUrl: "https://app.materialized.com/v/tech",
+      utmSource: "user1_track",
+      utmMedium: "video",
+      utmCampaign: "video_tech_product_review_2025-09-14",
+      utmTerm: "tech",
+      utmContent: "tech",
+      baseAffiliateUrl: "https://app.materialized.com/v/tech",
+      trackingId: "track_tech_003",
+      totalClicks: 67,
+      totalConversions: 12,
+      totalRevenue: "245.80",
       createdAt: new Date()
     };
 
@@ -1155,6 +1196,18 @@ export class MemStorage implements IStorage {
       distributionSettings: null,
       syncStatus: "pending",
       lastSyncedAt: null,
+      // Add missing affiliate/UTM tracking fields
+      affiliateUrl: video.affiliateUrl ?? null,
+      utmSource: video.utmSource ?? null,
+      utmMedium: video.utmMedium ?? null,
+      utmCampaign: video.utmCampaign ?? null,
+      utmTerm: video.utmTerm ?? null,
+      utmContent: video.utmContent ?? null,
+      baseAffiliateUrl: video.baseAffiliateUrl ?? null,
+      trackingId: video.trackingId ?? null,
+      totalClicks: 0,
+      totalConversions: 0,
+      totalRevenue: "0.00",
       createdAt: new Date()
     };
     this.videos.set(id, newVideo);
@@ -1510,8 +1563,8 @@ export class MemStorage implements IStorage {
       id,
       timestamp: analytics.timestamp ?? new Date(),
       productId: analytics.productId ?? null,
-      platform: "web", // Default platform value since it's required but not in InsertAnalytics
-      metadata: analytics.metadata ?? {},
+      platform: analytics.platform ?? null,
+      metadata: analytics.metadata ?? null,
       createdAt: new Date()
     };
     this.analytics.set(id, newAnalytics);
@@ -2994,12 +3047,26 @@ export class MemStorage implements IStorage {
     const event: ReferralEvent = {
       ...eventData,
       id,
+      // Convert undefined to null for ReferralEvent type compatibility
+      videoId: eventData.videoId ?? null,
+      productId: eventData.productId ?? null,
+      utmSource: eventData.utmSource ?? null,
+      utmMedium: eventData.utmMedium ?? null,
+      utmCampaign: eventData.utmCampaign ?? null,
+      utmContent: eventData.utmContent ?? null,
+      transactionValue: eventData.transactionValue ?? null,
+      visitorSessionId: eventData.visitorSessionId ?? null,
+      visitorIpAddress: eventData.visitorIpAddress ?? null,
+      visitorUserAgent: eventData.visitorUserAgent ?? null,
+      visitorCountry: eventData.visitorCountry ?? null,
+      referrerUrl: eventData.referrerUrl ?? null,
+      destinationUrl: eventData.destinationUrl ?? null,
+      embedWebsiteDomain: eventData.embedWebsiteDomain ?? null,
+      metadata: eventData.metadata ?? null,
       isEligibleForReward: eventData.isEligibleForReward ?? true,
       rewardCalculated: false,
       rewardAmount: eventData.rewardAmount ?? null,
       rewardProcessedAt: null,
-      visitorIpAddress: null,
-      visitorUserAgent: null,
       eventTimestamp: new Date(),
       createdAt: new Date()
     };
@@ -3648,6 +3715,28 @@ export class MemStorage implements IStorage {
   async getAllEmbedDomainAllowlists(): Promise<EmbedDomainAllowlist[]> {
     return Array.from(this.embedDomainAllowlists.values())
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  // User-specific analytics and video methods needed by routes
+  async getUserVideos(userId: string): Promise<Video[]> {
+    return Array.from(this.videos.values()).filter(video => video.userId === userId);
+  }
+
+  async getAnalyticsForUser(userId: string): Promise<Analytics[]> {
+    // Get all videos for the user first
+    const userVideos = await this.getUserVideos(userId);
+    const userVideoIds = new Set(userVideos.map(v => v.id));
+    
+    // Filter analytics for user's videos
+    return Array.from(this.analytics.values()).filter(analytics => 
+      analytics.videoId && userVideoIds.has(analytics.videoId)
+    );
+  }
+
+  async getUserReferrals(userId: string): Promise<Referral[]> {
+    return Array.from(this.referrals.values()).filter(referral => 
+      referral.referrerUserId === userId
+    );
   }
 }
 
