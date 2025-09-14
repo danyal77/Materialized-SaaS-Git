@@ -4,6 +4,7 @@ import { ArrowRight, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import bethanieProfilePath from "@assets/Bethanie profile headshot2_1757846498292.jpg";
 import bulletPointPath from "@assets/MATERIALIZED bullet points_1757862897832.png";
+import timelineSphere from "@assets/MATERIALIZED bullet points_1757863348971.png";
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 
 export default function About() {
@@ -151,7 +152,7 @@ export default function About() {
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2016">
                     {/* Timeline Node */}
-                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-lg">2016 - Shoppable Video Platform</h4>
                       <p className="text-black leading-relaxed">Launched pioneering broadcasting platform for interactive commerce experiences.</p>
@@ -159,7 +160,7 @@ export default function About() {
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2017">
-                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-lg">2017 - Studio Partnerships</h4>
                       <p className="text-black leading-relaxed">Case studies delivered to Sony, Universal Music, and major production studios.</p>
@@ -167,7 +168,7 @@ export default function About() {
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2018">
-                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-lg">2018 - Transparent Marketplace</h4>
                       <p className="text-black leading-relaxed">Built radically transparent fashion marketplace showcasing ethical commitments.</p>
@@ -175,7 +176,7 @@ export default function About() {
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2021">
-                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-lg">2021 - Global Fashion Expansion</h4>
                       <p className="text-black leading-relaxed">Presented at Dubai Fashion Week, NYFW, and Miami Swim Week.</p>
@@ -183,7 +184,7 @@ export default function About() {
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2022">
-                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-lg">2022 - Ethique Magazine</h4>
                       <p className="text-black leading-relaxed">Published industry mindful-living publication covering fashion and lifestyle sectors.</p>
@@ -191,7 +192,7 @@ export default function About() {
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2023">
-                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-lg">2023 - Milan VIP Lounge</h4>
                       <p className="text-black leading-relaxed">Launched VIP creator events fostering connections between emerging and established designers.</p>
@@ -199,7 +200,7 @@ export default function About() {
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2024">
-                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-lg">2024 - Fashion ReWeek</h4>
                       <p className="text-black leading-relaxed">Sponsored 6 minority-owned designers for their first Paris Fashion Week showcase.</p>
@@ -207,7 +208,7 @@ export default function About() {
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2025">
-                    <div className="absolute top-6 left-6 w-4 h-4 bg-[#404040] rounded-full border-4 border-[#eeeae3] z-10"></div>
+                    <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-lg">2025 - Cultural AI Platform</h4>
                       <p className="text-black leading-relaxed">Embassy partnerships delivering Cultural Exploration showcases, making Culture Clickable through AI video tools.</p>
@@ -217,10 +218,6 @@ export default function About() {
                 </div>
               </div>
               
-              {/* Scroll Indicator */}
-              <div className="text-center mt-4">
-                <p className="text-[#404040]/60 text-sm">← Scroll horizontally to explore our journey →</p>
-              </div>
             </div>
           </CardContent>
         </Card>
