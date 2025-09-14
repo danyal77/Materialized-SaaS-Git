@@ -403,7 +403,7 @@ export default function Landing() {
                       </div>
                     </div>
                   </div>
-                  <CardTitle className="text-2xl font-bold text-gray-900 mb-2 drop-shadow-sm">
+                  <CardTitle className="text-4xl font-black text-gray-900 mb-2 drop-shadow-sm">
                     {plan.title}
                   </CardTitle>
                   <p className="text-gray-600 mb-3 drop-shadow-sm">{plan.description}</p>
