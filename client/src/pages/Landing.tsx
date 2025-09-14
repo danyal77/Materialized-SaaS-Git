@@ -15,7 +15,7 @@ import {
   Shield,
   Sparkles
 } from "lucide-react";
-import materializedLogoPath from "@assets/Materialized Logo full_1754573617663.png";
+import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.mp4";
 import { useState } from "react";
 import SubscriptionPopup from "@/components/SubscriptionPopup";
@@ -130,8 +130,8 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      {/* Header - Hidden */}
+      <header className="hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center">
@@ -187,6 +187,14 @@ export default function Landing() {
         
         {/* Hero Content */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          {/* Enlarged Logo */}
+          <div className="flex justify-center mb-8">
+            <img 
+              src={materializedLogoPath} 
+              alt="Materialized" 
+              className="h-24 w-auto drop-shadow-2xl"
+            />
+          </div>
           <Badge className="bg-[#eeeae3]/90 text-[#404040] mb-6 backdrop-blur-sm">
             Transform Your Videos Into Revenue
           </Badge>
