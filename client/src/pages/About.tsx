@@ -153,22 +153,11 @@ export default function About() {
         </div>
 
         {/* Agency Evolution Announcement Bar */}
-        <div className="bg-[#404040] text-white py-3 overflow-hidden relative mb-8 mt-20 -mx-6">
+        <div className="py-3 overflow-hidden relative mb-8 mt-20 -mx-6">
           <div className="whitespace-nowrap animate-scroll">
-            <div className="inline-flex items-center font-black text-base"
-                 style={{ fontFamily: '"SCR-N Five", "Courier New", monospace', fontSize: '16px' }}>
-              <span>AGENCY EVOLUTION</span>
-              <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
-              <span>TRANSFORMING VIDEO COMMERCE</span>
-              <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
-              <span>AGENCY EVOLUTION</span>
-              <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
-              <span>TRANSFORMING VIDEO COMMERCE</span>
-              <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
-              <span>AGENCY EVOLUTION</span>
-              <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
-              <span>TRANSFORMING VIDEO COMMERCE</span>
-              <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
+            <div className="inline-block font-black text-[#404040]"
+                 style={{ fontSize: '42px' }}>
+              <span>AGENCY EVOLUTION • AGENCY EVOLUTION • AGENCY EVOLUTION • AGENCY EVOLUTION • AGENCY EVOLUTION • AGENCY EVOLUTION •</span>
             </div>
           </div>
         </div>
