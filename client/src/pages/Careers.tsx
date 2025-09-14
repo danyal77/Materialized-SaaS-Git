@@ -279,7 +279,7 @@ export default function Careers() {
                       {job.title}
                     </CardTitle>
                     <div className="flex flex-wrap items-center gap-3 text-sm">
-                      <Badge variant="secondary" className="bg-[#404040] text-white">
+                      <Badge variant="secondary" className="bg-purple-200 text-purple-800 border-purple-300">
                         {job.department}
                       </Badge>
                       <div className="flex items-center gap-1 text-gray-700">
@@ -290,7 +290,7 @@ export default function Careers() {
                         <DollarSign className="w-4 h-4 text-accent-brand" />
                         {job.salary}
                       </div>
-                      <Badge className="bg-accent-brand text-white border-transparent">
+                      <Badge className="bg-blue-200 text-blue-800 border-blue-300">
                         {job.level}
                       </Badge>
                     </div>
@@ -338,7 +338,7 @@ export default function Careers() {
                       background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
                     }}>
                 <CardContent className="text-center p-6">
-                  <div className="w-12 h-12 bg-accent-brand rounded-full flex items-center justify-center mx-auto mb-4">
+                  <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
                     <Briefcase className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="font-semibold text-black mb-2">Meaningful Work</h3>
@@ -384,6 +384,8 @@ export default function Careers() {
           </div>
         </div>
       </div>
+      
+      <div className="h-5"></div>
       
       {/* Footer */}
       <footer className="bg-[#303030] text-white py-12 -mx-6">
