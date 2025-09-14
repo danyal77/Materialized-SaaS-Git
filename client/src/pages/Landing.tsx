@@ -330,11 +330,12 @@ export default function Landing() {
           <Button
             size="lg"
             onClick={() => setIsSubscriptionPopupOpen(true)}
-            className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-110 transition-all duration-500 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50 animate-pulse hover:animate-none"
+            className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50"
             data-testid="final-cta"
             style={{
-              background: 'linear-gradient(145deg, #1a1a1a, #000000)',
-              boxShadow: '0 12px 40px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.15), 0 0 20px rgba(255,255,255,0.1)'
+              background: 'linear-gradient(145deg, #2a2a2a, #000000, #1a1a1a)',
+              borderRadius: '30px',
+              boxShadow: '0 15px 35px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.3)'
             }}
           >
             Book Demo
