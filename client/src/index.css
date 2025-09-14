@@ -513,7 +513,7 @@ h1:is(.page-title, .main-heading) {
   --tw-ring-color: hsl(var(--brand-accent));
 }
 
-/* 3D Social Media Icons */
+/* 3D Social Media Icons - Simplified */
 .social-icon-3d {
   display: inline-flex;
   align-items: center;
@@ -523,60 +523,26 @@ h1:is(.page-title, .main-heading) {
   border-radius: 12px;
   text-decoration: none;
   position: relative;
-  transform: perspective(1000px) rotateX(15deg) rotateY(-8deg);
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  transform-style: preserve-3d;
-  will-change: transform;
+  transform: perspective(500px) rotateX(8deg) translateZ(5px);
+  transition: all 0.3s ease;
   color: white;
-}
-
-.social-icon-3d::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  left: -8px;
-  width: 100%;
-  height: 100%;
-  border-radius: 12px;
-  z-index: -2;
-  transform: rotateY(-45deg) skewX(-10deg);
-  transition: all 0.4s ease;
-}
-
-.social-icon-3d::after {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  left: 8px;
-  width: 100%;
-  height: 20px;
-  border-radius: 12px;
-  z-index: -1;
-  transform: rotateX(-45deg) skewY(-10deg);
-  transition: all 0.4s ease;
+  box-shadow: 
+    0 8px 16px rgba(0, 0, 0, 0.25),
+    0 4px 8px rgba(0, 0, 0, 0.15),
+    inset 0 1px 2px rgba(255, 255, 255, 0.1);
 }
 
 .social-icon-3d:hover {
-  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(-8px) scale(1.05);
+  transform: perspective(500px) rotateX(0deg) translateY(-6px) translateZ(10px) scale(1.05);
   box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.3),
-    0 10px 20px rgba(0, 0, 0, 0.2),
-    inset 0 2px 4px rgba(255, 255, 255, 0.1);
-}
-
-.social-icon-3d:hover::before {
-  transform: rotateY(-45deg) skewX(-5deg);
-  opacity: 0.8;
-}
-
-.social-icon-3d:hover::after {
-  transform: rotateX(-45deg) skewY(-5deg);
-  opacity: 0.6;
+    0 12px 24px rgba(0, 0, 0, 0.3),
+    0 6px 12px rgba(0, 0, 0, 0.2),
+    inset 0 2px 4px rgba(255, 255, 255, 0.15);
 }
 
 .social-icon-3d:active {
-  transform: perspective(1000px) rotateX(5deg) rotateY(-2deg) translateY(-4px) scale(0.98);
-  transition: all 0.15s ease;
+  transform: perspective(500px) rotateX(4deg) translateY(-3px) translateZ(3px) scale(1.02);
+  transition: all 0.1s ease;
 }
 
 /* Instagram 3D styling */
@@ -733,7 +699,7 @@ h1:is(.page-title, .main-heading) {
   }
 }
 
-/* Small 3D Social Media Icons - 50% smaller */
+/* Small 3D Social Media Icons - Simplified */
 .social-icon-3d-small {
   display: inline-flex;
   align-items: center;
@@ -743,59 +709,25 @@ h1:is(.page-title, .main-heading) {
   border-radius: 8px;
   text-decoration: none;
   position: relative;
-  transform: perspective(500px) rotateX(12deg) rotateY(-6deg);
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  transform-style: preserve-3d;
-  will-change: transform;
+  transform: perspective(400px) rotateX(6deg) translateZ(3px);
+  transition: all 0.3s ease;
   color: white;
-}
-
-.social-icon-3d-small::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: -4px;
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
-  z-index: -2;
-  transform: rotateY(-45deg) skewX(-8deg);
-  transition: all 0.3s ease;
-}
-
-.social-icon-3d-small::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 4px;
-  width: 100%;
-  height: 10px;
-  border-radius: 8px;
-  z-index: -1;
-  transform: rotateX(-45deg) skewY(-8deg);
-  transition: all 0.3s ease;
+  box-shadow: 
+    0 4px 8px rgba(0, 0, 0, 0.2),
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
 .social-icon-3d-small:hover {
-  transform: perspective(500px) rotateX(0deg) rotateY(0deg) translateY(-4px) scale(1.1);
+  transform: perspective(400px) rotateX(0deg) translateY(-3px) translateZ(6px) scale(1.05);
   box-shadow: 
-    0 10px 20px rgba(0, 0, 0, 0.2),
-    0 5px 10px rgba(0, 0, 0, 0.15),
-    inset 0 1px 2px rgba(255, 255, 255, 0.1);
-}
-
-.social-icon-3d-small:hover::before {
-  transform: rotateY(-45deg) skewX(-4deg);
-  opacity: 0.8;
-}
-
-.social-icon-3d-small:hover::after {
-  transform: rotateX(-45deg) skewY(-4deg);
-  opacity: 0.6;
+    0 6px 12px rgba(0, 0, 0, 0.25),
+    0 3px 6px rgba(0, 0, 0, 0.15),
+    inset 0 1px 2px rgba(255, 255, 255, 0.15);
 }
 
 .social-icon-3d-small:active {
-  transform: perspective(500px) rotateX(3deg) rotateY(-1deg) translateY(-2px) scale(1.05);
+  transform: perspective(400px) rotateX(3deg) translateY(-1px) translateZ(2px) scale(1.02);
   transition: all 0.1s ease;
 }
 
@@ -824,7 +756,7 @@ h1:is(.page-title, .main-heading) {
   .social-icon-3d-small {
     width: 25px;
     height: 25px;
-    transform: perspective(400px) rotateX(8deg) rotateY(-4deg);
+    transform: perspective(350px) rotateX(5deg) translateZ(2px);
   }
   
   .social-icon-3d-small svg {
@@ -833,11 +765,11 @@ h1:is(.page-title, .main-heading) {
   }
   
   .social-icon-3d-small:hover {
-    transform: perspective(400px) rotateX(0deg) rotateY(0deg) translateY(-2px) scale(1.08);
+    transform: perspective(350px) rotateX(0deg) translateY(-2px) translateZ(4px) scale(1.03);
   }
 }
 
-/* Footer 3D Social Media Icons */
+/* Footer 3D Social Media Icons - Simplified */
 .footer-social-icon {
   display: inline-flex;
   align-items: center;
@@ -847,82 +779,29 @@ h1:is(.page-title, .main-heading) {
   border-radius: 10px;
   text-decoration: none;
   position: relative;
-  background: linear-gradient(135deg, #3a3a3a, #2a2a2a, #1a1a1a);
-  color: #d1d5db;
-  transform: perspective(600px) rotateX(10deg) rotateY(-5deg) translateZ(10px);
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  transform-style: preserve-3d;
-  will-change: transform;
+  background: linear-gradient(135deg, #404040, #303030);
+  color: #e5e7eb;
+  transform: perspective(400px) rotateX(8deg) translateZ(5px);
+  transition: all 0.3s ease;
   box-shadow: 
-    0 8px 16px rgba(0, 0, 0, 0.4),
-    0 4px 8px rgba(0, 0, 0, 0.3),
-    inset 0 1px 2px rgba(255, 255, 255, 0.1),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
-}
-
-.footer-social-icon::before {
-  content: '';
-  position: absolute;
-  top: 6px;
-  left: -6px;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
-  border-radius: 10px;
-  z-index: -2;
-  transform: rotateY(-45deg) skewX(-10deg);
-  transition: all 0.4s ease;
-  opacity: 0.7;
-}
-
-.footer-social-icon::after {
-  content: '';
-  position: absolute;
-  bottom: -6px;
-  left: 6px;
-  width: 100%;
-  height: 15px;
-  background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
-  border-radius: 10px;
-  z-index: -1;
-  transform: rotateX(-45deg) skewY(-10deg);
-  transition: all 0.4s ease;
-  opacity: 0.5;
+    0 6px 12px rgba(0, 0, 0, 0.25),
+    0 2px 6px rgba(0, 0, 0, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
 .footer-social-icon:hover {
-  transform: perspective(600px) rotateX(0deg) rotateY(0deg) translateY(-6px) translateZ(20px) scale(1.1);
-  background: linear-gradient(135deg, #4a4a4a, #3a3a3a, #2a2a2a);
+  transform: perspective(400px) rotateX(0deg) translateY(-3px) translateZ(8px) scale(1.05);
+  background: linear-gradient(135deg, #4a4a4a, #404040);
   color: #ffffff;
   box-shadow: 
-    0 15px 30px rgba(0, 0, 0, 0.6),
-    0 8px 16px rgba(0, 0, 0, 0.4),
-    inset 0 2px 4px rgba(255, 255, 255, 0.15),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.4);
-  animation: footerSocialFloat 0.6s ease-out;
-}
-
-.footer-social-icon:hover::before {
-  transform: rotateY(-45deg) skewX(-5deg);
-  opacity: 0.8;
-  background: linear-gradient(135deg, #3a3a3a, #2a2a2a);
-}
-
-.footer-social-icon:hover::after {
-  transform: rotateX(-45deg) skewY(-5deg);
-  opacity: 0.6;
-  background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+    0 8px 16px rgba(0, 0, 0, 0.3),
+    0 4px 8px rgba(0, 0, 0, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.15);
 }
 
 .footer-social-icon:active {
-  transform: perspective(600px) rotateX(5deg) rotateY(-2deg) translateY(-3px) translateZ(15px) scale(1.05);
-  transition: all 0.15s ease;
-}
-
-@keyframes footerSocialFloat {
-  0% { transform: perspective(600px) rotateX(10deg) rotateY(-5deg) translateZ(10px); }
-  50% { transform: perspective(600px) rotateX(-5deg) rotateY(2deg) translateY(-8px) translateZ(25px) scale(1.12); }
-  100% { transform: perspective(600px) rotateX(0deg) rotateY(0deg) translateY(-6px) translateZ(20px) scale(1.1); }
+  transform: perspective(400px) rotateX(3deg) translateY(-1px) translateZ(3px) scale(1.02);
+  transition: all 0.1s ease;
 }
 
 /* Responsive adjustments for footer social icons */
@@ -930,7 +809,7 @@ h1:is(.page-title, .main-heading) {
   .footer-social-icon {
     width: 35px;
     height: 35px;
-    transform: perspective(500px) rotateX(8deg) rotateY(-4deg) translateZ(8px);
+    transform: perspective(400px) rotateX(6deg) translateZ(4px);
   }
   
   .footer-social-icon svg {
@@ -939,7 +818,7 @@ h1:is(.page-title, .main-heading) {
   }
   
   .footer-social-icon:hover {
-    transform: perspective(500px) rotateX(0deg) rotateY(0deg) translateY(-4px) translateZ(15px) scale(1.08);
+    transform: perspective(400px) rotateX(0deg) translateY(-2px) translateZ(6px) scale(1.03);
   }
 }
 
