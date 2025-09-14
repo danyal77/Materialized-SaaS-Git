@@ -404,7 +404,124 @@ export default function Careers() {
 
         {/* Job Listings */}
         <div className="space-y-6">
-          {filteredJobs.map((job) => (
+          {/* First half of job listings */}
+          {filteredJobs.slice(0, Math.ceil(filteredJobs.length / 2)).map((job) => (
+            <Card key={job.id} className="bg-section-contrast hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <CardTitle className="text-black mb-2" data-testid={`job-title-${job.id}`}>
+                      {job.title}
+                    </CardTitle>
+                    <div className="flex flex-wrap items-center gap-3 text-sm">
+                      <Badge variant="secondary" className="bg-purple-200 text-purple-800 border-purple-300">
+                        {job.department}
+                      </Badge>
+                      <div className="flex items-center gap-1 text-gray-700">
+                        <MapPin className="w-4 h-4 text-accent-brand" />
+                        {job.location}
+                      </div>
+                      <div className="flex items-center gap-1 text-gray-700">
+                        <DollarSign className="w-4 h-4 text-accent-brand" />
+                        {job.salary}
+                      </div>
+                      <Badge className="bg-blue-200 text-blue-800 border-blue-300">
+                        {job.level}
+                      </Badge>
+                    </div>
+                  </div>
+                  <Button 
+                    className="apply-now-3d text-white md:w-auto w-full"
+                    onClick={() => setShowApplicationForm(true)}
+                    data-testid={`apply-${job.id}`}
+                  >
+                    Apply Now
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700 mb-4" data-testid={`job-description-${job.id}`}>
+                  {job.description}
+                </p>
+                <div>
+                  <h4 className="font-semibold text-black mb-2">Requirements:</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {job.requirements.map((req, index) => (
+                      <div key={index} className="flex items-start gap-2 text-sm text-gray-700">
+                        <img 
+                          src={bulletPointPath} 
+                          alt="" 
+                          className="w-3 h-3 mt-1 flex-shrink-0"
+                        />
+                        <span>{req}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+          
+          {/* Company Culture Section - Moved to middle */}
+          {filteredJobs.length > 0 && (
+            <div className="my-12">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
+                      style={{
+                        boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+                        backdropFilter: 'blur(8px)',
+                        background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
+                      }}>
+                  <CardContent className="text-center p-6">
+                    <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Briefcase className="w-6 h-6 text-white" />
+                    </div>
+                    <h3 className="font-semibold text-black mb-2">Meaningful Work</h3>
+                    <p className="text-gray-700 text-sm">
+                      Every role contributes directly to building a more ethical and sustainable commerce ecosystem.
+                    </p>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
+                      style={{
+                        boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+                        backdropFilter: 'blur(8px)',
+                        background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
+                      }}>
+                  <CardContent className="text-center p-6">
+                    <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
+                      <TrendingUp className="w-6 h-6 text-white" />
+                    </div>
+                    <h3 className="font-semibold text-black mb-2">Growth Opportunities</h3>
+                    <p className="text-gray-700 text-sm">
+                      Learn cutting-edge technologies while scaling a platform that's revolutionizing video commerce.
+                    </p>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
+                      style={{
+                        boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+                        backdropFilter: 'blur(8px)',
+                        background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
+                      }}>
+                  <CardContent className="text-center p-6">
+                    <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Users className="w-6 h-6 text-white" />
+                    </div>
+                    <h3 className="font-semibold text-black mb-2">Culturally Diverse</h3>
+                    <p className="text-gray-700 text-sm">
+                      Work with a diverse team of innovators committed to ethical business practices and shared success.
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+          
+          {/* Second half of job listings */}
+          {filteredJobs.slice(Math.ceil(filteredJobs.length / 2)).map((job) => (
             <Card key={job.id} className="bg-section-contrast hover:shadow-lg transition-shadow">
               <CardHeader>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -462,61 +579,6 @@ export default function Careers() {
           ))}
         </div>
 
-        {/* Company Culture */}
-        <div className="mt-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
-                    style={{
-                      boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
-                      backdropFilter: 'blur(8px)',
-                      background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
-                    }}>
-                <CardContent className="text-center p-6">
-                  <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Briefcase className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="font-semibold text-black mb-2">Meaningful Work</h3>
-                  <p className="text-gray-700 text-sm">
-                    Every role contributes directly to building a more ethical and sustainable commerce ecosystem.
-                  </p>
-                </CardContent>
-              </Card>
-              
-              <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
-                    style={{
-                      boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
-                      backdropFilter: 'blur(8px)',
-                      background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
-                    }}>
-                <CardContent className="text-center p-6">
-                  <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
-                    <TrendingUp className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="font-semibold text-black mb-2">Growth Opportunities</h3>
-                  <p className="text-gray-700 text-sm">
-                    Learn cutting-edge technologies while scaling a platform that's revolutionizing video commerce.
-                  </p>
-                </CardContent>
-              </Card>
-              
-              <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
-                    style={{
-                      boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
-                      backdropFilter: 'blur(8px)',
-                      background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
-                    }}>
-                <CardContent className="text-center p-6">
-                  <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Users className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="font-semibold text-black mb-2">Culturally Diverse</h3>
-                  <p className="text-gray-700 text-sm">
-                    Work with a diverse team of innovators committed to ethical business practices and shared success.
-                  </p>
-                </CardContent>
-              </Card>
-          </div>
-        </div>
       </div>
       
       <div className="h-5"></div>
