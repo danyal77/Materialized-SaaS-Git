@@ -222,7 +222,7 @@ export default function Landing() {
           <Badge className="bg-[#eeeae3]/90 text-[#404040] mb-6 backdrop-blur-sm">
             Transform Your Videos Into Revenue
           </Badge>
-          <h1 className="text-[53px] font-black text-white mb-6 drop-shadow-2xl">
+          <h1 className="font-black text-white mb-6 drop-shadow-2xl text-[40px]">
             Video Commerce
             <span className="block text-[#eeeae3]">Made Simple</span>
           </h1>
