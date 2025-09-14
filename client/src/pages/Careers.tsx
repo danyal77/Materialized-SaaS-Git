@@ -322,13 +322,8 @@ export default function Careers() {
                     </div>
                   </div>
                   <Button 
-                    className="bg-[#404040] hover:bg-[#303030] text-white md:w-auto w-full transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl ring-1 ring-accent-brand hover:ring-2"
+                    className="apply-now-3d text-white md:w-auto w-full"
                     data-testid={`apply-${job.id}`}
-                    style={{
-                      background: 'linear-gradient(145deg, #505050, #404040, #303030)',
-                      borderRadius: '8px',
-                      boxShadow: '0 8px 20px rgba(64,64,64,0.3), 0 3px 10px rgba(64,64,64,0.2), inset 0 1px 2px rgba(255,255,255,0.1), inset 0 -1px 2px rgba(0,0,0,0.2)'
-                    }}
                   >
                     Apply Now
                   </Button>
