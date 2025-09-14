@@ -36,8 +36,9 @@ const customerDataSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   email: z.string().email('Valid email is required'),
-  businessName: z.string().optional(),
-  businessType: z.string().optional()
+  businessName: z.string().min(1, 'Company name is required'),
+  instagramHandle: z.string().min(1, 'Instagram handle is required'),
+  website: z.string().min(1, 'Website is required')
 });
 
 type CustomerData = z.infer<typeof customerDataSchema>;
@@ -233,7 +234,8 @@ function PaymentForm({ plan, billingPeriod, customerData, onSuccess, onError }: 
             name: `${customerData.firstName} ${customerData.lastName}`,
             email: customerData.email,
             businessName: customerData.businessName,
-            businessType: customerData.businessType,
+            instagramHandle: customerData.instagramHandle,
+            website: customerData.website,
           },
         });
 
@@ -459,7 +461,8 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
       lastName: '',
       email: '',
       businessName: '',
-      businessType: ''
+      instagramHandle: '',
+      website: ''
     }
   });
 
@@ -500,20 +503,28 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" data-testid="payment-popup">
+      <DialogContent 
+        className="max-w-lg max-h-[90vh] overflow-y-auto border-0 bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30" 
+        style={{
+          boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+          backdropFilter: 'blur(8px)',
+          background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
+        }}
+        data-testid="payment-popup"
+      >
         <DialogHeader>
           <div className="flex items-center justify-between">
-            <DialogTitle className="text-xl font-bold text-[#404040]">
+            <DialogTitle className="text-2xl font-black text-black font-heading">
               {currentStep === 'customer-info' ? 'Start Your Free Trial' : 'Complete Your Subscription'}
             </DialogTitle>
             <Button
               variant="ghost"
               size="sm"
               onClick={onClose}
-              className="h-6 w-6 p-0"
+              className="h-8 w-8 p-0 hover:bg-black/10 rounded-full"
               data-testid="close-popup"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5 text-black" />
             </Button>
           </div>
         </DialogHeader>
@@ -522,20 +533,25 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
           // Customer Information Step
           <div className="space-y-6">
             <div className="text-center">
-              <h3 className="text-lg font-semibold text-[#404040] mb-2">
+              <h3 className="text-xl font-black text-black mb-2 font-heading">
                 {plan.title} Plan
               </h3>
-              <p className="text-gray-600">{plan.description}</p>
+              <p className="text-gray-700 mb-4">{plan.description}</p>
+              <div className="bg-gradient-to-r from-gray-50/80 to-[#eeeae3]/40 p-4 rounded-lg border border-gray-200/50">
+                <p className="text-sm text-gray-600 font-medium">
+                  Ideal for Beauty, Fashion, Hotels, and any business that offers a Product or Service
+                </p>
+              </div>
             </div>
 
             <form onSubmit={form.handleSubmit(handleCustomerInfoSubmit)} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="firstName">First Name</Label>
                   <Input
                     id="firstName"
                     {...form.register('firstName')}
-                    placeholder="Enter first name"
+                    placeholder="First Name"
+                    className="border-gray-300 focus:border-[#404040] focus:ring-[#404040]"
                     data-testid="input-firstName"
                   />
                   {form.formState.errors.firstName && (
@@ -545,11 +561,11 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="lastName">Last Name</Label>
                   <Input
                     id="lastName"
                     {...form.register('lastName')}
-                    placeholder="Enter last name"
+                    placeholder="Last Name"
+                    className="border-gray-300 focus:border-[#404040] focus:ring-[#404040]"
                     data-testid="input-lastName"
                   />
                   {form.formState.errors.lastName && (
@@ -561,12 +577,12 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
               </div>
 
               <div>
-                <Label htmlFor="email">Email Address</Label>
                 <Input
                   id="email"
                   type="email"
                   {...form.register('email')}
-                  placeholder="Enter your email"
+                  placeholder="Email Address"
+                  className="border-gray-300 focus:border-[#404040] focus:ring-[#404040]"
                   data-testid="input-email"
                 />
                 {form.formState.errors.email && (
@@ -577,31 +593,56 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
               </div>
 
               <div>
-                <Label htmlFor="businessName">Business Name (Optional)</Label>
                 <Input
                   id="businessName"
                   {...form.register('businessName')}
-                  placeholder="Enter business name"
+                  placeholder="Company Name"
+                  className="border-gray-300 focus:border-[#404040] focus:ring-[#404040]"
                   data-testid="input-businessName"
                 />
+                {form.formState.errors.businessName && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.businessName.message}
+                  </p>
+                )}
               </div>
 
               <div>
-                <Label htmlFor="businessType">Business Type (Optional)</Label>
                 <Input
-                  id="businessType"
-                  {...form.register('businessType')}
-                  placeholder="e.g., E-commerce, Content Creator"
-                  data-testid="input-businessType"
+                  id="instagramHandle"
+                  {...form.register('instagramHandle')}
+                  placeholder="Instagram Handle (@username)"
+                  className="border-gray-300 focus:border-[#404040] focus:ring-[#404040]"
+                  data-testid="input-instagramHandle"
                 />
+                {form.formState.errors.instagramHandle && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.instagramHandle.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <Input
+                  id="website"
+                  {...form.register('website')}
+                  placeholder="Website URL (https://...)"
+                  className="border-gray-300 focus:border-[#404040] focus:ring-[#404040]"
+                  data-testid="input-website"
+                />
+                {form.formState.errors.website && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.website.message}
+                  </p>
+                )}
               </div>
 
               <Button
                 type="submit"
-                className="w-full text-lg py-6 bg-gradient-to-r from-[#404040] to-[#303030] hover:from-[#303030] hover:to-[#404040] text-white"
+                className="apply-now-3d text-white w-full text-lg py-6 mt-6"
                 data-testid="continue-to-payment"
               >
-                Continue to Payment
+                Continue
               </Button>
             </form>
           </div>
