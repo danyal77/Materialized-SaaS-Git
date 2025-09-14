@@ -134,6 +134,7 @@ export default function Careers() {
     origin: "",
     email: "",
     position: "",
+    instagramHandle: "",
     coverLetterText: ""
   });
   const [cvFile, setCvFile] = useState<File | null>(null);
@@ -167,13 +168,41 @@ export default function Careers() {
     setIsSubmitting(true);
 
     try {
+      // Validate required fields
+      if (!applicationData.name.trim()) {
+        alert('Please enter your full name');
+        setIsSubmitting(false);
+        return;
+      }
+      if (!applicationData.origin) {
+        alert('Please select your location');
+        setIsSubmitting(false);
+        return;
+      }
+      if (!applicationData.email.trim()) {
+        alert('Please enter your email address');
+        setIsSubmitting(false);
+        return;
+      }
+      if (!applicationData.position) {
+        alert('Please select a position');
+        setIsSubmitting(false);
+        return;
+      }
+      if (!cvFile) {
+        alert('Please upload your CV/Resume');
+        setIsSubmitting(false);
+        return;
+      }
+
       // Create FormData for file uploads
       const formData = new FormData();
-      formData.append('name', applicationData.name);
+      formData.append('name', applicationData.name.trim());
       formData.append('origin', applicationData.origin);
-      formData.append('email', applicationData.email);
+      formData.append('email', applicationData.email.trim());
       formData.append('position', applicationData.position);
-      formData.append('coverLetterText', applicationData.coverLetterText);
+      formData.append('socialMediaHandle', applicationData.instagramHandle.trim());
+      formData.append('coverLetterText', applicationData.coverLetterText.trim());
       
       if (cvFile) {
         formData.append('cv', cvFile);
@@ -189,7 +218,8 @@ export default function Careers() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to submit application');
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to submit application');
       }
 
       // Success - reset form and close popup
@@ -198,17 +228,18 @@ export default function Careers() {
         origin: "",
         email: "",
         position: "",
+        instagramHandle: "",
         coverLetterText: ""
       });
       setCvFile(null);
       setCoverLetterFile(null);
       setShowApplicationForm(false);
       
-      // Show success message (you could add a toast here)
+      // Show success message
       alert('Application submitted successfully! We will contact you soon.');
     } catch (error) {
       console.error('Error submitting application:', error);
-      alert('Failed to submit application. Please try again.');
+      alert(`Failed to submit application: ${error.message || 'Please try again.'}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -505,71 +536,73 @@ export default function Careers() {
                   <X className="w-4 h-4" />
                 </button>
 
-                {/* Pixelated Heading */}
-                <h1 className="pixelated-heading text-3xl font-bold text-center mb-8 text-black">
+                {/* Clean Heading */}
+                <h1 className="text-3xl font-bold text-center mb-8 text-black">
                   Submit Application
                 </h1>
 
                 <form onSubmit={handleFormSubmit} className="space-y-6">
                   {/* Name Field */}
                   <div>
-                    <Label htmlFor="name" className="text-sm font-medium text-gray-700">
-                      Full Name *
-                    </Label>
                     <Input
                       id="name"
                       type="text"
                       required
                       value={applicationData.name}
                       onChange={(e) => handleInputChange('name', e.target.value)}
-                      className="mt-1"
-                      placeholder="Enter your full name"
+                      placeholder="Full Name *"
                       data-testid="input-name"
                     />
                   </div>
 
-                  {/* Origin Field */}
+                  {/* Location Field */}
                   <div>
-                    <Label htmlFor="origin" className="text-sm font-medium text-gray-700">
-                      Location/Origin *
-                    </Label>
-                    <Input
-                      id="origin"
-                      type="text"
-                      required
-                      value={applicationData.origin}
-                      onChange={(e) => handleInputChange('origin', e.target.value)}
-                      className="mt-1"
-                      placeholder="City, Country"
-                      data-testid="input-origin"
-                    />
+                    <Select value={applicationData.origin} onValueChange={(value) => handleInputChange('origin', value)} required>
+                      <SelectTrigger data-testid="select-location">
+                        <SelectValue placeholder="Your Location *" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="United States">United States</SelectItem>
+                        <SelectItem value="Canada">Canada</SelectItem>
+                        <SelectItem value="United Kingdom">United Kingdom</SelectItem>
+                        <SelectItem value="France">France</SelectItem>
+                        <SelectItem value="Germany">Germany</SelectItem>
+                        <SelectItem value="Spain">Spain</SelectItem>
+                        <SelectItem value="Italy">Italy</SelectItem>
+                        <SelectItem value="Netherlands">Netherlands</SelectItem>
+                        <SelectItem value="Australia">Australia</SelectItem>
+                        <SelectItem value="New Zealand">New Zealand</SelectItem>
+                        <SelectItem value="Japan">Japan</SelectItem>
+                        <SelectItem value="South Korea">South Korea</SelectItem>
+                        <SelectItem value="Singapore">Singapore</SelectItem>
+                        <SelectItem value="Brazil">Brazil</SelectItem>
+                        <SelectItem value="Mexico">Mexico</SelectItem>
+                        <SelectItem value="Argentina">Argentina</SelectItem>
+                        <SelectItem value="India">India</SelectItem>
+                        <SelectItem value="China">China</SelectItem>
+                        <SelectItem value="Other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   {/* Email Field */}
                   <div>
-                    <Label htmlFor="email" className="text-sm font-medium text-gray-700">
-                      Email Address *
-                    </Label>
                     <Input
                       id="email"
                       type="email"
                       required
                       value={applicationData.email}
                       onChange={(e) => handleInputChange('email', e.target.value)}
-                      className="mt-1"
-                      placeholder="your.email@example.com"
+                      placeholder="Email Address *"
                       data-testid="input-email"
                     />
                   </div>
 
                   {/* Position Dropdown */}
                   <div>
-                    <Label htmlFor="position" className="text-sm font-medium text-gray-700">
-                      Position *
-                    </Label>
-                    <Select value={applicationData.position} onValueChange={(value) => handleInputChange('position', value)}>
-                      <SelectTrigger className="mt-1" data-testid="select-position">
-                        <SelectValue placeholder="Select a position" />
+                    <Select value={applicationData.position} onValueChange={(value) => handleInputChange('position', value)} required>
+                      <SelectTrigger data-testid="select-position">
+                        <SelectValue placeholder="Position *" />
                       </SelectTrigger>
                       <SelectContent>
                         {jobListings.map((job) => (
@@ -581,15 +614,24 @@ export default function Careers() {
                     </Select>
                   </div>
 
+                  {/* Instagram Handle Field */}
+                  <div>
+                    <Input
+                      id="instagram"
+                      type="text"
+                      value={applicationData.instagramHandle}
+                      onChange={(e) => handleInputChange('instagramHandle', e.target.value)}
+                      placeholder="Instagram Handle (optional)"
+                      data-testid="input-instagram"
+                    />
+                  </div>
+
                   {/* CV Upload */}
                   <div>
-                    <Label htmlFor="cv" className="text-sm font-medium text-gray-700">
-                      CV/Resume (PDF) *
-                    </Label>
-                    <div className="mt-1 flex items-center gap-3">
+                    <div className="flex items-center gap-3">
                       <label htmlFor="cv" className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-md border transition-colors">
                         <Upload className="w-4 h-4" />
-                        <span className="text-sm">Choose PDF</span>
+                        <span className="text-sm">CV/Resume (PDF) *</span>
                       </label>
                       <input
                         id="cv"
@@ -608,13 +650,10 @@ export default function Careers() {
 
                   {/* Cover Letter Upload (Optional) */}
                   <div>
-                    <Label htmlFor="coverLetter" className="text-sm font-medium text-gray-700">
-                      Cover Letter (PDF) - Optional
-                    </Label>
-                    <div className="mt-1 flex items-center gap-3">
+                    <div className="flex items-center gap-3">
                       <label htmlFor="coverLetter" className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-md border transition-colors">
                         <Upload className="w-4 h-4" />
-                        <span className="text-sm">Choose PDF</span>
+                        <span className="text-sm">Cover Letter (PDF) - Optional</span>
                       </label>
                       <input
                         id="coverLetter"
@@ -632,15 +671,12 @@ export default function Careers() {
 
                   {/* Cover Letter Text Area */}
                   <div>
-                    <Label htmlFor="coverLetterText" className="text-sm font-medium text-gray-700">
-                      Or paste your cover letter here
-                    </Label>
                     <Textarea
                       id="coverLetterText"
                       value={applicationData.coverLetterText}
                       onChange={(e) => handleInputChange('coverLetterText', e.target.value)}
-                      className="mt-1 min-h-[120px]"
-                      placeholder="Tell us why you're interested in this position..."
+                      className="min-h-[120px]"
+                      placeholder="Or paste your cover letter here - tell us why you're interested in this position..."
                       data-testid="textarea-cover-letter"
                     />
                   </div>
