@@ -75,35 +75,6 @@ export default function Mission() {
           </Card>
         </div>
 
-        {/* Impact Metrics */}
-        <Card className="bg-section-contrast mb-8">
-          <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3">
-              <Award className="w-6 h-6 text-[#885646]" />
-              Our Impact
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
-              <div>
-                <div className="text-3xl font-bold text-[#885646] mb-2">500+</div>
-                <div className="text-gray-700">Verified Ethical Brands</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-[#885646] mb-2">1M+</div>
-                <div className="text-gray-700">Conscious Consumers Reached</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-[#885646] mb-2">50+</div>
-                <div className="text-gray-700">Countries Supported</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-[#885646] mb-2">95%</div>
-                <div className="text-gray-700">Sustainability Compliance Rate</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Global Reach */}
         <Card className="bg-section-contrast">
@@ -114,28 +85,10 @@ export default function Mission() {
             </CardTitle>
           </CardHeader>
           <CardContent className="text-gray-700">
-            <p className="mb-4">
+            <p>
               Our mission extends beyond individual transactions to create systemic change in global commerce. 
               We work with international organizations, NGOs, and regulatory bodies to establish industry standards for ethical e-commerce.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
-                <span>UN Sustainable Development Goals Partner</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
-                <span>B-Corporation Certified</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
-                <span>Fair Trade Advocate</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#885646] rounded-full"></div>
-                <span>Carbon Neutral Operations</span>
-              </div>
-            </div>
           </CardContent>
         </Card>
       </div>
