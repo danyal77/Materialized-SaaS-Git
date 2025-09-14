@@ -152,16 +152,6 @@ export default function About() {
           </Card>
         </div>
 
-        {/* Agency Evolution Announcement Bar */}
-        <div className="py-3 overflow-hidden relative mb-8 mt-20 -mx-6">
-          <div className="whitespace-nowrap animate-scroll">
-            <div className="inline-block font-black text-[#404040]"
-                 style={{ fontSize: '42px' }}>
-              <span>AGENCY EVOLUTION • AGENCY EVOLUTION • AGENCY EVOLUTION • AGENCY EVOLUTION • AGENCY EVOLUTION • AGENCY EVOLUTION •</span>
-            </div>
-          </div>
-        </div>
-
         {/* Agency Evolution Timeline */}
         <div className="mb-16">
           <div className="text-center mb-12">
