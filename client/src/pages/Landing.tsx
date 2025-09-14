@@ -207,7 +207,7 @@ export default function Landing() {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 bg-white">
+      <section id="features" className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-black text-gray-900 mb-4">
@@ -240,7 +240,7 @@ export default function Landing() {
       </section>
 
       {/* Pricing Section */}
-      <section className="py-20 bg-gray-50">
+      <section id="pricing" className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-black text-gray-900 mb-4">
@@ -363,20 +363,90 @@ export default function Landing() {
             </div>
             <div>
               <h4 className="font-semibold mb-4">Product</h4>
-              <ul className="space-y-2 text-sm text-gray-400">
-                <li>Features</li>
-                <li>Pricing</li>
-                <li>API Docs</li>
-                <li>Support</li>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <button 
+                    onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    data-testid="footer-features"
+                  >
+                    Features
+                  </button>
+                </li>
+                <li>
+                  <button 
+                    onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    data-testid="footer-pricing"
+                  >
+                    Pricing
+                  </button>
+                </li>
+                <li>
+                  <a 
+                    href="https://docs.materialized.com" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-api-docs"
+                  >
+                    API Docs
+                  </a>
+                </li>
+                <li>
+                  <a 
+                    href="mailto:support@materialized.com"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-support"
+                  >
+                    Support
+                  </a>
+                </li>
               </ul>
             </div>
             <div>
               <h4 className="font-semibold mb-4">Company</h4>
-              <ul className="space-y-2 text-sm text-gray-400">
-                <li>About</li>
-                <li>Blog</li>
-                <li>Careers</li>
-                <li>Contact</li>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <button 
+                    onClick={handleLogin}
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    data-testid="footer-about"
+                  >
+                    About
+                  </button>
+                </li>
+                <li>
+                  <a 
+                    href="https://blog.materialized.com" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-blog"
+                  >
+                    Blog
+                  </a>
+                </li>
+                <li>
+                  <a 
+                    href="https://careers.materialized.com" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-careers"
+                  >
+                    Careers
+                  </a>
+                </li>
+                <li>
+                  <a 
+                    href="mailto:hello@materialized.com"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-contact"
+                  >
+                    Contact
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
