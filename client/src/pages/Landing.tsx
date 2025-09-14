@@ -223,32 +223,18 @@ export default function Landing() {
                 Book Demo
                 <Play className="ml-2 h-5 w-5" />
               </Button>
-              <div className="flex flex-col gap-3">
-                <Button
-                  size="lg"
-                  onClick={() => setShowLoginForm(true)}
-                  className="bg-white/90 hover:bg-white text-[#404040] hover:text-black text-lg px-8 py-4 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/40 backdrop-blur-sm"
-                  data-testid="hero-login"
-                  style={{
-                    background: 'linear-gradient(145deg, rgba(255,255,255,0.95), rgba(240,240,240,0.9))',
-                    boxShadow: '0 8px 25px rgba(255,255,255,0.3), 0 3px 10px rgba(255,255,255,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
-                  }}
-                >
-                  Already a user? Login here
-                </Button>
-                <Button
-                  size="lg"
-                  onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="bg-[#404040]/90 hover:bg-[#404040] text-white text-lg px-8 py-4 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20 backdrop-blur-sm"
-                  data-testid="hero-signup"
-                  style={{
-                    background: 'linear-gradient(145deg, rgba(64,64,64,0.95), rgba(48,48,48,0.9))',
-                    boxShadow: '0 8px 25px rgba(0,0,0,0.3), 0 3px 10px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1)'
-                  }}
-                >
-                  Not already a user? Sign up here
-                </Button>
-              </div>
+              <Button
+                size="lg"
+                onClick={() => setShowLoginForm(true)}
+                className="bg-white/90 hover:bg-white text-[#404040] hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/40 backdrop-blur-sm"
+                data-testid="hero-login"
+                style={{
+                  background: 'linear-gradient(145deg, rgba(255,255,255,0.95), rgba(240,240,240,0.9))',
+                  boxShadow: '0 8px 25px rgba(255,255,255,0.3), 0 3px 10px rgba(255,255,255,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
+                }}
+              >
+                Sign In
+              </Button>
             </div>
           ) : (
             <div className="max-w-md mx-auto mt-16">
