@@ -9,7 +9,7 @@ import materializedLogoPath from "@assets/Materialized short logo_1757844362772.
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#eeeae3] via-white to-[#dcd5cf]">
+    <div className="min-h-screen bg-gradient-to-br from-[#f8f6f3] via-[#eeeae3] to-[#dcd5cf]">
       
       {/* Announcement Bar */}
       <div className="bg-black text-white py-3 overflow-hidden relative">
@@ -45,7 +45,7 @@ export default function About() {
         
         {/* Hero Section */}
         <div className="text-center mb-16">
-          <h1 className="lg:text-6xl font-black text-[#404040] mb-6 drop-shadow-2xl text-[28px]" 
+          <h1 className="text-4xl lg:text-5xl font-black text-[#404040] mb-6 drop-shadow-2xl" 
               data-testid="page-title">
             About
           </h1>
@@ -67,15 +67,15 @@ export default function About() {
             
             {/* Founder Story Text - Right side */}
             <div className="lg:w-1/2 flex flex-col justify-center">
-              <h2 className="font-black text-[#404040] mb-8 text-[24px]">Founder Story</h2>
-              <div className="text-[#404040] space-y-6 text-[14px]">
-                <p className="text-lg">
+              <h2 className="text-2xl font-black text-[#404040] mb-6">Founder Story</h2>
+              <div className="text-[#404040] space-y-4 leading-relaxed">
+                <p className="text-base">
                   A pioneering ad-tech agency connecting entertainment with commerce through AI-powered interactive video experiences that transform how audiences engage with culture globally.
                 </p>
-                <p className="text-lg">
+                <p className="text-base">
                   What began as a broadcasting platform for shoppable video in 2016 has evolved into a global ad-tech agency transforming how audiences engage with fashion, culture, and entertainment.
                 </p>
-                <p className="text-lg">
+                <p className="text-base">
                   From delivering innovative case studies to Sony and Universal to creating radically transparent marketplaces, we've consistently pushed the boundaries of commerce and cultural connectivity.
                 </p>
               </div>
@@ -92,11 +92,11 @@ export default function About() {
                   background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
                 }}>
             <CardHeader>
-              <CardTitle className="text-[#404040] font-black text-xl">
+              <CardTitle className="text-[#404040] font-black text-lg">
                 Cultural Innovation
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-black leading-relaxed">
+            <CardContent className="text-black leading-relaxed text-sm">
               Combining creative expertise with technological innovation to revolutionize 
               commerce through entertainment, making cultural experiences interactive and accessible.
             </CardContent>
@@ -109,11 +109,11 @@ export default function About() {
                   background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
                 }}>
             <CardHeader>
-              <CardTitle className="text-[#404040] font-black text-xl">
+              <CardTitle className="text-[#404040] font-black text-lg">
                 Global Impact
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-black leading-relaxed">
+            <CardContent className="text-black leading-relaxed text-sm">
               Creating technology that serves communities worldwide, protecting the environment, 
               supporting emerging designers, and fostering meaningful cultural exchange.
             </CardContent>
@@ -126,11 +126,11 @@ export default function About() {
                   background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
                 }}>
             <CardHeader>
-              <CardTitle className="text-[#404040] font-black text-xl">
+              <CardTitle className="text-[#404040] font-black text-lg">
                 Strategic Partnerships
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-black leading-relaxed">
+            <CardContent className="text-black leading-relaxed text-sm">
               Building an ecosystem where creators, brands, cultural institutions, and embassies 
               collaborate for shared success, celebrating and commercializing culture responsibly.
             </CardContent>
@@ -140,7 +140,7 @@ export default function About() {
         {/* Agency Evolution Timeline */}
         <div className="mb-16">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-black text-[#404040] mb-6">
+            <h2 className="text-3xl font-black text-[#404040] mb-6">
               Agency Evolution
             </h2>
           </div>
@@ -158,64 +158,64 @@ export default function About() {
                     {/* Timeline Node */}
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
-                      <h4 className="font-black text-[#404040] mb-3 text-lg">2016 - Shoppable Video Platform</h4>
-                      <p className="text-black leading-relaxed">Launched pioneering broadcasting platform for interactive commerce experiences.</p>
+                      <h4 className="font-black text-[#404040] mb-3 text-base">2016 - Shoppable Video Platform</h4>
+                      <p className="text-black leading-relaxed text-sm">Launched pioneering broadcasting platform for interactive commerce experiences.</p>
                     </div>
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2017">
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
-                      <h4 className="font-black text-[#404040] mb-3 text-lg">2017 - Studio Partnerships</h4>
-                      <p className="text-black leading-relaxed">Case studies delivered to Sony, Universal Music, and major production studios.</p>
+                      <h4 className="font-black text-[#404040] mb-3 text-base">2017 - Studio Partnerships</h4>
+                      <p className="text-black leading-relaxed text-sm">Case studies delivered to Sony, Universal Music, and major production studios.</p>
                     </div>
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2018">
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
-                      <h4 className="font-black text-[#404040] mb-3 text-lg">2018 - Transparent Marketplace</h4>
-                      <p className="text-black leading-relaxed">Built radically transparent fashion marketplace showcasing ethical commitments.</p>
+                      <h4 className="font-black text-[#404040] mb-3 text-base">2018 - Transparent Marketplace</h4>
+                      <p className="text-black leading-relaxed text-sm">Built radically transparent fashion marketplace showcasing ethical commitments.</p>
                     </div>
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2021">
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
-                      <h4 className="font-black text-[#404040] mb-3 text-lg">2021 - Global Fashion Expansion</h4>
-                      <p className="text-black leading-relaxed">Presented at Dubai Fashion Week, NYFW, and Miami Swim Week.</p>
+                      <h4 className="font-black text-[#404040] mb-3 text-base">2021 - Global Fashion Expansion</h4>
+                      <p className="text-black leading-relaxed text-sm">Presented at Dubai Fashion Week, NYFW, and Miami Swim Week.</p>
                     </div>
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2022">
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
-                      <h4 className="font-black text-[#404040] mb-3 text-lg">2022 - Ethique Magazine</h4>
-                      <p className="text-black leading-relaxed">Published industry mindful-living publication covering fashion and lifestyle sectors.</p>
+                      <h4 className="font-black text-[#404040] mb-3 text-base">2022 - Ethique Magazine</h4>
+                      <p className="text-black leading-relaxed text-sm">Published industry mindful-living publication covering fashion and lifestyle sectors.</p>
                     </div>
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2023">
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
-                      <h4 className="font-black text-[#404040] mb-3 text-lg">2023 - Milan VIP Lounge</h4>
-                      <p className="text-black leading-relaxed">Launched VIP creator events fostering connections between emerging and established designers.</p>
+                      <h4 className="font-black text-[#404040] mb-3 text-base">2023 - Milan VIP Lounge</h4>
+                      <p className="text-black leading-relaxed text-sm">Launched VIP creator events fostering connections between emerging and established designers.</p>
                     </div>
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2024">
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
-                      <h4 className="font-black text-[#404040] mb-3 text-lg">2024 - Fashion ReWeek</h4>
-                      <p className="text-black leading-relaxed">Sponsored 6 minority-owned designers for their first Paris Fashion Week showcase.</p>
+                      <h4 className="font-black text-[#404040] mb-3 text-base">2024 - Fashion ReWeek</h4>
+                      <p className="text-black leading-relaxed text-sm">Sponsored 6 minority-owned designers for their first Paris Fashion Week showcase.</p>
                     </div>
                   </div>
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2025">
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
-                      <h4 className="font-black text-[#404040] mb-3 text-lg">2025 - Cultural AI Platform</h4>
-                      <p className="text-black leading-relaxed">Embassy partnerships delivering Cultural Exploration showcases, making Culture Clickable through AI video tools.</p>
+                      <h4 className="font-black text-[#404040] mb-3 text-base">2025 - Cultural AI Platform</h4>
+                      <p className="text-black leading-relaxed text-sm">Embassy partnerships delivering Cultural Exploration showcases, making Culture Clickable through AI video tools.</p>
                     </div>
                   </div>
                   
@@ -227,79 +227,79 @@ export default function About() {
         {/* Current Operations & Future Vision */}
         <div className="mb-16">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-black text-[#404040] mb-6">
+            <h2 className="text-3xl font-black text-[#404040] mb-6">
               Current Operations & Future Vision
             </h2>
-            <p className="text-[#404040] max-w-4xl mx-auto text-[16px]">
+            <p className="text-[#404040] max-w-4xl mx-auto text-base">
               Our ad-tech agency continues to expand its influence across major fashion weeks, film festivals, and cultural events 
               while developing cutting-edge AI tools that make cultural experiences commercially viable and accessible worldwide.
             </p>
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <div className="text-[14px]">
-              <h4 className="font-black text-[#404040] text-xl mb-6">Active Initiatives</h4>
+            <div>
+              <h4 className="font-black text-[#404040] text-lg mb-6">Active Initiatives</h4>
               <ul className="space-y-4">
                 <li className="flex items-center gap-4">
                   <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                  <span className="text-[#404040] text-lg">Cultural Exploration Showcases with Embassy Partners</span>
+                  <span className="text-[#404040] text-base">Cultural Exploration Showcases with Embassy Partners</span>
                 </li>
                 <li className="flex items-center gap-4">
                   <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                  <span className="text-[#404040] text-lg">VIP Lounge Productions at Major Events</span>
+                  <span className="text-[#404040] text-base">VIP Lounge Productions at Major Events</span>
                 </li>
                 <li className="flex items-center gap-4">
                   <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                  <span className="text-[#404040] text-lg">AI-Powered Video Commerce Platform Development</span>
+                  <span className="text-[#404040] text-base">AI-Powered Video Commerce Platform Development</span>
                 </li>
               </ul>
             </div>
             <div>
-              <h4 className="font-black text-[#404040] text-xl mb-6">Strategic Partnerships</h4>
+              <h4 className="font-black text-[#404040] text-lg mb-6">Strategic Partnerships</h4>
               <ul className="space-y-4">
                 <li className="flex items-center gap-4">
                   <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                  <span className="text-[#404040] text-lg">International Embassy Collaborations</span>
+                  <span className="text-[#404040] text-base">International Embassy Collaborations</span>
                 </li>
                 <li className="flex items-center gap-4">
                   <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                  <span className="text-[#404040] text-lg">Paris Fashion Week & Cannes Film Festival</span>
+                  <span className="text-[#404040] text-base">Paris Fashion Week & Cannes Film Festival</span>
                 </li>
                 <li className="flex items-center gap-4">
                   <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                  <span className="text-[#404040] text-lg">Emerging Designer Support Programs</span>
+                  <span className="text-[#404040] text-base">Emerging Designer Support Programs</span>
                 </li>
               </ul>
             </div>
           </div>
         </div>
-
-        {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-br from-[#eeeae3] via-[#dcd5cf] to-[#eeeae3] mt-16 -mx-6">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-4xl font-black text-gray-900 mb-6">
-              Ready to Partner with Us?
-            </h2>
-            <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto">
-              Join our network of creators, brands, and cultural institutions transforming video commerce globally.
-            </p>
-            <Button
-              size="lg"
-              onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-              className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50"
-              data-testid="partner-cta"
-              style={{
-                background: 'linear-gradient(145deg, #2a2a2a, #000000, #1a1a1a)',
-                borderRadius: '30px',
-                boxShadow: '0 15px 35px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.3)'
-              }}
-            >
-              Partner with us
-              <ArrowRight className="ml-3 h-6 w-6" />
-            </Button>
-          </div>
-        </section>
       </div>
+
+      {/* CTA Section */}
+      <section className="py-20 bg-gradient-to-br from-[#eeeae3] via-[#dcd5cf] to-[#eeeae3]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-4xl font-black text-gray-900 mb-6">
+            Ready to Partner with Us?
+          </h2>
+          <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto">
+            Join our network of creators, brands, and cultural institutions transforming video commerce globally.
+          </p>
+          <Button
+            size="lg"
+            onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
+            className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50"
+            data-testid="partner-cta"
+            style={{
+              background: 'linear-gradient(145deg, #2a2a2a, #000000, #1a1a1a)',
+              borderRadius: '30px',
+              boxShadow: '0 15px 35px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.3)'
+            }}
+          >
+            Partner with us
+            <ArrowRight className="ml-3 h-6 w-6" />
+          </Button>
+        </div>
+      </section>
       {/* Footer */}
       <footer className="bg-[#303030] text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
