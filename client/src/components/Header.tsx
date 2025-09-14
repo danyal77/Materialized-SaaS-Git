@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Home, Video, Package, BarChart3, Share2, Code, Users, Library, Heart, UserCircle, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSubscriptionPopup } from "../contexts/SubscriptionPopupContext";
 import materializedLogoPath from "@assets/Materialized Logo full_1754573617663.png";
 
 const navigation = [
@@ -18,6 +19,7 @@ const navigation = [
 
 export default function Header() {
   const [location] = useLocation();
+  const { showPopup } = useSubscriptionPopup();
 
   return (
     <header className="bg-section border-b border-gray-800">
@@ -59,15 +61,14 @@ export default function Header() {
 
           {/* User Actions */}
           <div className="flex items-center space-x-4">
-            <Link href="/subscription">
-              <Button 
-                variant="outline" 
-                className="border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white"
-                data-testid="nav-subscription"
-              >
-                Choose Plan
-              </Button>
-            </Link>
+            <Button 
+              onClick={showPopup}
+              variant="outline" 
+              className="border-[#885646] text-[#885646] hover:bg-[#885646] hover:text-white"
+              data-testid="nav-subscription"
+            >
+              Choose Plan
+            </Button>
             
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 bg-[#885646] rounded-full flex items-center justify-center">

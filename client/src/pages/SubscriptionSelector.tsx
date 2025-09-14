@@ -155,41 +155,36 @@ export default function SubscriptionSelector() {
     <div className="min-h-screen bg-section">
       <div className="p-8">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <h1 className="lg:text-5xl font-black text-gray-900 mb-4 text-[24px]" data-testid="page-title">
-              Choose Your Profile Type
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Get started by selecting your User Profile that matches your business or personal needs.
-            </p>
-            {/* Payment Toggle */}
-            <div className="mt-8 mb-8">
-              <div className="flex items-center justify-center space-x-4 p-6 bg-[#eeeae3] rounded-lg max-w-md mx-auto">
-                <span className={`text-sm font-medium ${selectedPayment === 'monthly' ? 'text-[#404040]' : 'text-gray-500'}`}>
-                  Monthly
-                </span>
-                <button
-                  onClick={() => setSelectedPayment(selectedPayment === 'monthly' ? 'annual' : 'monthly')}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    selectedPayment === 'annual' ? 'bg-[#404040]' : 'bg-gray-300'
-                  }`}
-                  data-testid="payment-toggle"
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      selectedPayment === 'annual' ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-                <span className={`text-sm font-medium ${selectedPayment === 'annual' ? 'text-[#404040]' : 'text-gray-500'}`}>
-                  Annual
-                </span>
-                {selectedPayment === 'annual' && (
-                  <Badge className="bg-green-500 text-white text-xs">
-                    Save 10%
-                  </Badge>
-                )}
-              </div>
+          {/* Header section removed - this will be shown in popup instead */}
+
+          {/* Payment Toggle */}
+          <div className="flex justify-center mb-8">
+            <div className="bg-[#ffffff] border-2 border-gray-200 rounded-lg p-1 flex">
+              <button
+                className={`px-6 py-2 rounded-md transition-all duration-200 ${
+                  selectedPayment === 'monthly' 
+                    ? 'bg-[#404040] text-white' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+                onClick={() => setSelectedPayment('monthly')}
+                data-testid="toggle-monthly"
+              >
+                Monthly
+              </button>
+              <button
+                className={`px-6 py-2 rounded-md transition-all duration-200 relative ${
+                  selectedPayment === 'annual' 
+                    ? 'bg-[#404040] text-white' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+                onClick={() => setSelectedPayment('annual')}
+                data-testid="toggle-annual"
+              >
+                Annual
+                <Badge className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-1.5 py-0.5">
+                  Save 10%
+                </Badge>
+              </button>
             </div>
           </div>
 

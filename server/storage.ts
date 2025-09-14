@@ -36,6 +36,7 @@ export interface IStorage {
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   updateUserSubscription(id: string, stripeCustomerId: string, stripeSubscriptionId: string, tier: string, status: string, endsAt: Date): Promise<User | undefined>;
   updateUserProfile(id: string, profile: UpdateUserProfile): Promise<User | undefined>;
+  deleteUser(id: string): Promise<boolean>;
   getCRMAnalytics(): Promise<any>;
 
   // Subscription Plans
@@ -100,6 +101,7 @@ export interface IStorage {
   getAffiliatesByUserId(userId: string): Promise<Affiliate[]>;
   createAffiliate(affiliate: InsertAffiliate & { userId: string }): Promise<Affiliate>;
   updateAffiliate(id: string, updates: Partial<Affiliate>): Promise<Affiliate | undefined>;
+  deleteAffiliate(id: string): Promise<boolean>;
 
   // Sales
   getSale(id: string): Promise<Sale | undefined>;
@@ -372,6 +374,10 @@ export class MemStorage implements IStorage {
     const updatedUser = { ...user, ...profile };
     this.users.set(id, updatedUser);
     return updatedUser;
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    return this.users.delete(id);
   }
 
   async getCRMAnalytics(): Promise<any> {
@@ -1211,6 +1217,10 @@ export class MemStorage implements IStorage {
     return updatedAffiliate;
   }
 
+  async deleteAffiliate(id: string): Promise<boolean> {
+    return this.affiliates.delete(id);
+  }
+
   // Sales
   async getSale(id: string): Promise<Sale | undefined> {
     return this.sales.get(id);
@@ -1821,6 +1831,7 @@ export class MemStorage implements IStorage {
       
       // Update profile with CRM fields separately
       const profileData = {
+        username: userData.username, // Required field
         profileType: userData.profileType,
         gender: userData.gender,
         location: userData.location,
@@ -2553,7 +2564,9 @@ export class MemStorage implements IStorage {
       processingResult: null,
       errorMessage: null,
       createdAt: now,
-      metadata: insertEvent.metadata || null
+      metadata: insertEvent.metadata || null,
+      subscriptionId: insertEvent.subscriptionId || null,
+      customerId: insertEvent.customerId || null
     };
     
     this.webhookEvents.set(insertEvent.stripeEventId, event);
@@ -2620,7 +2633,9 @@ export class MemStorage implements IStorage {
       avgEngagementRate: "0.0",
       createdAt: now,
       updatedAt: now,
-      thumbnail: null
+      thumbnail: null,
+      description: insertPlaylist.description || null,
+      isPublic: insertPlaylist.isPublic || null
     };
 
     this.playlists.set(id, playlist);

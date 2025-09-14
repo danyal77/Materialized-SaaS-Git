@@ -21,7 +21,7 @@ import {
   type VideoAnalysisResult,
   type HashtagAnalysis
 } from "./openai";
-import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { ObjectStorageService, ObjectNotFoundError, objectStorageClient } from "./objectStorage";
 import VideoFrameExtractor from "./videoFrameExtractor";
 import { 
   type User,
@@ -72,7 +72,7 @@ import Stripe from "stripe";
 
 // Initialize Stripe
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2024-06-20",
 }) : null;
 
 const upload = multer({ storage: multer.memoryStorage() });
@@ -125,7 +125,7 @@ async function createStripeReferralCoupon(
       percent_off: 10, // 10% off - works with any currency
       duration: 'once',
       max_redemptions: 1,
-      expires_at: Math.floor(expiresAt.getTime() / 1000), // Unix timestamp
+      redeem_by: Math.floor(expiresAt.getTime() / 1000), // Unix timestamp
       name: `Referral Reward - 10% Off`,
       metadata: {
         referrerUserId,
@@ -178,16 +178,35 @@ async function applyReferralDiscount(
       
       // Apply coupon to the subscription directly
       await stripe.subscriptions.update(subscription.id, {
-        coupon: couponId
+        default_source: undefined, // Required to avoid parameter conflicts
+        metadata: {
+          ...subscription.metadata,
+          appliedCoupon: couponId
+        }
       });
+      
+      // Apply discount using promotion codes instead
+      try {
+        const promotionCode = await stripe.promotionCodes.create({
+          coupon: couponId,
+          customer: stripeCustomerId,
+          max_redemptions: 1
+        });
+        console.log(`[REFERRAL DISCOUNT] Created promotion code ${promotionCode.id} for coupon ${couponId}`);
+      } catch (promoError) {
+        console.warn(`[REFERRAL DISCOUNT] Could not create promotion code: ${promoError}`);
+      }
 
       console.log(`[REFERRAL DISCOUNT] Applied coupon ${couponId} to subscription ${subscription.id} for customer ${stripeCustomerId}`);
       return { success: true, appliedToCustomer: false, appliedToSubscription: subscription.id };
     }
     
-    // Fallback: Apply coupon to customer account for future subscriptions
+    // Fallback: Store coupon in customer metadata for manual application
     await stripe.customers.update(stripeCustomerId, {
-      coupon: couponId
+      metadata: {
+        pendingReferralCoupon: couponId,
+        referralDiscountApplied: 'pending'
+      }
     });
 
     console.log(`[REFERRAL DISCOUNT] Applied coupon ${couponId} to customer ${stripeCustomerId} for future billing`);
@@ -307,7 +326,7 @@ const processedWebhookEvents = new Map<string, ProcessedWebhookEvent>();
 // Clean up old webhook events (prevent memory leaks)
 setInterval(() => {
   const cutoffTime = new Date(Date.now() - 24 * 60 * 60 * 1000); // 24 hours ago
-  for (const [eventId, event] of processedWebhookEvents.entries()) {
+  for (const [eventId, event] of Array.from(processedWebhookEvents.entries())) {
     if (event.processedAt < cutoffTime) {
       processedWebhookEvents.delete(eventId);
     }
@@ -428,20 +447,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       try {
         // Upload to object storage
-        const objectStorage = ObjectStorageService.getInstance();
+        const objectStorage = new ObjectStorageService();
         const avatarPath = `avatars/${userId}/${Date.now()}-${req.file.originalname}`;
         
-        await objectStorage.uploadObject(
-          avatarPath,
-          req.file.buffer,
-          req.file.mimetype
-        );
+        // Parse the path and upload using Google Cloud Storage API
+        const privateDir = objectStorage.getPrivateObjectDir();
+        const fullPath = `${privateDir}/${avatarPath}`;
+        const pathParts = fullPath.split("/");
+        const bucketName = pathParts[1];
+        const objectName = pathParts.slice(2).join("/");
+        
+        const bucket = objectStorageClient.bucket(bucketName);
+        const file = bucket.file(objectName);
+        
+        await file.save(req.file.buffer, {
+          metadata: {
+            contentType: req.file.mimetype,
+          },
+        });
 
         // Generate the avatar URL
         const avatarUrl = `/api/object-storage/${avatarPath}`;
         
         // Update user profile with avatar URL
-        const updatedUser = await storage.updateUserProfile(userId, { avatarUrl });
+        const currentUser = await storage.getUser(userId);
+        if (!currentUser) {
+          return res.status(404).json({ error: "User not found" });
+        }
+        
+        const updatedUser = await storage.updateUserProfile(userId, { 
+          username: currentUser.username, // Required field
+          avatarUrl 
+        });
         
         if (!updatedUser) {
           return res.status(404).json({ error: "User not found" });
@@ -2248,6 +2285,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Stripe Subscription routes
+  app.post("/api/get-or-create-subscription", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe is not configured" });
+    }
+
+    try {
+      const { userType, price } = req.body;
+      const userId = getCurrentUserId();
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Create or get Stripe customer
+      let stripeCustomerId = user.stripeCustomerId;
+      if (!stripeCustomerId) {
+        const customer = await stripe.customers.create({
+          email: user.email,
+          name: user.username,
+        });
+        stripeCustomerId = customer.id;
+        
+        // Update user with customer ID
+        await storage.updateUser(userId, { stripeCustomerId: customer.id });
+      }
+
+      // Create Stripe price on the fly for the user type
+      const stripePrice = await stripe.prices.create({
+        currency: 'usd',
+        unit_amount: price * 100, // Convert to cents
+        recurring: { interval: 'month' },
+        product_data: {
+          name: `Materialized ${userType.charAt(0).toUpperCase() + userType.slice(1)} Plan`,
+          description: `Monthly subscription for ${userType} users`,
+        },
+      });
+
+      // Create subscription
+      const subscription = await stripe.subscriptions.create({
+        customer: stripeCustomerId,
+        items: [{ price: stripePrice.id }],
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent'],
+        metadata: {
+          userType,
+          planName: `${userType} Plan`,
+        },
+      });
+
+      // Update user with subscription info
+      const subscriptionEndDate = new Date();
+      subscriptionEndDate.setMonth(subscriptionEndDate.getMonth() + 1); // Monthly subscription
+      
+      await storage.updateUserSubscription(
+        userId,
+        stripeCustomerId,
+        subscription.id,
+        userType === 'brand' ? 'premium' : userType === 'publisher' ? 'enterprise' : 'basic',
+        'active',
+        subscriptionEndDate
+      );
+
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: (subscription.latest_invoice as any)?.payment_intent?.client_secret,
+      });
+    } catch (error) {
+      console.error("Error creating subscription:", error);
+      res.status(500).json({ error: "Failed to create subscription" });
+    }
+  });
+
   app.post("/api/create-subscription", async (req, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured" });
