@@ -1,225 +1,355 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import evolutionIconPath from "@assets/MATERIALIZED evolution icon_1757846255564.png";
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-section p-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen" 
+         style={{
+           background: `linear-gradient(135deg, 
+             #8B7FA8 0%, 
+             #6C6B93 25%, 
+             #4A4A6A 50%, 
+             #6C6B93 75%, 
+             #8B7FA8 100%)`,
+           backgroundAttachment: 'fixed'
+         }}>
+      <div className="max-w-7xl mx-auto p-6">
+        {/* Header Padding */}
+        <div className="h-24"></div>
+        
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl lg:text-5xl font-black text-black mb-4" data-testid="page-title">
+        <div className="text-center mb-16">
+          <h1 className="text-5xl lg:text-6xl font-black text-white mb-6 drop-shadow-2xl" 
+              data-testid="page-title"
+              style={{textShadow: '0 4px 20px rgba(0,0,0,0.5)'}}>
             About Materialized
           </h1>
-          <p className="text-lg text-gray-700 max-w-3xl mx-auto">
-            A decade-long journey from pioneering shoppable video broadcasting to transforming global fashion and entertainment through AI-powered interactive commerce and cultural exploration.
+          <p className="text-xl text-white/90 max-w-4xl mx-auto leading-relaxed drop-shadow-lg">
+            A pioneering ad-tech agency connecting entertainment with commerce through AI-powered interactive video experiences that transform how audiences engage with culture globally.
           </p>
         </div>
 
-        {/* Agency Story */}
-        <Card className="bg-section-contrast mb-8">
-          <CardHeader>
-            <CardTitle className="text-black">
-              Pioneering Interactive Commerce Through Culture
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-gray-700">
-            <p className="text-lg mb-4" data-testid="background-story">
-              What began as a broadcasting platform for shoppable video in 2016 has evolved into a global agency transforming 
-              how audiences engage with fashion, culture, and entertainment. From delivering innovative case studies to major 
-              entertainment studios to creating radically transparent marketplaces, our agency has consistently pushed the 
-              boundaries of ethical commerce and cultural connectivity.
-            </p>
-            <p className="mb-4">
-              Our work spans from building transparent fashion marketplaces that showcase social and environmental commitments 
-              to presenting at international fashion weeks and launching emerging designers on global stages. Through strategic 
-              partnerships with embassies and cultural institutions, we've made culture itself clickable through our AI-powered video tools.
-            </p>
-            <p>
-              Operating between Chicago headquarters and key cultural capitals worldwide, we continue to bridge the gap between 
-              entertainment, commerce, and meaningful cultural exchange through innovative technology and strategic partnerships.
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Shopifying Entertainment Concept */}
-        <Card className="bg-section-contrast mb-8">
-          <CardHeader>
-            <CardTitle className="text-black">
-              Shopifying Entertainment Today
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-gray-700">
-            <p className="text-lg" data-testid="shopifying-concept">
-              Shopifying entertainment means transforming traditional media consumption into interactive commerce experiences 
-              where viewers become active participants in a sustainable economic ecosystem. By seamlessly integrating 
-              AI-powered product recognition with ethical sourcing verification, we create immersive experiences that 
-              benefit creators, brands, distributors, AND communities through a donations feature, and transparent revenue sharing and collaborative growth.
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Agency Principles */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card className="bg-section-contrast">
-            <CardHeader>
-              <CardTitle className="text-black">
-                Cultural Innovation
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-gray-700">
-              Our agency combines creative expertise with technological innovation to revolutionize 
-              commerce through entertainment, making cultural experiences interactive and accessible 
-              while maintaining unwavering ethical standards.
-            </CardContent>
-          </Card>
-
-          <Card className="bg-section-contrast">
-            <CardHeader>
-              <CardTitle className="text-black">
-                Global Impact
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-gray-700">
-              Every project reflects our commitment to creating technology that serves communities 
-              worldwide, protecting the environment, supporting emerging designers, and fostering 
-              meaningful cultural exchange across international markets.
-            </CardContent>
-          </Card>
-
-          <Card className="bg-section-contrast">
-            <CardHeader>
-              <CardTitle className="text-black">
-                Strategic Partnerships
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-gray-700">
-              We've built an ecosystem where creators, brands, cultural institutions, and embassies 
-              collaborate for shared success, moving beyond traditional transactions to create 
-              lasting partnerships that celebrate and commercialize culture responsibly.
+        {/* Founder Profile Section */}
+        <div className="mb-16">
+          <Card className="bg-gradient-to-br from-white/20 via-white/15 to-white/10 backdrop-blur-md border border-white/30 shadow-2xl mb-8"
+                style={{
+                  boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3)'
+                }}>
+            <CardContent className="p-8">
+              <div className="flex flex-col lg:flex-row items-center gap-8">
+                {/* Profile Image Placeholder - Full width, responsive */}
+                <div className="w-full lg:w-1/2">
+                  <div className="relative w-full h-96 lg:h-[500px] rounded-2xl overflow-hidden"
+                       style={{
+                         background: 'linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05))',
+                         border: '2px solid rgba(255,255,255,0.2)'
+                       }}>
+                    {/* Placeholder for founder image - user will need to provide this */}
+                    <div className="absolute inset-0 flex items-center justify-center text-white/60 text-lg">
+                      [Founder Profile Image - Please provide Bethanie's photo]
+                    </div>
+                  </div>
+                </div>
+                
+                {/* About the Founder Text */}
+                <div className="w-full lg:w-1/2">
+                  <h2 className="text-3xl font-black text-white mb-6 drop-shadow-lg">About the Founder</h2>
+                  <div className="text-white/90 space-y-4 leading-relaxed">
+                    <p className="text-lg">
+                      [Please provide Bethanie's summarized bio to include in this Founder Story section]
+                    </p>
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Company Timeline */}
-        <Card className="bg-section-contrast mb-8">
+        {/* Agency Story - Consolidated */}
+        <Card className="bg-gradient-to-br from-white/20 via-white/15 to-white/10 backdrop-blur-md border border-white/30 shadow-2xl mb-12"
+              style={{
+                boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3)'
+              }}>
           <CardHeader>
-            <CardTitle className="text-black">
-              Agency Evolution & Milestones
+            <CardTitle className="text-white text-2xl font-black drop-shadow-lg">
+              Pioneering Ad-Tech Through Cultural Innovation
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              <div className="flex items-start gap-4" data-testid="timeline-item-2016">
-                <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">2016 - Broadcasting Platform Launch</h4>
-                  <p className="text-gray-700">Launched pioneering broadcasting platform for shoppable video, establishing the foundation for interactive commerce experiences.</p>
+          <CardContent className="text-white/90 p-8">
+            <p className="text-lg mb-6 leading-relaxed" data-testid="background-story">
+              What began as a broadcasting platform for shoppable video in 2016 has evolved into a global ad-tech agency transforming 
+              how audiences engage with fashion, culture, and entertainment. From delivering innovative case studies to Sony and Universal 
+              to creating radically transparent marketplaces, we've consistently pushed the boundaries of commerce and cultural connectivity.
+            </p>
+            <p className="text-lg leading-relaxed">
+              Our work spans building transparent fashion marketplaces, presenting at international fashion weeks, and launching emerging 
+              designers on global stages. Through strategic partnerships with embassies and cultural institutions, we've made culture 
+              itself clickable through our AI-powered video commerce platform.
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Core Principles - Consolidated */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+          <Card className="bg-gradient-to-br from-white/15 via-white/10 to-white/5 backdrop-blur-md border border-white/20 shadow-xl hover:shadow-2xl transition-all duration-300"
+                style={{
+                  boxShadow: '0 15px 30px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)'
+                }}>
+            <CardHeader>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-3 h-3 rounded-full"
+                     style={{
+                       background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8)',
+                       boxShadow: '0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8)'
+                     }}></div>
+                <CardTitle className="text-white font-black drop-shadow-md">
+                  Cultural Innovation
+                </CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="text-white/85 leading-relaxed">
+              Combining creative expertise with technological innovation to revolutionize 
+              commerce through entertainment, making cultural experiences interactive and accessible.
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-white/15 via-white/10 to-white/5 backdrop-blur-md border border-white/20 shadow-xl hover:shadow-2xl transition-all duration-300"
+                style={{
+                  boxShadow: '0 15px 30px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)'
+                }}>
+            <CardHeader>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-3 h-3 rounded-full"
+                     style={{
+                       background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8)',
+                       boxShadow: '0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8)'
+                     }}></div>
+                <CardTitle className="text-white font-black drop-shadow-md">
+                  Global Impact
+                </CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="text-white/85 leading-relaxed">
+              Creating technology that serves communities worldwide, protecting the environment, 
+              supporting emerging designers, and fostering meaningful cultural exchange.
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-white/15 via-white/10 to-white/5 backdrop-blur-md border border-white/20 shadow-xl hover:shadow-2xl transition-all duration-300"
+                style={{
+                  boxShadow: '0 15px 30px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)'
+                }}>
+            <CardHeader>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-3 h-3 rounded-full"
+                     style={{
+                       background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8)',
+                       boxShadow: '0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8)'
+                     }}></div>
+                <CardTitle className="text-white font-black drop-shadow-md">
+                  Strategic Partnerships
+                </CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="text-white/85 leading-relaxed">
+              Building an ecosystem where creators, brands, cultural institutions, and embassies 
+              collaborate for shared success, celebrating and commercializing culture responsibly.
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Agency Evolution Timeline */}
+        <Card className="bg-gradient-to-br from-white/20 via-white/15 to-white/10 backdrop-blur-md border border-white/30 shadow-2xl mb-12"
+              style={{
+                boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3)'
+              }}>
+          <CardHeader className="text-center pb-8">
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <img src={evolutionIconPath} alt="Evolution" className="w-12 h-12 drop-shadow-lg" />
+              <CardTitle className="text-white text-3xl font-black drop-shadow-lg">
+                Agency Evolution
+              </CardTitle>
+              <img src={evolutionIconPath} alt="Evolution" className="w-12 h-12 drop-shadow-lg" />
+            </div>
+          </CardHeader>
+          <CardContent className="p-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* 2016-2018 */}
+              <div className="space-y-6">
+                <div className="flex items-start gap-4" data-testid="timeline-item-2016">
+                  <div className="w-5 h-5 rounded-full mt-1 flex-shrink-0"
+                       style={{
+                         background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8, #C0C0C0)',
+                         boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.2)'
+                       }}></div>
+                  <div>
+                    <h4 className="font-bold text-white mb-2 text-lg drop-shadow-md">2016 - Shoppable Video Platform</h4>
+                    <p className="text-white/80 leading-relaxed">Launched pioneering broadcasting platform for interactive commerce experiences.</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-4" data-testid="timeline-item-2017">
+                  <div className="w-5 h-5 rounded-full mt-1 flex-shrink-0"
+                       style={{
+                         background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8, #C0C0C0)',
+                         boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.2)'
+                       }}></div>
+                  <div>
+                    <h4 className="font-bold text-white mb-2 text-lg drop-shadow-md">2017 - Studio Partnerships</h4>
+                    <p className="text-white/80 leading-relaxed">Case studies delivered to Sony, Universal Music, and major production studios.</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-4" data-testid="timeline-item-2018">
+                  <div className="w-5 h-5 rounded-full mt-1 flex-shrink-0"
+                       style={{
+                         background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8, #C0C0C0)',
+                         boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.2)'
+                       }}></div>
+                  <div>
+                    <h4 className="font-bold text-white mb-2 text-lg drop-shadow-md">2018 - Transparent Marketplace</h4>
+                    <p className="text-white/80 leading-relaxed">Built radically transparent fashion marketplace showcasing ethical commitments.</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-4" data-testid="timeline-item-2021">
+                  <div className="w-5 h-5 rounded-full mt-1 flex-shrink-0"
+                       style={{
+                         background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8, #C0C0C0)',
+                         boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.2)'
+                       }}></div>
+                  <div>
+                    <h4 className="font-bold text-white mb-2 text-lg drop-shadow-md">2021 - Global Fashion Expansion</h4>
+                    <p className="text-white/80 leading-relaxed">Presented at Dubai Fashion Week, NYFW, and Miami Swim Week.</p>
+                  </div>
                 </div>
               </div>
               
-              <div className="flex items-start gap-4" data-testid="timeline-item-2017">
-                <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">2017 - Major Studio Partnerships</h4>
-                  <p className="text-gray-700">Delivered innovative case studies to Sony, Universal Music, and Production Studios in Los Angeles, demonstrating the power of shoppable content.</p>
+              {/* 2022-2025 */}
+              <div className="space-y-6">
+                <div className="flex items-start gap-4" data-testid="timeline-item-2022">
+                  <div className="w-5 h-5 rounded-full mt-1 flex-shrink-0"
+                       style={{
+                         background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8, #C0C0C0)',
+                         boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.2)'
+                       }}></div>
+                  <div>
+                    <h4 className="font-bold text-white mb-2 text-lg drop-shadow-md">2022 - Ethique Magazine</h4>
+                    <p className="text-white/80 leading-relaxed">Published industry mindful-living publication covering fashion and lifestyle sectors.</p>
+                  </div>
                 </div>
-              </div>
-              
-              <div className="flex items-start gap-4" data-testid="timeline-item-2018">
-                <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">2018 - Transparent Fashion Marketplace</h4>
-                  <p className="text-gray-700">Built a radically transparent fashion marketplace showcasing social and environmental commitments, setting new standards for ethical e-commerce.</p>
+                
+                <div className="flex items-start gap-4" data-testid="timeline-item-2023">
+                  <div className="w-5 h-5 rounded-full mt-1 flex-shrink-0"
+                       style={{
+                         background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8, #C0C0C0)',
+                         boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.2)'
+                       }}></div>
+                  <div>
+                    <h4 className="font-bold text-white mb-2 text-lg drop-shadow-md">2023 - Milan VIP Lounge</h4>
+                    <p className="text-white/80 leading-relaxed">Launched VIP creator events fostering connections between emerging and established designers.</p>
+                  </div>
                 </div>
-              </div>
-              
-              <div className="flex items-start gap-4" data-testid="timeline-item-2021">
-                <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">2021 - Global Fashion Week Expansion</h4>
-                  <p className="text-gray-700">Presented at Dubai Fashion Week, delivered interactive influencer lounge at NYFW and Miami Swim Week, establishing international presence.</p>
+                
+                <div className="flex items-start gap-4" data-testid="timeline-item-2024">
+                  <div className="w-5 h-5 rounded-full mt-1 flex-shrink-0"
+                       style={{
+                         background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8, #C0C0C0)',
+                         boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.2)'
+                       }}></div>
+                  <div>
+                    <h4 className="font-bold text-white mb-2 text-lg drop-shadow-md">2024 - Fashion ReWeek</h4>
+                    <p className="text-white/80 leading-relaxed">Sponsored 6 minority-owned designers for their first Paris Fashion Week showcase.</p>
+                  </div>
                 </div>
-              </div>
-              
-              <div className="flex items-start gap-4" data-testid="timeline-item-2022">
-                <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">2022 - Ethique Magazine Launch</h4>
-                  <p className="text-gray-700">Published Ethique magazine, an industry mindful-living publication covering fashion, travel, automotive and lifestyle sectors with ethical focus.</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start gap-4" data-testid="timeline-item-2023">
-                <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">2023 - Milan VIP Lounge Program</h4>
-                  <p className="text-gray-700">Launched VIP Lounge creator events in Milan to facilitate brand launches and foster connections between emerging designers and established industry players.</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start gap-4" data-testid="timeline-item-2024">
-                <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">2024 - Fashion ReWeek Initiative</h4>
-                  <p className="text-gray-700">Launched Fashion ReWeek program, sponsoring 6 minority-owned and emerging fashion designers for their first Paris Fashion Week showcase, promoting diversity in fashion.</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start gap-4" data-testid="timeline-item-2025">
-                <div className="w-4 h-4 bg-[#404040] rounded-full mt-2 flex-shrink-0"></div>
-                <div>
-                  <h4 className="font-semibold text-black mb-1">2025 - Cultural Exploration Platform</h4>
-                  <p className="text-gray-700">Expanded media assets and VIP Lounge presence at Paris Fashion Week and Cannes Film Festival. Partnered with various Embassies to deliver Cultural Exploration showcases, making Culture Clickable through our video AI tool.</p>
+                
+                <div className="flex items-start gap-4" data-testid="timeline-item-2025">
+                  <div className="w-5 h-5 rounded-full mt-1 flex-shrink-0"
+                       style={{
+                         background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8, #C0C0C0)',
+                         boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.2)'
+                       }}></div>
+                  <div>
+                    <h4 className="font-bold text-white mb-2 text-lg drop-shadow-md">2025 - Cultural AI Platform</h4>
+                    <p className="text-white/80 leading-relaxed">Embassy partnerships delivering Cultural Exploration showcases, making Culture Clickable through AI video tools.</p>
+                  </div>
                 </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Current Operations */}
-        <Card className="bg-section-contrast">
+        {/* Current Operations & Future Vision */}
+        <Card className="bg-gradient-to-br from-white/20 via-white/15 to-white/10 backdrop-blur-md border border-white/30 shadow-2xl"
+              style={{
+                boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3)'
+              }}>
           <CardHeader>
-            <CardTitle className="text-black">
+            <CardTitle className="text-white text-3xl font-black text-center drop-shadow-lg mb-8">
               Current Operations & Future Vision
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-gray-700">
-            <p className="text-lg mb-4">
-              Operating between Chicago headquarters and international cultural capitals, our agency continues 
-              to expand its influence across major fashion weeks, film festivals, and cultural events while 
-              developing cutting-edge AI tools that make cultural experiences commercially viable and accessible.
+          <CardContent className="p-8">
+            <p className="text-xl text-white/90 text-center mb-12 leading-relaxed max-w-4xl mx-auto">
+              Our ad-tech agency continues to expand its influence across major fashion weeks, film festivals, and cultural events 
+              while developing cutting-edge AI tools that make cultural experiences commercially viable and accessible worldwide.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
               <div>
-                <h4 className="font-semibold text-black mb-2">Active Initiatives</h4>
-                <ul className="space-y-2">
-                  <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>Cultural Exploration Showcases with Embassy Partners</span>
+                <h4 className="font-black text-white text-xl mb-6 drop-shadow-md">Active Initiatives</h4>
+                <ul className="space-y-4">
+                  <li className="flex items-center gap-4">
+                    <div className="w-4 h-4 rounded-full flex-shrink-0"
+                         style={{
+                           background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8)',
+                           boxShadow: '0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8)'
+                         }}></div>
+                    <span className="text-white/85 text-lg">Cultural Exploration Showcases with Embassy Partners</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>VIP Lounge Productions at Major Events</span>
+                  <li className="flex items-center gap-4">
+                    <div className="w-4 h-4 rounded-full flex-shrink-0"
+                         style={{
+                           background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8)',
+                           boxShadow: '0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8)'
+                         }}></div>
+                    <span className="text-white/85 text-lg">VIP Lounge Productions at Major Events</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>AI-Powered Video Commerce Platform Development</span>
+                  <li className="flex items-center gap-4">
+                    <div className="w-4 h-4 rounded-full flex-shrink-0"
+                         style={{
+                           background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8)',
+                           boxShadow: '0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8)'
+                         }}></div>
+                    <span className="text-white/85 text-lg">AI-Powered Video Commerce Platform Development</span>
                   </li>
                 </ul>
               </div>
               <div>
-                <h4 className="font-semibold text-black mb-2">Strategic Partnerships</h4>
-                <ul className="space-y-2">
-                  <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>International Embassy Collaborations</span>
+                <h4 className="font-black text-white text-xl mb-6 drop-shadow-md">Strategic Partnerships</h4>
+                <ul className="space-y-4">
+                  <li className="flex items-center gap-4">
+                    <div className="w-4 h-4 rounded-full flex-shrink-0"
+                         style={{
+                           background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8)',
+                           boxShadow: '0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8)'
+                         }}></div>
+                    <span className="text-white/85 text-lg">International Embassy Collaborations</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>Paris Fashion Week & Cannes Film Festival</span>
+                  <li className="flex items-center gap-4">
+                    <div className="w-4 h-4 rounded-full flex-shrink-0"
+                         style={{
+                           background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8)',
+                           boxShadow: '0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8)'
+                         }}></div>
+                    <span className="text-white/85 text-lg">Paris Fashion Week & Cannes Film Festival</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
-                    <span>Emerging Designer Support Programs</span>
+                  <li className="flex items-center gap-4">
+                    <div className="w-4 h-4 rounded-full flex-shrink-0"
+                         style={{
+                           background: 'linear-gradient(45deg, #C0C0C0, #E8E8E8)',
+                           boxShadow: '0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8)'
+                         }}></div>
+                    <span className="text-white/85 text-lg">Emerging Designer Support Programs</span>
                   </li>
                 </ul>
               </div>
