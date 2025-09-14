@@ -182,14 +182,17 @@ export default function Careers() {
         formData.append('coverLetter', coverLetterFile);
       }
 
-      // Send to media@one30m.com (this would be handled by backend)
-      console.log('Application submitted:', {
-        ...applicationData,
-        cvFile: cvFile?.name,
-        coverLetterFile: coverLetterFile?.name
+      // Submit to backend API
+      const response = await fetch('/api/career-submissions', {
+        method: 'POST',
+        body: formData,
       });
 
-      // Reset form
+      if (!response.ok) {
+        throw new Error('Failed to submit application');
+      }
+
+      // Success - reset form and close popup
       setApplicationData({
         name: "",
         origin: "",
@@ -200,8 +203,12 @@ export default function Careers() {
       setCvFile(null);
       setCoverLetterFile(null);
       setShowApplicationForm(false);
+      
+      // Show success message (you could add a toast here)
+      alert('Application submitted successfully! We will contact you soon.');
     } catch (error) {
       console.error('Error submitting application:', error);
+      alert('Failed to submit application. Please try again.');
     } finally {
       setIsSubmitting(false);
     }

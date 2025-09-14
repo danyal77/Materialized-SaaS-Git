@@ -33,7 +33,9 @@ import {
   // Event fingerprints for deduplication
   type EventFingerprint, type InsertEventFingerprint,
   // Embed domain allowlist for security
-  type EmbedDomainAllowlist, type InsertEmbedDomainAllowlist, type UpdateEmbedDomainAllowlist
+  type EmbedDomainAllowlist, type InsertEmbedDomainAllowlist, type UpdateEmbedDomainAllowlist,
+  // Career submissions for CRM
+  type CareerSubmission, type InsertCareerSubmission, type UpdateCareerSubmission
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { 
@@ -384,6 +386,13 @@ export interface IStorage {
   updateEmbedDomainAllowlist(id: string, updates: UpdateEmbedDomainAllowlist): Promise<EmbedDomainAllowlist | undefined>;
   deleteEmbedDomainAllowlist(id: string): Promise<boolean>;
   getAllEmbedDomainAllowlists(): Promise<EmbedDomainAllowlist[]>;
+
+  // Career Submissions (CRM)
+  getAllCareerSubmissions(): Promise<CareerSubmission[]>;
+  getCareerSubmission(id: string): Promise<CareerSubmission | undefined>;
+  createCareerSubmission(submission: InsertCareerSubmission): Promise<CareerSubmission>;
+  updateCareerSubmission(id: string, updates: UpdateCareerSubmission): Promise<CareerSubmission | undefined>;
+  deleteCareerSubmission(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -422,6 +431,8 @@ export class MemStorage implements IStorage {
   private eventFingerprints: Map<string, EventFingerprint> = new Map();
   // Embed domain allowlist for security (SECURITY)
   private embedDomainAllowlists: Map<string, EmbedDomainAllowlist> = new Map();
+  // Career submissions for CRM
+  private careerSubmissions: Map<string, CareerSubmission> = new Map();
 
   constructor() {
     this.initializeSampleData();
@@ -3715,6 +3726,57 @@ export class MemStorage implements IStorage {
   async getAllEmbedDomainAllowlists(): Promise<EmbedDomainAllowlist[]> {
     return Array.from(this.embedDomainAllowlists.values())
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  // =====================================================
+  // CAREER SUBMISSIONS (CRM)
+  // =====================================================
+
+  async getAllCareerSubmissions(): Promise<CareerSubmission[]> {
+    return Array.from(this.careerSubmissions.values())
+      .sort((a, b) => b.submittedAt.getTime() - a.submittedAt.getTime());
+  }
+
+  async getCareerSubmission(id: string): Promise<CareerSubmission | undefined> {
+    return this.careerSubmissions.get(id);
+  }
+
+  async createCareerSubmission(submissionData: InsertCareerSubmission): Promise<CareerSubmission> {
+    const newSubmission: CareerSubmission = {
+      id: randomUUID(),
+      ...submissionData,
+      submittedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.careerSubmissions.set(newSubmission.id, newSubmission);
+    
+    console.log(`[CRM] Created career submission: ${submissionData.position} application from ${submissionData.name}`);
+    return newSubmission;
+  }
+
+  async updateCareerSubmission(id: string, updates: UpdateCareerSubmission): Promise<CareerSubmission | undefined> {
+    const submission = this.careerSubmissions.get(id);
+    if (!submission) return undefined;
+    
+    const updatedSubmission = { 
+      ...submission, 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    this.careerSubmissions.set(id, updatedSubmission);
+    
+    console.log(`[CRM] Updated career submission: ${id}`);
+    return updatedSubmission;
+  }
+
+  async deleteCareerSubmission(id: string): Promise<boolean> {
+    const deleted = this.careerSubmissions.delete(id);
+    if (deleted) {
+      console.log(`[CRM] Deleted career submission: ${id}`);
+    }
+    return deleted;
   }
 
   // User-specific analytics and video methods needed by routes

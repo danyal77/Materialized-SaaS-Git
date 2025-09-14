@@ -73,6 +73,7 @@ import {
   insertBrandCommissionSettingsSchema,
   updateBrandCommissionSettingsSchema,
   insertBrandAffiliateRelationshipSchema,
+  insertCareerSubmissionSchema,
   updateBrandAffiliateRelationshipSchema,
   brandCommissionQuerySchema,
   commissionRateInputSchema,
@@ -6658,6 +6659,108 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: "error", 
         error: error.message 
       });
+    }
+  });
+
+  // =====================================================
+  // CAREER SUBMISSIONS (CRM) - Routes for managing job applications
+  // =====================================================
+
+  // Get all career submissions (for CRM dashboard)
+  app.get("/api/career-submissions", async (req, res) => {
+    try {
+      const submissions = await storage.getAllCareerSubmissions();
+      res.json(submissions);
+    } catch (error) {
+      console.error("Error fetching career submissions:", error);
+      res.status(500).json({ error: "Failed to fetch career submissions" });
+    }
+  });
+
+  // Get specific career submission
+  app.get("/api/career-submissions/:id", async (req, res) => {
+    try {
+      const submission = await storage.getCareerSubmission(req.params.id);
+      if (!submission) {
+        return res.status(404).json({ error: "Career submission not found" });
+      }
+      res.json(submission);
+    } catch (error) {
+      console.error("Error fetching career submission:", error);
+      res.status(500).json({ error: "Failed to fetch career submission" });
+    }
+  });
+
+  // Create new career submission
+  app.post("/api/career-submissions", upload.fields([
+    { name: 'cv', maxCount: 1 },
+    { name: 'coverLetter', maxCount: 1 }
+  ]), async (req: any, res) => {
+    try {
+      // Validate form data
+      const submissionData = insertCareerSubmissionSchema.parse(req.body);
+      
+      // Handle file uploads
+      let cvFilePath = null;
+      let coverLetterFilePath = null;
+      
+      if (req.files?.cv?.[0]) {
+        // In a real implementation, you would save to object storage
+        cvFilePath = `/uploads/cv/${req.files.cv[0].filename}`;
+      }
+      
+      if (req.files?.coverLetter?.[0]) {
+        // In a real implementation, you would save to object storage
+        coverLetterFilePath = `/uploads/cover-letters/${req.files.coverLetter[0].filename}`;
+      }
+
+      const submission = await storage.createCareerSubmission({
+        ...submissionData,
+        cvFilePath,
+        coverLetterFilePath,
+      });
+
+      // In a real implementation, you would send email to media@one30m.com
+      console.log(`[CRM] New job application received: ${submissionData.position} from ${submissionData.name}`);
+      
+      res.json(submission);
+    } catch (error) {
+      console.error("Error creating career submission:", error);
+      res.status(500).json({ error: "Failed to submit application" });
+    }
+  });
+
+  // Update career submission (for CRM management)
+  app.put("/api/career-submissions/:id", async (req, res) => {
+    try {
+      const { status, notes } = req.body;
+      const submission = await storage.updateCareerSubmission(req.params.id, {
+        status,
+        notes,
+      });
+      
+      if (!submission) {
+        return res.status(404).json({ error: "Career submission not found" });
+      }
+      
+      res.json(submission);
+    } catch (error) {
+      console.error("Error updating career submission:", error);
+      res.status(500).json({ error: "Failed to update career submission" });
+    }
+  });
+
+  // Delete career submission
+  app.delete("/api/career-submissions/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteCareerSubmission(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Career submission not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting career submission:", error);
+      res.status(500).json({ error: "Failed to delete career submission" });
     }
   });
 

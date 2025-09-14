@@ -31,6 +31,7 @@ import CRMAnalytics from "@/pages/CRMAnalytics";
 import AccountCreation from "@/pages/AccountCreation";
 import About from "@/pages/About";
 import Careers from "@/pages/Careers";
+import CRM from "@/pages/CRM";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import Legal from "@/pages/Legal";
 import MissionImpact from "@/pages/MissionImpact";
@@ -228,6 +229,14 @@ function Router() {
         <ProtectedRoute>
           <Layout>
             <CRMAnalytics />
+          </Layout>
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/crm">
+        <ProtectedRoute>
+          <Layout>
+            <CRM />
           </Layout>
         </ProtectedRoute>
       </Route>

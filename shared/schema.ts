@@ -62,6 +62,24 @@ export const users = pgTable("users", {
   lastReferralRewardAt: timestamp("last_referral_reward_at"), // Timestamp of last referral reward
 });
 
+// Career submissions table for CRM
+export const careerSubmissions = pgTable("career_submissions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  origin: text("origin").notNull(), // Location/Origin of applicant
+  position: text("position").notNull(), // Role applied for
+  socialMediaHandle: text("social_media_handle"), // Social media handle
+  coverLetterText: text("cover_letter_text"), // Cover letter text
+  cvFilePath: text("cv_file_path"), // Path to CV file
+  coverLetterFilePath: text("cover_letter_file_path"), // Path to cover letter file
+  submittedAt: timestamp("submitted_at").defaultNow(), // Date submitted
+  status: text("status").default("pending"), // pending, reviewed, hired, rejected
+  notes: text("notes"), // Internal notes
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const videos = pgTable("videos", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -1585,3 +1603,26 @@ export const updateEmbedDomainAllowlistSchema = insertEmbedDomainAllowlistSchema
 export type EmbedDomainAllowlist = typeof embedDomainAllowlist.$inferSelect;
 export type InsertEmbedDomainAllowlist = z.infer<typeof insertEmbedDomainAllowlistSchema>;
 export type UpdateEmbedDomainAllowlist = z.infer<typeof updateEmbedDomainAllowlistSchema>;
+
+// Career submissions schema types
+export const insertCareerSubmissionSchema = createInsertSchema(careerSubmissions, {
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Valid email is required"),
+  origin: z.string().min(1, "Origin is required"),
+  position: z.string().min(1, "Position is required"),
+  socialMediaHandle: z.string().optional(),
+  coverLetterText: z.string().optional(),
+  status: z.enum(["pending", "reviewed", "hired", "rejected"]).optional(),
+  notes: z.string().optional()
+}).omit({
+  id: true,
+  submittedAt: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const updateCareerSubmissionSchema = insertCareerSubmissionSchema.partial();
+
+export type CareerSubmission = typeof careerSubmissions.$inferSelect;
+export type InsertCareerSubmission = z.infer<typeof insertCareerSubmissionSchema>;
+export type UpdateCareerSubmission = z.infer<typeof updateCareerSubmissionSchema>;
