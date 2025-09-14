@@ -20,6 +20,11 @@ const Card = React.forwardRef<
     {/* Shine overlay */}
     <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-60 pointer-events-none rounded-2xl" />
     <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+    
+    {/* Content wrapper with z-index to appear above overlays */}
+    <div className="relative z-10">
+      {props.children}
+    </div>
   </div>
 ))
 Card.displayName = "Card"
