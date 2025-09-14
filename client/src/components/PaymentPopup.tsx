@@ -595,7 +595,6 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
               <h1 className="text-xl font-black text-black mb-2 font-heading">
                 {plan.title} Plan
               </h1>
-              <p className="text-gray-700 mb-4">{plan.description}</p>
               {/* Only show "Ideal for" text for Brands and Publishers plans */}
               {(plan.id === 'brand' || plan.id === 'publisher') && (
                 <div className="bg-gradient-to-r from-gray-50/80 to-[#eeeae3]/40 p-4 rounded-lg border border-gray-200/50">
