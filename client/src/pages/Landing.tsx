@@ -16,6 +16,7 @@ import {
   Sparkles
 } from "lucide-react";
 import materializedLogoPath from "@assets/Materialized Logo full_1754573617663.png";
+import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.mp4";
 import { useState } from "react";
 import SubscriptionPopup from "@/components/SubscriptionPopup";
 
@@ -147,17 +148,34 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-b from-white to-gray-50 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Badge className="bg-[#eeeae3] text-[#404040] mb-6">
+      {/* Hero Section with Video Background */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* Video Background */}
+        <div className="absolute inset-0 z-0">
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="w-full h-full object-cover"
+          >
+            <source src={introVideoPath} type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+          {/* Dark overlay for better text readability */}
+          <div className="absolute inset-0 bg-black/40"></div>
+        </div>
+        
+        {/* Hero Content */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <Badge className="bg-[#eeeae3]/90 text-[#404040] mb-6 backdrop-blur-sm">
             Transform Your Videos Into Revenue
           </Badge>
-          <h1 className="text-5xl lg:text-7xl font-black text-gray-900 mb-6">
+          <h1 className="text-5xl lg:text-7xl font-black text-white mb-6 drop-shadow-2xl">
             Video Commerce
-            <span className="block text-[#404040]">Made Simple</span>
+            <span className="block text-[#eeeae3]">Made Simple</span>
           </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+          <p className="text-xl text-white/90 mb-8 max-w-3xl mx-auto drop-shadow-lg">
             Turn any video into an interactive shopping experience with AI-powered product recognition. 
             Boost engagement and drive sales with clickable product overlays that your audience will love.
           </p>
@@ -165,11 +183,11 @@ export default function Landing() {
             <Button
               size="lg"
               onClick={() => setIsSubscriptionPopupOpen(true)}
-              className="bg-black hover:bg-gray-800 text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40"
+              className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm"
               data-testid="hero-get-started"
               style={{
-                background: 'linear-gradient(145deg, #1a1a1a, #000000)',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)'
+                background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
               }}
             >
               Book Demo
@@ -179,7 +197,7 @@ export default function Landing() {
               size="lg"
               variant="outline"
               onClick={handleLogin}
-              className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white text-lg px-8 py-6"
+              className="border-white/60 text-white hover:bg-white/20 hover:text-white text-lg px-8 py-6 backdrop-blur-sm"
               data-testid="hero-login"
             >
               Sign In with Google
