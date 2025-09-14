@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import evolutionIconPath from "@assets/MATERIALIZED evolution icon_1757846255564.png";
+import bethanieProfilePath from "@assets/Bethanie profile headshot2_1757846498292.jpg";
 
 export default function About() {
   return (
@@ -42,12 +43,19 @@ export default function About() {
                   <div className="relative w-full h-96 lg:h-[500px] rounded-2xl overflow-hidden"
                        style={{
                          background: 'linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05))',
-                         border: '2px solid rgba(255,255,255,0.2)'
+                         border: '2px solid rgba(255,255,255,0.2)',
+                         boxShadow: '0 15px 30px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2)'
                        }}>
-                    {/* Placeholder for founder image - user will need to provide this */}
-                    <div className="absolute inset-0 flex items-center justify-center text-white/60 text-lg">
-                      [Founder Profile Image - Please provide Bethanie's photo]
-                    </div>
+                    <img 
+                      src={bethanieProfilePath} 
+                      alt="Bethanie - Founder of Materialized" 
+                      className="w-full h-full object-cover object-center"
+                      style={{
+                        filter: 'contrast(1.1) brightness(1.05)'
+                      }}
+                    />
+                    {/* Glass overlay for premium effect */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/10 pointer-events-none"></div>
                   </div>
                 </div>
                 
