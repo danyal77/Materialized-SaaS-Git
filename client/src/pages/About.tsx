@@ -52,7 +52,7 @@ export default function About() {
             
             {/* Founder Story Text - Right side */}
             <div className="lg:w-1/2 flex flex-col justify-center">
-              <h2 className="text-4xl font-black text-[#404040] mb-8">Founder Story</h2>
+              <h2 className="font-black text-[#404040] mb-8 text-[24px]">Founder Story</h2>
               <div className="text-[#404040] space-y-6 leading-relaxed">
                 <p className="text-lg">
                   A pioneering ad-tech agency connecting entertainment with commerce through AI-powered interactive video experiences that transform how audiences engage with culture globally.
@@ -285,7 +285,6 @@ export default function About() {
           </div>
         </section>
       </div>
-
       {/* Footer */}
       <footer className="bg-[#303030] text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -355,18 +354,18 @@ export default function About() {
                 </li>
                 <li>
                   <Link 
-                    href="/analytics"
+                    href="/careers"
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer"
-                    data-testid="footer-blog"
+                    data-testid="footer-careers"
                   >
-                    Analytics
+                    Careers
                   </Link>
                 </li>
                 <li>
                   <Link 
                     href="/profile"
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer"
-                    data-testid="footer-careers"
+                    data-testid="footer-profile"
                   >
                     Profile
                   </Link>

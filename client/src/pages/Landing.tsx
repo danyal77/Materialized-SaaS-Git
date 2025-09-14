@@ -519,18 +519,18 @@ export default function Landing() {
                 </li>
                 <li>
                   <Link 
-                    href="/analytics"
+                    href="/careers"
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer"
-                    data-testid="footer-blog"
+                    data-testid="footer-careers"
                   >
-                    Analytics
+                    Careers
                   </Link>
                 </li>
                 <li>
                   <Link 
                     href="/profile"
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer"
-                    data-testid="footer-careers"
+                    data-testid="footer-profile"
                   >
                     Profile
                   </Link>
