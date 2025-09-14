@@ -198,7 +198,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               placeholder="Search menu..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-white border-gray-300 text-black placeholder-gray-500 focus:ring-[#404040] focus:border-[#404040]"
+              className="pl-10 bg-white border-gray-300 text-black placeholder-gray-500 focus:ring-0 focus:border-gray-300 focus:outline-none"
               data-testid="sidebar-search"
             />
           </div>
@@ -251,16 +251,17 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <Button
               variant="outline"
               size="sm"
-              className="w-full border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white"
+              className="w-full border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white shadow-none"
+              style={{ boxShadow: 'none' }}
               data-testid="sidebar-help"
             >
               <HelpCircle className="w-4 h-4 mr-2" />
               Help Center
             </Button>
             <Button
-              variant="outline"
+              variant="default"
               size="sm"
-              className="w-full border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white"
+              className="w-full bg-gradient-to-r from-[#303030] via-[#202020] to-[#303030] hover:from-[#202020] hover:via-[#303030] hover:to-[#202020] text-white border-[#303030]"
               onClick={() => setIsReferralModalOpen(true)}
               data-testid="sidebar-refer-friend"
             >
