@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
@@ -31,17 +32,63 @@ const getStripeKey = () => {
 
 const stripePromise = loadStripe(getStripeKey());
 
-// Customer data validation schema
-const customerDataSchema = z.object({
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
-  email: z.string().email('Valid email is required'),
-  businessName: z.string().min(1, 'Company name is required'),
-  instagramHandle: z.string().min(1, 'Instagram handle is required'),
-  website: z.string().min(1, 'Website is required')
-});
+// Countries list for Location dropdown
+const countries = [
+  'United States', 'Canada', 'United Kingdom', 'Australia', 'Germany', 'France', 'Italy', 'Spain',
+  'Netherlands', 'Belgium', 'Switzerland', 'Austria', 'Sweden', 'Norway', 'Denmark', 'Finland',
+  'Japan', 'South Korea', 'Singapore', 'Hong Kong', 'Brazil', 'Mexico', 'Argentina', 'Chile',
+  'Colombia', 'Peru', 'Ecuador', 'Uruguay', 'Venezuela', 'Costa Rica', 'Panama', 'Guatemala',
+  'New Zealand', 'Ireland', 'Portugal', 'Greece', 'Poland', 'Czech Republic', 'Hungary',
+  'Slovakia', 'Slovenia', 'Croatia', 'Estonia', 'Latvia', 'Lithuania', 'Luxembourg',
+  'Malta', 'Cyprus', 'Iceland', 'Israel', 'United Arab Emirates', 'Saudi Arabia', 'Qatar',
+  'Kuwait', 'Bahrain', 'Oman', 'Jordan', 'Lebanon', 'Turkey', 'India', 'China', 'Thailand',
+  'Malaysia', 'Indonesia', 'Philippines', 'Vietnam', 'Taiwan', 'South Africa', 'Kenya',
+  'Nigeria', 'Ghana', 'Morocco', 'Egypt', 'Tunisia', 'Algeria', 'Ethiopia', 'Uganda',
+  'Tanzania', 'Rwanda', 'Botswana', 'Namibia', 'Zambia', 'Zimbabwe', 'Mauritius', 'Seychelles'
+].sort();
 
-type CustomerData = z.infer<typeof customerDataSchema>;
+// Dynamic validation schemas based on plan type
+const getCustomerDataSchema = (planId: string) => {
+  const baseSchema = {
+    firstName: z.string().min(1, 'First name is required'),
+    lastName: z.string().min(1, 'Last name is required'),
+    email: z.string().email('Valid email is required'),
+    instagramHandle: z.string().min(1, 'Instagram handle is required'),
+    website: z.string().min(1, 'Website is required')
+  };
+
+  if (planId === 'creator') {
+    return z.object({
+      ...baseSchema,
+      location: z.string().min(1, 'Location is required')
+    });
+  } else {
+    return z.object({
+      ...baseSchema,
+      businessName: z.string().min(1, 'Company name is required')
+    });
+  }
+};
+
+type CustomerDataCreator = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  instagramHandle: string;
+  website: string;
+  location: string;
+};
+
+type CustomerDataBusiness = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  instagramHandle: string;
+  website: string;
+  businessName: string;
+};
+
+type CustomerData = CustomerDataCreator | CustomerDataBusiness;
 
 interface Plan {
   id: 'creator' | 'brand' | 'publisher';
@@ -233,7 +280,8 @@ function PaymentForm({ plan, billingPeriod, customerData, onSuccess, onError }: 
           customerData: {
             name: `${customerData.firstName} ${customerData.lastName}`,
             email: customerData.email,
-            businessName: customerData.businessName,
+            businessName: 'businessName' in customerData ? customerData.businessName : undefined,
+            location: 'location' in customerData ? customerData.location : undefined,
             instagramHandle: customerData.instagramHandle,
             website: customerData.website,
           },
@@ -454,16 +502,27 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
   const [customerData, setCustomerData] = useState<CustomerData | null>(null);
   const { toast } = useToast();
 
-  const form = useForm<CustomerData>({
-    resolver: zodResolver(customerDataSchema),
-    defaultValues: {
+  // Get dynamic schema and default values based on plan
+  const customerDataSchema = getCustomerDataSchema(plan.id);
+  const getDefaultValues = () => {
+    const base = {
       firstName: '',
       lastName: '',
       email: '',
-      businessName: '',
       instagramHandle: '',
       website: ''
+    };
+    
+    if (plan.id === 'creator') {
+      return { ...base, location: '' };
+    } else {
+      return { ...base, businessName: '' };
     }
+  };
+
+  const form = useForm<CustomerData>({
+    resolver: zodResolver(customerDataSchema),
+    defaultValues: getDefaultValues()
   });
 
   // Reset form when popup closes
@@ -537,11 +596,14 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
                 {plan.title} Plan
               </h3>
               <p className="text-gray-700 mb-4">{plan.description}</p>
-              <div className="bg-gradient-to-r from-gray-50/80 to-[#eeeae3]/40 p-4 rounded-lg border border-gray-200/50">
-                <p className="text-sm text-gray-600 font-medium">
-                  Ideal for Beauty, Fashion, Hotels, and any business that offers a Product or Service
-                </p>
-              </div>
+              {/* Only show "Ideal for" text for Brands and Publishers plans */}
+              {(plan.id === 'brand' || plan.id === 'publisher') && (
+                <div className="bg-gradient-to-r from-gray-50/80 to-[#eeeae3]/40 p-4 rounded-lg border border-gray-200/50">
+                  <p className="text-sm text-gray-600 font-medium">
+                    Ideal for Beauty, Fashion, Hotels, and any business that offers a Product or Service
+                  </p>
+                </div>
+              )}
             </div>
 
             <form onSubmit={form.handleSubmit(handleCustomerInfoSubmit)} className="space-y-4">
@@ -592,20 +654,51 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
                 )}
               </div>
 
-              <div>
-                <Input
-                  id="businessName"
-                  {...form.register('businessName')}
-                  placeholder="Company Name"
-                  className="border-gray-300 focus:border-[#404040] focus:ring-[#404040]"
-                  data-testid="input-businessName"
-                />
-                {form.formState.errors.businessName && (
-                  <p className="text-sm text-red-600 mt-1">
-                    {form.formState.errors.businessName.message}
-                  </p>
-                )}
-              </div>
+              {/* Conditional fields based on plan type */}
+              {plan.id === 'creator' ? (
+                // Location dropdown for Creators
+                <div>
+                  <Select
+                    onValueChange={(value) => form.setValue('location', value)}
+                    defaultValue={form.watch('location')}
+                  >
+                    <SelectTrigger 
+                      className="border-gray-300 focus:border-[#404040] focus:ring-[#404040]"
+                      data-testid="select-location"
+                    >
+                      <SelectValue placeholder="Select your location" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {countries.map((country) => (
+                        <SelectItem key={country} value={country}>
+                          {country}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {form.formState.errors.location && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.location.message}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                // Company Name for Brands and Publishers
+                <div>
+                  <Input
+                    id="businessName"
+                    {...form.register('businessName')}
+                    placeholder="Company Name"
+                    className="border-gray-300 focus:border-[#404040] focus:ring-[#404040]"
+                    data-testid="input-businessName"
+                  />
+                  {form.formState.errors.businessName && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.businessName.message}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div>
                 <Input
