@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Briefcase, MapPin, DollarSign, Users, TrendingUp, X, Camera } from "lucide-react";
+import { Link } from "wouter";
+import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 
 interface Job {
   id: string;
@@ -359,6 +361,109 @@ export default function Careers() {
           </CardContent>
         </Card>
       </div>
+      
+      {/* Footer */}
+      <footer className="bg-[#303030] text-white py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div className="md:col-span-2">
+              <img 
+                src={materializedLogoPath} 
+                alt="Materialized" 
+                className="h-8 w-auto mb-4 filter brightness-0 invert"
+              />
+              <p className="text-gray-400 mb-4">
+                The future of video commerce is here. Transform your content into revenue with AI-powered interactive experiences.
+              </p>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Product</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link 
+                    href="/"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    data-testid="footer-features"
+                  >
+                    Features
+                  </Link>
+                </li>
+                <li>
+                  <Link 
+                    href="/"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    data-testid="footer-pricing"
+                  >
+                    Pricing
+                  </Link>
+                </li>
+                <li>
+                  <Link 
+                    href="/embed"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-api-docs"
+                  >
+                    API Docs
+                  </Link>
+                </li>
+                <li>
+                  <a 
+                    href="mailto:partners@one30m.com"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-support"
+                  >
+                    Support
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Company</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link 
+                    href="/about"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    data-testid="footer-about"
+                  >
+                    About
+                  </Link>
+                </li>
+                <li>
+                  <Link 
+                    href="/careers"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-careers"
+                  >
+                    Careers
+                  </Link>
+                </li>
+                <li>
+                  <Link 
+                    href="/profile"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-profile"
+                  >
+                    Profile
+                  </Link>
+                </li>
+                <li>
+                  <a 
+                    href="mailto:hello@materialized.com"
+                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    data-testid="footer-contact"
+                  >
+                    Contact
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
+            <p>&copy; 2025 Materialized. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
