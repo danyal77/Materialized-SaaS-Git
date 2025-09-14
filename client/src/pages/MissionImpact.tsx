@@ -25,8 +25,8 @@ export default function MissionImpact() {
           <CardContent className="text-gray-700 text-lg leading-relaxed">
             <p className="mb-4" data-testid="executive-summary">
               The convergence of artificial intelligence, entertainment technology, and commerce presents an unprecedented 
-              opportunity to address systemic global challenges. At Materialized, we have positioned ourselves at the 
-              intersection of these forces, developing proprietary solutions that transform passive entertainment consumption 
+              opportunity to address systemic global challenges. Every purchase is a vote for the world we want to create, 
+              and we've developed proprietary solutions that transform passive entertainment consumption 
               into active educational and economic participation.
             </p>
             <p className="font-medium text-[#404040]">
