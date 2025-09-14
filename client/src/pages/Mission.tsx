@@ -23,7 +23,6 @@ export default function Mission() {
           </CardHeader>
           <CardContent className="text-gray-700">
             <p className="text-lg mb-4">
-              At Materialized, we believe that every purchase is a vote for the kind of world we want to live in. 
               Our platform bridges the gap between conscious consumers and ethical brands through immersive video commerce experiences.
             </p>
             <p>
