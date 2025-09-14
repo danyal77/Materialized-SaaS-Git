@@ -3,11 +3,29 @@ import { pgTable, text, varchar, integer, decimal, boolean, timestamp, jsonb, un
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Session storage table for Replit Auth - MANDATORY
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table - Updated for Replit Auth compatibility while preserving existing fields
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  email: text("email").notNull().unique(),
-  password: text("password").notNull(),
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`), // Keep default as per blueprint
+  // Replit Auth fields
+  email: text("email").unique(), // Made nullable for Replit Auth compatibility
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  profileImageUrl: text("profile_image_url"),
+  // Legacy auth fields (kept for backward compatibility)
+  username: text("username").unique(), // Made nullable since Replit Auth doesn't require username
+  password: text("password"), // Made nullable since Replit Auth handles authentication
+  // Application fields
   userType: text("user_type").notNull().default("creator"), // "brand" or "creator"
   subscriptionTier: text("subscription_tier"), // "basic", "premium", "enterprise"
   subscriptionStatus: text("subscription_status").default("inactive"), // "active", "inactive", "cancelled"
@@ -15,6 +33,7 @@ export const users = pgTable("users", {
   stripeSubscriptionId: text("stripe_subscription_id"),
   subscriptionEndsAt: timestamp("subscription_ends_at"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
   // CRM Profile fields
   profileType: text("profile_type"), // brand-retailer, creator-filmmaker, publisher-distributor
   gender: text("gender"), // male, female, other, prefer_not_to_say
@@ -425,6 +444,9 @@ export const updateUserProfileSchema = createInsertSchema(users).pick({
   yearsInBusiness: true,
   avatarUrl: true,
 });
+
+// Replit Auth UpsertUser type - MANDATORY for Replit Auth
+export type UpsertUser = typeof users.$inferInsert;
 
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;

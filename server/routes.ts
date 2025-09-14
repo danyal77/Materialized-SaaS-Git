@@ -1,5 +1,6 @@
 import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 // Extend Express Request interface to include multer file properties
 declare module 'express-serve-static-core' {
@@ -72,7 +73,7 @@ import Stripe from "stripe";
 
 // Initialize Stripe
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2024-06-20",
+  apiVersion: "2025-07-30.basil",
 }) : null;
 
 const upload = multer({ storage: multer.memoryStorage() });
@@ -334,8 +335,23 @@ setInterval(() => {
 }, 60 * 60 * 1000); // Run cleanup every hour
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Enhanced user authentication with role simulation for development
-  // In production, this would integrate with your auth system (Passport, etc.)
+  // Setup Replit Auth - MANDATORY for authentication
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Keep existing mock auth for development/testing purposes
+  // This can be used as fallback or for non-authenticated routes
   const getCurrentUserId = (req?: Request): string => {
     // For development: Allow role switching via headers or query params
     // This simulates different user types for testing Brand authorization
@@ -347,7 +363,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return mockUserId;
   };
 
-  // Enhanced authentication middleware
+  // Enhanced authentication middleware (kept for backward compatibility with existing routes)
   const requireAuth = async (req: Request, res: any, next: any) => {
     try {
       const userId = getCurrentUserId(req);
@@ -382,9 +398,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
 
   // Current User Profile routes
-  app.get("/api/profile/current", async (req, res) => {
+  app.get("/api/profile/current", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = getCurrentUserId(req);
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -401,9 +417,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Profile Update
-  app.put("/api/profile", async (req, res) => {
+  app.put("/api/profile", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = getCurrentUserId(req);
+      const userId = req.user.claims.sub;
       const validatedData = updateUserProfileSchema.parse(req.body);
       const user = await storage.updateUserProfile(userId, validatedData);
       
@@ -1228,9 +1244,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/products", async (req, res) => {
+  app.post("/api/products", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = getCurrentUserId();
+      const userId = req.user.claims.sub;
       const validatedData = insertProductSchema.parse(req.body);
       const product = await storage.createProduct({ ...validatedData, userId });
       res.status(201).json(product);
@@ -1549,9 +1565,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Product URL Management Routes
-  app.get("/api/products/:productId/urls", async (req, res) => {
+  app.get("/api/products/:productId/urls", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = getCurrentUserId();
+      const userId = req.user.claims.sub;
       const { productId } = req.params;
       
       // Verify product exists and belongs to user
@@ -1571,9 +1587,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/products/:productId/urls", async (req, res) => {
+  app.post("/api/products/:productId/urls", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = getCurrentUserId();
+      const userId = req.user.claims.sub;
       const { productId } = req.params;
       
       // Verify product exists and belongs to user
@@ -2303,8 +2319,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let stripeCustomerId = user.stripeCustomerId;
       if (!stripeCustomerId) {
         const customer = await stripe.customers.create({
-          email: user.email,
-          name: user.username,
+          email: user.email || undefined,
+          name: user.username || undefined,
         });
         stripeCustomerId = customer.id;
         
@@ -2320,7 +2336,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         recurring: { interval },
         product_data: {
           name: `Materialized ${userType.charAt(0).toUpperCase() + userType.slice(1)} Plan`,
-          description: `${billingPeriod === 'annual' ? 'Annual' : 'Monthly'} subscription for ${userType} users`,
         },
       });
 
@@ -2390,8 +2405,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let stripeCustomerId = user.stripeCustomerId;
       if (!stripeCustomerId) {
         const customer = await stripe.customers.create({
-          email: user.email,
-          name: user.username,
+          email: user.email || undefined,
+          name: user.username || undefined,
         });
         stripeCustomerId = customer.id;
       }
@@ -2952,9 +2967,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== BRAND COMMISSION MANAGEMENT & AFFILIATE API ENDPOINTS =====
   
   // Enhanced Brand Authorization Helper with HTTP Response Handling
-  const requireBrandUser = async (req: Request, res: any): Promise<{ user: User; userId: string } | null> => {
+  const requireBrandUser = async (req: any, res: any): Promise<{ user: User; userId: string } | null> => {
     try {
-      const userId = getCurrentUserId(req);
+      // Extract userId from Replit Auth claims
+      if (!req.user || !req.user.claims || !req.user.claims.sub) {
+        res.status(401).json({ 
+          error: "Authentication required",
+          message: "Please log in to access this resource" 
+        });
+        return null;
+      }
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -3174,7 +3197,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== BRAND AFFILIATE RELATIONSHIPS MANAGEMENT =====
 
   // GET /api/brand/affiliates - Get all affiliates for current Brand with pagination/filtering
-  app.get("/api/brand/affiliates", async (req, res) => {
+  app.get("/api/brand/affiliates", isAuthenticated, async (req, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3228,7 +3251,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (search) {
             const searchTerm = (search as string).toLowerCase();
             const matchesSearch = 
-              affiliateUser.username.toLowerCase().includes(searchTerm) ||
+              (affiliateUser.username && affiliateUser.username.toLowerCase().includes(searchTerm)) ||
               (affiliateUser.businessName && affiliateUser.businessName.toLowerCase().includes(searchTerm)) ||
               (instagramHandle && instagramHandle.toLowerCase().includes(searchTerm));
             
@@ -3440,7 +3463,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== AFFILIATE DATA MANAGEMENT ENDPOINTS =====
 
   // GET /api/affiliates/search - Search for potential affiliates (Creators/Publishers)
-  app.get("/api/affiliates/search", async (req, res) => {
+  app.get("/api/affiliates/search", isAuthenticated, async (req, res) => {
     try {
       const brandAuth = await requireBrandUser(req, res);
       if (!brandAuth) return; // Authorization failed, response already sent
@@ -3781,9 +3804,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Referral System API Endpoints
   
   // POST /api/referrals - Submit new referral
-  app.post("/api/referrals", async (req, res) => {
+  app.post("/api/referrals", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = getCurrentUserId(req);
+      const userId = req.user.claims.sub;
       
       // Validate request body
       const validatedData = insertReferralSchema.parse(req.body);
@@ -3839,9 +3862,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // GET /api/referrals - Get user's referrals with optional status filtering
-  app.get("/api/referrals", async (req, res) => {
+  app.get("/api/referrals", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = getCurrentUserId(req);
+      const userId = req.user.claims.sub;
       const { status, limit = 50, offset = 0 } = req.query;
       
       // Validate status filter if provided
@@ -4277,8 +4300,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get customer information
       const customer = await stripe?.customers.retrieve(subscription.customer);
-      if (!customer || !customer.email) {
-        console.log(`[STRIPE WEBHOOK] Customer not found or missing email for subscription: ${subscription.id}`);
+      if (!customer || customer.deleted) {
+        console.log(`[STRIPE WEBHOOK] Customer not found or deleted for subscription: ${subscription.id}`);
+        return;
+      }
+
+      if (!('email' in customer) || !customer.email) {
+        console.log(`[STRIPE WEBHOOK] Customer missing email for subscription: ${subscription.id}`);
         return;
       }
 
@@ -4501,8 +4529,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let stripeCustomerId = user.stripeCustomerId;
       if (!stripeCustomerId) {
         const customer = await stripe.customers.create({
-          email: user.email,
-          name: user.username,
+          email: user.email || undefined,
+          name: user.username || undefined,
         });
         stripeCustomerId = customer.id;
         await storage.updateUser(userId, { stripeCustomerId });

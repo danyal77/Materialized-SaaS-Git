@@ -1,5 +1,5 @@
 import { 
-  type User, type InsertUser,
+  type User, type InsertUser, type UpsertUser,
   type Video, type InsertVideo,
   type Product, type InsertProduct,
   type VideoProduct, type InsertVideoProduct,
@@ -38,6 +38,8 @@ export interface IStorage {
   updateUserProfile(id: string, profile: UpdateUserProfile): Promise<User | undefined>;
   deleteUser(id: string): Promise<boolean>;
   getCRMAnalytics(): Promise<any>;
+  // MANDATORY for Replit Auth - upsertUser method
+  upsertUser(user: UpsertUser): Promise<User>;
 
   // Subscription Plans
   getSubscriptionPlans(): Promise<SubscriptionPlan[]>;
@@ -312,6 +314,9 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id,
+      email: insertUser.email ?? null, // Ensure email is never undefined
+      username: insertUser.username ?? null, // Ensure username is never undefined
+      password: insertUser.password ?? null, // Ensure password is never undefined
       userType: insertUser.userType || "creator", // Provide default value
       subscriptionTier: null,
       subscriptionStatus: "inactive",
@@ -319,6 +324,11 @@ export class MemStorage implements IStorage {
       stripeSubscriptionId: null,
       subscriptionEndsAt: null,
       createdAt: new Date(),
+      updatedAt: new Date(),
+      // Replit Auth fields - set to null for legacy users
+      firstName: null,
+      lastName: null,
+      profileImageUrl: null,
       // CRM Profile defaults - set to null since not part of InsertUser schema
       profileType: null,
       gender: null,
@@ -340,6 +350,63 @@ export class MemStorage implements IStorage {
     };
     this.users.set(id, user);
     return user;
+  }
+
+  // MANDATORY for Replit Auth - upsertUser method
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existingUser = this.users.get(userData.id!);
+    
+    if (existingUser) {
+      // Update existing user with new data
+      const updatedUser: User = {
+        ...existingUser,
+        ...userData,
+        updatedAt: new Date(),
+      };
+      this.users.set(userData.id!, updatedUser);
+      return updatedUser;
+    } else {
+      // Create new user
+      const newUser: User = {
+        id: userData.id!,
+        email: userData.email || null,
+        firstName: userData.firstName || null,
+        lastName: userData.lastName || null,
+        profileImageUrl: userData.profileImageUrl || null,
+        // Legacy auth fields (nullable for Replit Auth)
+        username: null,
+        password: null,
+        // Application defaults
+        userType: "creator",
+        subscriptionTier: null,
+        subscriptionStatus: "inactive",
+        stripeCustomerId: null,
+        stripeSubscriptionId: null,
+        subscriptionEndsAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        // CRM Profile defaults
+        profileType: null,
+        gender: null,
+        location: null,
+        country: null,
+        audienceSize: null,
+        monthlyRevenueMedian: null,
+        businessName: null,
+        industry: null,
+        websiteUrl: null,
+        socialMediaHandles: null,
+        contentCategories: null,
+        targetAudience: null,
+        primaryGoals: null,
+        phoneNumber: null,
+        companySize: null,
+        yearsInBusiness: null,
+        avatarUrl: null,
+      };
+      this.users.set(userData.id!, newUser);
+      return newUser;
+    }
   }
 
   async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
