@@ -230,7 +230,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
   };
 
   const handleSubscriptionSuccess = () => {
-    queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
     setTimeout(handleClose, 2000);
   };
 

@@ -155,3 +155,54 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     return;
   }
 };
+
+// SECURITY CRITICAL: Proper subscription requirement middleware
+export const requireSubscription: RequestHandler = async (req, res, next) => {
+  const user = req.user as any;
+
+  if (!req.isAuthenticated() || !user.claims?.sub) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+
+  try {
+    // Get user from database using authenticated user's ID
+    const userId = user.claims.sub;
+    const dbUser = await storage.getUser(userId);
+    
+    if (!dbUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Import subscription utils here to avoid circular dependency
+    const { checkSubscriptionStatus } = await import("@shared/subscription-utils");
+    const subscriptionStatus = checkSubscriptionStatus(dbUser);
+    
+    if (!subscriptionStatus.hasActiveSubscription) {
+      return res.status(403).json({ 
+        message: "Active subscription required",
+        subscriptionStatus: {
+          hasActiveSubscription: false,
+          isExpired: subscriptionStatus.isExpired,
+          isInactive: subscriptionStatus.isInactive,
+          subscriptionTier: subscriptionStatus.subscriptionTier,
+          requiresUpgrade: subscriptionStatus.requiresUpgrade
+        }
+      });
+    }
+
+    // Attach user to request for use in route handlers
+    (req as any).dbUser = dbUser;
+    return next();
+  } catch (error) {
+    console.error("Error checking subscription status:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// Helper function to get authenticated user ID securely
+export function getAuthenticatedUserId(req: any): string | null {
+  if (!req.isAuthenticated() || !req.user?.claims?.sub) {
+    return null;
+  }
+  return req.user.claims.sub;
+}
