@@ -236,16 +236,16 @@ export default function Landing() {
               </Button>
             </div>
           ) : (
-            <div className="max-w-md mx-auto mt-8">
+            <div className="max-w-md mx-auto mt-16">
               <LoginForm onLoginSuccess={handleLoginSuccess} />
-              <div className="mt-4 text-center">
+              <div className="mt-8 text-center pb-8">
                 <Button
                   variant="ghost"
                   onClick={() => setShowLoginForm(false)}
-                  className="text-white/80 hover:text-white backdrop-blur-sm"
+                  className="text-white/80 hover:text-white backdrop-blur-sm px-6 py-3 text-lg"
                   data-testid="button-back-to-hero"
                 >
-                  ← Back to Home
+                  ← Return Home
                 </Button>
               </div>
             </div>

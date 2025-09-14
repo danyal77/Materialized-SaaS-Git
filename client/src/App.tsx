@@ -239,37 +239,11 @@ function Router() {
         </ProtectedRoute>
       </Route>
       
-      <Route path="/about">
-        <ProtectedRoute>
-          <Layout>
-            <About />
-          </Layout>
-        </ProtectedRoute>
-      </Route>
-      
-      <Route path="/careers">
-        <ProtectedRoute>
-          <Layout>
-            <Careers />
-          </Layout>
-        </ProtectedRoute>
-      </Route>
-      
-      <Route path="/privacy-policy">
-        <ProtectedRoute>
-          <Layout>
-            <PrivacyPolicy />
-          </Layout>
-        </ProtectedRoute>
-      </Route>
-      
-      <Route path="/legal">
-        <ProtectedRoute>
-          <Layout>
-            <Legal />
-          </Layout>
-        </ProtectedRoute>
-      </Route>
+      {/* Public informational pages - accessible without authentication */}
+      <Route path="/about" component={About} />
+      <Route path="/careers" component={Careers} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
+      <Route path="/legal" component={Legal} />
 
       
       {/* Protected 404 page */}
