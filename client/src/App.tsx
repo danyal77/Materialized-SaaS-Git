@@ -33,6 +33,7 @@ import About from "@/pages/About";
 import Careers from "@/pages/Careers";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import Legal from "@/pages/Legal";
+import MissionImpact from "@/pages/MissionImpact";
 
 function Router() {
   return (
@@ -52,6 +53,7 @@ function Router() {
         <Route path="/subscription/publisher">{() => <Subscription userType="publisher" />}</Route>
         <Route path="/media-library" component={MediaLibrary} />
         <Route path="/mission" component={Mission} />
+        <Route path="/mission-impact" component={MissionImpact} />
         <Route path="/social-impact" component={SocialImpact} />
         <Route path="/sustainability" component={Sustainability} />
         <Route path="/charity-donations" component={CharityDonations} />
