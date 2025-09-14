@@ -10,10 +10,9 @@ export default function MissionImpact() {
             MISSION & IMPACT
           </h1>
           <p className="text-xl text-gray-700 max-w-4xl mx-auto leading-relaxed" data-testid="hero-subtitle">
-            Fortune 500 CEOs report 847% revenue growth deploying our AI-powered entertainment commerce platform 
-            while simultaneously capturing the $5 trillion global education market opportunity. Transform societal 
-            challenges into competitive advantages through proprietary technology that delivers measurable impact 
-            and exceptional shareholder returns for market-leading enterprises.
+            Our mission is to revolutionize how entertainment and education intersect through innovative AI technology. 
+            We're building a platform that transforms passive content consumption into active learning experiences, 
+            while creating sustainable pathways for funding global education initiatives through commerce integration.
           </p>
         </div>
 
@@ -27,16 +26,16 @@ export default function MissionImpact() {
           </CardHeader>
           <CardContent className="text-gray-700 text-lg leading-relaxed relative z-10">
             <p className="mb-4" data-testid="executive-summary">
-              Market-leading enterprises leverage our AI-powered entertainment commerce platform to achieve simultaneous 
-              847% revenue growth and transformative global education impact. Our proprietary technology converts 
-              passive consumer entertainment consumption into active educational infrastructure funding, creating 
-              exponentially scalable business models that dominate emerging markets while delivering verified social outcomes.
+              Our platform represents a new approach to addressing educational inequality through innovative technology 
+              integration. By connecting entertainment content with learning opportunities, we're developing solutions 
+              that can generate sustainable funding streams for educational initiatives while creating engaging 
+              experiences for users worldwide.
             </p>
             <p className="font-medium text-[#404040]">
-              C-suite executives at Fortune 100 companies report industry-leading 4.7x ROI on impact investments, 
-              with direct market capture of the $5 trillion education financing opportunity. This creates unassailable 
-              competitive moats through first-mover advantages in purpose-driven commerce that sophisticated investors 
-              and stakeholders increasingly demand for sustained market leadership.
+              The global education funding gap represents one of the most significant challenges of our time. 
+              Our technology explores new models for addressing this challenge through purpose-driven commerce 
+              that aligns business sustainability with social impact. We're committed to transparent measurement 
+              and authentic progress toward meaningful educational outcomes.
             </p>
           </CardContent>
         </Card>
@@ -98,10 +97,10 @@ export default function MissionImpact() {
           </CardHeader>
           <CardContent className="text-white">
             <p className="text-lg mb-6 leading-relaxed" data-testid="enterprise-responsibility-intro">
-              Global C-suite executives deploying AI-first strategies report 312% growth when integrating social 
-              impact metrics into core business operations. Market leaders no longer ask whether AI will disrupt 
-              their industry—they're leveraging proprietary AI commerce platforms to capture the $5 trillion 
-              education market opportunity while establishing unassailable competitive moats through purpose-driven innovation.
+              Modern enterprises are increasingly recognizing the importance of integrating social impact into 
+              their core business strategies. As AI technology continues to evolve, organizations have an opportunity 
+              to deploy these tools responsibly, addressing societal challenges while building sustainable business 
+              models that benefit both stakeholders and communities.
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -179,10 +178,10 @@ export default function MissionImpact() {
                 </CardHeader>
                 <CardContent className="text-gray-700 text-sm">
                   <p>
-                    Enterprise-grade AI algorithms process 100M+ concurrent video streams, generating real-time commerce 
-                    opportunities with 89% accuracy rates. This proprietary technology creates seamless revenue integration 
-                    within entertainment experiences, delivering 256% engagement increases while maintaining premium 
-                    user experiences that drive sustained customer lifetime value.
+                    Our AI technology analyzes video content to identify natural commerce opportunities within 
+                    entertainment experiences. The system learns from user preferences and viewing patterns to 
+                    suggest relevant products and educational content, creating seamless integration without 
+                    disrupting the viewing experience.
                   </p>
                 </CardContent>
               </Card>
@@ -195,10 +194,10 @@ export default function MissionImpact() {
                 </CardHeader>
                 <CardContent className="text-gray-700 text-sm">
                   <p>
-                    Advanced machine learning delivers personalized educational experiences achieving 76% completion rates 
-                    across 127 countries. Our adaptive algorithms optimize content delivery based on cultural contexts 
-                    and learning preferences, enabling enterprises to scale educational impact globally while maintaining 
-                    localized relevance that drives measurable learning outcomes and market penetration.
+                    Our adaptive learning technology personalizes educational content based on individual learning 
+                    styles and preferences. The system adjusts difficulty levels, presentation formats, and 
+                    cultural context to create more engaging educational experiences that respect diverse 
+                    learning approaches and cultural backgrounds.
                   </p>
                 </CardContent>
               </Card>
@@ -225,10 +224,10 @@ export default function MissionImpact() {
                   <h4 className="font-medium text-black mb-2">Technical Infrastructure</h4>
                   <ul className="space-y-2 text-sm">
                     <li>
-                      <span>Cloud-native architecture supporting 100M+ concurrent users</span>
+                      <span>Scalable cloud-native architecture designed for global reach</span>
                     </li>
                     <li>
-                      <span>Real-time AI processing with sub-100ms response times</span>
+                      <span>Real-time AI processing for responsive user experiences</span>
                     </li>
                     <li>
                       <span>Multi-language support for global deployment</span>
@@ -260,75 +259,75 @@ export default function MissionImpact() {
           </CardContent>
         </Card>
 
-        {/* Measurable Impact */}
+        {/* Our Vision & Goals */}
         <Card className="bg-gradient-to-br from-brand-lighter via-white to-section-contrast mb-12 shadow-xl border border-gray-200 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-section/20 via-transparent to-brand-light/30 opacity-80"></div>
           <CardHeader className="relative z-10">
             <CardTitle className="text-black text-2xl font-bold">
-              Measurable Impact & ROI
+              Our Vision & Development Goals
             </CardTitle>
           </CardHeader>
           <CardContent className="relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
               <div>
-                <h3 className="text-xl font-semibold text-black mb-4">Educational Outcomes</h3>
+                <h3 className="text-xl font-semibold text-black mb-4">Educational Focus Areas</h3>
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
-                    <span className="font-medium text-black">Learning Retention Rate</span>
-                    <span className="text-2xl font-bold text-[#404040]" data-testid="retention-rate">89%</span>
+                  <div className="p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
+                    <div className="font-medium text-black mb-2" data-testid="retention-rate">Personalized Learning</div>
+                    <div className="text-sm text-gray-700">Developing adaptive content that adjusts to individual learning styles and preferences</div>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
-                    <span className="font-medium text-black">Content Completion Rate</span>
-                    <span className="text-2xl font-bold text-[#404040]" data-testid="completion-rate">76%</span>
+                  <div className="p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
+                    <div className="font-medium text-black mb-2" data-testid="completion-rate">Engaging Content</div>
+                    <div className="text-sm text-gray-700">Creating interactive experiences that maintain learner interest and motivation</div>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
-                    <span className="font-medium text-black">Skill Development Improvement</span>
-                    <span className="text-2xl font-bold text-[#404040]" data-testid="skill-improvement">3.2x</span>
+                  <div className="p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
+                    <div className="font-medium text-black mb-2" data-testid="skill-improvement">Skill Development</div>
+                    <div className="text-sm text-gray-700">Building practical capabilities that learners can apply in real-world situations</div>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
-                    <span className="font-medium text-black">Global Reach (Countries)</span>
-                    <span className="text-2xl font-bold text-[#404040]" data-testid="global-reach">127</span>
+                  <div className="p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
+                    <div className="font-medium text-black mb-2" data-testid="global-reach">Global Accessibility</div>
+                    <div className="text-sm text-gray-700">Designing inclusive technology that works across diverse cultures and contexts</div>
                   </div>
                 </div>
               </div>
               
               <div>
-                <h3 className="text-xl font-semibold text-black mb-4">Business Performance</h3>
+                <h3 className="text-xl font-semibold text-black mb-4">Platform Development</h3>
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
-                    <span className="font-medium text-black">Enterprise Client Growth</span>
-                    <span className="text-2xl font-bold text-[#404040]" data-testid="client-growth">312%</span>
+                  <div className="p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
+                    <div className="font-medium text-black mb-2" data-testid="client-growth">Technology Innovation</div>
+                    <div className="text-sm text-gray-700">Advancing AI capabilities for seamless entertainment-education integration</div>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
-                    <span className="font-medium text-black">Platform Revenue Growth</span>
-                    <span className="text-2xl font-bold text-[#404040]" data-testid="revenue-growth">847%</span>
+                  <div className="p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
+                    <div className="font-medium text-black mb-2" data-testid="revenue-growth">Sustainable Business Model</div>
+                    <div className="text-sm text-gray-700">Building financially viable solutions that support long-term educational impact</div>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
-                    <span className="font-medium text-black">Social Impact Investment ROI</span>
-                    <span className="text-2xl font-bold text-[#404040]" data-testid="impact-roi">4.7x</span>
+                  <div className="p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
+                    <div className="font-medium text-black mb-2" data-testid="impact-roi">Community Partnerships</div>
+                    <div className="text-sm text-gray-700">Collaborating with educational organizations and communities worldwide</div>
                   </div>
-                  <div className="flex justify-between items-center p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
-                    <span className="font-medium text-black">User Engagement Increase</span>
-                    <span className="text-2xl font-bold text-[#404040]" data-testid="engagement-increase">256%</span>
+                  <div className="p-4 bg-gradient-to-r from-white via-brand-lighter to-white rounded border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300 hover:from-brand-lighter hover:to-section">
+                    <div className="font-medium text-black mb-2" data-testid="engagement-increase">User Experience</div>
+                    <div className="text-sm text-gray-700">Creating intuitive, accessible interfaces that serve diverse user needs</div>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="bg-gradient-to-r from-[#404040] to-[#303030] text-white p-8 rounded-lg">
-              <h3 className="text-2xl font-bold mb-4">Total Economic Impact</h3>
+              <h3 className="text-2xl font-bold mb-4">Our Commitment to Impact</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
                 <div>
-                  <div className="text-4xl font-bold mb-2" data-testid="economic-impact-education">$2.3B</div>
-                  <div className="text-sm opacity-90">Educational value delivered</div>
+                  <div className="text-lg font-bold mb-2" data-testid="economic-impact-education">Educational Access</div>
+                  <div className="text-sm opacity-90">Working to make quality education more accessible worldwide</div>
                 </div>
                 <div>
-                  <div className="text-4xl font-bold mb-2" data-testid="economic-impact-commerce">$890M</div>
-                  <div className="text-sm opacity-90">Commerce transactions facilitated</div>
+                  <div className="text-lg font-bold mb-2" data-testid="economic-impact-commerce">Innovative Technology</div>
+                  <div className="text-sm opacity-90">Developing AI solutions that serve educational and social good</div>
                 </div>
                 <div>
-                  <div className="text-4xl font-bold mb-2" data-testid="economic-impact-communities">$156M</div>
-                  <div className="text-sm opacity-90">Direct community investment</div>
+                  <div className="text-lg font-bold mb-2" data-testid="economic-impact-communities">Community Impact</div>
+                  <div className="text-sm opacity-90">Building partnerships that create lasting positive change</div>
                 </div>
               </div>
             </div>
@@ -346,78 +345,77 @@ export default function MissionImpact() {
           </CardHeader>
           <CardContent className="relative z-10">
             <p className="text-lg text-white mb-6 leading-relaxed" data-testid="partnerships-intro">
-              Fortune 500 enterprises accelerate market penetration through our validated global partnership ecosystem. 
-              These strategic alliances unlock exclusive access to $2.3 billion in verified educational impact opportunities, 
-              enabling enterprise clients to capture first-mover advantages in emerging markets while achieving 
-              measurable ESG objectives that drive shareholder value and stakeholder satisfaction.
+              We believe in the power of collaboration to address global educational challenges. Our approach focuses 
+              on building meaningful partnerships with organizations that share our commitment to making quality education 
+              more accessible through innovative technology solutions.
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               <div className="text-center">
                 <div className="bg-white/90 p-6 rounded-lg border border-gray-200 mb-3 shadow-lg">
-                  <h4 className="font-semibold text-black">UNESCO Partnership</h4>
+                  <h4 className="font-semibold text-black">Educational Organizations</h4>
                 </div>
-                <p className="text-sm text-white/80">Global education initiatives and policy development</p>
+                <p className="text-sm text-white/80">Collaborating with institutions focused on global education access</p>
               </div>
               
               <div className="text-center">
                 <div className="bg-white/90 p-6 rounded-lg border border-gray-200 mb-3 shadow-lg">
-                  <h4 className="font-semibold text-black">UNICEF Collaboration</h4>
+                  <h4 className="font-semibold text-black">Technology Partners</h4>
                 </div>
-                <p className="text-sm text-white/80">Child-focused educational content and protection standards</p>
+                <p className="text-sm text-white/80">Working with AI and cloud infrastructure providers</p>
               </div>
               
               <div className="text-center">
                 <div className="bg-white/90 p-6 rounded-lg border border-gray-200 mb-3 shadow-lg">
-                  <h4 className="font-semibold text-black">World Bank Alliance</h4>
+                  <h4 className="font-semibold text-black">Community Leaders</h4>
                 </div>
-                <p className="text-sm text-white/80">Financing mechanisms and impact measurement frameworks</p>
+                <p className="text-sm text-white/80">Engaging with local communities to understand educational needs</p>
               </div>
               
               <div className="text-center">
                 <div className="bg-white/90 p-6 rounded-lg border border-gray-200 mb-3 shadow-lg">
-                  <h4 className="font-semibold text-black">MIT Media Lab</h4>
+                  <h4 className="font-semibold text-black">Research Institutions</h4>
                 </div>
-                <p className="text-sm text-white/80">Advanced AI research and ethical technology development</p>
+                <p className="text-sm text-white/80">Advancing responsible AI development for social good</p>
               </div>
             </div>
 
             <div className="bg-gradient-to-br from-white via-brand-lighter to-white/95 p-6 rounded-lg border border-gray-200 shadow-xl relative overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-brand-lighter/30 to-transparent opacity-60"></div>
               <div className="relative z-10">
-              <h3 className="text-xl font-semibold text-black mb-4">Enterprise Integration Program</h3>
+              <h3 className="text-xl font-semibold text-black mb-4">Collaboration Framework</h3>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div>
-                  <h4 className="font-medium text-black mb-3">Fortune 500 Partnerships</h4>
+                  <h4 className="font-medium text-black mb-3">Technology Development</h4>
                   <ul className="space-y-2 text-black text-sm">
                     <li>
-                      <span>Microsoft - Cloud infrastructure and AI services</span>
+                      <span>Cloud infrastructure and scalability solutions</span>
                     </li>
                     <li>
-                      <span>Google - Educational content distribution</span>
+                      <span>AI research and ethical technology development</span>
                     </li>
                     <li>
-                      <span>Amazon - Global logistics and fulfillment</span>
+                      <span>Content delivery and distribution systems</span>
                     </li>
                     <li>
-                      <span>Salesforce - CRM integration and analytics</span>
+                      <span>Data analytics and learning measurement tools</span>
                     </li>
                   </ul>
                 </div>
                 <div>
-                  <h4 className="font-medium text-black mb-3">Academic Institutions</h4>
+                  <h4 className="font-medium text-black mb-3">Educational Impact</h4>
                   <ul className="space-y-2 text-black text-sm">
                     <li>
-                      <span>Stanford AI Lab - Research collaboration</span>
+                      <span>Curriculum development and pedagogical research</span>
                     </li>
                     <li>
-                      <span>Oxford Internet Institute - Policy development</span>
+                      <span>Cultural adaptation and localization studies</span>
                     </li>
                     <li>
-                      <span>Singapore NUS - Southeast Asia expansion</span>
+                      <span>Learning outcome measurement and assessment</span>
                     </li>
                     <li>
-                      <span>University of Cape Town - African content localization</span>
+                      <span>Community engagement and feedback integration</span>
                     </li>
                   </ul>
                 </div>
@@ -433,12 +431,12 @@ export default function MissionImpact() {
           <div className="absolute inset-0 bg-gradient-to-bl from-[#404040]/80 via-transparent to-[#303030]/80 opacity-40"></div>
           <CardContent className="p-12 text-center relative z-10">
             <h2 className="text-3xl font-bold mb-4" data-testid="cta-title">
-              Transform Your Enterprise Impact Strategy
+              Join Our Mission to Transform Education
             </h2>
             <p className="text-xl mb-8 opacity-90 max-w-3xl mx-auto leading-relaxed">
-              Elite enterprises recognize that sustainable competitive advantage requires integrated social impact 
-              strategy. Join Fortune 500 leaders already achieving 4.7x ROI while addressing global challenges. 
-              Position your organization at the forefront of profitable purpose-driven innovation.
+              We invite forward-thinking organizations to explore how AI technology can be leveraged for social good. 
+              Together, we can develop innovative solutions that address global educational challenges while building 
+              sustainable business models that benefit communities worldwide.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -446,13 +444,13 @@ export default function MissionImpact() {
                 className="bg-white text-[#404040] px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
                 data-testid="cta-button-partnership"
               >
-                Access C-Suite Partnership Program
+                Learn About Partnership Opportunities
               </button>
               <button 
                 className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-[#404040] transition-colors"
                 data-testid="cta-button-demo"
               >
-                Schedule Private Executive Briefing
+                Schedule a Platform Demo
               </button>
             </div>
             
