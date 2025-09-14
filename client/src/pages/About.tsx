@@ -9,7 +9,7 @@ import materializedLogoPath from "@assets/Materialized short logo_1757844362772.
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-gradient-to-br from-[#eeeae3] via-white to-[#dcd5cf]">
       <div className="max-w-7xl mx-auto p-6">
         {/* Header Padding */}
         <div className="h-24"></div>
@@ -19,7 +19,7 @@ export default function About() {
           <Link href="/">
             <Button
               variant="outline"
-              className="text-white border-white hover:bg-white hover:text-black transition-all duration-300"
+              className="text-black border-[#404040] bg-white hover:bg-[#404040] hover:text-white transition-all duration-300 shadow-lg"
               data-testid="return-button"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -30,7 +30,7 @@ export default function About() {
         
         {/* Hero Section */}
         <div className="text-center mb-16">
-          <h1 className="text-5xl lg:text-6xl font-black text-white mb-6 drop-shadow-2xl" 
+          <h1 className="text-5xl lg:text-6xl font-black text-[#404040] mb-6 drop-shadow-2xl" 
               data-testid="page-title">
             About
           </h1>
@@ -38,55 +38,43 @@ export default function About() {
 
         {/* Founder Profile Section */}
         <div className="mb-16">
-          <Card className="bg-[#eeeae3] border border-[#404040]/20 shadow-2xl"
-                style={{
-                  boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)'
-                }}>
-            <CardContent className="p-0">
-              <div className="flex flex-col lg:flex-row">
-                {/* Profile Image - Full height on left */}
-                <div className="lg:w-1/2">
-                  <div className="relative w-full h-[600px] lg:h-[700px]"
-                       style={{
-                         background: 'linear-gradient(145deg, #404040, #303030)',
-                         borderRadius: '8px 0 0 8px'
-                       }}>
-                    <img 
-                      src={bethanieProfilePath} 
-                      alt="Bethanie - Founder of Materialized" 
-                      className="w-full h-full object-cover object-center"
-                      style={{
-                        borderRadius: '8px 0 0 8px'
-                      }}
-                    />
-                  </div>
-                </div>
-                
-                {/* Founder Story Text - Right side */}
-                <div className="lg:w-1/2 p-12 flex flex-col justify-center">
-                  <h2 className="text-4xl font-black text-[#404040] mb-8">Founder Story</h2>
-                  <div className="text-black space-y-6 leading-relaxed">
-                    <p className="text-lg">
-                      A pioneering ad-tech agency connecting entertainment with commerce through AI-powered interactive video experiences that transform how audiences engage with culture globally.
-                    </p>
-                    <p className="text-lg">
-                      What began as a broadcasting platform for shoppable video in 2016 has evolved into a global ad-tech agency transforming how audiences engage with fashion, culture, and entertainment.
-                    </p>
-                    <p className="text-lg">
-                      From delivering innovative case studies to Sony and Universal to creating radically transparent marketplaces, we've consistently pushed the boundaries of commerce and cultural connectivity.
-                    </p>
-                  </div>
-                </div>
+          <div className="flex flex-col lg:flex-row gap-12">
+            {/* Profile Image - Left side */}
+            <div className="lg:w-1/2">
+              <div className="relative w-full h-[600px] lg:h-[700px] rounded-lg overflow-hidden shadow-2xl">
+                <img 
+                  src={bethanieProfilePath} 
+                  alt="Bethanie - Founder of Materialized" 
+                  className="w-full h-full object-cover object-center"
+                />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+            
+            {/* Founder Story Text - Right side */}
+            <div className="lg:w-1/2 flex flex-col justify-center">
+              <h2 className="text-4xl font-black text-[#404040] mb-8">Founder Story</h2>
+              <div className="text-[#404040] space-y-6 leading-relaxed">
+                <p className="text-lg">
+                  A pioneering ad-tech agency connecting entertainment with commerce through AI-powered interactive video experiences that transform how audiences engage with culture globally.
+                </p>
+                <p className="text-lg">
+                  What began as a broadcasting platform for shoppable video in 2016 has evolved into a global ad-tech agency transforming how audiences engage with fashion, culture, and entertainment.
+                </p>
+                <p className="text-lg">
+                  From delivering innovative case studies to Sony and Universal to creating radically transparent marketplaces, we've consistently pushed the boundaries of commerce and cultural connectivity.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Core Principles - Grey violet 3D effect cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-          <Card className="bg-gradient-to-br from-[#eeeae3] to-[#dcd5cf] border border-[#404040]/20 shadow-xl hover:shadow-2xl transition-all duration-300"
+          <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
                 style={{
-                  boxShadow: '0 15px 30px rgba(64,64,64,0.3), inset 0 1px 0 rgba(255,255,255,0.2)'
+                  boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+                  backdropFilter: 'blur(8px)',
+                  background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
                 }}>
             <CardHeader>
               <CardTitle className="text-[#404040] font-black text-xl">
@@ -99,9 +87,11 @@ export default function About() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-[#eeeae3] to-[#dcd5cf] border border-[#404040]/20 shadow-xl hover:shadow-2xl transition-all duration-300"
+          <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
                 style={{
-                  boxShadow: '0 15px 30px rgba(64,64,64,0.3), inset 0 1px 0 rgba(255,255,255,0.2)'
+                  boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+                  backdropFilter: 'blur(8px)',
+                  background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
                 }}>
             <CardHeader>
               <CardTitle className="text-[#404040] font-black text-xl">
@@ -114,9 +104,11 @@ export default function About() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-[#eeeae3] to-[#dcd5cf] border border-[#404040]/20 shadow-xl hover:shadow-2xl transition-all duration-300"
+          <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
                 style={{
-                  boxShadow: '0 15px 30px rgba(64,64,64,0.3), inset 0 1px 0 rgba(255,255,255,0.2)'
+                  boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+                  backdropFilter: 'blur(8px)',
+                  background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
                 }}>
             <CardHeader>
               <CardTitle className="text-[#404040] font-black text-xl">
@@ -130,25 +122,22 @@ export default function About() {
           </Card>
         </div>
 
-        {/* Agency Evolution Timeline - Remove icons */}
-        <Card className="bg-[#eeeae3] border border-[#404040]/20 shadow-2xl mb-12"
-              style={{
-                boxShadow: '0 20px 40px rgba(64,64,64,0.3), inset 0 1px 0 rgba(255,255,255,0.1)'
-              }}>
-          <CardHeader className="text-center pb-8">
-            <CardTitle className="text-[#404040] text-3xl font-black">
+        {/* Agency Evolution Timeline */}
+        <div className="mb-16">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-black text-[#404040] mb-6">
               Agency Evolution
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-8">
-            {/* Horizontal Timeline Container */}
-            <div className="relative">
-              {/* Timeline Line */}
-              <div className="absolute top-8 left-0 right-0 h-0.5 bg-[#404040]/30"></div>
-              
-              {/* Horizontal Scrolling Container */}
-              <div className="overflow-x-auto pb-4">
-                <div className="flex gap-12 min-w-max">
+            </h2>
+          </div>
+          
+          {/* Horizontal Timeline Container */}
+          <div className="relative">
+            {/* Timeline Line */}
+            <div className="absolute top-8 left-0 right-0 h-0.5 bg-[#404040]/30"></div>
+            
+            {/* Horizontal Scrolling Container */}
+            <div className="overflow-x-auto pb-4">
+              <div className="flex gap-12 min-w-max">
                   
                   <div className="flex-shrink-0 w-80 relative" data-testid="timeline-item-2016">
                     {/* Timeline Node */}
@@ -217,64 +206,58 @@ export default function About() {
                   
                 </div>
               </div>
-              
             </div>
-          </CardContent>
-        </Card>
+        </div>
 
-        {/* Current Operations & Future Vision - Only section with bullets */}
-        <Card className="bg-[#eeeae3] border border-[#404040]/20 shadow-2xl"
-              style={{
-                boxShadow: '0 20px 40px rgba(64,64,64,0.3), inset 0 1px 0 rgba(255,255,255,0.1)'
-              }}>
-          <CardHeader>
-            <CardTitle className="text-[#404040] text-3xl font-black text-center mb-8">
+        {/* Current Operations & Future Vision */}
+        <div className="mb-16">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-black text-[#404040] mb-6">
               Current Operations & Future Vision
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-8">
-            <p className="text-xl text-black text-center mb-12 leading-relaxed max-w-4xl mx-auto">
+            </h2>
+            <p className="text-xl text-[#404040] leading-relaxed max-w-4xl mx-auto">
               Our ad-tech agency continues to expand its influence across major fashion weeks, film festivals, and cultural events 
               while developing cutting-edge AI tools that make cultural experiences commercially viable and accessible worldwide.
             </p>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-              <div>
-                <h4 className="font-black text-[#404040] text-xl mb-6">Active Initiatives</h4>
-                <ul className="space-y-4">
-                  <li className="flex items-center gap-4">
-                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                    <span className="text-black text-lg">Cultural Exploration Showcases with Embassy Partners</span>
-                  </li>
-                  <li className="flex items-center gap-4">
-                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                    <span className="text-black text-lg">VIP Lounge Productions at Major Events</span>
-                  </li>
-                  <li className="flex items-center gap-4">
-                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                    <span className="text-black text-lg">AI-Powered Video Commerce Platform Development</span>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="font-black text-[#404040] text-xl mb-6">Strategic Partnerships</h4>
-                <ul className="space-y-4">
-                  <li className="flex items-center gap-4">
-                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                    <span className="text-black text-lg">International Embassy Collaborations</span>
-                  </li>
-                  <li className="flex items-center gap-4">
-                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                    <span className="text-black text-lg">Paris Fashion Week & Cannes Film Festival</span>
-                  </li>
-                  <li className="flex items-center gap-4">
-                    <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
-                    <span className="text-black text-lg">Emerging Designer Support Programs</span>
-                  </li>
-                </ul>
-              </div>
+          </div>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <div>
+              <h4 className="font-black text-[#404040] text-xl mb-6">Active Initiatives</h4>
+              <ul className="space-y-4">
+                <li className="flex items-center gap-4">
+                  <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
+                  <span className="text-[#404040] text-lg">Cultural Exploration Showcases with Embassy Partners</span>
+                </li>
+                <li className="flex items-center gap-4">
+                  <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
+                  <span className="text-[#404040] text-lg">VIP Lounge Productions at Major Events</span>
+                </li>
+                <li className="flex items-center gap-4">
+                  <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
+                  <span className="text-[#404040] text-lg">AI-Powered Video Commerce Platform Development</span>
+                </li>
+              </ul>
             </div>
-          </CardContent>
-        </Card>
+            <div>
+              <h4 className="font-black text-[#404040] text-xl mb-6">Strategic Partnerships</h4>
+              <ul className="space-y-4">
+                <li className="flex items-center gap-4">
+                  <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
+                  <span className="text-[#404040] text-lg">International Embassy Collaborations</span>
+                </li>
+                <li className="flex items-center gap-4">
+                  <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
+                  <span className="text-[#404040] text-lg">Paris Fashion Week & Cannes Film Festival</span>
+                </li>
+                <li className="flex items-center gap-4">
+                  <img src={bulletPointPath} alt="" className="w-4 h-4 flex-shrink-0" />
+                  <span className="text-[#404040] text-lg">Emerging Designer Support Programs</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
 
         {/* CTA Section */}
         <section className="py-20 bg-gradient-to-br from-[#eeeae3] via-[#dcd5cf] to-[#eeeae3] mt-16 -mx-6">
