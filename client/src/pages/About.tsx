@@ -213,7 +213,7 @@ export default function About() {
             <h2 className="text-4xl font-black text-[#404040] mb-6">
               Current Operations & Future Vision
             </h2>
-            <p className="text-xl text-[#404040] leading-relaxed max-w-4xl mx-auto">
+            <p className="text-[#404040] max-w-4xl mx-auto text-[16px]">
               Our ad-tech agency continues to expand its influence across major fashion weeks, film festivals, and cultural events 
               while developing cutting-edge AI tools that make cultural experiences commercially viable and accessible worldwide.
             </p>
