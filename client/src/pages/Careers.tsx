@@ -148,12 +148,8 @@ export default function Careers() {
         {/* Hero Section */}
         <div className="text-center mb-12">
           <h1 className="text-4xl lg:text-5xl font-black text-black mb-4" data-testid="page-title">
-            Join Our Mission
+            Join Our Team
           </h1>
-          <p className="text-lg text-gray-700 max-w-2xl mx-auto">
-            Be part of the team revolutionizing commerce through ethical video experiences. 
-            Help us build the future of conscious consumption and collaborative success.
-          </p>
         </div>
 
         {/* Department Category Buttons */}
@@ -171,7 +167,7 @@ export default function Careers() {
               key={dept}
               variant={selectedDepartment === dept ? "default" : "outline"}
               onClick={() => setSelectedDepartment(dept)}
-              className="bg-[#404040] hover:bg-[#303030] text-white border-[#404040]"
+              className={selectedDepartment === dept ? "bg-[#404040] hover:bg-[#303030] text-white border-[#404040]" : "bg-white hover:bg-gray-50 text-black border-0"}
               data-testid={`department-${dept.toLowerCase()}`}
             >
               {dept === "Marketing" && <TrendingUp className="w-4 h-4 mr-2" />}
@@ -288,8 +284,13 @@ export default function Careers() {
                     </div>
                   </div>
                   <Button 
-                    className="bg-[#404040] hover:bg-[#303030] text-white md:w-auto w-full"
+                    className="bg-[#404040] hover:bg-[#303030] text-white md:w-auto w-full transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl"
                     data-testid={`apply-${job.id}`}
+                    style={{
+                      background: 'linear-gradient(145deg, #505050, #404040, #303030)',
+                      borderRadius: '8px',
+                      boxShadow: '0 8px 20px rgba(64,64,64,0.3), 0 3px 10px rgba(64,64,64,0.2), inset 0 1px 2px rgba(255,255,255,0.1), inset 0 -1px 2px rgba(0,0,0,0.2)'
+                    }}
                   >
                     Apply Now
                   </Button>
