@@ -9,7 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { 
   ShoppingBag, 
   Video, 
-  Newspaper,
+  BookOpen,
   X,
   Check,
   CreditCard,
@@ -160,7 +160,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
       id: "publisher",
       title: "Publishers",
       subtitle: "For magazine publishers and distributors",
-      icon: <Newspaper className="w-8 h-8 text-[#404040]" />,
+      icon: <BookOpen className="w-8 h-8 text-[#404040]" />,
       price: 499,
       badge: "Enterprise",
       badgeColor: "bg-gradient-to-br from-[#404040]/60 to-[#303030]/80 backdrop-blur-sm",
