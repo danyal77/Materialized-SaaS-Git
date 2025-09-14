@@ -35,6 +35,8 @@ import {
   PlayCircle,
   ExternalLink
 } from 'lucide-react';
+import chromeHeartPath from "@assets/ChatGPT Image Sep 13, 2025 at 04_47_41 PM_1757844468645.png";
+import chromeHeartBurstPath from "@assets/ChatGPT Image Sep 13, 2025 at 04_47_45 PM_1757844468645.png";
 
 // Types
 interface Video {
@@ -888,11 +890,13 @@ function VideoCard({
           }}
           data-testid={`favorite-video-${video.id}`}
         >
-          <Heart 
+          <img 
+            src={isFavorited ? chromeHeartBurstPath : chromeHeartPath}
+            alt={isFavorited ? "Favorited" : "Add to favorites"}
             className={`w-4 h-4 transition-all duration-200 ${
               isFavorited 
-                ? 'text-red-500 fill-current' 
-                : 'text-gray-600 hover:text-red-500'
+                ? 'opacity-100' 
+                : 'opacity-70 hover:opacity-100'
             }`} 
           />
         </Button>
@@ -1000,11 +1004,13 @@ function VideoListItem({
                   }}
                   data-testid={`favorite-video-${video.id}`}
                 >
-                  <Heart 
+                  <img 
+                    src={isFavorited ? chromeHeartBurstPath : chromeHeartPath}
+                    alt={isFavorited ? "Favorited" : "Add to favorites"}
                     className={`w-5 h-5 transition-all duration-200 ${
                       isFavorited 
-                        ? 'text-red-500 fill-current' 
-                        : 'text-gray-400 hover:text-red-500'
+                        ? 'opacity-100' 
+                        : 'opacity-70 hover:opacity-100'
                     }`} 
                   />
                 </Button>
