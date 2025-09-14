@@ -276,7 +276,7 @@ export default function Dashboard() {
 
         {/* Subscription Onboarding Card */}
         <div className="mb-8">
-          <Card className="border-2 border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
+          <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
               <CardTitle className="text-[#404040]">
                 Choose Your Profile Type
@@ -326,7 +326,7 @@ export default function Dashboard() {
 
         {/* Referral Analytics Section */}
         <div className="mb-8">
-          <Card className="border-2 border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
+          <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="text-[#404040]">
@@ -502,54 +502,65 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Stats this month */}
+        {/* Stats this month - Priority Section */}
         <div className="mb-8">
-          <h2 className="text-xl font-semibold text-gray-800 mb-4">Stats this month</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card data-testid="stat-views">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Views</CardTitle>
-              <Eye className="h-4 w-4 text-brand-brown" />
+          <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
+            <CardHeader>
+              <CardTitle className="text-[#404040]">
+                Stats This Month
+              </CardTitle>
+              <p className="text-gray-700 text-sm mt-2">
+                Your key performance metrics and analytics overview
+              </p>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{dashboardData?.totalViews?.toLocaleString() || 0}</div>
-              <p className="text-xs text-muted-foreground">Video engagement</p>
-            </CardContent>
-          </Card>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <Card data-testid="stat-views" className="border-gray-200">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Total Views</CardTitle>
+                    <Eye className="h-4 w-4 text-brand-brown" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">{dashboardData?.totalViews?.toLocaleString() || 0}</div>
+                    <p className="text-xs text-muted-foreground">Video engagement</p>
+                  </CardContent>
+                </Card>
 
-          <Card data-testid="stat-revenue">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-              <DollarSign className="h-4 w-4 text-brand-brown" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">${dashboardData?.totalRevenue?.toLocaleString() || 0}</div>
-              <p className="text-xs text-muted-foreground">Sales generated</p>
-            </CardContent>
-          </Card>
+                <Card data-testid="stat-revenue" className="border-gray-200">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                    <DollarSign className="h-4 w-4 text-brand-brown" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">${dashboardData?.totalRevenue?.toLocaleString() || 0}</div>
+                    <p className="text-xs text-muted-foreground">Sales generated</p>
+                  </CardContent>
+                </Card>
 
-          <Card data-testid="stat-charity">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Charity Contributions</CardTitle>
-              <Heart className="h-4 w-4 text-gray-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">${contributionsTotal?.total?.toFixed(2) || "0.00"}</div>
-              <p className="text-xs text-muted-foreground">Total donated</p>
-            </CardContent>
-          </Card>
+                <Card data-testid="stat-charity" className="border-gray-200">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Charity Contributions</CardTitle>
+                    <Heart className="h-4 w-4 text-gray-500" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">${contributionsTotal?.total?.toFixed(2) || "0.00"}</div>
+                    <p className="text-xs text-muted-foreground">Total donated</p>
+                  </CardContent>
+                </Card>
 
-          <Card data-testid="stat-ctr">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Average CTR</CardTitle>
-              <TrendingUp className="h-4 w-4 text-brand-brown" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{dashboardData?.averageCtr ? `${dashboardData.averageCtr.toFixed(2)}%` : '0.00%'}</div>
-              <p className="text-xs text-muted-foreground">Click-through rate</p>
+                <Card data-testid="stat-ctr" className="border-gray-200">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Average CTR</CardTitle>
+                    <TrendingUp className="h-4 w-4 text-brand-brown" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">{dashboardData?.averageCtr ? `${dashboardData.averageCtr.toFixed(2)}%` : '0.00%'}</div>
+                    <p className="text-xs text-muted-foreground">Click-through rate</p>
+                  </CardContent>
+                </Card>
+              </div>
             </CardContent>
           </Card>
-          </div>
         </div>
 
         {/* Charity Commitment */}
