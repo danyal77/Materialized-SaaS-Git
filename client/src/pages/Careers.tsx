@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Briefcase, MapPin, DollarSign, Users, TrendingUp, X, Camera, ArrowLeft } from "lucide-react";
+import { SiInstagram, SiLinkedin } from "react-icons/si";
 import { Link } from "wouter";
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 
@@ -166,6 +167,28 @@ export default function Careers() {
           <h1 className="text-4xl lg:text-5xl font-black text-black mb-4" data-testid="page-title">
             Join Our Team
           </h1>
+          
+          {/* 3D Social Media Icons */}
+          <div className="flex justify-center gap-6 mt-8 mb-4">
+            <a 
+              href="https://instagram.com/join.materialized" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="social-icon-3d instagram-3d"
+              data-testid="social-instagram"
+            >
+              <SiInstagram className="w-8 h-8" />
+            </a>
+            <a 
+              href="https://linkedin.com/company/one30m" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="social-icon-3d linkedin-3d"
+              data-testid="social-linkedin"
+            >
+              <SiLinkedin className="w-8 h-8" />
+            </a>
+          </div>
         </div>
 
         {/* Department Category Buttons */}

@@ -512,3 +512,125 @@ h1:is(.page-title, .main-heading) {
 .ring-accent-brand {
   --tw-ring-color: hsl(var(--brand-accent));
 }
+
+/* 3D Social Media Icons */
+.social-icon-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  text-decoration: none;
+  position: relative;
+  transform: perspective(1000px) rotateX(15deg) rotateY(-8deg);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-style: preserve-3d;
+  will-change: transform;
+  color: white;
+}
+
+.social-icon-3d::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: -8px;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  z-index: -2;
+  transform: rotateY(-45deg) skewX(-10deg);
+  transition: all 0.4s ease;
+}
+
+.social-icon-3d::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 8px;
+  width: 100%;
+  height: 20px;
+  border-radius: 12px;
+  z-index: -1;
+  transform: rotateX(-45deg) skewY(-10deg);
+  transition: all 0.4s ease;
+}
+
+.social-icon-3d:hover {
+  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(-8px) scale(1.05);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.3),
+    0 10px 20px rgba(0, 0, 0, 0.2),
+    inset 0 2px 4px rgba(255, 255, 255, 0.1);
+}
+
+.social-icon-3d:hover::before {
+  transform: rotateY(-45deg) skewX(-5deg);
+  opacity: 0.8;
+}
+
+.social-icon-3d:hover::after {
+  transform: rotateX(-45deg) skewY(-5deg);
+  opacity: 0.6;
+}
+
+.social-icon-3d:active {
+  transform: perspective(1000px) rotateX(5deg) rotateY(-2deg) translateY(-4px) scale(0.98);
+  transition: all 0.15s ease;
+}
+
+/* Instagram 3D styling */
+.instagram-3d {
+  background: linear-gradient(135deg, #405de6, #5851db, #833ab4, #c13584, #e1306c, #fd1d1d, #f56040, #f77737, #fcaf45, #ffdc80);
+  box-shadow: 
+    0 15px 30px rgba(225, 48, 108, 0.4),
+    0 8px 16px rgba(225, 48, 108, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+}
+
+.instagram-3d::before {
+  background: linear-gradient(135deg, #405de6, #5851db, #833ab4, #c13584);
+  opacity: 0.7;
+}
+
+.instagram-3d::after {
+  background: linear-gradient(135deg, #833ab4, #c13584, #e1306c);
+  opacity: 0.5;
+}
+
+/* LinkedIn 3D styling */
+.linkedin-3d {
+  background: linear-gradient(135deg, #0077b5, #005885, #004471, #0e76a8);
+  box-shadow: 
+    0 15px 30px rgba(0, 119, 181, 0.4),
+    0 8px 16px rgba(0, 119, 181, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+}
+
+.linkedin-3d::before {
+  background: linear-gradient(135deg, #0077b5, #005885);
+  opacity: 0.7;
+}
+
+.linkedin-3d::after {
+  background: linear-gradient(135deg, #005885, #004471);
+  opacity: 0.5;
+}
+
+/* Responsive adjustments for mobile */
+@media (max-width: 768px) {
+  .social-icon-3d {
+    width: 50px;
+    height: 50px;
+    transform: perspective(800px) rotateX(10deg) rotateY(-5deg);
+  }
+  
+  .social-icon-3d svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  
+  .social-icon-3d:hover {
+    transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(-4px) scale(1.03);
+  }
+}
