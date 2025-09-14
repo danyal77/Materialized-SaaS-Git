@@ -29,6 +29,10 @@ import ProfileEdit from "@/pages/ProfileEdit";
 import ProfileSettings from "@/pages/ProfileSettings";
 import CRMAnalytics from "@/pages/CRMAnalytics";
 import AccountCreation from "@/pages/AccountCreation";
+import About from "@/pages/About";
+import Careers from "@/pages/Careers";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import Legal from "@/pages/Legal";
 
 function Router() {
   return (
@@ -57,6 +61,10 @@ function Router() {
         <Route path="/profile/settings" component={ProfileSettings} />
         <Route path="/crm-analytics" component={CRMAnalytics} />
         <Route path="/account/create" component={AccountCreation} />
+        <Route path="/about" component={About} />
+        <Route path="/careers" component={Careers} />
+        <Route path="/privacy-policy" component={PrivacyPolicy} />
+        <Route path="/legal" component={Legal} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
