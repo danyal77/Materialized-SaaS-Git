@@ -222,9 +222,9 @@ export default function Landing() {
           <Badge className="bg-[#eeeae3]/90 text-[#404040] mb-6 backdrop-blur-sm">
             Transform Your Videos Into Revenue
           </Badge>
-          <h1 className="lg:text-7xl font-black text-white mb-6 drop-shadow-2xl text-[40px]">
+          <h1 className="text-[53px] font-black text-white mb-6 drop-shadow-2xl">
             Video Commerce
-            <span className="block text-[#eeeae3] text-[40px]">Made Simple</span>
+            <span className="block text-[#eeeae3]">Made Simple</span>
           </h1>
           <p className="text-xl text-white/90 mb-8 max-w-3xl mx-auto drop-shadow-lg">
             Turn any video into an interactive shopping experience with AI-powered product recognition. 
