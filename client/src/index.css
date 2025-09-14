@@ -98,7 +98,7 @@
 html,
 body,
 * {
-  cursor: url("@assets/MATERIALIZED curser_1757839031910.png") 12 0, auto !important;
+  cursor: url("@assets/MATERIALIZED curser_1757844400110.png") 12 0, auto !important;
 }
 
 /* Pointer cursor for interactive elements */
@@ -109,7 +109,7 @@ a,
 input,
 textarea,
 select {
-  cursor: url("@assets/MATERIALIZED curser_1757839031910.png") 12 0, pointer !important;
+  cursor: url("@assets/MATERIALIZED curser_1757844400110.png") 12 0, pointer !important;
 }
 
 /* Apply Orbitron font ONLY to main page headings */
