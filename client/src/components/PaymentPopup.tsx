@@ -563,7 +563,7 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent 
-        className="max-w-lg max-h-[90vh] overflow-y-auto border-0 bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 [&>button]:hidden" 
+        className="max-w-lg max-h-[90vh] overflow-y-auto border-0 bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 [&>button]:!hidden [&_button[aria-label*='Close']]:!hidden" 
         style={{
           boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
           backdropFilter: 'blur(8px)',
