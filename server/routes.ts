@@ -83,6 +83,22 @@ import {
 } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+
+// Embed generation validation schema
+const embedGenerateSchema = z.object({
+  videoId: z.string().min(1, "Video ID is required"),
+  width: z.number().int().min(100).max(1920).default(800),
+  height: z.number().int().min(100).max(1080).default(450),
+  affiliateId: z.string().optional(),
+  showBranding: z.boolean().default(true),
+  autoplay: z.boolean().default(false),
+  showControls: z.boolean().default(true),
+  utmSource: z.string().optional(),
+  utmMedium: z.string().optional(),
+  utmCampaign: z.string().optional(),
+  utmTerm: z.string().optional(),
+  utmContent: z.string().optional()
+});
 import {
   generateTrackingUrl,
   generateUserTrackingId,
@@ -758,7 +774,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video routes
-  app.get("/api/videos", requireUserSubscription, async (req: any, res) => {
+  app.get("/api/videos", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { hashtags, search, category, limit = 50 } = req.query;
@@ -787,7 +803,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/videos/:id", requireUserSubscription, async (req, res) => {
+  app.get("/api/videos/:id", isAuthenticatedUser, requireUserSubscription, async (req, res) => {
     try {
       const video = await storage.getVideo(req.params.id);
       if (!video) {
@@ -1512,7 +1528,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // Product routes
-  app.get("/api/products", requireUserSubscription, async (req: any, res) => {
+  app.get("/api/products", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const products = await storage.getProductsByUserId(userId);
@@ -2256,7 +2272,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Affiliate routes
-  app.get("/api/affiliates", requireUserSubscription, async (req: any, res) => {
+  app.get("/api/affiliates", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const affiliates = await storage.getAffiliatesByUserId(userId);
@@ -2408,48 +2424,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Embed code generation
-  app.post("/api/embed/generate", requireUserSubscription, async (req: any, res) => {
+  app.post("/api/embed/generate", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
-      const { videoId, width = 800, height = 450, affiliateId, showBranding = true } = req.body;
+      // Validate request body with Zod
+      const validatedData = embedGenerateSchema.parse({
+        ...req.body,
+        width: parseInt(req.body.width) || 800,
+        height: parseInt(req.body.height) || 450
+      });
       
-      if (!videoId) {
-        return res.status(400).json({ error: "Video ID is required" });
-      }
+      const { 
+        videoId, 
+        width, 
+        height, 
+        affiliateId, 
+        showBranding, 
+        autoplay, 
+        showControls,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        utmTerm,
+        utmContent
+      } = validatedData;
 
       const video = await storage.getVideo(videoId);
       if (!video) {
         return res.status(404).json({ error: "Video not found" });
       }
 
-      // Generate embed URL with tracking parameters
+      const userId = req.dbUser.id;
+
+      // Generate comprehensive tracking data for the video
+      const trackingData = await generateVideoTrackingData(
+        userId, 
+        videoId, 
+        video.title,
+        video.baseAffiliateUrl
+      );
+
+      // Use provided UTM parameters or fallback to generated tracking data
+      const finalUtmSource = utmSource || trackingData.utmSource || 'embed';
+      const finalUtmMedium = utmMedium || trackingData.utmMedium || 'iframe';
+      const finalUtmCampaign = utmCampaign || trackingData.utmCampaign || `embed_${videoId.slice(0, 8)}`;
+      const finalUtmTerm = utmTerm || trackingData.utmTerm;
+      const finalUtmContent = utmContent || trackingData.utmContent;
+
+      // Generate embed URL with enhanced tracking parameters
       const baseUrl = process.env.REPLIT_DOMAINS?.split(',')[0] || 'localhost:5000';
       let embedUrl = `https://${baseUrl}/embed/${videoId}`;
       
       const params = new URLSearchParams();
-      if (affiliateId) params.append('affiliate', affiliateId);
-      if (!showBranding) params.append('branding', 'false');
-      params.append('utm_source', 'embed');
-      params.append('utm_medium', 'iframe');
-
-      if (params.toString()) {
-        embedUrl += `?${params.toString()}`;
+      
+      // Add affiliate tracking (prioritize provided affiliateId, then user's tracking ID)
+      const finalAffiliateId = affiliateId || trackingData.trackingId;
+      if (finalAffiliateId) {
+        params.append('affiliate', finalAffiliateId);
       }
+
+      // Add player configuration
+      if (!showBranding) params.append('branding', 'false');
+      if (autoplay) params.append('autoplay', 'true');
+      if (!showControls) params.append('controls', 'false');
+
+      // Add comprehensive UTM tracking
+      params.append('utm_source', finalUtmSource);
+      params.append('utm_medium', finalUtmMedium);
+      params.append('utm_campaign', finalUtmCampaign);
+      if (finalUtmTerm) params.append('utm_term', finalUtmTerm);
+      if (finalUtmContent) params.append('utm_content', finalUtmContent);
+
+      // Add tracking ID for analytics
+      params.append('tracking_id', trackingData.trackingId);
+
+      embedUrl += `?${params.toString()}`;
 
       const embedCode = `<iframe 
   src="${embedUrl}"
   width="${width}" 
   height="${height}" 
   frameborder="0"
-  allow="autoplay; fullscreen">
+  allow="autoplay; fullscreen"
+  data-video-id="${videoId}"
+  data-tracking-id="${trackingData.trackingId}">
 </iframe>`;
 
       res.json({
         embedCode,
         embedUrl,
-        previewUrl: embedUrl
+        previewUrl: embedUrl,
+        trackingData: {
+          trackingId: trackingData.trackingId,
+          utmSource: finalUtmSource,
+          utmMedium: finalUtmMedium,
+          utmCampaign: finalUtmCampaign,
+          utmTerm: finalUtmTerm,
+          utmContent: finalUtmContent,
+          affiliateUrl: trackingData.affiliateUrl
+        }
       });
     } catch (error) {
       console.error("Error generating embed code:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Invalid input", 
+          details: error.errors 
+        });
+      }
       res.status(500).json({ error: "Failed to generate embed code" });
     }
   });
@@ -2457,7 +2538,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Object storage routes for video uploads
   const objectStorageService = new ObjectStorageService();
 
-  app.post("/api/objects/upload", requireUserSubscription, async (req: any, res) => {
+  app.post("/api/objects/upload", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const uploadURL = await objectStorageService.getObjectEntityUploadURL();
       res.json({ uploadURL });
@@ -2527,6 +2608,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating user profile:", error);
       res.status(400).json({ error: "Failed to update user profile" });
+    }
+  });
+
+  // User tracking data for embed generator
+  app.get("/api/user/tracking-data", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Get user commission tracking data
+      let userTracking = await storage.getUserCommissionTracking(userId);
+      if (!userTracking) {
+        // If no tracking exists, create default tracking for the user
+        const defaultTracking = createDefaultCommissionTracking(userId, user.userType as any);
+        await storage.createUserCommissionTracking(defaultTracking);
+        
+        // Retry getting the tracking data
+        userTracking = await storage.getUserCommissionTracking(userId);
+        if (!userTracking) {
+          throw new Error("Failed to create user commission tracking");
+        }
+      }
+
+      // Return tracking data for embed generator
+      res.json({
+        referralCode: user.referralCode,
+        affiliateTrackingId: user.affiliateTrackingId,
+        defaultUtmSource: userTracking.defaultUtmSource,
+        defaultUtmMedium: user.defaultUtmMedium || "video",
+        defaultUtmCampaign: user.defaultUtmCampaign,
+        commissionRate: userTracking.commissionRate
+      });
+    } catch (error) {
+      console.error("Error fetching user tracking data:", error);
+      res.status(500).json({ error: "Failed to fetch user tracking data" });
     }
   });
 

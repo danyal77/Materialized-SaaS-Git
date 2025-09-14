@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { 
   Code, 
@@ -29,6 +29,15 @@ import VideoPlayer from "@/components/VideoPlayer";
 import { useToast } from "@/hooks/use-toast";
 import type { Video } from "@shared/schema";
 
+interface UserTrackingData {
+  referralCode?: string;
+  affiliateTrackingId?: string;
+  defaultUtmSource?: string;
+  defaultUtmMedium?: string;
+  defaultUtmCampaign?: string;
+  commissionRate?: string;
+}
+
 export default function EmbedGenerator() {
   const [selectedVideoId, setSelectedVideoId] = useState<string>("");
   const [embedConfig, setEmbedConfig] = useState({
@@ -48,15 +57,33 @@ export default function EmbedGenerator() {
 
   const { toast } = useToast();
 
-  const { data: videos } = useQuery({
+  const { data: videos } = useQuery<Video[]>({
     queryKey: ['/api/videos'],
   });
 
-  const { data: affiliates } = useQuery({
+  const { data: affiliates } = useQuery<any[]>({
     queryKey: ['/api/affiliates'],
   });
 
+  // Fetch user tracking data for auto-populating embed defaults
+  const { data: userTrackingData } = useQuery<UserTrackingData>({
+    queryKey: ['/api/user/tracking-data'],
+  });
+
   const selectedVideo = videos?.find((v: Video) => v.id === selectedVideoId);
+
+  // Auto-populate embed config with user tracking data when available
+  useEffect(() => {
+    if (userTrackingData) {
+      setEmbedConfig(prevConfig => ({
+        ...prevConfig,
+        affiliateId: userTrackingData.affiliateTrackingId || userTrackingData.referralCode || prevConfig.affiliateId,
+        utmSource: userTrackingData.defaultUtmSource || prevConfig.utmSource,
+        utmMedium: userTrackingData.defaultUtmMedium || prevConfig.utmMedium,
+        utmCampaign: userTrackingData.defaultUtmCampaign || `embed_${new Date().toISOString().slice(0, 10)}`,
+      }));
+    }
+  }, [userTrackingData]);
 
   const generateEmbedCode = async () => {
     if (!selectedVideoId) {
