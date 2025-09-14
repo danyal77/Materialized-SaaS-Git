@@ -194,8 +194,7 @@ export default function Careers() {
         <Card className="bg-section-contrast mb-8">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-black flex items-center gap-3">
-                <Briefcase className="w-6 h-6 text-accent-brand" />
+              <CardTitle className="text-black">
                 Filter Opportunities
               </CardTitle>
               <Button
