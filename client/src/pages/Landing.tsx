@@ -18,6 +18,7 @@ import {
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.mp4";
 import { useState } from "react";
+import { Link } from "wouter";
 import LoginForm from "@/components/LoginForm";
 
 export default function Landing() {
@@ -52,8 +53,8 @@ export default function Landing() {
     },
     {
       icon: Users,
-      title: "Multi-User Collaboration",
-      description: "Work seamlessly with your team using role-based access and collaboration tools."
+      title: "Universal Collaborations",
+      description: "Publish your videos to the Global Media Library for third-party distribution and watch your earnings skyrocket; a system where everyone benefits."
     },
     {
       icon: Sparkles,
@@ -485,15 +486,13 @@ export default function Landing() {
                   </button>
                 </li>
                 <li>
-                  <a 
-                    href="https://docs.materialized.com" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
+                  <Link 
+                    href="/embed"
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer"
                     data-testid="footer-api-docs"
                   >
                     API Docs
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <a 
@@ -510,35 +509,31 @@ export default function Landing() {
               <h4 className="font-semibold mb-4">Company</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <button 
-                    onClick={() => setShowLoginForm(true)}
+                  <Link 
+                    href="/about"
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
                     data-testid="footer-about"
                   >
                     About
-                  </button>
+                  </Link>
                 </li>
                 <li>
-                  <a 
-                    href="https://blog.materialized.com" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
+                  <Link 
+                    href="/analytics"
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer"
                     data-testid="footer-blog"
                   >
-                    Blog
-                  </a>
+                    Analytics
+                  </Link>
                 </li>
                 <li>
-                  <a 
-                    href="https://careers.materialized.com" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
+                  <Link 
+                    href="/profile"
                     className="text-gray-400 hover:text-white transition-colors cursor-pointer"
                     data-testid="footer-careers"
                   >
-                    Careers
-                  </a>
+                    Profile
+                  </Link>
                 </li>
                 <li>
                   <a 
