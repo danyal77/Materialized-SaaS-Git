@@ -130,7 +130,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
                   <FormControl>
                     <Input
                       placeholder="Username"
-                      className="border-gray-300 focus:border-black focus:ring-black h-12 text-lg"
+                      className="border-none focus:ring-0 focus:ring-offset-0 h-12 text-lg bg-gray-50 focus:bg-white"
                       data-testid="input-username"
                       {...field}
                     />
@@ -148,7 +148,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
                     <Input
                       type="password"
                       placeholder="Password"
-                      className="border-gray-300 focus:border-black focus:ring-black h-12 text-lg"
+                      className="border-none focus:ring-0 focus:ring-offset-0 h-12 text-lg bg-gray-50 focus:bg-white"
                       data-testid="input-password"
                       {...field}
                     />
