@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { 
   ShoppingBag, 
@@ -15,7 +16,8 @@ import {
   CreditCard,
   Crown,
   Zap,
-  Users
+  Users,
+  LogIn
 } from "lucide-react";
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
@@ -120,6 +122,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const userTypes: UserType[] = [
     {
@@ -218,6 +221,29 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
   });
 
   const handleSelectUserType = (userType: UserType) => {
+    // Check if user is authenticated before proceeding
+    if (!isAuthenticated) {
+      // Store selected plan in localStorage for after authentication
+      const selectedPlan = {
+        userType: userType.id,
+        billingPeriod,
+        timestamp: Date.now()
+      };
+      localStorage.setItem('materialized_selected_plan', JSON.stringify(selectedPlan));
+      
+      // Store current URL for return after auth
+      const returnUrl = encodeURIComponent(window.location.pathname + window.location.search + '#subscription-return');
+      
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to continue with your subscription.",
+      });
+      
+      // Redirect to login with return URL
+      window.location.href = `/api/login?returnTo=${returnUrl}`;
+      return;
+    }
+
     setSelectedUserType(userType);
     createSubscriptionMutation.mutate(userType);
   };
@@ -233,6 +259,37 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
     queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
     setTimeout(handleClose, 2000);
   };
+
+  // Check for stored plan after authentication return
+  useEffect(() => {
+    if (isOpen && isAuthenticated && window.location.hash === '#subscription-return') {
+      const storedPlan = localStorage.getItem('materialized_selected_plan');
+      if (storedPlan) {
+        try {
+          const planData = JSON.parse(storedPlan);
+          // Check if plan is recent (within 30 minutes)
+          if (Date.now() - planData.timestamp < 30 * 60 * 1000) {
+            const userType = userTypes.find(type => type.id === planData.userType);
+            if (userType) {
+              setBillingPeriod(planData.billingPeriod);
+              setSelectedUserType(userType);
+              createSubscriptionMutation.mutate(userType);
+              toast({
+                title: "Welcome back!",
+                description: "Continuing with your selected plan...",
+              });
+            }
+          }
+          localStorage.removeItem('materialized_selected_plan');
+        } catch (error) {
+          console.error('Error parsing stored plan:', error);
+          localStorage.removeItem('materialized_selected_plan');
+        }
+      }
+      // Clean up the hash
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, [isOpen, isAuthenticated, createSubscriptionMutation, toast]);
 
   // Prevent body scroll when modal is open
   useEffect(() => {
@@ -398,14 +455,20 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
                         style={{
                           boxShadow: '0 8px 25px rgba(64, 64, 64, 0.3), 0 3px 10px rgba(64, 64, 64, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
                         }}
-                        disabled={createSubscriptionMutation.isPending}
+                        disabled={createSubscriptionMutation.isPending || authLoading}
                         data-testid={`button-subscribe-${userType.id}`}
                       >
-                        <span className="drop-shadow-sm">
-                          {createSubscriptionMutation.isPending && selectedUserType?.id === userType.id
-                            ? "Setting up..."
-                            : "Subscribe"
-                          }
+                        <span className="drop-shadow-sm flex items-center justify-center gap-2">
+                          {createSubscriptionMutation.isPending && selectedUserType?.id === userType.id ? (
+                            "Setting up..."
+                          ) : !isAuthenticated ? (
+                            <>
+                              <LogIn className="w-4 h-4" />
+                              Sign in & Choose {userType.title}
+                            </>
+                          ) : (
+                            `Choose ${userType.title}`
+                          )}
                         </span>
                       </Button>
                     </CardContent>
