@@ -180,7 +180,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <Link href="/subscription">
               <Button 
                 variant="outline" 
-                className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white text-xs rounded-[50px] h-8 px-3 pt-[10px] pb-[10px]"
+                className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white text-xs rounded-[50px] h-8 px-3 pt-[10px] pb-[10px] cta-button"
               >
                 Upgrade
               </Button>
@@ -247,7 +247,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       {/* Footer Actions */}
       <div className="p-4 border-t border-black/10">
         {!isCollapsed && (
-          <div className="space-y-2">
+          <div className="space-y-4">
             <Button
               variant="outline"
               size="sm"
@@ -261,7 +261,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <Button
               variant="default"
               size="sm"
-              className="w-full bg-gradient-to-r from-[#303030] via-[#202020] to-[#303030] hover:from-[#202020] hover:via-[#303030] hover:to-[#202020] text-white border-[#303030]"
+              className="w-full bg-gradient-to-r from-[#303030] via-[#202020] to-[#303030] hover:from-[#202020] hover:via-[#303030] hover:to-[#202020] text-white border-[#303030] cta-button"
               onClick={() => setIsReferralModalOpen(true)}
               data-testid="sidebar-refer-friend"
             >

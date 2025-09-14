@@ -37,17 +37,24 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  'data-cta'?: string
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
+    
+    // Only apply 3D effects to CTA buttons (buttons with cta-button class or data-cta attribute)
+    const isCTA = className?.includes('cta-button') || props['data-cta'] === 'true'
+    
+    const ctaStyles = isCTA ? {
+      boxShadow: '0 8px 25px rgba(64, 64, 64, 0.3), 0 3px 10px rgba(64, 64, 64, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
+    } : {}
+    
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
-        style={{
-          boxShadow: '0 8px 25px rgba(64, 64, 64, 0.3), 0 3px 10px rgba(64, 64, 64, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-        }}
+        style={ctaStyles}
         ref={ref}
         {...props}
       />
