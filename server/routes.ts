@@ -5915,6 +5915,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Check if we're using mock price IDs (development mode)
+      const isDevelopmentMode = priceMapping.priceId.startsWith('price_dev_');
+
       // Calculate pricing
       const monthlyPrice = plan.monthlyPrice;
       const annualPrice = billingPeriod === 'annual' ? Math.round(monthlyPrice * 12 * 0.9) : monthlyPrice * 12; // 10% discount for annual
@@ -5923,7 +5926,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const defaultSuccessUrl = `${req.headers.origin || 'https://app.materialized.com'}/dashboard?session_id={CHECKOUT_SESSION_ID}`;
       const defaultCancelUrl = `${req.headers.origin || 'https://app.materialized.com'}/?cancelled=true`;
 
-      // Create checkout session
+      // Handle development mode with mock checkout session
+      if (isDevelopmentMode) {
+        // Return a mock checkout URL that redirects directly to dashboard for development
+        const mockSessionId = `cs_dev_${Date.now()}_${tier}`;
+        const mockCheckoutUrl = `${req.headers.origin || 'https://app.materialized.com'}/dashboard?checkout_success=true&session_id=${mockSessionId}&tier=${tier}&trial_days=${plan.trialDays}&dev_mode=true`;
+        
+        console.log(`[DEVELOPMENT] Created mock checkout session for ${tier} plan - redirecting to dashboard`);
+        
+        return res.json({ 
+          url: mockCheckoutUrl,
+          sessionId: mockSessionId,
+          tier: tier,
+          planName: plan.name,
+          trialDays: plan.trialDays,
+          monthlyPrice: monthlyPrice,
+          billingPeriod: billingPeriod,
+          developmentMode: true
+        });
+      }
+
+      // Create real Stripe checkout session for production
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],

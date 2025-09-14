@@ -67,9 +67,8 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, SubscriptionPlan> = {
       'Everything in Brand',
       'White-label Solution',
       'Advanced Integrations',
-      'Dedicated Account Manager',
       'Custom Development',
-      'Enterprise SLA'
+      'Earn 3% from playlists'
     ],
     videoLimit: Infinity,
     popular: false,
@@ -111,29 +110,27 @@ export function getStripePriceMappings(): StripePriceMapping[] {
   const brandPriceId = getEnvVar(STRIPE_PRICE_ENV_VARS.BRAND);
   const publisherPriceId = getEnvVar(STRIPE_PRICE_ENV_VARS.PUBLISHER);
 
-  if (creatorPriceId) {
-    mappings.push({
-      priceId: creatorPriceId,
-      tier: SUBSCRIPTION_TIERS.CREATOR,
-      plan: SUBSCRIPTION_PLANS[SUBSCRIPTION_TIERS.CREATOR]
-    });
-  }
+  // Check if we're in development mode (server-side check)
+  const isDevelopment = !isClient && (!creatorPriceId || !brandPriceId || !publisherPriceId);
 
-  if (brandPriceId) {
-    mappings.push({
-      priceId: brandPriceId,
-      tier: SUBSCRIPTION_TIERS.BRAND,
-      plan: SUBSCRIPTION_PLANS[SUBSCRIPTION_TIERS.BRAND]
-    });
-  }
+  // Use real price IDs if available, otherwise use mock IDs for development
+  mappings.push({
+    priceId: creatorPriceId || 'price_dev_creator_129',
+    tier: SUBSCRIPTION_TIERS.CREATOR,
+    plan: SUBSCRIPTION_PLANS[SUBSCRIPTION_TIERS.CREATOR]
+  });
 
-  if (publisherPriceId) {
-    mappings.push({
-      priceId: publisherPriceId,
-      tier: SUBSCRIPTION_TIERS.PUBLISHER,
-      plan: SUBSCRIPTION_PLANS[SUBSCRIPTION_TIERS.PUBLISHER]
-    });
-  }
+  mappings.push({
+    priceId: brandPriceId || 'price_dev_brand_250',
+    tier: SUBSCRIPTION_TIERS.BRAND,
+    plan: SUBSCRIPTION_PLANS[SUBSCRIPTION_TIERS.BRAND]
+  });
+
+  mappings.push({
+    priceId: publisherPriceId || 'price_dev_publisher_499',
+    tier: SUBSCRIPTION_TIERS.PUBLISHER,
+    plan: SUBSCRIPTION_PLANS[SUBSCRIPTION_TIERS.PUBLISHER]
+  });
 
   return mappings;
 }
