@@ -117,6 +117,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
   const [selectedUserType, setSelectedUserType] = useState<UserType | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [step, setStep] = useState<'select' | 'payment'>('select');
+  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -128,7 +129,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
       icon: <ShoppingBag className="w-8 h-8 text-[#404040]" />,
       price: 250,
       badge: "Most Popular",
-      badgeColor: "bg-green-500",
+      badgeColor: "bg-gradient-to-br from-[#404040]/60 to-[#303030]/80 backdrop-blur-sm",
       features: [
         "Product inventory management",
         "Affiliate management system", 
@@ -145,7 +146,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
       icon: <Video className="w-8 h-8 text-[#404040]" />,
       price: 129,
       badge: "Creator Focused",
-      badgeColor: "bg-blue-500",
+      badgeColor: "bg-gradient-to-br from-[#404040]/60 to-[#303030]/80 backdrop-blur-sm",
       features: [
         "Unlimited video uploads",
         "Basic analytics dashboard",
@@ -162,7 +163,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
       icon: <Building2 className="w-8 h-8 text-[#404040]" />,
       price: 499,
       badge: "Enterprise",
-      badgeColor: "bg-purple-600",
+      badgeColor: "bg-gradient-to-br from-[#404040]/60 to-[#303030]/80 backdrop-blur-sm",
       features: [
         "White-label platform access",
         "Multi-brand management",
@@ -175,11 +176,33 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
     }
   ];
 
+  const calculatePrice = (basePrice: number) => {
+    if (billingPeriod === 'annual') {
+      const annualPrice = Math.round(basePrice * 12 * 0.9); // 10% discount
+      return {
+        monthly: basePrice,
+        annual: annualPrice,
+        savings: (basePrice * 12) - annualPrice,
+        displayPrice: Math.round(annualPrice / 12)
+      };
+    }
+    return {
+      monthly: basePrice,
+      annual: basePrice * 12,
+      savings: 0,
+      displayPrice: basePrice
+    };
+  };
+
   const createSubscriptionMutation = useMutation({
     mutationFn: async (userType: UserType) => {
+      const pricing = calculatePrice(userType.price);
+      const finalPrice = billingPeriod === 'annual' ? pricing.displayPrice : userType.price;
+      
       const response = await apiRequest("POST", "/api/get-or-create-subscription", {
         userType: userType.id,
-        price: userType.price
+        price: finalPrice,
+        billingPeriod
       });
       return response.json();
     },
@@ -258,9 +281,38 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
                 <h2 className="text-4xl font-black text-[#404040] mb-4" data-testid="popup-title">
                   Choose Your Profile Type
                 </h2>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+                <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-6">
                   Select the plan that matches your business or personal needs and start your subscription today.
                 </p>
+                
+                {/* Billing Period Toggle */}
+                <div className="flex justify-center mb-4">
+                  <div className="bg-[#eeeae3] p-1 rounded-lg flex">
+                    <button
+                      onClick={() => setBillingPeriod('monthly')}
+                      className={`px-6 py-2 rounded-md text-sm font-medium transition-all ${
+                        billingPeriod === 'monthly'
+                          ? 'bg-[#404040] text-white shadow-sm'
+                          : 'text-[#404040] hover:text-[#303030]'
+                      }`}
+                      data-testid="toggle-monthly"
+                    >
+                      Monthly
+                    </button>
+                    <button
+                      onClick={() => setBillingPeriod('annual')}
+                      className={`px-6 py-2 rounded-md text-sm font-medium transition-all ${
+                        billingPeriod === 'annual'
+                          ? 'bg-[#404040] text-white shadow-sm'
+                          : 'text-[#404040] hover:text-[#303030]'
+                      }`}
+                      data-testid="toggle-annual"
+                    >
+                      Annual
+                      <span className="ml-1 text-xs bg-green-500 text-white px-1 py-0.5 rounded">10% OFF</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
               {/* User Type Cards */}
@@ -274,7 +326,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
                   >
                     {userType.badge && (
                       <div className="absolute top-4 right-4">
-                        <Badge className={`${userType.badgeColor} text-white`}>
+                        <Badge className={`${userType.badgeColor} text-white shadow-lg border border-white/20`}>
                           {userType.badge}
                         </Badge>
                       </div>
@@ -292,8 +344,13 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
                       <p className="text-gray-600 mb-4">{userType.subtitle}</p>
                       
                       <div className="text-3xl font-bold text-[#404040] mb-4">
-                        ${userType.price}
-                        <span className="text-lg text-gray-600">/month</span>
+                        ${calculatePrice(userType.price).displayPrice}
+                        <span className="text-lg text-gray-600">/{billingPeriod === 'annual' ? 'month' : 'month'}</span>
+                        {billingPeriod === 'annual' && (
+                          <div className="text-sm text-green-600 font-medium">
+                            Save ${calculatePrice(userType.price).savings}/year
+                          </div>
+                        )}
                       </div>
                     </CardHeader>
                     
@@ -314,7 +371,7 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
                       >
                         {createSubscriptionMutation.isPending && selectedUserType?.id === userType.id
                           ? "Setting up..."
-                          : `Subscribe - $${userType.price}/month`
+                          : "Subscribe"
                         }
                       </Button>
                     </CardContent>
