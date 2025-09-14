@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Check, Users, Building2, Truck, Camera, ShoppingBag, Globe, Star } from "lucide-react";
+import { Check, Users, Building2, Truck, Camera, ShoppingBag, Globe, Star, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -152,7 +152,12 @@ export default function AccountCreation() {
 
   const handleProfileSelect = (profileId: string) => {
     setSelectedProfile(profileId);
-    setStep('details');
+  };
+  
+  const handleContinueAfterProfile = () => {
+    if (selectedProfile) {
+      setStep('details');
+    }
   };
 
   const handleDetailsSubmit = () => {
@@ -239,7 +244,9 @@ export default function AccountCreation() {
                 return (
                   <Card 
                     key={profile.id}
-                    className="cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-105 border-2 hover:border-primary"
+                    className={`cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-105 border-2 ${
+                      selectedProfile === profile.id ? 'border-primary bg-primary/5 shadow-lg' : 'hover:border-primary'
+                    }`}
                     onClick={() => handleProfileSelect(profile.id)}
                     data-testid={`profile-${profile.id}`}
                   >
@@ -272,6 +279,25 @@ export default function AccountCreation() {
                 );
               })}
             </div>
+            
+            {/* 3D Let's Go Button */}
+            {selectedProfile && (
+              <div className="flex justify-center mt-12">
+                <Button
+                  onClick={handleContinueAfterProfile}
+                  className="text-white font-bold py-6 px-12 text-xl transform hover:scale-105 transition-all duration-300 hover:shadow-2xl"
+                  data-testid="button-lets-go-profile"
+                  style={{
+                    background: 'linear-gradient(145deg, #2a2a2a, #000000, #1a1a1a)',
+                    borderRadius: '15px',
+                    boxShadow: '0 15px 35px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.3), 0 0 20px rgba(64,64,64,0.2)'
+                  }}
+                >
+                  <Zap className="mr-3 h-5 w-5" />
+                  Let's Go!
+                </Button>
+              </div>
+            )}
           </div>
         )}
 

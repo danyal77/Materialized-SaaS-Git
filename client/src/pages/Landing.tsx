@@ -352,7 +352,10 @@ export default function Landing() {
                 style={{
                   boxShadow: '0 10px 30px rgba(0,0,0,0.1), 0 1px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
                 }}
-                onClick={() => setShowLoginForm(true)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.open('https://calendly.com/one30million/consultation', '_blank');
+                }}
                 data-testid={`plan-card-${plan.id}`}
               >
                 {/* Shine overlay */}
@@ -403,7 +406,10 @@ export default function Landing() {
                     style={{
                       boxShadow: '0 8px 25px rgba(64, 64, 64, 0.3), 0 3px 10px rgba(64, 64, 64, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
                     }}
-                    onClick={() => setShowLoginForm(true)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.open('https://calendly.com/one30million/consultation', '_blank');
+                    }}
                     data-testid={`plan-button-${plan.id}`}
                   >
                     <span className="drop-shadow-sm">
