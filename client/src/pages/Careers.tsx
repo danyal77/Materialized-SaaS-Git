@@ -319,47 +319,60 @@ export default function Careers() {
         </div>
 
         {/* Company Culture */}
-        <Card className="bg-section-contrast mt-12">
-          <CardHeader>
-            <CardTitle className="text-black flex items-center gap-3">
-              <Users className="w-6 h-6 text-accent-brand" />
-              Why Join Materialized?
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="text-center">
-                <div className="w-12 h-12 bg-accent-brand rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Briefcase className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="font-semibold text-black mb-2">Meaningful Work</h3>
-                <p className="text-gray-700 text-sm">
-                  Every role contributes directly to building a more ethical and sustainable commerce ecosystem.
-                </p>
-              </div>
+        <div className="mt-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
+                    style={{
+                      boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+                      backdropFilter: 'blur(8px)',
+                      background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
+                    }}>
+                <CardContent className="text-center p-6">
+                  <div className="w-12 h-12 bg-accent-brand rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Briefcase className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="font-semibold text-black mb-2">Meaningful Work</h3>
+                  <p className="text-gray-700 text-sm">
+                    Every role contributes directly to building a more ethical and sustainable commerce ecosystem.
+                  </p>
+                </CardContent>
+              </Card>
               
-              <div className="text-center">
-                <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
-                  <TrendingUp className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="font-semibold text-black mb-2">Growth Opportunities</h3>
-                <p className="text-gray-700 text-sm">
-                  Learn cutting-edge technologies while scaling a platform that's revolutionizing video commerce.
-                </p>
-              </div>
+              <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
+                    style={{
+                      boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+                      backdropFilter: 'blur(8px)',
+                      background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
+                    }}>
+                <CardContent className="text-center p-6">
+                  <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
+                    <TrendingUp className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="font-semibold text-black mb-2">Growth Opportunities</h3>
+                  <p className="text-gray-700 text-sm">
+                    Learn cutting-edge technologies while scaling a platform that's revolutionizing video commerce.
+                  </p>
+                </CardContent>
+              </Card>
               
-              <div className="text-center">
-                <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Users className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="font-semibold text-black mb-2">Collaborative Culture</h3>
-                <p className="text-gray-700 text-sm">
-                  Work with a diverse team of innovators committed to ethical business practices and shared success.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+              <Card className="bg-gradient-to-br from-violet-100/40 via-gray-100/60 to-violet-50/30 border border-violet-300/30 shadow-xl hover:shadow-2xl transition-all duration-300"
+                    style={{
+                      boxShadow: '0 20px 40px rgba(139,69,195,0.15), 0 8px 16px rgba(107,114,128,0.1), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(139,69,195,0.1)',
+                      backdropFilter: 'blur(8px)',
+                      background: 'linear-gradient(135deg, rgba(196,181,253,0.2), rgba(229,231,235,0.4), rgba(221,214,254,0.15))'
+                    }}>
+                <CardContent className="text-center p-6">
+                  <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Users className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="font-semibold text-black mb-2">Culturally Diverse</h3>
+                  <p className="text-gray-700 text-sm">
+                    Work with a diverse team of innovators committed to ethical business practices and shared success.
+                  </p>
+                </CardContent>
+              </Card>
+          </div>
+        </div>
       </div>
       
       {/* Footer */}
