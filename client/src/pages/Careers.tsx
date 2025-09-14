@@ -147,15 +147,18 @@ export default function Careers() {
   return (
     <div className="min-h-screen bg-section p-6">
       <div className="max-w-7xl mx-auto">
-        {/* Back to Home */}
+        {/* Header Padding */}
+        <div className="h-24"></div>
+
+        {/* Return Arrow */}
         <div className="mb-8">
-          <Link 
-            href="/" 
-            className="inline-flex items-center text-[#404040] hover:text-black transition-colors duration-300"
-            data-testid="back-home"
-          >
-            <ArrowLeft className="w-5 h-5 mr-2" />
-            Back to Home
+          <Link href="/">
+            <button
+              className="p-3 hover:bg-black/5 rounded-full transition-all duration-200 active:scale-95 active:bg-black/10"
+              data-testid="return-arrow"
+            >
+              <ArrowLeft className="h-6 w-6 text-black" />
+            </button>
           </Link>
         </div>
         {/* Hero Section */}
