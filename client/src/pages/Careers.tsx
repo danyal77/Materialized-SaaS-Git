@@ -184,7 +184,7 @@ export default function Careers() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-black flex items-center gap-3">
-                <Briefcase className="w-6 h-6 text-[#404040]" />
+                <Briefcase className="w-6 h-6 text-accent-brand" />
                 Filter Opportunities
               </CardTitle>
               <Button
@@ -273,20 +273,20 @@ export default function Careers() {
                         {job.department}
                       </Badge>
                       <div className="flex items-center gap-1 text-gray-700">
-                        <MapPin className="w-4 h-4" />
+                        <MapPin className="w-4 h-4 text-accent-brand" />
                         {job.location}
                       </div>
                       <div className="flex items-center gap-1 text-gray-700">
-                        <DollarSign className="w-4 h-4" />
+                        <DollarSign className="w-4 h-4 text-accent-brand" />
                         {job.salary}
                       </div>
-                      <Badge variant="outline" className="border-[#404040] text-[#404040]">
+                      <Badge className="bg-accent-brand text-white border-transparent">
                         {job.level}
                       </Badge>
                     </div>
                   </div>
                   <Button 
-                    className="bg-[#404040] hover:bg-[#303030] text-white md:w-auto w-full transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl"
+                    className="bg-[#404040] hover:bg-[#303030] text-white md:w-auto w-full transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl ring-1 ring-accent-brand hover:ring-2"
                     data-testid={`apply-${job.id}`}
                     style={{
                       background: 'linear-gradient(145deg, #505050, #404040, #303030)',
@@ -307,7 +307,7 @@ export default function Careers() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {job.requirements.map((req, index) => (
                       <div key={index} className="flex items-center gap-2 text-sm text-gray-700">
-                        <div className="w-2 h-2 bg-[#404040] rounded-full"></div>
+                        <div className="w-2 h-2 bg-accent-brand rounded-full"></div>
                         {req}
                       </div>
                     ))}
@@ -322,14 +322,14 @@ export default function Careers() {
         <Card className="bg-section-contrast mt-12">
           <CardHeader>
             <CardTitle className="text-black flex items-center gap-3">
-              <Users className="w-6 h-6 text-[#404040]" />
+              <Users className="w-6 h-6 text-accent-brand" />
               Why Join Materialized?
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="text-center">
-                <div className="w-12 h-12 bg-[#404040] rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-12 h-12 bg-accent-brand rounded-full flex items-center justify-center mx-auto mb-4">
                   <Briefcase className="w-6 h-6 text-white" />
                 </div>
                 <h3 className="font-semibold text-black mb-2">Meaningful Work</h3>
