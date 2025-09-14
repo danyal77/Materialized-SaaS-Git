@@ -152,7 +152,7 @@ export default function Landing() {
                 Sign In
               </Button>
               <Button
-                onClick={() => setShowLoginForm(true)}
+                onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
                 className="bg-black hover:bg-gray-800 text-white transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20"
                 data-testid="get-started-button"
                 style={{
@@ -211,7 +211,7 @@ export default function Landing() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 size="lg"
-                onClick={() => setShowLoginForm(true)}
+                onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
                 className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm"
                 data-testid="hero-get-started"
                 style={{
@@ -428,7 +428,7 @@ export default function Landing() {
           </p>
           <Button
             size="lg"
-            onClick={() => window.location.href = '/api/login'}
+            onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
             className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50"
             data-testid="final-cta"
             style={{
