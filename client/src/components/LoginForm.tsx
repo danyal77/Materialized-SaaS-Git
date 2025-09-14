@@ -208,23 +208,22 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
         {/* Sign Up Link */}
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600 mb-2">
-            Not already a user?
+            Not already a user?{" "}
+            <button
+              type="button"
+              onClick={() => {
+                // Close login form and scroll to pricing section
+                window.location.hash = '';
+                setTimeout(() => {
+                  document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+              }}
+              className="text-[#404040] hover:text-[#303030] text-sm bg-transparent border-none p-0 cursor-pointer hover:no-underline focus:outline-none"
+              data-testid="link-signup"
+            >
+              <span className="font-bold">Sign up</span> here →
+            </button>
           </p>
-          <Button
-            type="button"
-            variant="link"
-            onClick={() => {
-              // Close login form and scroll to pricing section
-              window.location.hash = '';
-              setTimeout(() => {
-                document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
-              }, 100);
-            }}
-            className="text-[#404040] hover:text-[#303030] font-semibold text-base p-0 h-auto"
-            data-testid="link-signup"
-          >
-            Sign up here →
-          </Button>
         </div>
       </CardContent>
     </Card>
