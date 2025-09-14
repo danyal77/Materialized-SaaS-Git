@@ -332,23 +332,20 @@ export default function Careers() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="flex items-start gap-3 mb-4" data-testid={`job-description-${job.id}`}>
-                  <img 
-                    src={bulletPointPath} 
-                    alt="" 
-                    className="w-4 h-4 mt-1 flex-shrink-0"
-                  />
-                  <p className="text-gray-700">
-                    {job.description}
-                  </p>
-                </div>
+                <p className="text-gray-700 mb-4" data-testid={`job-description-${job.id}`}>
+                  {job.description}
+                </p>
                 <div>
                   <h4 className="font-semibold text-black mb-2">Requirements:</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {job.requirements.map((req, index) => (
-                      <div key={index} className="flex items-center gap-2 text-sm text-gray-700">
-                        <div className="w-2 h-2 bg-accent-brand rounded-full"></div>
-                        {req}
+                      <div key={index} className="flex items-start gap-2 text-sm text-gray-700">
+                        <img 
+                          src={bulletPointPath} 
+                          alt="" 
+                          className="w-3 h-3 mt-1 flex-shrink-0"
+                        />
+                        <span>{req}</span>
                       </div>
                     ))}
                   </div>
