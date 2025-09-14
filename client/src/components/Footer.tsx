@@ -160,9 +160,6 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-gray-400">
               <li><Link href="/about" className="hover:text-[#404040] transition-colors">About</Link></li>
               <li><Link href="/careers" className="hover:text-[#404040] transition-colors">Careers</Link></li>
-              <li><span className="text-gray-400 cursor-default">Press Kit</span></li>
-              <li><span className="text-gray-400 cursor-default">Investors</span></li>
-              <li><Link href="/legal" className="hover:text-[#404040] transition-colors">Legal</Link></li>
             </ul>
           </div>
 
@@ -188,7 +185,6 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-gray-400">
               <li><Link href="/help" className="hover:text-[#404040] transition-colors">Help Center</Link></li>
               <li><Link href="/documentation" className="hover:text-[#404040] transition-colors">Documentation</Link></li>
-              <li><Link href="/contact" className="hover:text-[#404040] transition-colors">Contact Support</Link></li>
               <li><Link href="/status" className="hover:text-[#404040] transition-colors">System Status</Link></li>
             </ul>
           </div>

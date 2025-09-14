@@ -494,15 +494,6 @@ export default function Landing() {
                     API Docs
                   </Link>
                 </li>
-                <li>
-                  <a 
-                    href="mailto:partners@one30m.com"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
-                    data-testid="footer-support"
-                  >
-                    Support
-                  </a>
-                </li>
               </ul>
             </div>
             <div>
@@ -525,24 +516,6 @@ export default function Landing() {
                   >
                     Careers
                   </Link>
-                </li>
-                <li>
-                  <Link 
-                    href="/profile"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
-                    data-testid="footer-profile"
-                  >
-                    Profile
-                  </Link>
-                </li>
-                <li>
-                  <a 
-                    href="mailto:hello@materialized.com"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
-                    data-testid="footer-contact"
-                  >
-                    Contact
-                  </a>
                 </li>
               </ul>
             </div>
