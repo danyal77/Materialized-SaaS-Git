@@ -732,3 +732,107 @@ h1:is(.page-title, .main-heading) {
     transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(-4px) translateZ(20px) scale(1.03);
   }
 }
+
+/* Small 3D Social Media Icons - 50% smaller */
+.social-icon-3d-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  text-decoration: none;
+  position: relative;
+  transform: perspective(500px) rotateX(12deg) rotateY(-6deg);
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-style: preserve-3d;
+  will-change: transform;
+  color: white;
+}
+
+.social-icon-3d-small::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: -4px;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  z-index: -2;
+  transform: rotateY(-45deg) skewX(-8deg);
+  transition: all 0.3s ease;
+}
+
+.social-icon-3d-small::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 4px;
+  width: 100%;
+  height: 10px;
+  border-radius: 8px;
+  z-index: -1;
+  transform: rotateX(-45deg) skewY(-8deg);
+  transition: all 0.3s ease;
+}
+
+.social-icon-3d-small:hover {
+  transform: perspective(500px) rotateX(0deg) rotateY(0deg) translateY(-4px) scale(1.1);
+  box-shadow: 
+    0 10px 20px rgba(0, 0, 0, 0.2),
+    0 5px 10px rgba(0, 0, 0, 0.15),
+    inset 0 1px 2px rgba(255, 255, 255, 0.1);
+}
+
+.social-icon-3d-small:hover::before {
+  transform: rotateY(-45deg) skewX(-4deg);
+  opacity: 0.8;
+}
+
+.social-icon-3d-small:hover::after {
+  transform: rotateX(-45deg) skewY(-4deg);
+  opacity: 0.6;
+}
+
+.social-icon-3d-small:active {
+  transform: perspective(500px) rotateX(3deg) rotateY(-1deg) translateY(-2px) scale(1.05);
+  transition: all 0.1s ease;
+}
+
+/* Dark Grey 3D styling */
+.dark-grey-3d {
+  background: linear-gradient(135deg, #4a4a4a, #3a3a3a, #2a2a2a);
+  box-shadow: 
+    0 8px 15px rgba(64, 64, 64, 0.3),
+    0 4px 8px rgba(64, 64, 64, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.1),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.dark-grey-3d::before {
+  background: linear-gradient(135deg, #3a3a3a, #2a2a2a);
+  opacity: 0.7;
+}
+
+.dark-grey-3d::after {
+  background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+  opacity: 0.5;
+}
+
+/* Responsive adjustments for small social icons */
+@media (max-width: 768px) {
+  .social-icon-3d-small {
+    width: 25px;
+    height: 25px;
+    transform: perspective(400px) rotateX(8deg) rotateY(-4deg);
+  }
+  
+  .social-icon-3d-small svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  
+  .social-icon-3d-small:hover {
+    transform: perspective(400px) rotateX(0deg) rotateY(0deg) translateY(-2px) scale(1.08);
+  }
+}

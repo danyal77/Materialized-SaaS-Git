@@ -149,10 +149,10 @@ export default function Careers() {
     <div className="min-h-screen bg-section p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header Padding */}
-        <div className="h-24"></div>
+        <div className="h-12"></div>
 
-        {/* Return Arrow */}
-        <div className="mb-8">
+        {/* Return Arrow and Social Icons */}
+        <div className="flex justify-between items-center mb-8">
           <Link href="/">
             <button
               className="p-3 hover:bg-black/5 rounded-full transition-all duration-200 active:scale-95 active:bg-black/10"
@@ -161,34 +161,35 @@ export default function Careers() {
               <ArrowLeft className="h-6 w-6 text-black" />
             </button>
           </Link>
-        </div>
-        {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl lg:text-5xl font-black text-black mb-4" data-testid="page-title">
-            Join Our Team
-          </h1>
           
           {/* 3D Social Media Icons */}
-          <div className="flex justify-center gap-6 mt-8 mb-4">
+          <div className="flex gap-3">
             <a 
               href="https://instagram.com/join.materialized" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="social-icon-3d instagram-3d"
+              className="social-icon-3d-small dark-grey-3d"
               data-testid="social-instagram"
             >
-              <SiInstagram className="w-8 h-8" />
+              <SiInstagram className="w-4 h-4" />
             </a>
             <a 
               href="https://linkedin.com/company/one30m" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="social-icon-3d linkedin-3d"
+              className="social-icon-3d-small dark-grey-3d"
               data-testid="social-linkedin"
             >
-              <SiLinkedin className="w-8 h-8" />
+              <SiLinkedin className="w-4 h-4" />
             </a>
           </div>
+        </div>
+        
+        {/* Hero Section */}
+        <div className="text-center mb-12">
+          <h1 className="text-4xl lg:text-5xl font-black text-black mb-4" data-testid="page-title">
+            Join Our Team
+          </h1>
         </div>
 
         {/* Department Category Buttons */}
