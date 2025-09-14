@@ -3,8 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   Video, 
-  Package, 
-  BarChart3, 
+  ShoppingBag, 
+  BookOpen, 
   CheckCircle, 
   ArrowRight,
   Play,
@@ -71,7 +71,7 @@ export default function Landing() {
         'Basic Analytics Dashboard',
         'Affiliate Link Management',
         'Email Support',
-        'Up to 50 videos/month'
+        'Up to 10 videos/month'
       ],
       popular: false
     },
@@ -86,10 +86,10 @@ export default function Landing() {
         'Team Collaboration',
         'Custom Branding',
         'Priority Support',
-        'Unlimited videos',
+        'Up to 15 videos/month',
         'API Access'
       ],
-      popular: true
+      popular: false
     },
     {
       id: 'publisher',
@@ -132,10 +132,14 @@ export default function Landing() {
               </Button>
               <Button
                 onClick={() => setIsSubscriptionPopupOpen(true)}
-                className="bg-[#404040] hover:bg-[#303030] text-white cta-button"
+                className="bg-black hover:bg-gray-800 text-white transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20"
                 data-testid="get-started-button"
+                style={{
+                  background: 'linear-gradient(145deg, #1a1a1a, #000000)',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.3)'
+                }}
               >
-                Get Started
+                Book Demo
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
@@ -147,7 +151,7 @@ export default function Landing() {
       <section className="bg-gradient-to-b from-white to-gray-50 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Badge className="bg-[#eeeae3] text-[#404040] mb-6">
-            🚀 Transform Your Videos Into Revenue
+            Transform Your Videos Into Revenue
           </Badge>
           <h1 className="text-5xl lg:text-7xl font-black text-gray-900 mb-6">
             Video Commerce
@@ -161,10 +165,14 @@ export default function Landing() {
             <Button
               size="lg"
               onClick={() => setIsSubscriptionPopupOpen(true)}
-              className="bg-[#404040] hover:bg-[#303030] text-white text-lg px-8 py-6 cta-button"
+              className="bg-black hover:bg-gray-800 text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40"
               data-testid="hero-get-started"
+              style={{
+                background: 'linear-gradient(145deg, #1a1a1a, #000000)',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)'
+              }}
             >
-              Start Your Free Trial
+              Book Demo
               <Play className="ml-2 h-5 w-5" />
             </Button>
             <Button
@@ -228,22 +236,13 @@ export default function Landing() {
             {plans.map((plan) => (
               <Card 
                 key={plan.id} 
-                className={`relative ${
-                  plan.popular 
-                    ? 'border-2 border-[#404040] shadow-lg' 
-                    : 'border-gray-200'
-                }`}
+                className="border border-gray-200"
               >
-                {plan.popular && (
-                  <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-[#404040] text-white">
-                    Most Popular
-                  </Badge>
-                )}
                 <CardHeader className="text-center">
                   <div className="w-16 h-16 bg-[#eeeae3] rounded-full flex items-center justify-center mx-auto mb-4">
                     {plan.id === 'creator' && <Video className="h-8 w-8 text-[#404040]" />}
-                    {plan.id === 'brand' && <Package className="h-8 w-8 text-[#404040]" />}
-                    {plan.id === 'publisher' && <BarChart3 className="h-8 w-8 text-[#404040]" />}
+                    {plan.id === 'brand' && <ShoppingBag className="h-8 w-8 text-[#404040]" />}
+                    {plan.id === 'publisher' && <BookOpen className="h-8 w-8 text-[#404040]" />}
                   </div>
                   <CardTitle className="text-2xl font-bold text-gray-900 mb-2">
                     {plan.title}
@@ -264,15 +263,11 @@ export default function Landing() {
                     ))}
                   </ul>
                   <Button
-                    className={`w-full ${
-                      plan.popular
-                        ? 'bg-[#404040] hover:bg-[#303030] text-white cta-button'
-                        : 'bg-gray-100 hover:bg-gray-200 text-gray-900'
-                    }`}
+                    className="w-full bg-gray-300 hover:bg-gray-400 text-black hover:text-white transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
                     onClick={() => setIsSubscriptionPopupOpen(true)}
                     data-testid={`plan-button-${plan.id}`}
                   >
-                    Get Started
+                    Book Demo
                   </Button>
                 </CardContent>
               </Card>
@@ -282,28 +277,32 @@ export default function Landing() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-[#404040]">
+      <section className="py-20 bg-gradient-to-br from-[#eeeae3] via-[#dcd5cf] to-[#eeeae3]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-black text-white mb-6">
+          <h2 className="text-4xl font-black text-gray-900 mb-6">
             Ready to Transform Your Videos?
           </h2>
-          <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto">
             Join thousands of creators and brands who are already monetizing their video content with Materialized.
           </p>
           <Button
             size="lg"
             onClick={() => setIsSubscriptionPopupOpen(true)}
-            className="bg-white text-[#404040] hover:bg-gray-100 text-lg px-8 py-6 cta-button"
+            className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-110 transition-all duration-500 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50 animate-pulse hover:animate-none"
             data-testid="final-cta"
+            style={{
+              background: 'linear-gradient(145deg, #1a1a1a, #000000)',
+              boxShadow: '0 12px 40px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.15), 0 0 20px rgba(255,255,255,0.1)'
+            }}
           >
-            Start Your Free Trial Today
-            <ArrowRight className="ml-2 h-5 w-5" />
+            Book Demo
+            <ArrowRight className="ml-3 h-6 w-6" />
           </Button>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
+      <footer className="bg-[#303030] text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="md:col-span-2">
