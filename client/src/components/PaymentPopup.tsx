@@ -595,14 +595,14 @@ export default function PaymentPopup({ isOpen, onClose, plan, billingPeriod }: P
               <h1 className="text-xl font-black text-black mb-2 font-heading">
                 {plan.title} Plan
               </h1>
-              {/* Only show "Ideal for" text for Brands and Publishers plans */}
-              {(plan.id === 'brand' || plan.id === 'publisher') && (
-                <div className="bg-gradient-to-r from-gray-50/80 to-[#eeeae3]/40 p-4 rounded-lg border border-gray-200/50">
-                  <p className="text-sm text-gray-600 font-medium">
-                    Ideal for digital magazines and online distributors
-                  </p>
-                </div>
-              )}
+              {/* Plan-specific "Ideal for" text */}
+              <div className="bg-gradient-to-r from-gray-50/80 to-[#eeeae3]/40 p-4 rounded-lg border border-gray-200/50">
+                <p className="text-sm text-gray-600 font-medium">
+                  {plan.id === 'creator' && "Ideal for content creators, stylists, and filmmakers"}
+                  {plan.id === 'brand' && "Ideal for Beauty, Fashion, Lifestyle, Hotels, and brands who provide Products or Services"}
+                  {plan.id === 'publisher' && "Ideal for digital magazines and online distributors"}
+                </p>
+              </div>
             </div>
 
             <form onSubmit={form.handleSubmit(handleCustomerInfoSubmit)} className="space-y-4">

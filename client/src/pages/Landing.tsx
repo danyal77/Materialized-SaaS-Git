@@ -191,7 +191,6 @@ export default function Landing() {
           </div>
         </div>
       </header>
-
       {/* Hero Section with Video Background */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         {/* Video Background */}
@@ -223,7 +222,7 @@ export default function Landing() {
           <Badge className="bg-[#eeeae3]/90 text-[#404040] mb-6 backdrop-blur-sm">
             Transform Your Videos Into Revenue
           </Badge>
-          <h1 className="text-5xl lg:text-7xl font-black text-white mb-6 drop-shadow-2xl">
+          <h1 className="lg:text-7xl font-black text-white mb-6 drop-shadow-2xl text-[30px]">
             Video Commerce
             <span className="block text-[#eeeae3]">Made Simple</span>
           </h1>
@@ -276,7 +275,6 @@ export default function Landing() {
           )}
         </div>
       </section>
-
       {/* Features Section */}
       <section id="features" className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -309,7 +307,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* Pricing Section */}
       <section id="pricing" className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -478,7 +475,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-br from-[#eeeae3] via-[#dcd5cf] to-[#eeeae3]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -504,7 +500,6 @@ export default function Landing() {
           </Button>
         </div>
       </section>
-
       {/* Footer */}
       <footer className="bg-[#303030] text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -580,7 +575,6 @@ export default function Landing() {
           </div>
         </div>
       </footer>
-
       {/* Payment Popup */}
       {selectedPlan && (
         <PaymentPopup
