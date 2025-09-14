@@ -3,12 +3,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Briefcase, MapPin, DollarSign, Users, Code, TrendingUp, X } from "lucide-react";
+import { Briefcase, MapPin, DollarSign, Users, TrendingUp, X, Camera } from "lucide-react";
 
 interface Job {
   id: string;
   title: string;
-  department: "Marketing" | "Technical" | "Sales";
+  department: "Marketing" | "Sales";
   location: string;
   salary: string;
   level: string;
@@ -18,101 +18,101 @@ interface Job {
 
 const jobListings: Job[] = [
   {
-    id: "senior-ai-engineer",
-    title: "Senior AI Engineer",
-    department: "Technical",
-    location: "San Francisco",
-    salary: "$150k-200k",
-    level: "Senior",
-    description: "Lead development of our AI-powered product recognition system. Work with computer vision, machine learning, and video analysis technologies to enhance our platform's core capabilities.",
-    requirements: ["5+ years Python/ML experience", "Computer vision expertise", "TensorFlow/PyTorch proficiency", "Video processing knowledge"]
-  },
-  {
-    id: "product-marketing-manager",
-    title: "Product Marketing Manager",
+    id: "pr-manager",
+    title: "PR Manager",
     department: "Marketing",
-    location: "Remote",
-    salary: "$100k-130k",
+    location: "New York/Remote",
+    salary: "$72,000",
     level: "Mid-level",
-    description: "Drive go-to-market strategy for our ethical commerce platform. Develop messaging, positioning, and campaigns that resonate with conscious consumers and ethical brands.",
-    requirements: ["3+ years product marketing", "B2B/B2C experience", "Campaign management", "Analytics proficiency"]
+    description: "Lead public relations strategy for Materialized's ethical commerce platform. Manage media relationships, craft compelling brand narratives, and oversee crisis communications while promoting our mission of conscious consumption.",
+    requirements: ["3+ years PR experience", "Media relations expertise", "Brand storytelling skills", "Crisis communication experience"]
   },
   {
-    id: "enterprise-sales-director",
-    title: "Enterprise Sales Director",
+    id: "b2b-sales-hotels",
+    title: "B2B Sales Associate - Hotels",
     department: "Sales",
-    location: "New York",
-    salary: "$120k-160k + Commission",
-    level: "Senior",
-    description: "Lead enterprise sales efforts to onboard major ethical brands onto our platform. Build relationships with Fortune 500 companies and drive multi-million dollar partnerships.",
-    requirements: ["7+ years enterprise sales", "SaaS/Platform experience", "Fortune 500 relationships", "Proven track record"]
-  },
-  {
-    id: "full-stack-developer",
-    title: "Full Stack Developer",
-    department: "Technical",
-    location: "Remote",
-    salary: "$90k-120k",
-    level: "Mid-level",
-    description: "Build and maintain our React/Node.js platform. Work on video processing workflows, user interfaces, and API integrations with e-commerce platforms.",
-    requirements: ["3+ years React/Node.js", "TypeScript experience", "Database design", "API development"]
-  },
-  {
-    id: "content-marketing-specialist",
-    title: "Content Marketing Specialist",
-    department: "Marketing",
-    location: "London",
-    salary: "£45k-60k",
+    location: "United States",
+    salary: "$40,000 Base Salary",
     level: "Entry Level",
-    description: "Create compelling content that showcases ethical brands and educates consumers about sustainable commerce. Manage social media, blog content, and video marketing campaigns.",
-    requirements: ["2+ years content marketing", "Social media expertise", "Video editing skills", "SEO knowledge"]
+    description: "Drive sales partnerships with luxury hotels and resort chains. Present our video commerce platform to hospitality decision-makers and help hotels monetize their guest experiences through ethical product placements.",
+    requirements: ["1+ years sales experience", "Hospitality industry knowledge", "B2B sales skills", "Travel availability"]
   },
   {
-    id: "business-development-manager",
-    title: "Business Development Manager",
+    id: "b2b-sales-beauty",
+    title: "B2B Sales Associate - Beauty",
     department: "Sales",
-    location: "Remote",
-    salary: "$80k-110k + Commission",
+    location: "New York/Remote",
+    salary: "$40,000 Base Salary",
+    level: "Entry Level",
+    description: "Build relationships with ethical beauty brands and cosmetics companies. Onboard new beauty partners to our platform and help them reach conscious consumers through video commerce experiences.",
+    requirements: ["1+ years sales experience", "Beauty industry knowledge", "CRM proficiency", "Product presentation skills"]
+  },
+  {
+    id: "b2b-sales-fashion",
+    title: "B2B Sales Associate - Fashion",
+    department: "Sales",
+    location: "New York/Remote",
+    salary: "$40,000 Base Salary",
+    level: "Entry Level",
+    description: "Partner with sustainable fashion brands and luxury designers. Introduce them to our video commerce platform and help them showcase their products through immersive, ethical shopping experiences.",
+    requirements: ["1+ years sales experience", "Fashion industry knowledge", "Sustainability awareness", "Relationship building skills"]
+  },
+  {
+    id: "videographer",
+    title: "Videographer",
+    department: "Marketing",
+    location: "Paris",
+    salary: "$45,000",
     level: "Mid-level",
-    description: "Identify and develop partnerships with ethical brands, content creators, and affiliate networks. Drive platform growth through strategic business relationships.",
-    requirements: ["4+ years biz dev", "Partnership experience", "Creator economy knowledge", "Negotiation skills"]
+    description: "Create stunning video content for luxury brands and fashion events in Paris. Capture product showcases, brand stories, and fashion experiences that align with our ethical commerce mission.",
+    requirements: ["3+ years videography experience", "Professional video equipment", "Fashion/luxury brand experience", "French language preferred"]
   },
   {
-    id: "devops-engineer",
-    title: "DevOps Engineer",
-    department: "Technical",
-    location: "San Francisco",
-    salary: "$130k-170k",
-    level: "Senior",
-    description: "Scale our infrastructure to handle millions of video processing jobs and real-time product recognition. Work with AWS, Kubernetes, and CI/CD pipelines.",
-    requirements: ["5+ years DevOps", "AWS/Cloud expertise", "Kubernetes experience", "Monitoring/Logging"]
-  },
-  {
-    id: "growth-marketing-manager",
-    title: "Growth Marketing Manager",
+    id: "email-marketing-coordinator",
+    title: "Email Marketing Coordinator",
     department: "Marketing",
     location: "Remote",
-    salary: "$95k-125k",
-    level: "Mid-level",
-    description: "Drive user acquisition and retention through data-driven marketing campaigns. Optimize funnels, manage paid advertising, and develop viral growth strategies.",
-    requirements: ["3+ years growth marketing", "Performance marketing", "A/B testing", "Analytics tools"]
+    salary: "$4,800 Internship",
+    level: "Entry Level",
+    description: "Support our email marketing campaigns and customer engagement initiatives. Learn email automation, segmentation strategies, and customer lifecycle marketing while promoting ethical brands.",
+    requirements: ["Marketing education/coursework", "Email platform knowledge", "Strong writing skills", "Data analysis interest"]
   },
   {
-    id: "sales-development-rep",
-    title: "Sales Development Representative",
-    department: "Sales",
-    location: "New York",
-    salary: "$50k-70k + Commission",
+    id: "volunteer-paris-fashion-week",
+    title: "Volunteer - Paris Fashion Week",
+    department: "Marketing",
+    location: "Paris",
+    salary: "$0",
     level: "Entry Level",
-    description: "Generate qualified leads for our enterprise sales team. Conduct outbound prospecting to ethical brands and build our sales pipeline.",
-    requirements: ["1+ years SDR experience", "Prospecting skills", "CRM proficiency", "Communication skills"]
+    description: "Join our team at Paris Fashion Week to support video content creation and brand partnership activities. Gain valuable experience in luxury fashion marketing and ethical commerce.",
+    requirements: ["Passion for fashion", "Available during PFW dates", "Social media skills", "French language helpful"]
+  },
+  {
+    id: "volunteer-nyc-fashion-week",
+    title: "Volunteer - New York Fashion Week",
+    department: "Marketing",
+    location: "New York",
+    salary: "$0",
+    level: "Entry Level",
+    description: "Support our New York Fashion Week initiatives with content creation, event coordination, and brand engagement activities. Perfect opportunity to break into fashion marketing.",
+    requirements: ["Fashion industry interest", "Available during NYFW dates", "Event support experience", "NYC-based preferred"]
+  },
+  {
+    id: "community-vip-manager",
+    title: "Community & VIP Manager",
+    department: "Marketing",
+    location: "United States/Remote",
+    salary: "$65,000",
+    level: "Mid-level",
+    description: "Manage our VIP customer relationships and build engaged communities around ethical consumption. Develop loyalty programs, exclusive events, and ambassador initiatives for conscious consumers.",
+    requirements: ["3+ years community management", "VIP/luxury experience", "Event planning skills", "Customer relationship management"]
   }
 ];
 
-const departments = ["Marketing", "Technical", "Sales"] as const;
-const locations = ["All", "Remote", "San Francisco", "New York", "London"];
+const departments = ["Marketing", "Sales"] as const;
+const locations = ["All", "Remote", "New York/Remote", "United States", "Paris", "New York", "United States/Remote"];
 const levels = ["All", "Entry Level", "Mid-level", "Senior", "Executive"];
-const salaryRanges = ["All", "$50k-75k", "$75k-100k", "$100k-150k", "$150k+"];
+const salaryRanges = ["All", "$0", "Under $10k", "$40k-50k", "$65k-75k"];
 
 export default function Careers() {
   const [selectedDepartment, setSelectedDepartment] = useState<string>("All");
@@ -126,11 +126,11 @@ export default function Careers() {
     if (selectedLevel !== "All" && job.level !== selectedLevel) return false;
     if (selectedSalary !== "All") {
       const jobSalary = job.salary.replace(/[^\d]/g, ''); // Extract first number
-      const salaryNum = parseInt(jobSalary);
-      if (selectedSalary === "$50k-75k" && (salaryNum < 50 || salaryNum > 75)) return false;
-      if (selectedSalary === "$75k-100k" && (salaryNum < 75 || salaryNum > 100)) return false;
-      if (selectedSalary === "$100k-150k" && (salaryNum < 100 || salaryNum > 150)) return false;
-      if (selectedSalary === "$150k+" && salaryNum < 150) return false;
+      const salaryNum = parseInt(jobSalary) || 0;
+      if (selectedSalary === "$0" && salaryNum !== 0) return false;
+      if (selectedSalary === "Under $10k" && salaryNum >= 10) return false;
+      if (selectedSalary === "$40k-50k" && (salaryNum < 40 || salaryNum > 50)) return false;
+      if (selectedSalary === "$65k-75k" && (salaryNum < 65 || salaryNum > 75)) return false;
     }
     return true;
   });
@@ -175,7 +175,6 @@ export default function Careers() {
               data-testid={`department-${dept.toLowerCase()}`}
             >
               {dept === "Marketing" && <TrendingUp className="w-4 h-4 mr-2" />}
-              {dept === "Technical" && <Code className="w-4 h-4 mr-2" />}
               {dept === "Sales" && <Users className="w-4 h-4 mr-2" />}
               {dept}
             </Button>
