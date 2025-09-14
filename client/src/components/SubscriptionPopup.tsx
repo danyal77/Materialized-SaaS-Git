@@ -283,32 +283,50 @@ export default function SubscriptionPopup({ isOpen, onClose }: SubscriptionPopup
                   Select the plan that matches your business or personal needs and start your subscription today.
                 </p>
                 
-                {/* Billing Period Toggle */}
+                {/* 3D Billing Period Toggle */}
                 <div className="flex justify-center mb-4">
-                  <div className="bg-[#eeeae3] p-1 rounded-lg flex">
-                    <button
-                      onClick={() => setBillingPeriod('monthly')}
-                      className={`px-6 py-2 rounded-md text-sm font-medium transition-all ${
-                        billingPeriod === 'monthly'
-                          ? 'bg-[#404040] text-white shadow-sm'
-                          : 'text-[#404040] hover:text-[#303030]'
-                      }`}
-                      data-testid="toggle-monthly"
-                    >
+                  <div className="flex items-center gap-4">
+                    <span className={`text-sm font-medium transition-all ${billingPeriod === 'monthly' ? 'text-[#404040]' : 'text-gray-500'}`}>
                       Monthly
-                    </button>
-                    <button
-                      onClick={() => setBillingPeriod('annual')}
-                      className={`px-6 py-2 rounded-md text-sm font-medium transition-all ${
-                        billingPeriod === 'annual'
-                          ? 'bg-[#404040] text-white shadow-sm'
-                          : 'text-[#404040] hover:text-[#303030]'
-                      }`}
-                      data-testid="toggle-annual"
+                    </span>
+                    
+                    {/* 3D Toggle Switch */}
+                    <div 
+                      className="relative w-20 h-10 cursor-pointer"
+                      onClick={() => setBillingPeriod(billingPeriod === 'monthly' ? 'annual' : 'monthly')}
+                      data-testid="toggle-billing-period"
                     >
-                      Annual
-                      <span className="ml-1 text-xs bg-green-500 text-white px-1 py-0.5 rounded">10% OFF</span>
-                    </button>
+                      {/* Toggle Background Track */}
+                      <div className="absolute inset-0 bg-gradient-to-b from-gray-200 via-gray-300 to-gray-400 rounded-full shadow-inner border border-gray-300/50" 
+                           style={{
+                             boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.15), inset 0 -2px 4px rgba(255,255,255,0.5), 0 1px 2px rgba(0,0,0,0.1)'
+                           }}>
+                        {/* Inner track with darker gradient for depth */}
+                        <div className="absolute inset-1 bg-gradient-to-b from-gray-300 to-gray-200 rounded-full" />
+                      </div>
+                      
+                      {/* Sliding Toggle Knob */}
+                      <div 
+                        className={`absolute top-1 w-8 h-8 bg-gradient-to-b from-white via-gray-50 to-gray-100 rounded-full transition-all duration-300 ease-in-out shadow-lg border border-gray-200 ${
+                          billingPeriod === 'annual' ? 'translate-x-10' : 'translate-x-1'
+                        }`}
+                        style={{
+                          boxShadow: '0 4px 8px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.1), inset 0 1px 2px rgba(255,255,255,0.8)'
+                        }}
+                      >
+                        {/* Knob highlight */}
+                        <div className="absolute inset-0.5 bg-gradient-to-b from-white/80 to-transparent rounded-full" />
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col items-start">
+                      <span className={`text-sm font-medium transition-all ${billingPeriod === 'annual' ? 'text-[#404040]' : 'text-gray-500'}`}>
+                        Annual
+                      </span>
+                      <span className={`text-xs bg-gradient-to-r from-green-500 to-green-600 text-white px-2 py-0.5 rounded-full shadow-sm transition-opacity ${billingPeriod === 'annual' ? 'opacity-100' : 'opacity-70'}`}>
+                        10% OFF
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
