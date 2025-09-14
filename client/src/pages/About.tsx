@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import bethanieProfilePath from "@assets/Bethanie profile headshot2_1757846498292.jpg";
 import bulletPointPath from "@assets/MATERIALIZED bullet points_1757862897832.png";
 import timelineSphere from "@assets/MATERIALIZED bullet points_1757863348971.png";
+import sphereIcon from "@assets/MATERIALIZED bullet points_1757864527812.png";
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 
 export default function About() {
@@ -18,11 +19,22 @@ export default function About() {
             href="https://calendly.com/one30million/consultation" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="inline-block font-black text-base hover:text-gray-300 transition-colors duration-300"
+            className="inline-flex items-center font-black text-base hover:text-gray-300 transition-colors duration-300"
             data-testid="announcement-bar-link"
             style={{ fontFamily: '"SCR-N Five", "Courier New", monospace', fontSize: '16px' }}
           >
-            Book Demo and Monetize your Video Entertainment Today • Book Demo and Monetize your Video Entertainment Today • Book Demo and Monetize your Video Entertainment Today • Book Demo and Monetize your Video Entertainment Today •
+            <span>BOOK DEMO</span>
+            <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
+            <span>MONETIZE YOUR VIDEO ENTERTAINMENT</span>
+            <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
+            <span>BOOK DEMO</span>
+            <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
+            <span>MONETIZE YOUR VIDEO ENTERTAINMENT</span>
+            <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
+            <span>BOOK DEMO</span>
+            <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
+            <span>MONETIZE YOUR VIDEO ENTERTAINMENT</span>
+            <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
           </a>
         </div>
       </div>
