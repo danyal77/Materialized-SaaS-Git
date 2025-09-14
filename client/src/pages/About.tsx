@@ -96,7 +96,7 @@ export default function About() {
                 Cultural Innovation
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-black leading-relaxed text-sm">
+            <CardContent className="text-black leading-relaxed text-base">
               Combining creative expertise with technological innovation to revolutionize 
               commerce through entertainment, making cultural experiences interactive and accessible.
             </CardContent>
@@ -113,7 +113,7 @@ export default function About() {
                 Global Impact
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-black leading-relaxed text-sm">
+            <CardContent className="text-black leading-relaxed text-base">
               Creating technology that serves communities worldwide, protecting the environment, 
               supporting emerging designers, and fostering meaningful cultural exchange.
             </CardContent>
@@ -130,7 +130,7 @@ export default function About() {
                 Strategic Partnerships
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-black leading-relaxed text-sm">
+            <CardContent className="text-black leading-relaxed text-base">
               Building an ecosystem where creators, brands, cultural institutions, and embassies 
               collaborate for shared success, celebrating and commercializing culture responsibly.
             </CardContent>
@@ -140,7 +140,7 @@ export default function About() {
         {/* Agency Evolution Timeline */}
         <div className="mb-16">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-black text-[#404040] mb-6">
+            <h2 className="text-[24px] font-black text-[#404040] mb-6">
               Agency Evolution
             </h2>
           </div>
@@ -159,7 +159,7 @@ export default function About() {
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-base">2016 - Shoppable Video Platform</h4>
-                      <p className="text-black leading-relaxed text-sm">Launched pioneering broadcasting platform for interactive commerce experiences.</p>
+                      <p className="text-black leading-relaxed text-base">Launched pioneering broadcasting platform for interactive commerce experiences.</p>
                     </div>
                   </div>
                   
@@ -167,7 +167,7 @@ export default function About() {
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-base">2017 - Studio Partnerships</h4>
-                      <p className="text-black leading-relaxed text-sm">Case studies delivered to Sony, Universal Music, and major production studios.</p>
+                      <p className="text-black leading-relaxed text-base">Case studies delivered to Sony, Universal Music, and major production studios.</p>
                     </div>
                   </div>
                   
@@ -175,7 +175,7 @@ export default function About() {
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-base">2018 - Transparent Marketplace</h4>
-                      <p className="text-black leading-relaxed text-sm">Built radically transparent fashion marketplace showcasing ethical commitments.</p>
+                      <p className="text-black leading-relaxed text-base">Built radically transparent fashion marketplace showcasing ethical commitments.</p>
                     </div>
                   </div>
                   
@@ -183,7 +183,7 @@ export default function About() {
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-base">2021 - Global Fashion Expansion</h4>
-                      <p className="text-black leading-relaxed text-sm">Presented at Dubai Fashion Week, NYFW, and Miami Swim Week.</p>
+                      <p className="text-black leading-relaxed text-base">Presented at Dubai Fashion Week, NYFW, and Miami Swim Week.</p>
                     </div>
                   </div>
                   
@@ -191,7 +191,7 @@ export default function About() {
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-base">2022 - Ethique Magazine</h4>
-                      <p className="text-black leading-relaxed text-sm">Published industry mindful-living publication covering fashion and lifestyle sectors.</p>
+                      <p className="text-black leading-relaxed text-base">Published industry mindful-living publication covering fashion and lifestyle sectors.</p>
                     </div>
                   </div>
                   
@@ -199,7 +199,7 @@ export default function About() {
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-base">2023 - Milan VIP Lounge</h4>
-                      <p className="text-black leading-relaxed text-sm">Launched VIP creator events fostering connections between emerging and established designers.</p>
+                      <p className="text-black leading-relaxed text-base">Launched VIP creator events fostering connections between emerging and established designers.</p>
                     </div>
                   </div>
                   
@@ -207,7 +207,7 @@ export default function About() {
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-base">2024 - Fashion ReWeek</h4>
-                      <p className="text-black leading-relaxed text-sm">Sponsored 6 minority-owned designers for their first Paris Fashion Week showcase.</p>
+                      <p className="text-black leading-relaxed text-base">Sponsored 6 minority-owned designers for their first Paris Fashion Week showcase.</p>
                     </div>
                   </div>
                   
@@ -215,7 +215,7 @@ export default function About() {
                     <img src={timelineSphere} alt="" className="absolute top-4 left-4 w-6 h-6 z-10" />
                     <div className="pt-16 px-6">
                       <h4 className="font-black text-[#404040] mb-3 text-base">2025 - Cultural AI Platform</h4>
-                      <p className="text-black leading-relaxed text-sm">Embassy partnerships delivering Cultural Exploration showcases, making Culture Clickable through AI video tools.</p>
+                      <p className="text-black leading-relaxed text-base">Embassy partnerships delivering Cultural Exploration showcases, making Culture Clickable through AI video tools.</p>
                     </div>
                   </div>
                   
@@ -227,7 +227,7 @@ export default function About() {
         {/* Current Operations & Future Vision */}
         <div className="mb-16">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-black text-[#404040] mb-6">
+            <h2 className="text-[24px] font-black text-[#404040] mb-6">
               Current Operations & Future Vision
             </h2>
             <p className="text-[#404040] max-w-4xl mx-auto text-base">
