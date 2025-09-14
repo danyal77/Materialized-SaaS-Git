@@ -146,7 +146,13 @@ export interface IStorage {
   
   // User-specific analytics and video methods needed by routes
   getUserVideos(userId: string): Promise<Video[]>;
-  getAnalyticsForUser(userId: string): Promise<Analytics[]>;
+  getAnalyticsForUser(userId: string, options?: {
+    eventType?: string;
+    dateFrom?: Date;
+    dateTo?: Date;
+    limit?: number;
+    offset?: number;
+  }): Promise<Analytics[]>;
   getUserReferrals(userId: string): Promise<Referral[]>;
 
   // Media Library
@@ -727,6 +733,45 @@ export class MemStorage implements IStorage {
       averageAudienceSize: totalUsers > 0 ? users.reduce((sum, user) => sum + (user.audienceSize || 0), 0) / totalUsers : 0,
       averageRevenue: totalUsers > 0 ? users.reduce((sum, user) => sum + parseFloat(user.monthlyRevenueMedian || '0'), 0) / totalUsers : 0,
     };
+  }
+
+  // Missing User Methods
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.email === email);
+  }
+
+  async updateUserPassword(email: string, hashedPassword: string): Promise<User | undefined> {
+    const user = Array.from(this.users.values()).find(user => user.email === email);
+    if (!user) return undefined;
+    
+    const updatedUser = { ...user, password: hashedPassword };
+    this.users.set(user.id, updatedUser);
+    return updatedUser;
+  }
+
+  // Password Reset Methods
+  async createPasswordResetToken(token: InsertPasswordResetToken): Promise<PasswordResetToken> {
+    const resetToken: PasswordResetToken = {
+      ...token,
+      id: randomUUID(),
+      createdAt: new Date(),
+      usedAt: null,
+    };
+    this.passwordResetTokens.set(resetToken.token, resetToken);
+    return resetToken;
+  }
+
+  async getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined> {
+    return this.passwordResetTokens.get(token);
+  }
+
+  async markPasswordResetTokenUsed(token: string): Promise<PasswordResetToken | undefined> {
+    const resetToken = this.passwordResetTokens.get(token);
+    if (!resetToken) return undefined;
+    
+    const updatedToken = { ...resetToken, usedAt: new Date() };
+    this.passwordResetTokens.set(token, updatedToken);
+    return updatedToken;
   }
 
   // Subscription Plans

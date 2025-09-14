@@ -1,4 +1,4 @@
-import type { Express, Request, RequestHandler } from "express";
+import express, { type Express, Request, RequestHandler } from "express";
 import { createServer, type Server } from "http";
 import { getSession } from "./replitAuth";
 import { checkSubscriptionStatus } from "@shared/subscription-utils";
@@ -143,6 +143,12 @@ import { requireAuthorizedDomain, extractDomainFromOrigin } from "./embedDomainS
 import multer from "multer";
 import Stripe from "stripe";
 import { randomUUID } from "crypto";
+import { 
+  getTierByPriceId, 
+  getPlanByPriceId, 
+  getStripePriceMappings,
+  type SubscriptionTier 
+} from "@shared/subscription-utils";
 
 // Initialize Stripe with correct API version  
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -2845,7 +2851,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Track referral event if this is a significant interaction
       if (['embedded_product_click', 'embedded_video_complete', 'embedded_conversion'].includes(eventType)) {
         const visitorContext = buildSecureVisitorContext(req);
-        const shouldProcess = shouldProcessReferralEvent(userId, eventType, visitorContext);
+        const verifiedData = {
+          ipAddress: visitorContext.ipAddress,
+          country: visitorContext.country,
+          region: visitorContext.region,
+          userAgent: visitorContext.userAgent,
+          acceptLanguage: visitorContext.acceptLanguage,
+          isBot: visitorContext.isBot,
+          isTrustedIP: visitorContext.isTrustedIP
+        };
+        const shouldProcessResult = shouldProcessReferralEvent(verifiedData);
+        const shouldProcess = shouldProcessResult.canProcess;
         
         if (shouldProcess) {
           const referralEventData = {
@@ -5186,161 +5202,442 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stripe Webhook Handler with Enhanced Security and Idempotency
-  // Note: This endpoint requires raw body parsing for signature verification
-  app.post("/api/stripe/webhooks", 
+  // ========================================
+  // Comprehensive Stripe Webhook Handler
+  // ========================================
+  
+  // CRITICAL: Setup raw body parsing for Stripe webhook signature verification
+  // This middleware must be applied specifically to the webhook route for security
+  app.post("/api/stripe/webhook", 
+    express.raw({ type: 'application/json' }), // Raw body parsing for signature verification
+    deduplicationMiddleware, // Prevent duplicate webhook processing
     auditLogger('STRIPE_WEBHOOK', 'webhooks'),
     async (req, res) => {
-    const sig = req.headers['stripe-signature'] as string;
-    
-    // Security validations
-    if (!stripe) {
-      console.error("[STRIPE WEBHOOK] Stripe not configured");
-      return res.status(500).json({ error: "Stripe not configured" });
-    }
-
-    if (!process.env.STRIPE_WEBHOOK_SECRET) {
-      console.error("[STRIPE WEBHOOK] Webhook secret not configured");
-      return res.status(500).json({ error: "Webhook secret not configured" });
-    }
-
-    if (!sig) {
-      console.error("[STRIPE WEBHOOK] Missing Stripe signature header");
-      return res.status(400).json({ error: "Missing signature header" });
-    }
-
-    let event: any;
-
-    try {
-      // Verify webhook signature for authenticity
-      event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
-    } catch (err: any) {
-      console.error(`[STRIPE WEBHOOK] Signature verification failed:`, err.message);
-      return res.status(400).send(`Webhook signature verification failed: ${err.message}`);
-    }
-
-    // Idempotency check - prevent duplicate processing
-    const existingEvent = processedWebhookEvents.get(event.id);
-    if (existingEvent) {
-      console.log(`[STRIPE WEBHOOK] Event ${event.id} already processed at ${existingEvent.processedAt}`);
-      return res.json({ received: true, status: "already_processed", processedAt: existingEvent.processedAt });
-    }
-
-    console.log(`[STRIPE WEBHOOK] Processing new event: ${event.type} (ID: ${event.id})`);
-
-    let processingResult: ProcessedWebhookEvent = {
-      eventId: event.id,
-      eventType: event.type,
-      processedAt: new Date(),
-      result: "error"
-    };
-
-    try {
-      // Handle subscription creation and payment success events
-      switch (event.type) {
-        case 'customer.subscription.created':
-        case 'invoice.payment_succeeded':
-          await handleSubscriptionEvent(event);
-          processingResult.result = "success";
-          processingResult.customerId = event.data.object.customer;
-          processingResult.subscriptionId = event.data.object.id || event.data.object.subscription;
-          break;
-          
-        case 'customer.subscription.updated':
-          // Handle subscription updates that might affect referral rewards
-          await handleSubscriptionUpdate(event);
-          processingResult.result = "success";
-          processingResult.customerId = event.data.object.customer;
-          processingResult.subscriptionId = event.data.object.id;
-          break;
-
-        default:
-          console.log(`[STRIPE WEBHOOK] Unhandled event type: ${event.type}`);
-          processingResult.result = "skipped";
+      const sig = req.headers['stripe-signature'] as string;
+      const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+      
+      // Enhanced security validations
+      if (!stripe) {
+        console.error("[STRIPE WEBHOOK] Stripe SDK not configured - missing STRIPE_SECRET_KEY");
+        return res.status(500).json({ 
+          error: "Payment processing service unavailable",
+          code: "STRIPE_NOT_CONFIGURED"
+        });
       }
 
-      // Store successful processing for idempotency
-      processedWebhookEvents.set(event.id, processingResult);
-      
-      console.log(`[STRIPE WEBHOOK] Successfully processed event ${event.id} (${event.type})`);
-      res.json({ received: true, status: "processed", eventId: event.id });
-      
-    } catch (error: any) {
-      processingResult.result = "error";
-      processingResult.errorMessage = error.message;
-      
-      // Still store the error for idempotency (prevent retrying immediately)
-      processedWebhookEvents.set(event.id, processingResult);
-      
-      console.error(`[STRIPE WEBHOOK] Error handling ${event.type} (${event.id}):`, error);
-      res.status(500).json({ error: "Webhook handling failed", eventId: event.id });
-    }
-  });
+      if (!endpointSecret) {
+        console.error("[STRIPE WEBHOOK] Webhook endpoint secret not configured - missing STRIPE_WEBHOOK_SECRET");
+        return res.status(500).json({ 
+          error: "Webhook authentication not configured",
+          code: "WEBHOOK_SECRET_MISSING"
+        });
+      }
 
-  // Helper function to handle subscription events
-  async function handleSubscriptionEvent(event: any) {
+      if (!sig) {
+        console.error("[STRIPE WEBHOOK] Missing stripe-signature header in request");
+        return res.status(400).json({ 
+          error: "Invalid webhook request - missing signature",
+          code: "SIGNATURE_MISSING"
+        });
+      }
+
+      let event: Stripe.Event;
+
+      try {
+        // Verify webhook signature for security and authenticity
+        event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
+        console.log(`[STRIPE WEBHOOK] ✓ Signature verified for event: ${event.type} (ID: ${event.id})`);
+      } catch (err: any) {
+        console.error(`[STRIPE WEBHOOK] ✗ Signature verification failed:`, {
+          error: err.message,
+          receivedSig: sig?.substring(0, 20) + '...',
+          bodyLength: req.body?.length
+        });
+        return res.status(400).json({ 
+          error: "Webhook signature verification failed",
+          code: "INVALID_SIGNATURE"
+        });
+      }
+
+      // Enhanced idempotency check - prevent duplicate processing
+      const existingEvent = processedWebhookEvents.get(event.id);
+      if (existingEvent) {
+        console.log(`[STRIPE WEBHOOK] ⚠️ Event ${event.id} already processed:`, {
+          eventType: event.type,
+          originalResult: existingEvent.result,
+          processedAt: existingEvent.processedAt.toISOString(),
+          timeSinceProcessing: Date.now() - existingEvent.processedAt.getTime()
+        });
+        return res.status(200).json({ 
+          received: true, 
+          status: "already_processed", 
+          processedAt: existingEvent.processedAt,
+          originalResult: existingEvent.result
+        });
+      }
+
+      console.log(`[STRIPE WEBHOOK] 🔄 Processing new event:`, {
+        type: event.type,
+        id: event.id,
+        created: new Date(event.created * 1000).toISOString(),
+        livemode: event.livemode
+      });
+
+      // Initialize processing result for comprehensive tracking
+      let processingResult: ProcessedWebhookEvent = {
+        eventId: event.id,
+        eventType: event.type,
+        processedAt: new Date(),
+        result: "error"
+      };
+
+      try {
+        // Comprehensive event handling with subscription utility integration
+        switch (event.type) {
+          case 'checkout.session.completed':
+            await handleCheckoutSessionCompleted(event);
+            processingResult.result = "success";
+            processingResult.customerId = (event.data.object as Stripe.Checkout.Session).customer as string;
+            processingResult.subscriptionId = (event.data.object as Stripe.Checkout.Session).subscription as string;
+            break;
+            
+          case 'customer.subscription.created':
+            await handleSubscriptionCreated(event);
+            processingResult.result = "success";
+            processingResult.customerId = (event.data.object as Stripe.Subscription).customer as string;
+            processingResult.subscriptionId = (event.data.object as Stripe.Subscription).id;
+            break;
+            
+          case 'customer.subscription.updated':
+            await handleSubscriptionUpdated(event);
+            processingResult.result = "success";
+            processingResult.customerId = (event.data.object as Stripe.Subscription).customer as string;
+            processingResult.subscriptionId = (event.data.object as Stripe.Subscription).id;
+            break;
+            
+          case 'invoice.payment_succeeded':
+            await handlePaymentSucceeded(event);
+            processingResult.result = "success";
+            processingResult.customerId = (event.data.object as Stripe.Invoice).customer as string;
+            const invoice = event.data.object as any; // Use any to bypass strict type checking for subscription property
+            processingResult.subscriptionId = typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id || '';
+            break;
+            
+          case 'customer.subscription.deleted':
+            await handleSubscriptionDeleted(event);
+            processingResult.result = "success";
+            processingResult.customerId = (event.data.object as Stripe.Subscription).customer as string;
+            processingResult.subscriptionId = (event.data.object as Stripe.Subscription).id;
+            break;
+
+          default:
+            console.log(`[STRIPE WEBHOOK] ⚪ Unhandled event type: ${event.type} - skipping`);
+            processingResult.result = "skipped";
+        }
+
+        // Store successful processing for idempotency and audit trail
+        processedWebhookEvents.set(event.id, processingResult);
+        
+        console.log(`[STRIPE WEBHOOK] ✅ Successfully processed event:`, {
+          id: event.id,
+          type: event.type,
+          result: processingResult.result,
+          customerId: processingResult.customerId?.substring(0, 10) + '...',
+          subscriptionId: processingResult.subscriptionId?.substring(0, 10) + '...',
+          processingTime: Date.now() - processingResult.processedAt.getTime()
+        });
+        
+        return res.status(200).json({ 
+          received: true, 
+          status: "processed", 
+          eventId: event.id,
+          eventType: event.type,
+          result: processingResult.result
+        });
+        
+      } catch (error: any) {
+        processingResult.result = "error";
+        processingResult.errorMessage = error.message;
+        
+        // Store error for idempotency and debugging
+        processedWebhookEvents.set(event.id, processingResult);
+        
+        console.error(`[STRIPE WEBHOOK] ❌ Error processing event:`, {
+          id: event.id,
+          type: event.type,
+          error: error.message,
+          stack: error.stack?.split('\n').slice(0, 3),
+          customerId: processingResult.customerId,
+          subscriptionId: processingResult.subscriptionId
+        });
+        
+        return res.status(500).json({ 
+          error: "Webhook processing failed", 
+          eventId: event.id,
+          eventType: event.type,
+          code: "WEBHOOK_PROCESSING_ERROR"
+        });
+      }
+    });
+
+  // ========================================
+  // Comprehensive Webhook Event Handlers
+  // ========================================
+
+  /**
+   * Handle checkout.session.completed event
+   * This is triggered when a customer completes payment for their first subscription
+   */
+  async function handleCheckoutSessionCompleted(event: Stripe.Event) {
     try {
-      const subscription = event.data.object;
+      const session = event.data.object as Stripe.Checkout.Session;
       
-      // Skip if not a paid subscription
-      if (subscription.status !== 'active' && subscription.status !== 'trialing') {
-        console.log(`[STRIPE WEBHOOK] Skipping subscription ${subscription.id} with status: ${subscription.status}`);
+      console.log(`[STRIPE WEBHOOK] Processing checkout session completed:`, {
+        sessionId: session.id,
+        customerId: session.customer,
+        subscriptionId: session.subscription,
+        mode: session.mode,
+        paymentStatus: session.payment_status
+      });
+
+      // Ensure payment was successful
+      if (session.payment_status !== 'paid') {
+        console.log(`[STRIPE WEBHOOK] Checkout session not paid, skipping: ${session.payment_status}`);
         return;
       }
 
+      // For subscription mode, the subscription will be handled by subscription.created event
+      if (session.mode === 'subscription') {
+        console.log(`[STRIPE WEBHOOK] Subscription mode checkout - subscription events will handle user creation`);
+        return;
+      }
+
+      // For one-time payments, we might need to handle differently
+      // This is where you would create user accounts for one-time purchases if needed
+      console.log(`[STRIPE WEBHOOK] One-time payment completed for customer: ${session.customer}`);
+      
+    } catch (error) {
+      console.error(`[STRIPE WEBHOOK] Error in handleCheckoutSessionCompleted:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Handle customer.subscription.created event
+   * This creates/updates user accounts when subscriptions are created
+   */
+  async function handleSubscriptionCreated(event: Stripe.Event) {
+    try {
+      const subscription = event.data.object as Stripe.Subscription;
+      
+      console.log(`[STRIPE WEBHOOK] Processing subscription created:`, {
+        subscriptionId: subscription.id,
+        customerId: subscription.customer,
+        status: subscription.status,
+        itemsCount: subscription.items.data.length
+      });
+
+      // Skip if subscription is not active or trialing
+      if (!['active', 'trialing'].includes(subscription.status)) {
+        console.log(`[STRIPE WEBHOOK] Skipping subscription with status: ${subscription.status}`);
+        return;
+      }
+
+      await updateUserSubscriptionFromStripe(subscription, 'created');
+      
+    } catch (error) {
+      console.error(`[STRIPE WEBHOOK] Error in handleSubscriptionCreated:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Handle customer.subscription.updated event
+   * This updates user subscription details when subscriptions change
+   */
+  async function handleSubscriptionUpdated(event: Stripe.Event) {
+    try {
+      const subscription = event.data.object as Stripe.Subscription;
+      const previousAttributes = event.data.previous_attributes;
+      
+      console.log(`[STRIPE WEBHOOK] Processing subscription updated:`, {
+        subscriptionId: subscription.id,
+        customerId: subscription.customer,
+        status: subscription.status,
+        previousStatus: (previousAttributes as any)?.status,
+        priceChanged: !!(previousAttributes as any)?.items
+      });
+
+      await updateUserSubscriptionFromStripe(subscription, 'updated');
+      
+    } catch (error) {
+      console.error(`[STRIPE WEBHOOK] Error in handleSubscriptionUpdated:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Handle invoice.payment_succeeded event
+   * This confirms successful recurring payments and updates subscription status
+   */
+  async function handlePaymentSucceeded(event: Stripe.Event) {
+    try {
+      const invoice = event.data.object as Stripe.Invoice;
+      
+      console.log(`[STRIPE WEBHOOK] Processing payment succeeded:`, {
+        invoiceId: invoice.id,
+        customerId: invoice.customer,
+        subscriptionId: typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id,
+        amount: invoice.amount_paid / 100,
+        currency: invoice.currency
+      });
+
+      // Only process subscription invoices
+      const subscriptionId = typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id;
+      if (!subscriptionId) {
+        console.log(`[STRIPE WEBHOOK] Non-subscription invoice, skipping`);
+        return;
+      }
+
+      // Get the subscription to update user records
+      const subscription = await stripe!.subscriptions.retrieve(subscriptionId);
+      await updateUserSubscriptionFromStripe(subscription, 'payment_succeeded');
+      
+      // Process automatic referral conversion for new subscriptions
+      if (invoice.billing_reason === 'subscription_create') {
+        const customer = await stripe!.customers.retrieve(subscription.customer as string);
+        if (customer && !customer.deleted && 'email' in customer && customer.email) {
+          const subscriptionAmount = invoice.amount_paid / 100;
+          const billingCycle = subscription.items.data[0]?.price?.recurring?.interval === 'year' ? 'annual' : 'monthly';
+          
+          await processAutomaticReferralConversion(
+            customer.email,
+            subscription.id,
+            subscriptionAmount,
+            billingCycle
+          );
+        }
+      }
+      
+    } catch (error) {
+      console.error(`[STRIPE WEBHOOK] Error in handlePaymentSucceeded:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Handle customer.subscription.deleted event
+   * This updates user records when subscriptions are cancelled
+   */
+  async function handleSubscriptionDeleted(event: Stripe.Event) {
+    try {
+      const subscription = event.data.object as Stripe.Subscription;
+      
+      console.log(`[STRIPE WEBHOOK] Processing subscription deleted:`, {
+        subscriptionId: subscription.id,
+        customerId: subscription.customer,
+        canceledAt: subscription.canceled_at
+      });
+
+      await updateUserSubscriptionFromStripe(subscription, 'deleted');
+      
+    } catch (error) {
+      console.error(`[STRIPE WEBHOOK] Error in handleSubscriptionDeleted:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Core function to update user subscription data from Stripe subscription object
+   * Integrates with subscription utilities for price mapping
+   */
+  async function updateUserSubscriptionFromStripe(
+    subscription: Stripe.Subscription, 
+    eventType: 'created' | 'updated' | 'payment_succeeded' | 'deleted'
+  ) {
+    try {
       // Get customer information
-      const customer = await stripe?.customers.retrieve(subscription.customer);
+      const customer = await stripe!.customers.retrieve(subscription.customer as string);
       if (!customer || customer.deleted) {
-        console.log(`[STRIPE WEBHOOK] Customer not found or deleted for subscription: ${subscription.id}`);
+        console.log(`[STRIPE WEBHOOK] Customer not found or deleted: ${subscription.customer}`);
         return;
       }
 
       if (!('email' in customer) || !customer.email) {
-        console.log(`[STRIPE WEBHOOK] Customer missing email for subscription: ${subscription.id}`);
+        console.log(`[STRIPE WEBHOOK] Customer missing email: ${subscription.customer}`);
         return;
       }
 
       const customerEmail = customer.email;
       
       // Extract subscription details
-      const subscriptionAmount = subscription.items.data[0]?.price?.unit_amount / 100; // Convert from cents
-      const billingCycle = subscription.items.data[0]?.price?.recurring?.interval === 'year' ? 'annual' : 'monthly';
+      const priceId = subscription.items.data[0]?.price?.id;
+      const subscriptionTier = priceId ? getTierByPriceId(priceId) : null;
+      const subscriptionPlan = priceId ? getPlanByPriceId(priceId) : null;
       
-      console.log(`[STRIPE WEBHOOK] Processing subscription for ${customerEmail}:`, {
-        subscriptionId: subscription.id,
-        amount: subscriptionAmount,
-        billingCycle,
-        status: subscription.status
+      console.log(`[STRIPE WEBHOOK] Updating user subscription:`, {
+        email: customerEmail,
+        priceId: priceId?.substring(0, 10) + '...',
+        tier: subscriptionTier,
+        planName: subscriptionPlan?.name,
+        status: subscription.status,
+        eventType
       });
 
-      // Process automatic referral conversion
-      await processAutomaticReferralConversion(
-        customerEmail,
-        subscription.id,
-        subscriptionAmount,
-        billingCycle
-      );
-
-    } catch (error) {
-      console.error(`[STRIPE WEBHOOK] Error in handleSubscriptionEvent:`, error);
-      throw error;
-    }
-  }
-
-  // Helper function to handle subscription updates
-  async function handleSubscriptionUpdate(event: any) {
-    try {
-      const subscription = event.data.object;
-      const previousAttributes = event.data.previous_attributes;
+      // Find existing user by email - handle case where storage methods may not exist
+      let user;
+      try {
+        // Try getUserByEmail if it exists, otherwise handle gracefully
+        user = await (storage as any).getUserByEmail?.(customerEmail) || null;
+      } catch (error) {
+        console.log(`[STRIPE WEBHOOK] Unable to find user by email, will create new user if needed`);
+        user = null;
+      }
       
-      // Check if subscription was reactivated or status changed to active
-      if (previousAttributes?.status && subscription.status === 'active') {
-        console.log(`[STRIPE WEBHOOK] Subscription reactivated: ${subscription.id}`);
-        await handleSubscriptionEvent(event);
+      // If user doesn't exist and this is a new subscription, create user account
+      if (!user && eventType === 'created') {
+        console.log(`[STRIPE WEBHOOK] Creating new user account for: ${customerEmail}`);
+        
+        // Extract name from customer metadata or use email
+        const firstName = customer.metadata?.firstName || customer.name?.split(' ')[0] || '';
+        const lastName = customer.metadata?.lastName || customer.name?.split(' ').slice(1).join(' ') || '';
+        
+        const newUserData = {
+          email: customerEmail,
+          firstName: firstName || undefined,
+          lastName: lastName || undefined,
+          userType: subscriptionTier === 'brand' ? 'brand' : 'creator',
+          subscriptionTier: subscriptionTier || undefined,
+          subscriptionStatus: subscription.status,
+          stripeCustomerId: customer.id,
+          stripeSubscriptionId: subscription.id,
+          subscriptionEndsAt: (subscription as any).current_period_end ? new Date((subscription as any).current_period_end * 1000) : undefined,
+        };
+        
+        // Create user using the available storage method
+        user = await storage.createUser(newUserData as any);
+        console.log(`[STRIPE WEBHOOK] ✅ Created new user account: ${user.id}`);
+      }
+      
+      // Update existing user with subscription info
+      if (user) {
+        const updateData: any = {
+          subscriptionTier: subscriptionTier || user.subscriptionTier,
+          subscriptionStatus: eventType === 'deleted' ? 'cancelled' : subscription.status,
+          stripeCustomerId: customer.id,
+          stripeSubscriptionId: subscription.id,
+          subscriptionEndsAt: (subscription as any).current_period_end ? new Date((subscription as any).current_period_end * 1000) : undefined,
+          updatedAt: new Date(),
+        };
+        
+        await storage.updateUser(user.id, updateData);
+        console.log(`[STRIPE WEBHOOK] ✅ Updated user subscription: ${user.id}`);
+      } else {
+        console.warn(`[STRIPE WEBHOOK] ⚠️ User not found and cannot create for event type: ${eventType}`);
       }
       
     } catch (error) {
-      console.error(`[STRIPE WEBHOOK] Error in handleSubscriptionUpdate:`, error);
+      console.error(`[STRIPE WEBHOOK] Error updating user subscription:`, error);
       throw error;
     }
   }
@@ -6111,7 +6408,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           averageRevenuePerClick: 0
         }
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("[REFERRAL API] Error fetching referral balance:", error);
       res.status(500).json({ error: "Failed to fetch referral balance" });
     }
@@ -6132,9 +6429,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.query
       });
 
-      const analytics = await storage.getReferralAnalyticsByUser(query.userId, query);
+      const analytics = await storage.getReferralAnalyticsByUser(query.userId!, query);
       res.json({ analytics });
-    } catch (error) {
+    } catch (error: any) {
       console.error("[REFERRAL API] Error fetching referral analytics:", error);
       if (error.name === 'ZodError') {
         res.status(400).json({ error: "Invalid query parameters" });
@@ -6157,7 +6454,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       res.json({ leaderboard });
-    } catch (error) {
+    } catch (error: any) {
       console.error("[REFERRAL API] Error fetching referral leaderboard:", error);
       res.status(500).json({ error: "Failed to fetch referral leaderboard" });
     }
@@ -6182,7 +6479,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const payouts = await storage.getReferralPayoutsByUser(requestedUserId, options);
       res.json({ payouts });
-    } catch (error) {
+    } catch (error: any) {
       console.error("[REFERRAL API] Error fetching referral payouts:", error);
       res.status(500).json({ error: "Failed to fetch referral payouts" });
     }
@@ -6462,7 +6759,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }));
       
       // Group by UTM parameters for analysis
-      const sourcePerformance = utmPerformance.reduce((acc, video) => {
+      const sourcePerformance = utmPerformance.reduce((acc: Record<string, { clicks: number; conversions: number; revenue: number; videos: number }>, video) => {
         const source = video.utmSource || 'direct';
         if (!acc[source]) {
           acc[source] = { clicks: 0, conversions: 0, revenue: 0, videos: 0 };
@@ -6474,7 +6771,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return acc;
       }, {});
       
-      const campaignPerformance = utmPerformance.reduce((acc, video) => {
+      const campaignPerformance = utmPerformance.reduce((acc: Record<string, { clicks: number; conversions: number; revenue: number; videos: number }>, video) => {
         const campaign = video.utmCampaign || 'none';
         if (!acc[campaign]) {
           acc[campaign] = { clicks: 0, conversions: 0, revenue: 0, videos: 0 };
@@ -6532,7 +6829,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const totalDiscountEarned = referrals
         .filter(r => r.referralReward)
-        .reduce((sum, r) => sum + parseFloat(r.referralReward), 0);
+        .reduce((sum, r) => sum + parseFloat(r.referralReward || '0'), 0);
       
       const conversionRate = totalReferrals > 0 ? (subscribedReferrals / totalReferrals * 100) : 0;
       
@@ -6550,7 +6847,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }));
       
       // Monthly breakdown
-      const monthlyBreakdown = referrals.reduce((acc, referral) => {
+      const monthlyBreakdown = referrals.reduce((acc: Record<string, { referrals: number; earnings: number }>, referral) => {
         if (referral.discountAppliedAt) {
           const month = new Date(referral.discountAppliedAt).toISOString().slice(0, 7); // YYYY-MM
           if (!acc[month]) {
@@ -6579,7 +6876,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           monthlyBreakdown,
           performanceMetrics: {
             averageRewardPerReferral: totalReferrals > 0 ? (totalDiscountEarned / totalReferrals).toFixed(2) : "0.00",
-            bestMonth: Object.keys(monthlyBreakdown).reduce((best, month) => 
+            bestMonth: Object.keys(monthlyBreakdown).reduce((best: string | null, month) => 
               !best || monthlyBreakdown[month].earnings > monthlyBreakdown[best].earnings ? month : best, 
               null
             ),
@@ -6615,7 +6912,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const totalPaidOut = lifetimeEarnings - currentBalance;
       
       // Generate mock payout history
-      const payoutHistory = [];
+      const payoutHistory: Array<{
+        id: string;
+        amount: string;
+        status: string;
+        method: string;
+        initiatedAt: string;
+        completedAt: string | null;
+        description: string;
+      }> = [];
       let runningTotal = 0;
       const months = ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06'];
       
@@ -6749,7 +7054,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }));
       
       // Audience demographics (mock data based on UTM sources)
-      const audienceData = videos.reduce((acc, video) => {
+      const audienceData = videos.reduce((acc: Record<string, { visits: number; conversions: number }>, video) => {
         const source = video.utmSource || 'direct';
         if (!acc[source]) {
           acc[source] = { visits: 0, conversions: 0 };
