@@ -254,38 +254,62 @@ export default function Landing() {
             {plans.map((plan) => (
               <Card 
                 key={plan.id} 
-                className="border border-gray-200"
+                className="bg-gradient-to-br from-white via-white to-gray-50 border border-gray-200/50 hover:border-[#404040]/30 transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 relative overflow-hidden cursor-pointer rounded-2xl shadow-lg hover:shadow-2xl transform-gpu perspective-1000"
+                style={{
+                  boxShadow: '0 10px 30px rgba(0,0,0,0.1), 0 1px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
+                }}
+                onClick={() => setIsSubscriptionPopupOpen(true)}
+                data-testid={`plan-card-${plan.id}`}
               >
-                <CardHeader className="text-center">
-                  <div className="w-16 h-16 bg-[#eeeae3] rounded-full flex items-center justify-center mx-auto mb-4">
-                    {plan.id === 'creator' && <Video className="h-8 w-8 text-[#404040]" />}
-                    {plan.id === 'brand' && <ShoppingBag className="h-8 w-8 text-[#404040]" />}
-                    {plan.id === 'publisher' && <BookOpen className="h-8 w-8 text-[#404040]" />}
+                {/* Shine overlay */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-60 pointer-events-none rounded-2xl" />
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+                
+                <CardHeader className="text-center pb-4 relative z-10">
+                  <div className="flex justify-center mb-4">
+                    <div className="p-4 rounded-full bg-gradient-to-br from-[#eeeae3] to-[#dcd5cf] shadow-inner border border-white/20">
+                      <div className="drop-shadow-md">
+                        {plan.id === 'creator' && <Video className="h-8 w-8 text-[#404040]" />}
+                        {plan.id === 'brand' && <ShoppingBag className="h-8 w-8 text-[#404040]" />}
+                        {plan.id === 'publisher' && <BookOpen className="h-8 w-8 text-[#404040]" />}
+                      </div>
+                    </div>
                   </div>
-                  <CardTitle className="text-2xl font-bold text-gray-900 mb-2">
+                  <CardTitle className="text-2xl font-bold text-gray-900 mb-2 drop-shadow-sm">
                     {plan.title}
                   </CardTitle>
-                  <p className="text-gray-600 mb-4">{plan.description}</p>
-                  <div className="text-center">
-                    <span className="text-4xl font-black text-[#404040]">${plan.price}</span>
-                    <span className="text-gray-600">/month</span>
+                  <p className="text-gray-600 mb-4 drop-shadow-sm">{plan.description}</p>
+                  <div className="text-3xl font-bold text-[#404040] mb-4 drop-shadow-lg">
+                    <span className="bg-gradient-to-r from-[#404040] to-[#303030] bg-clip-text text-transparent">
+                      ${plan.price}
+                    </span>
+                    <span className="text-lg text-gray-600">/month</span>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <ul className="space-y-3 mb-8">
+                
+                <CardContent className="relative z-10">
+                  <div className="space-y-3 mb-6">
                     {plan.features.map((feature, index) => (
-                      <li key={index} className="flex items-center">
-                        <CheckCircle className="h-5 w-5 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-gray-700">{feature}</span>
-                      </li>
+                      <div key={index} className="flex items-center gap-3 text-black">
+                        <div className="p-1 rounded-full bg-gradient-to-br from-green-400 to-green-600 shadow-sm">
+                          <CheckCircle className="w-3 h-3 text-white" />
+                        </div>
+                        <span className="text-sm drop-shadow-sm">{feature}</span>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
+                  
                   <Button
-                    className="w-full bg-gray-300 hover:bg-gray-400 text-black hover:text-white transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                    className="w-full bg-gradient-to-r from-[#404040] via-[#303030] to-[#404040] hover:from-[#303030] hover:via-[#404040] hover:to-[#303030] text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-0.5 shadow-lg hover:shadow-xl border border-[#404040]/20"
+                    style={{
+                      boxShadow: '0 8px 25px rgba(64, 64, 64, 0.3), 0 3px 10px rgba(64, 64, 64, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
+                    }}
                     onClick={() => setIsSubscriptionPopupOpen(true)}
                     data-testid={`plan-button-${plan.id}`}
                   >
-                    Book Demo
+                    <span className="drop-shadow-sm">
+                      Book Demo
+                    </span>
                   </Button>
                 </CardContent>
               </Card>
