@@ -114,7 +114,11 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Company Info */}
           <div className="space-y-4">
-            <h3 className="text-xl font-heading font-bold text-foreground dark:text-foreground">Materialized</h3>
+            <img 
+              src="/attached_assets/Materialized short logo_1757967088530.png" 
+              alt="Materialized" 
+              className="h-8 w-auto filter brightness-0"
+            />
             <p className="text-muted-foreground dark:text-muted-foreground text-sm">
               Transforming video commerce through AI-powered product recognition and ethical sourcing verification.
             </p>
