@@ -186,15 +186,35 @@ export const userCommissionTracking = pgTable("user_commission_tracking", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// External products for custom overlays (not in inventory)
+export const externalProducts = pgTable("external_products", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  endpointUrl: text("endpoint_url").notNull(), // External URL to navigate to
+  title: text("title").notNull(),
+  price: text("price"), // Free-form price text (e.g., "$99.99", "€50", "From $25")
+  imageUrl: text("image_url"), // Thumbnail/image URL
+  buttonText: text("button_text").notNull().default("Shop Now"), // Customizable button text
+  currency: text("currency"), // Optional currency code (USD, EUR, etc.)
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const videoProducts = pgTable("video_products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   videoId: varchar("video_id").notNull().references(() => videos.id),
-  productId: varchar("product_id").notNull().references(() => products.id),
-  xPosition: integer("x_position").notNull(), // overlay position
-  yPosition: integer("y_position").notNull(),
+  // Product references - exactly one must be set based on kind
+  productId: varchar("product_id").references(() => products.id), // For inventory products
+  externalProductId: varchar("external_product_id").references(() => externalProducts.id), // For external products
+  kind: text("kind").notNull(), // "inventory" or "external"
+  // Positioning and timing
+  xPosition: integer("x_position").notNull(), // overlay position (percentage)
+  yPosition: integer("y_position").notNull(), // overlay position (percentage)
   startTime: integer("start_time"), // when overlay appears (seconds)
   endTime: integer("end_time"), // when overlay disappears (seconds)
   clicks: integer("clicks").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const affiliates = pgTable("affiliates", {
@@ -411,6 +431,99 @@ export const insertProductSchema = createInsertSchema(products).pick({
   affiliateUrl: true,
 });
 
+// Enhanced URL validation to prevent XSS and security attacks
+const secureUrlValidation = z.string()
+  .url("Must be a valid URL")
+  .refine(
+    (url) => {
+      const normalizedUrl = url.toLowerCase().trim();
+      
+      // Block dangerous protocols
+      const dangerousProtocols = [
+        'javascript:', 'data:', 'file:', 'vbscript:', 'about:', 
+        'chrome:', 'chrome-extension:', 'moz-extension:', 'ms-browser-extension:',
+        'blob:', 'filesystem:', 'ftp:', 'sftp:'
+      ];
+      
+      return !dangerousProtocols.some(protocol => normalizedUrl.startsWith(protocol));
+    },
+    "URL contains dangerous protocol - only http and https are allowed"
+  )
+  .refine(
+    (url) => url.startsWith('http://') || url.startsWith('https://'),
+    "URL must use http or https protocol"
+  )
+  .refine(
+    (url) => {
+      try {
+        const urlObj = new URL(url);
+        // Block localhost and private IP ranges for security
+        const hostname = urlObj.hostname.toLowerCase();
+        const blockedHosts = ['localhost', '127.0.0.1', '0.0.0.0', '::1'];
+        const privateIpRanges = [
+          /^10\./, /^172\.1[6-9]\./, /^172\.2[0-9]\./, /^172\.3[0-1]\./, 
+          /^192\.168\./, /^169\.254\./
+        ];
+        
+        return !blockedHosts.includes(hostname) && 
+               !privateIpRanges.some(range => range.test(hostname));
+      } catch {
+        return false;
+      }
+    },
+    "URL cannot point to localhost or private networks"
+  )
+  .refine(
+    (url) => {
+      // Additional security: ensure URL doesn't contain encoded dangerous content
+      const decodedUrl = decodeURIComponent(url).toLowerCase();
+      const dangerousPatterns = [
+        'javascript:', 'data:', 'vbscript:', '<script', 'onload=', 'onerror=',
+        'onclick=', 'onmouseover=', 'onfocus=', 'eval(', 'alert('
+      ];
+      
+      return !dangerousPatterns.some(pattern => decodedUrl.includes(pattern));
+    },
+    "URL contains potentially malicious content"
+  );
+
+// Enhanced image URL validation  
+const secureImageUrlValidation = z.string()
+  .url("Must be a valid image URL")
+  .refine(
+    (url) => {
+      // Same security checks as main URL validation
+      const normalizedUrl = url.toLowerCase().trim();
+      const dangerousProtocols = [
+        'javascript:', 'data:', 'file:', 'vbscript:', 'about:'
+      ];
+      return !dangerousProtocols.some(protocol => normalizedUrl.startsWith(protocol));
+    },
+    "Image URL contains dangerous protocol"
+  )
+  .refine(
+    (url) => url.startsWith('http://') || url.startsWith('https://'),
+    "Image URL must use http or https protocol"
+  )
+  .optional();
+
+// External Product schema for custom overlays
+export const insertExternalProductSchema = createInsertSchema(externalProducts, {
+  endpointUrl: secureUrlValidation,
+  title: z.string().min(1, "Title is required").max(200, "Title too long"),
+  price: z.string().max(50, "Price text too long").optional(),
+  imageUrl: secureImageUrlValidation,
+  buttonText: z.string().min(1, "Button text is required").max(100, "Button text too long"),
+  currency: z.string().length(3, "Currency must be a 3-letter code").optional(),
+}).pick({
+  endpointUrl: true,
+  title: true,
+  price: true,
+  imageUrl: true,
+  buttonText: true,
+  currency: true,
+});
+
 // API Sync schema for external product synchronization
 export const apiSyncRequestSchema = z.object({
   apiKey: z.string().min(1, "API key is required"),
@@ -427,14 +540,47 @@ export type ResetPasswordRequest = z.infer<typeof resetPasswordSchema>;
 export type InsertPasswordResetToken = z.infer<typeof insertPasswordResetTokenSchema>;
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 
-export const insertVideoProductSchema = createInsertSchema(videoProducts).pick({
+// Updated VideoProduct schema with external product support
+export const insertVideoProductSchema = createInsertSchema(videoProducts, {
+  kind: z.enum(["inventory", "external"], {
+    required_error: "Kind must be either 'inventory' or 'external'"
+  }),
+  xPosition: z.number().min(0).max(100, "Position must be between 0-100%"),
+  yPosition: z.number().min(0).max(100, "Position must be between 0-100%"),
+  startTime: z.number().min(0).optional(),
+  endTime: z.number().min(0).optional(),
+}).pick({
   videoId: true,
   productId: true,
+  externalProductId: true,
+  kind: true,
   xPosition: true,
   yPosition: true,
   startTime: true,
   endTime: true,
-});
+}).refine(
+  (data) => {
+    if (data.kind === "inventory") {
+      return data.productId != null && data.externalProductId == null;
+    } else if (data.kind === "external") {
+      return data.externalProductId != null && data.productId == null;
+    }
+    return false;
+  },
+  {
+    message: "For 'inventory' kind, productId is required and externalProductId must be null. For 'external' kind, externalProductId is required and productId must be null."
+  }
+).refine(
+  (data) => {
+    if (data.startTime != null && data.endTime != null) {
+      return data.endTime > data.startTime;
+    }
+    return true;
+  },
+  {
+    message: "End time must be greater than start time"
+  }
+);
 
 export const insertAffiliateSchema = createInsertSchema(affiliates).pick({
   name: true,
@@ -474,7 +620,13 @@ export const insertUserCommissionTrackingSchema = createInsertSchema(userCommiss
   commissionRate: true,
 });
 
-export const insertAnalyticsSchema = createInsertSchema(analytics).pick({
+export const insertAnalyticsSchema = createInsertSchema(analytics, {
+  eventType: z.enum([
+    "view", "click", "conversion", "sale",
+    "external_click", "overlay_click", "carousel_product_click", 
+    "scene_retraction", "product_hover", "product_view"
+  ]),
+}).pick({
   videoId: true,
   eventType: true,
   productId: true,
@@ -592,6 +744,9 @@ export type Video = typeof videos.$inferSelect;
 
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Product = typeof products.$inferSelect;
+
+export type InsertExternalProduct = z.infer<typeof insertExternalProductSchema>;
+export type ExternalProduct = typeof externalProducts.$inferSelect;
 
 export type InsertVideoProduct = z.infer<typeof insertVideoProductSchema>;
 export type VideoProduct = typeof videoProducts.$inferSelect;

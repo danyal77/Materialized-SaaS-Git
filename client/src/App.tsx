@@ -36,6 +36,7 @@ import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import Legal from "@/pages/Legal";
 import MissionImpact from "@/pages/MissionImpact";
 import EmbeddedVideo from "@/pages/EmbeddedVideo";
+import VideoEditor from "@/pages/VideoEditor";
 
 
 // Authentication guard component to protect routes
@@ -117,6 +118,14 @@ function Router() {
         <ProtectedRoute>
           <Layout>
             <ProductInventory />
+          </Layout>
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/video-editor">
+        <ProtectedRoute>
+          <Layout>
+            <VideoEditor />
           </Layout>
         </ProtectedRoute>
       </Route>

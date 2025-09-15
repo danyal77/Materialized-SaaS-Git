@@ -2,6 +2,7 @@ import {
   type User, type InsertUser, type UpsertUser,
   type Video, type InsertVideo,
   type Product, type InsertProduct,
+  type ExternalProduct, type InsertExternalProduct,
   type VideoProduct, type InsertVideoProduct,
   type Affiliate, type InsertAffiliate,
   type Sale, type InsertSale,
@@ -117,6 +118,13 @@ export interface IStorage {
   createProduct(product: InsertProduct & { userId: string }): Promise<Product>;
   updateProduct(id: string, updates: Partial<Product>): Promise<Product | undefined>;
   deleteProduct(id: string): Promise<boolean>;
+
+  // External Products
+  getExternalProduct(id: string): Promise<ExternalProduct | undefined>;
+  getExternalProductsByUserId(userId: string): Promise<ExternalProduct[]>;
+  createExternalProduct(externalProduct: InsertExternalProduct & { userId: string }): Promise<ExternalProduct>;
+  updateExternalProduct(id: string, updates: Partial<ExternalProduct>): Promise<ExternalProduct | undefined>;
+  deleteExternalProduct(id: string): Promise<boolean>;
 
   // Video Products (overlays)
   getVideoProducts(videoId: string): Promise<VideoProduct[]>;
@@ -414,6 +422,7 @@ export class MemStorage implements IStorage {
   private users: Map<string, User> = new Map();
   private videos: Map<string, Video> = new Map();
   private products: Map<string, Product> = new Map();
+  private externalProducts: Map<string, ExternalProduct> = new Map();
   private videoProducts: Map<string, VideoProduct> = new Map();
   private affiliates: Map<string, Affiliate> = new Map();
   private sales: Map<string, Sale> = new Map();
@@ -1528,6 +1537,47 @@ export class MemStorage implements IStorage {
 
   async deleteProduct(id: string): Promise<boolean> {
     return this.products.delete(id);
+  }
+
+  // External Products
+  async getExternalProduct(id: string): Promise<ExternalProduct | undefined> {
+    return this.externalProducts.get(id);
+  }
+
+  async getExternalProductsByUserId(userId: string): Promise<ExternalProduct[]> {
+    return Array.from(this.externalProducts.values()).filter(product => product.userId === userId);
+  }
+
+  async createExternalProduct(externalProduct: InsertExternalProduct & { userId: string }): Promise<ExternalProduct> {
+    const id = randomUUID();
+    const newExternalProduct: ExternalProduct = {
+      ...externalProduct,
+      id,
+      price: externalProduct.price ?? null,
+      imageUrl: externalProduct.imageUrl ?? null,
+      currency: externalProduct.currency ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.externalProducts.set(id, newExternalProduct);
+    return newExternalProduct;
+  }
+
+  async updateExternalProduct(id: string, updates: Partial<ExternalProduct>): Promise<ExternalProduct | undefined> {
+    const externalProduct = this.externalProducts.get(id);
+    if (!externalProduct) return undefined;
+    
+    const updatedExternalProduct = { 
+      ...externalProduct, 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    this.externalProducts.set(id, updatedExternalProduct);
+    return updatedExternalProduct;
+  }
+
+  async deleteExternalProduct(id: string): Promise<boolean> {
+    return this.externalProducts.delete(id);
   }
 
   // Video Products

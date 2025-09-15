@@ -51,6 +51,7 @@ import {
   type User,
   insertVideoSchema, 
   insertProductSchema, 
+  insertExternalProductSchema,
   insertAffiliateSchema,
   insertVideoProductSchema,
   insertSaleSchema,
@@ -2281,6 +2282,264 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting product URL:", error);
       res.status(500).json({ error: "Failed to delete product URL" });
+    }
+  });
+
+  // =====================================================
+  // EXTERNAL PRODUCTS ROUTES
+  // =====================================================
+
+  // Get all external products for the authenticated user
+  app.get("/api/external-products", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const externalProducts = await storage.getExternalProductsByUserId(userId);
+      res.json(externalProducts);
+    } catch (error) {
+      console.error("Error fetching external products:", error);
+      res.status(500).json({ error: "Failed to fetch external products" });
+    }
+  });
+
+  // Get a specific external product by ID
+  app.get("/api/external-products/:id", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const externalProduct = await storage.getExternalProduct(req.params.id);
+      
+      if (!externalProduct) {
+        return res.status(404).json({ error: "External product not found" });
+      }
+      
+      if (externalProduct.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      res.json(externalProduct);
+    } catch (error) {
+      console.error("Error fetching external product:", error);
+      res.status(500).json({ error: "Failed to fetch external product" });
+    }
+  });
+
+  // Create a new external product
+  app.post("/api/external-products", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const validatedData = insertExternalProductSchema.parse(req.body);
+      const externalProduct = await storage.createExternalProduct({ ...validatedData, userId });
+      res.status(201).json(externalProduct);
+    } catch (error) {
+      console.error("Error creating external product:", error);
+      if (error instanceof Error && error.message.includes("validation")) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(400).json({ error: "Failed to create external product" });
+      }
+    }
+  });
+
+  // Update an external product
+  app.put("/api/external-products/:id", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const { id } = req.params;
+      
+      // Verify external product exists and belongs to user
+      const existingProduct = await storage.getExternalProduct(id);
+      if (!existingProduct) {
+        return res.status(404).json({ error: "External product not found" });
+      }
+      if (existingProduct.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Validate updates with partial schema
+      const validatedUpdates = insertExternalProductSchema.partial().parse(req.body);
+      const updatedProduct = await storage.updateExternalProduct(id, validatedUpdates);
+      
+      res.json(updatedProduct);
+    } catch (error) {
+      console.error("Error updating external product:", error);
+      if (error instanceof Error && error.message.includes("validation")) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to update external product" });
+      }
+    }
+  });
+
+  // Delete an external product
+  app.delete("/api/external-products/:id", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const { id } = req.params;
+      
+      // Verify external product exists and belongs to user
+      const existingProduct = await storage.getExternalProduct(id);
+      if (!existingProduct) {
+        return res.status(404).json({ error: "External product not found" });
+      }
+      if (existingProduct.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      const deleted = await storage.deleteExternalProduct(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "External product not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting external product:", error);
+      res.status(500).json({ error: "Failed to delete external product" });
+    }
+  });
+
+  // =====================================================
+  // VIDEO OVERLAYS ROUTES
+  // =====================================================
+
+  // Get all overlays for a specific video
+  app.get("/api/videos/:videoId/overlays", isAuthenticatedUser, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const { videoId } = req.params;
+      
+      // Verify video exists and belongs to user
+      const video = await storage.getVideo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      if (video.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      const overlays = await storage.getVideoProducts(videoId);
+      res.json(overlays);
+    } catch (error) {
+      console.error("Error fetching video overlays:", error);
+      res.status(500).json({ error: "Failed to fetch video overlays" });
+    }
+  });
+
+  // Create a new video overlay (inventory or external product)
+  app.post("/api/videos/:videoId/overlays", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const { videoId } = req.params;
+      
+      // Verify video exists and belongs to user
+      const video = await storage.getVideo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      if (video.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Validate the video product data with new schema
+      const validatedData = insertVideoProductSchema.parse({ ...req.body, videoId });
+      
+      // Additional validation for product references
+      if (validatedData.kind === "inventory" && validatedData.productId) {
+        const product = await storage.getProduct(validatedData.productId);
+        if (!product) {
+          return res.status(404).json({ error: "Inventory product not found" });
+        }
+        if (product.userId !== userId) {
+          return res.status(403).json({ error: "Access denied to product" });
+        }
+      } else if (validatedData.kind === "external" && validatedData.externalProductId) {
+        const externalProduct = await storage.getExternalProduct(validatedData.externalProductId);
+        if (!externalProduct) {
+          return res.status(404).json({ error: "External product not found" });
+        }
+        if (externalProduct.userId !== userId) {
+          return res.status(403).json({ error: "Access denied to external product" });
+        }
+      }
+      
+      const videoProduct = await storage.createVideoProduct(validatedData);
+      res.status(201).json(videoProduct);
+    } catch (error) {
+      console.error("Error creating video overlay:", error);
+      if (error instanceof Error && error.message.includes("validation")) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(400).json({ error: "Failed to create video overlay" });
+      }
+    }
+  });
+
+  // Update a video overlay
+  app.put("/api/videos/:videoId/overlays/:overlayId", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const { videoId, overlayId } = req.params;
+      
+      // Verify video exists and belongs to user
+      const video = await storage.getVideo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      if (video.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Verify video product exists and belongs to this video
+      const existingOverlay = await storage.getVideoProducts(videoId);
+      const overlay = existingOverlay.find(vp => vp.id === overlayId);
+      if (!overlay) {
+        return res.status(404).json({ error: "Overlay not found" });
+      }
+      
+      // Validate updates with partial schema
+      const validatedUpdates = insertVideoProductSchema.partial().parse(req.body);
+      const updatedOverlay = await storage.updateVideoProduct(overlayId, validatedUpdates);
+      
+      res.json(updatedOverlay);
+    } catch (error) {
+      console.error("Error updating video overlay:", error);
+      if (error instanceof Error && error.message.includes("validation")) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to update video overlay" });
+      }
+    }
+  });
+
+  // Delete a video overlay
+  app.delete("/api/videos/:videoId/overlays/:overlayId", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const { videoId, overlayId } = req.params;
+      
+      // Verify video exists and belongs to user
+      const video = await storage.getVideo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      if (video.userId !== userId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Verify video product exists and belongs to this video
+      const existingOverlays = await storage.getVideoProducts(videoId);
+      const overlay = existingOverlays.find(vp => vp.id === overlayId);
+      if (!overlay) {
+        return res.status(404).json({ error: "Overlay not found" });
+      }
+      
+      const deleted = await storage.deleteVideoProduct(overlayId);
+      if (!deleted) {
+        return res.status(404).json({ error: "Overlay not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting video overlay:", error);
+      res.status(500).json({ error: "Failed to delete video overlay" });
     }
   });
 

@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ShoppingCart, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import type { Video, Product, VideoAIAnalysis, DetectedProduct } from "@shared/schema";
+import ProductOverlay from "@/components/ProductOverlay";
+import type { Video, Product, VideoProduct, ExternalProduct, VideoAIAnalysis, DetectedProduct } from "@shared/schema";
 
 // Use DetectedProduct from schema with additional display properties
 type AIDetectedProduct = DetectedProduct & {
@@ -20,6 +21,7 @@ interface DynamicProductCarouselProps {
   sceneChangeTriggered?: boolean;
   currentScene?: string | null;
   className?: string;
+  showVideoOverlays?: boolean; // New prop to show VideoProduct overlays instead of AI products
 }
 
 interface ProductDisplayState {
@@ -37,7 +39,8 @@ export default function DynamicProductCarousel({
   onProductClick,
   sceneChangeTriggered = false,
   currentScene = null,
-  className = ""
+  className = "",
+  showVideoOverlays = false
 }: DynamicProductCarouselProps) {
   const [displayedProducts, setDisplayedProducts] = useState<ProductDisplayState[]>([]);
   const [currentSceneId, setCurrentSceneId] = useState<string>("");
@@ -48,6 +51,12 @@ export default function DynamicProductCarousel({
   const MAX_DISPLAY_DURATION = 10; // 10 seconds
   const RETRACTION_ANIMATION_DURATION = 500; // 500ms for smooth retraction
 
+  // Fetch video overlay products when showVideoOverlays is true
+  const { data: videoOverlays = [] } = useQuery<VideoProduct[]>({
+    queryKey: [`/api/videos/${video.id}/overlays`],
+    enabled: showVideoOverlays,
+  });
+
   // Parse AI analysis data - safely handle potentially missing or empty AI analysis
   const aiAnalysis = video.aiAnalysis as VideoAIAnalysis | null;
   const aiProducts: AIDetectedProduct[] = (aiAnalysis?.detectedProducts || []).map(product => ({
@@ -56,6 +65,20 @@ export default function DynamicProductCarousel({
     lastSeenAt: product.lastSeenAt || 10,
     sceneId: product.sceneContext || 'default_scene'
   }));
+
+  // Get currently visible overlays based on video timing (startTime/endTime)
+  const getVisibleVideoOverlays = (): VideoProduct[] => {
+    if (!showVideoOverlays || retractingProducts.size > 0) {
+      return [];
+    }
+
+    return videoOverlays.filter(overlay => {
+      // Check if overlay should be visible based on startTime/endTime
+      const startTime = overlay.startTime ?? 0;
+      const endTime = overlay.endTime ?? Number.MAX_SAFE_INTEGER;
+      return currentTime >= startTime && currentTime <= endTime;
+    });
+  };
 
   // Get currently visible products based on AI analysis and timing rules
   const getVisibleProducts = (): AIDetectedProduct[] => {
@@ -184,12 +207,17 @@ export default function DynamicProductCarousel({
     }
   }, [currentTime, aiProducts, currentSceneId, displayedProducts, retractingProducts, currentScene]);
 
+  const visibleOverlays = getVisibleVideoOverlays();
+
   // Fetch product details for visible products
   const productIds = visibleProducts.map(p => p.productId);
   const { data: products = [] } = useQuery<Product[]>({
     queryKey: ['/api/products', productIds],
     enabled: productIds.length > 0,
   });
+
+  // For video overlays mode, we directly use the overlay components
+  const renderMode = showVideoOverlays ? 'overlays' : 'carousel';
 
   const handleProductClick = (productId: string) => {
     onProductClick?.(productId);
@@ -211,6 +239,24 @@ export default function DynamicProductCarousel({
     });
   };
 
+  const handleOverlayClick = (overlayId: string) => {
+    // Video overlays use their own click handling in ProductOverlay component
+    // Track analytics for overlay clicks
+    fetch('/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        videoId: video.id,
+        eventType: 'overlay_click',
+        metadata: { 
+          overlayId,
+          currentTime,
+          sceneId: currentSceneId
+        }
+      })
+    });
+  };
+
   const scrollCarousel = (direction: 'left' | 'right') => {
     if (!carouselRef.current) return;
     
@@ -227,7 +273,29 @@ export default function DynamicProductCarousel({
   };
 
   // Don't render if no products or carousel is hidden (but continue showing during retraction)
-  if (!isVisible || (visibleProducts.length === 0 && retractingProducts.size === 0) || products.length === 0) {
+  // For overlay mode, check visibleOverlays instead of products
+  if (!isVisible) return null;
+  
+  if (showVideoOverlays) {
+    // In overlay mode, render overlay components directly
+    if (visibleOverlays.length === 0) return null;
+    
+    return (
+      <div className="absolute inset-0 pointer-events-none">
+        {visibleOverlays.map(overlay => (
+          <div key={overlay.id} className="pointer-events-auto">
+            <ProductOverlay 
+              videoProduct={overlay} 
+              onClick={handleOverlayClick}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  
+  // Original AI product carousel logic
+  if ((visibleProducts.length === 0 && retractingProducts.size === 0) || products.length === 0) {
     return null;
   }
 
