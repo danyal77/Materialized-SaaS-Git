@@ -108,8 +108,8 @@ export function Footer() {
     : faqData.filter(faq => faq.category === selectedCategory);
 
   return (
-    <footer className="bg-[#303030] text-white mt-20">
-      <div className="max-w-7xl mx-auto px-6 py-12">
+    <footer className="bg-[#303030] text-white mt-20 w-full">
+      <div className="w-full px-6 py-12">
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Company Info */}
@@ -170,9 +170,7 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li><Link href="/mission" className="hover:text-[#404040] transition-colors">Our Mission</Link></li>
-              <li><Link href="/sustainability" className="hover:text-[#404040] transition-colors">Sustainability</Link></li>
               <li><Link href="/ethical-sourcing" className="hover:text-[#404040] transition-colors">Ethical Sourcing</Link></li>
-              <li><Link href="/community" className="hover:text-[#404040] transition-colors">Community</Link></li>
             </ul>
           </div>
 
@@ -243,7 +241,7 @@ export function Footer() {
                   className="w-full p-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
                   data-testid={`faq-question-${faq.id}`}
                 >
-                  <span className="font-medium text-white pr-4">{faq.question}</span>
+                  <span className="font-medium text-black pr-4">{faq.question}</span>
                   <div className="flex items-center gap-2">
                     <Badge variant="secondary" className="bg-[#404040] text-white capitalize">
                       {faq.category}
@@ -256,7 +254,7 @@ export function Footer() {
                   </div>
                 </button>
                 {expandedFAQ === faq.id && (
-                  <div className="p-4 pt-0 text-gray-300 text-sm" data-testid={`faq-answer-${faq.id}`}>
+                  <div className="p-4 pt-0 text-black text-sm" data-testid={`faq-answer-${faq.id}`}>
                     {faq.answer}
                   </div>
                 )}

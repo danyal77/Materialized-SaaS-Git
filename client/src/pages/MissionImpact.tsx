@@ -298,14 +298,9 @@ export default function MissionImpact() {
                         data-testid={`card-impact-${index + 1}`}
                       >
                         <CardHeader className="pb-4">
-                          <div className="flex items-center gap-3 mb-4">
-                            <div className="p-2 bg-black text-white rounded-lg">
-                              <Icon className="w-6 h-6" />
-                            </div>
-                            <CardTitle className="text-lg font-bold text-black">
-                              {metric.title}
-                            </CardTitle>
-                          </div>
+                          <CardTitle className="text-lg font-bold text-black mb-4">
+                            {metric.title}
+                          </CardTitle>
                           <div className="text-4xl font-black text-black mb-2">
                             {metric.stat}
                           </div>
@@ -353,14 +348,9 @@ export default function MissionImpact() {
                         data-testid={`card-enterprise-${index + 1}`}
                       >
                         <CardHeader className="pb-4">
-                          <div className="flex items-center gap-3 mb-4">
-                            <div className="p-3 bg-black text-white rounded-lg">
-                              <Icon className="w-6 h-6" />
-                            </div>
-                            <CardTitle className="text-xl font-bold text-black">
-                              {pillar.title}
-                            </CardTitle>
-                          </div>
+                          <CardTitle className="text-xl font-bold text-black mb-4">
+                            {pillar.title}
+                          </CardTitle>
                           <div className="text-center p-6 bg-gray-50 rounded-lg mb-4">
                             <div className="text-4xl font-black text-black mb-2">
                               {pillar.stat}
@@ -415,14 +405,9 @@ export default function MissionImpact() {
                         data-testid={`card-solution-${index + 1}`}
                       >
                         <CardHeader className="pb-4">
-                          <div className="flex items-center gap-3 mb-4">
-                            <div className="p-3 bg-gradient-to-r from-black to-gray-700 text-white rounded-lg">
-                              <Icon className="w-6 h-6" />
-                            </div>
-                            <CardTitle className="text-lg font-bold text-black">
-                              {module.title}
-                            </CardTitle>
-                          </div>
+                          <CardTitle className="text-lg font-bold text-black mb-4">
+                            {module.title}
+                          </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                           <p className="text-gray-700 leading-relaxed">
