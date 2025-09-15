@@ -193,10 +193,10 @@ export function Footer() {
         </div>
 
         {/* FAQ Section */}
-        <div className="border-t border-border dark:border-border pt-8 mb-8">
+        <div className="pt-8 mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-heading font-bold text-foreground dark:text-foreground flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-accent-foreground dark:text-accent-foreground" />
+            <h3 className="text-xl font-heading font-bold text-white flex items-center gap-2">
+              <HelpCircle className="w-5 h-5 text-white" />
               Frequently Asked Questions
             </h3>
             <div className="flex gap-2">
@@ -204,7 +204,7 @@ export function Footer() {
                 variant={selectedCategory === "all" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("all")}
-                className={selectedCategory === "all" ? "bg-accent hover:bg-accent/80 text-accent-foreground border-accent" : "bg-background hover:bg-muted text-foreground hover:text-accent-foreground border-border"}
+                className={selectedCategory === "all" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-transparent hover:bg-white/20 text-white hover:text-white border-white/30"}
               >
                 All
               </Button>
@@ -212,7 +212,7 @@ export function Footer() {
                 variant={selectedCategory === "video" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("video")}
-                className={selectedCategory === "video" ? "bg-accent hover:bg-accent/80 text-accent-foreground border-accent" : "bg-background hover:bg-muted text-foreground hover:text-accent-foreground border-border"}
+                className={selectedCategory === "video" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-transparent hover:bg-white/20 text-white hover:text-white border-white/30"}
               >
                 Video
               </Button>
@@ -220,7 +220,7 @@ export function Footer() {
                 variant={selectedCategory === "inventory" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("inventory")}
-                className={selectedCategory === "inventory" ? "bg-accent hover:bg-accent/80 text-accent-foreground border-accent" : "bg-background hover:bg-muted text-foreground hover:text-accent-foreground border-border"}
+                className={selectedCategory === "inventory" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-transparent hover:bg-white/20 text-white hover:text-white border-white/30"}
               >
                 Inventory
               </Button>
@@ -228,7 +228,7 @@ export function Footer() {
                 variant={selectedCategory === "api" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("api")}
-                className={selectedCategory === "api" ? "bg-accent hover:bg-accent/80 text-accent-foreground border-accent" : "bg-background hover:bg-muted text-foreground hover:text-accent-foreground border-border"}
+                className={selectedCategory === "api" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-transparent hover:bg-white/20 text-white hover:text-white border-white/30"}
               >
                 API
               </Button>
@@ -239,14 +239,14 @@ export function Footer() {
             {filteredFAQs.map((faq) => (
               <div 
                 key={faq.id} 
-                className="border border-border dark:border-border rounded-lg bg-background dark:bg-background shadow-sm"
+                className="rounded-lg bg-white/10 shadow-sm"
               >
                 <button
                   onClick={() => setExpandedFAQ(expandedFAQ === faq.id ? null : faq.id)}
                   className="w-full p-4 text-left flex items-center justify-between hover:bg-muted dark:hover:bg-muted transition-colors"
                   data-testid={`faq-question-${faq.id}`}
                 >
-                  <span className="font-medium text-foreground dark:text-foreground pr-4">{faq.question}</span>
+                  <span className="font-medium text-white pr-4">{faq.question}</span>
                   <div className="flex items-center gap-2">
                     <Badge variant="secondary" className="bg-accent text-accent-foreground capitalize">
                       {faq.category}
@@ -259,7 +259,7 @@ export function Footer() {
                   </div>
                 </button>
                 {expandedFAQ === faq.id && (
-                  <div className="p-4 pt-0 text-foreground dark:text-foreground text-sm" data-testid={`faq-answer-${faq.id}`}>
+                  <div className="p-4 pt-0 text-white text-sm" data-testid={`faq-answer-${faq.id}`}>
                     {faq.answer}
                   </div>
                 )}
@@ -269,8 +269,8 @@ export function Footer() {
         </div>
 
         {/* Ethical Sourcing Notice */}
-        <div className="border-t border-border dark:border-border pt-8 mb-8">
-          <div className="bg-gradient-to-r from-muted/50 to-muted/30 dark:from-muted/20 dark:to-muted/10 p-6 rounded-lg border border-border dark:border-border">
+        <div className="pt-8 mb-8">
+          <div className="bg-white/10 p-6 rounded-lg">
             <div className="flex items-center gap-3 mb-4">
               <Leaf className="w-6 h-6 text-accent-foreground dark:text-accent-foreground" />
               <h3 className="text-xl font-heading font-bold text-foreground dark:text-foreground">Ethical Sourcing Commitment</h3>
@@ -297,7 +297,7 @@ export function Footer() {
         </div>
 
         {/* Copyright */}
-        <div className="border-t border-border dark:border-border pt-8 text-center text-muted-foreground dark:text-muted-foreground text-sm">
+        <div className="pt-8 text-center text-white/80 text-sm">
           <p>&copy; 2025 Materialized Inc. All rights reserved. Shopifying Entertainment.</p>
         </div>
       </div>
@@ -349,7 +349,7 @@ export function Footer() {
               </div>
               
               {/* Input Area */}
-              <div className="border-t p-4">
+              <div className="p-4">
                 <div className="flex gap-2">
                   <Input
                     value={currentMessage}
