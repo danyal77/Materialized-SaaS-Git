@@ -100,46 +100,31 @@ export default function VideoLibrary() {
     },
   });
 
-  const handleFileUpload = async () => {
-    console.log('🚀 Getting upload parameters...');
-    try {
-      const response = await fetch('/api/objects/upload', {
-        method: 'POST',
-        credentials: 'include',
-      });
-      
-      if (!response.ok) {
-        console.error('❌ Upload URL fetch failed:', response.status, response.statusText);
-        throw new Error(`Failed to get upload URL: ${response.status}`);
-      }
-      
-      const { uploadURL } = await response.json();
-      console.log('✅ Got upload URL successfully');
-      return {
-        method: 'PUT' as const,
-        url: uploadURL,
-      };
-    } catch (error) {
-      console.error('💥 Upload parameter error:', error);
-      throw error;
-    }
-  };
-
   const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
+      const uploadResponse = uploadedFile.response?.body as any;
       
       try {
-        console.log('🎬 Creating video record...');
+        console.log('🎬 Creating video record from upload result...', uploadResponse);
+        
+        // Extract data from the upload response
+        const filename = uploadResponse?.filename || uploadedFile.name || 'Untitled Video';
+        const objectPath = uploadResponse?.objectPath || '';
+        
+        if (!objectPath) {
+          throw new Error('No object path received from upload');
+        }
+
         // Step 1: Create video record in database
         const videoResponse = await fetch('/api/videos', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({
-            title: uploadedFile.name || 'Untitled Video',
-            filename: uploadedFile.name || 'unknown',
-            objectPath: uploadedFile.uploadURL || '',
+            title: filename,
+            filename: filename,
+            objectPath: objectPath,
           })
         });
 
@@ -157,7 +142,7 @@ export default function VideoLibrary() {
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({
-            videoURL: uploadedFile.uploadURL
+            videoURL: objectPath
           })
         });
 
@@ -232,7 +217,6 @@ export default function VideoLibrary() {
               <ObjectUploader
                 maxNumberOfFiles={1}
                 maxFileSize={500 * 1024 * 1024}
-                onGetUploadParameters={handleFileUpload}
                 onComplete={handleUploadComplete}
                 buttonClassName="btn-materialized"
               >
@@ -326,7 +310,6 @@ export default function VideoLibrary() {
                     <ObjectUploader
                       maxNumberOfFiles={1}
                       maxFileSize={500 * 1024 * 1024}
-                      onGetUploadParameters={handleFileUpload}
                       onComplete={handleUploadComplete}
                       buttonClassName="btn-materialized"
                     >
@@ -432,12 +415,12 @@ export default function VideoLibrary() {
                             </div>
                           </div>
                           
-                          {video.aiAnalysis && typeof video.aiAnalysis === 'object' && 'totalProducts' in video.aiAnalysis && (
+                          {video.aiAnalysis && typeof video.aiAnalysis === 'object' && 'totalProducts' in video.aiAnalysis ? (
                             <div className="mt-3 text-sm text-gray-600">
                               <span className="font-medium">AI Analysis: </span>
                               <span>{String((video.aiAnalysis as any).totalProducts)} products identified</span>
                             </div>
-                          )}
+                          ) : null}
                         </div>
                       </div>
                     </CardContent>
