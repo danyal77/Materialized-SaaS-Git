@@ -43,6 +43,35 @@ h1:is(.page-title, .main-heading) {
   animation: scroll 30s linear infinite;
 }
 
+.animate-scroll:hover {
+  animation-play-state: paused;
+}
+
+/* Motion preferences support for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll,
+  .animate-shimmer,
+  .animate-fade-in-carousel,
+  .animate-hero-fade-in,
+  .animate-slide-in,
+  .animate-slide-out {
+    animation: none !important;
+  }
+  
+  /* Reduce transform animations for motion-sensitive users */
+  .transition-transform,
+  .hover\:scale-\[1\.02\] {
+    transition: none !important;
+    transform: none !important;
+  }
+  
+  /* Keep fade-in but remove motion */
+  .animate-fade-in-carousel {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 @keyframes slide-out {
   0% {
     opacity: 1;
@@ -63,6 +92,42 @@ h1:is(.page-title, .main-heading) {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Shimmer Animation for Hero Text */
+@keyframes shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, 
+    transparent 25%, 
+    rgba(255, 255, 255, 0.4) 50%, 
+    transparent 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+/* Enhanced fade-in animation for hero */
+@keyframes hero-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-fade-in {
+  animation: hero-fade-in 1s ease-out forwards;
 }
 
 .animate-slide-in {
@@ -234,7 +299,10 @@ h1:is(.page-title, .main-heading) {
     font-feature-settings: "kern" 1, "liga" 1;
   }
 
-  h1, .heading-1 {
+  /* Scope h1 pixelated styles to specific pages/components, not globally */
+  .heading-1,
+  .pixelated-heading,
+  h1.pixelated {
     @apply font-black;
     font-size: 24px !important;
     font-family: 'Press Start 2P', 'SCR-N Five', 'Aileron', monospace !important;
@@ -248,6 +316,14 @@ h1:is(.page-title, .main-heading) {
     image-rendering: crisp-edges;
     text-rendering: optimizeSpeed;
     letter-spacing: 0.02em;
+  }
+
+  /* Allow hero headings to use normal typography */
+  h1:not(.pixelated):not(.heading-1) {
+    @apply font-black;
+    font-family: 'Aileron', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.025em;
+    font-feature-settings: "kern" 1, "liga" 1;
   }
 
   h2, .heading-2 {
