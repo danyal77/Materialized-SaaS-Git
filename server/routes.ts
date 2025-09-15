@@ -1,6 +1,6 @@
 import express, { type Express, Request, RequestHandler } from "express";
 import { createServer, type Server } from "http";
-import { getSession, isAuthenticated } from "./replitAuth";
+import { getSession, isAuthenticated, setupAuth } from "./replitAuth";
 import { checkSubscriptionStatus } from "@shared/subscription-utils";
 
 // Extend Express Request interface to include authentication and multer file properties
@@ -689,8 +689,8 @@ setInterval(() => {
 }, 60 * 60 * 1000); // Run cleanup every hour
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Set up session management
-  app.use(getSession());
+  // Set up authentication (includes session management)
+  await setupAuth(app);
 
   // Username/Password Auth routes
   app.post('/api/auth/login', async (req, res) => {
