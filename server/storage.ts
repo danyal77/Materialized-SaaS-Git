@@ -2192,6 +2192,28 @@ export class MemStorage implements IStorage {
         audienceSize: 85000, monthlyRevenueMedian: "6500", businessName: "The Wellness Way",
         industry: "health_fitness", websiteUrl: "https://wellnessway.com", phoneNumber: "+1-555-0106",
         companySize: 2, yearsInBusiness: 1
+      },
+      // Demo admin users for client presentations
+      {
+        username: "demo_creator", email: "demo_creator@materialized.com", password: "Demo123!", userType: "creator",
+        profileType: "content-creator", gender: "female", location: "Los Angeles", country: "United States",
+        audienceSize: 250000, monthlyRevenueMedian: "15000", businessName: "Demo Creator Studio",
+        industry: "entertainment", websiteUrl: "https://democreator.com", phoneNumber: "+1-555-DEMO1",
+        companySize: 5, yearsInBusiness: 3
+      },
+      {
+        username: "demo_brand", email: "demo_brand@materialized.com", password: "Demo123!", userType: "brand",
+        profileType: "brand-manager", gender: "male", location: "New York", country: "United States",
+        audienceSize: 1000000, monthlyRevenueMedian: "100000", businessName: "Demo Brand Corp",
+        industry: "fashion", websiteUrl: "https://demobrand.com", phoneNumber: "+1-555-DEMO2",
+        companySize: 100, yearsInBusiness: 10
+      },
+      {
+        username: "demo_publisher", email: "demo_publisher@materialized.com", password: "Demo123!", userType: "publisher",
+        profileType: "publisher", gender: "female", location: "Miami", country: "United States",
+        audienceSize: 500000, monthlyRevenueMedian: "50000", businessName: "Demo Publishing Network",
+        industry: "media", websiteUrl: "https://demopublisher.com", phoneNumber: "+1-555-DEMO3",
+        companySize: 25, yearsInBusiness: 5
       }
     ];
 
@@ -3160,14 +3182,14 @@ export class MemStorage implements IStorage {
       events = events.filter(event => event.eventType === options.eventType);
     }
     if (options.dateFrom) {
-      events = events.filter(event => event.eventTimestamp >= options.dateFrom);
+      events = events.filter(event => event.eventTimestamp && event.eventTimestamp >= options.dateFrom!);
     }
     if (options.dateTo) {
-      events = events.filter(event => event.eventTimestamp <= options.dateTo);
+      events = events.filter(event => event.eventTimestamp && event.eventTimestamp <= options.dateTo!);
     }
 
     // Sort by timestamp descending
-    events.sort((a, b) => b.eventTimestamp.getTime() - a.eventTimestamp.getTime());
+    events.sort((a, b) => (b.eventTimestamp?.getTime() ?? 0) - (a.eventTimestamp?.getTime() ?? 0));
 
     // Apply pagination
     const offset = options.offset || 0;
@@ -3180,9 +3202,9 @@ export class MemStorage implements IStorage {
     return Array.from(this.referralEvents.values())
       .filter(event => 
         event.referrerUserId === userId && 
-        event.eventTimestamp >= cutoffTime
+        event.eventTimestamp && event.eventTimestamp >= cutoffTime
       )
-      .sort((a, b) => b.eventTimestamp.getTime() - a.eventTimestamp.getTime());
+      .sort((a, b) => (b.eventTimestamp?.getTime() ?? 0) - (a.eventTimestamp?.getTime() ?? 0));
   }
 
   async getUserReferralEventStats(userId: string, startDate: Date, endDate: Date): Promise<{
@@ -3193,8 +3215,8 @@ export class MemStorage implements IStorage {
     const events = Array.from(this.referralEvents.values())
       .filter(event => 
         event.referrerUserId === userId &&
-        event.eventTimestamp >= startDate &&
-        event.eventTimestamp <= endDate
+        event.eventTimestamp && event.eventTimestamp >= startDate &&
+        event.eventTimestamp && event.eventTimestamp <= endDate
       );
 
     const eventCount = events.length;
@@ -3202,7 +3224,7 @@ export class MemStorage implements IStorage {
       return total + (event.rewardAmount ? parseFloat(event.rewardAmount) : 0);
     }, 0);
     const lastEventTime = events.length > 0 
-      ? new Date(Math.max(...events.map(e => e.eventTimestamp.getTime())))
+      ? new Date(Math.max(...events.map(e => e.eventTimestamp?.getTime() ?? 0)))
       : undefined;
 
     return { eventCount, rewardTotal, lastEventTime };
@@ -3214,6 +3236,9 @@ export class MemStorage implements IStorage {
     const reward: ReferralReward = {
       ...rewardData,
       id,
+      eventCount: rewardData.eventCount ?? 0,
+      deductions: rewardData.deductions ?? null,
+      calculationMetadata: rewardData.calculationMetadata ?? null,
       status: 'pending',
       approvalStatus: null,
       sourceVideoIds: rewardData.sourceVideoIds ?? [],
@@ -3253,14 +3278,14 @@ export class MemStorage implements IStorage {
       rewards = rewards.filter(reward => reward.rewardType === options.rewardType);
     }
     if (options.dateFrom) {
-      rewards = rewards.filter(reward => reward.createdAt >= options.dateFrom);
+      rewards = rewards.filter(reward => reward.createdAt && reward.createdAt >= options.dateFrom!);
     }
     if (options.dateTo) {
-      rewards = rewards.filter(reward => reward.createdAt <= options.dateTo);
+      rewards = rewards.filter(reward => reward.createdAt && reward.createdAt <= options.dateTo!);
     }
 
     // Sort by creation date descending
-    rewards.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    rewards.sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
 
     // Apply pagination
     const offset = options.offset || 0;
@@ -3276,7 +3301,7 @@ export class MemStorage implements IStorage {
       ...reward,
       status,
       updatedAt: new Date(),
-      ...(metadata && { calculationMetadata: { ...reward.calculationMetadata, ...metadata } })
+      ...(metadata && { calculationMetadata: metadata })
     };
 
     if (status === 'paid') {
@@ -3293,6 +3318,9 @@ export class MemStorage implements IStorage {
     const payout: ReferralPayout = {
       ...payoutData,
       id,
+      paymentProvider: payoutData.paymentProvider ?? null,
+      processingFees: payoutData.processingFees ?? null,
+      recipientName: payoutData.recipientName ?? null,
       status: 'pending',
       processingStartedAt: null,
       completedAt: null,
@@ -3336,14 +3364,14 @@ export class MemStorage implements IStorage {
       payouts = payouts.filter(payout => payout.status === options.status);
     }
     if (options.dateFrom) {
-      payouts = payouts.filter(payout => payout.createdAt >= options.dateFrom);
+      payouts = payouts.filter(payout => payout.createdAt && payout.createdAt >= options.dateFrom!);
     }
     if (options.dateTo) {
-      payouts = payouts.filter(payout => payout.createdAt <= options.dateTo);
+      payouts = payouts.filter(payout => payout.createdAt && payout.createdAt <= options.dateTo!);
     }
 
     // Sort by creation date descending
-    payouts.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    payouts.sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
 
     // Apply limit
     const limit = options.limit || 100;
@@ -3358,7 +3386,7 @@ export class MemStorage implements IStorage {
       ...payout,
       status,
       updatedAt: new Date(),
-      ...(metadata && { paymentMetadata: { ...payout.paymentMetadata, ...metadata } })
+      ...(metadata && { paymentMetadata: metadata })
     };
 
     // Update status-specific timestamps
@@ -3416,18 +3444,19 @@ export class MemStorage implements IStorage {
   }
 
   async getActiveRewardConfig(userType: string, tierLevel: string): Promise<ReferralRewardConfig | null> {
+    const now = new Date();
     const configs = Array.from(this.referralRewardConfigs.values())
       .filter(config => 
         config.userType === userType &&
         config.tierLevel === tierLevel &&
         config.isActive &&
-        config.effectiveFromDate <= new Date() &&
-        (config.effectiveToDate === null || config.effectiveToDate > new Date())
+        config.effectiveFromDate && config.effectiveFromDate <= now &&
+        (config.effectiveToDate === null || config.effectiveToDate > now)
       );
     
     // Return the most recent config
     return configs.length > 0 
-      ? configs.sort((a, b) => b.effectiveFromDate.getTime() - a.effectiveFromDate.getTime())[0]
+      ? configs.sort((a, b) => (b.effectiveFromDate?.getTime() ?? 0) - (a.effectiveFromDate?.getTime() ?? 0))[0]
       : null;
   }
 
@@ -3519,10 +3548,10 @@ export class MemStorage implements IStorage {
 
     // Apply date filters
     if (options.dateFrom) {
-      events = events.filter(event => event.eventTimestamp >= options.dateFrom);
+      events = events.filter(event => event.eventTimestamp && event.eventTimestamp >= options.dateFrom!);
     }
     if (options.dateTo) {
-      events = events.filter(event => event.eventTimestamp <= options.dateTo);
+      events = events.filter(event => event.eventTimestamp && event.eventTimestamp <= options.dateTo!);
     }
 
     // Group and aggregate data
@@ -3534,19 +3563,23 @@ export class MemStorage implements IStorage {
 
       switch (options.groupBy) {
         case 'day':
-          key = event.eventTimestamp.toISOString().split('T')[0];
+          key = event.eventTimestamp?.toISOString().split('T')[0] ?? 'unknown';
           break;
         case 'week':
-          const weekStart = new Date(event.eventTimestamp);
-          weekStart.setDate(weekStart.getDate() - weekStart.getDay());
-          key = weekStart.toISOString().split('T')[0];
+          if (event.eventTimestamp) {
+            const weekStart = new Date(event.eventTimestamp);
+            weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+            key = weekStart.toISOString().split('T')[0];
+          } else {
+            key = 'unknown';
+          }
           break;
         case 'month':
-          key = `${event.eventTimestamp.getFullYear()}-${String(event.eventTimestamp.getMonth() + 1).padStart(2, '0')}`;
+          key = event.eventTimestamp ? `${event.eventTimestamp.getFullYear()}-${String(event.eventTimestamp.getMonth() + 1).padStart(2, '0')}` : 'unknown';
           break;
         case 'video':
-          key = event.videoId || 'unknown';
-          groupData.videoId = event.videoId;
+          key = event.videoId ?? 'unknown';
+          groupData.videoId = event.videoId ?? undefined;
           break;
         case 'event_type':
           key = event.eventType;
@@ -3622,7 +3655,7 @@ export class MemStorage implements IStorage {
         .filter(event => event.referrerUserId === user.id);
 
       if (cutoffDate) {
-        events = events.filter(event => event.eventTimestamp >= cutoffDate);
+        events = events.filter(event => event.eventTimestamp && event.eventTimestamp >= cutoffDate);
       }
 
       let totalValue = 0;
@@ -3694,7 +3727,7 @@ export class MemStorage implements IStorage {
     ];
 
     defaultConfigs.forEach(async (config) => {
-      await this.createReferralRewardConfig(config);
+      await this.createReferralRewardConfig(config as InsertReferralRewardConfig);
     });
   }
 
@@ -3710,6 +3743,7 @@ export class MemStorage implements IStorage {
     const newFingerprint: EventFingerprint = {
       id: randomUUID(),
       ...fingerprintData,
+      metadata: fingerprintData.metadata ?? {},
       timestamp: fingerprintData.timestamp || new Date(),
     };
     
@@ -3721,7 +3755,7 @@ export class MemStorage implements IStorage {
     const now = Date.now();
     let cleanedCount = 0;
     
-    for (const [fingerprint, fingerprintData] of this.eventFingerprints.entries()) {
+    for (const [fingerprint, fingerprintData] of Array.from(this.eventFingerprints.entries())) {
       const age = now - fingerprintData.timestamp.getTime();
       if (age > retentionMs) {
         this.eventFingerprints.delete(fingerprint);
@@ -3746,6 +3780,8 @@ export class MemStorage implements IStorage {
     const newAllowlist: EmbedDomainAllowlist = {
       id: randomUUID(),
       ...allowlistData,
+      notes: allowlistData.notes ?? null,
+      createdBy: allowlistData.createdBy ?? null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -3790,7 +3826,7 @@ export class MemStorage implements IStorage {
 
   async getAllCareerSubmissions(): Promise<CareerSubmission[]> {
     return Array.from(this.careerSubmissions.values())
-      .sort((a, b) => b.submittedAt.getTime() - a.submittedAt.getTime());
+      .sort((a, b) => (b.submittedAt?.getTime() ?? 0) - (a.submittedAt?.getTime() ?? 0));
   }
 
   async getCareerSubmission(id: string): Promise<CareerSubmission | undefined> {
@@ -3801,6 +3837,7 @@ export class MemStorage implements IStorage {
     const newSubmission: CareerSubmission = {
       id: randomUUID(),
       ...submissionData,
+      status: submissionData.status ?? 'pending',
       submittedAt: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),
