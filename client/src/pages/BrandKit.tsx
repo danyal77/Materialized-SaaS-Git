@@ -153,8 +153,7 @@ export default function BrandKit() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-4xl lg:text-5xl font-black text-gray-900 flex items-center gap-3">
-                <Palette className="w-8 h-8 text-[#404040]" />
+              <h1 className="text-4xl lg:text-5xl font-black text-gray-900">
                 Brand Kit
               </h1>
               <p className="text-gray-600 mt-2">
