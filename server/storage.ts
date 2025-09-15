@@ -41,6 +41,7 @@ import {
   type PasswordResetToken, type InsertPasswordResetToken
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import bcrypt from "bcryptjs";
 import { 
   generateUserTrackingFields, 
   generateUserCommissionTracking,
@@ -481,6 +482,13 @@ export class MemStorage implements IStorage {
     const id = insertUser.username || randomUUID();
     const userType = insertUser.userType || "creator";
     
+    // Hash password if provided (SECURITY)
+    let hashedPassword = insertUser.password ?? null;
+    if (insertUser.password) {
+      hashedPassword = await bcrypt.hash(insertUser.password, 12);
+      console.log(`[PASSWORD HASHING] Hashed password for user ${id}`);
+    }
+    
     // AUTO-GENERATE tracking fields server-side for security
     const trackingFields = generateUserTrackingFields(id, userType as 'creator' | 'brand' | 'publisher');
     
@@ -489,7 +497,7 @@ export class MemStorage implements IStorage {
       id,
       email: insertUser.email ?? null,
       username: insertUser.username ?? null,
-      password: insertUser.password ?? null,
+      password: hashedPassword,
       userType,
       subscriptionTier: null,
       subscriptionStatus: "inactive",
