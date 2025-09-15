@@ -100,7 +100,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   }, {} as Record<string, typeof navigation>);
 
   return (
-    <div className={`bg-[#dcd5cf] border-r border-[#eeeae3]/20 flex flex-col h-screen min-h-screen max-h-screen transition-all duration-300 ${
+    <div className={`bg-[#dcd5cf] border-r border-[#eeeae3]/20 flex flex-col min-h-screen transition-all duration-300 ${
       isCollapsed ? 'w-16' : 'w-64'
     }`}>
       {/* Logo and Toggle */}
