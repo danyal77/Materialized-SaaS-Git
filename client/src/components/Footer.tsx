@@ -109,7 +109,7 @@ export function Footer() {
     : faqData.filter(faq => faq.category === selectedCategory);
 
   return (
-    <footer className="bg-sidebar text-foreground dark:text-foreground mt-20 w-full">
+    <footer className="text-foreground dark:text-foreground mt-20 w-full" style={{ backgroundColor: '#6b5555' }}>
       <div className="w-full px-6 py-12">
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
