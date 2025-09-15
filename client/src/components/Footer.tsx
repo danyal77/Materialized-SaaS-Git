@@ -203,7 +203,7 @@ export function Footer() {
                 variant={selectedCategory === "all" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("all")}
-                className={selectedCategory === "all" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-transparent hover:bg-white/20 text-white hover:text-white border-white/30"}
+                className={selectedCategory === "all" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-black/30 hover:bg-black/50 text-white hover:text-white border-white/30"}
               >
                 All
               </Button>
@@ -211,7 +211,7 @@ export function Footer() {
                 variant={selectedCategory === "video" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("video")}
-                className={selectedCategory === "video" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-transparent hover:bg-white/20 text-white hover:text-white border-white/30"}
+                className={selectedCategory === "video" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-black/30 hover:bg-black/50 text-white hover:text-white border-white/30"}
               >
                 Video
               </Button>
@@ -219,7 +219,7 @@ export function Footer() {
                 variant={selectedCategory === "inventory" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("inventory")}
-                className={selectedCategory === "inventory" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-transparent hover:bg-white/20 text-white hover:text-white border-white/30"}
+                className={selectedCategory === "inventory" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-black/30 hover:bg-black/50 text-white hover:text-white border-white/30"}
               >
                 Inventory
               </Button>
@@ -227,7 +227,7 @@ export function Footer() {
                 variant={selectedCategory === "api" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("api")}
-                className={selectedCategory === "api" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-transparent hover:bg-white/20 text-white hover:text-white border-white/30"}
+                className={selectedCategory === "api" ? "bg-white hover:bg-gray-100 text-black border-white" : "bg-black/30 hover:bg-black/50 text-white hover:text-white border-white/30"}
               >
                 API
               </Button>
