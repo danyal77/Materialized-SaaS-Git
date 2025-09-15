@@ -170,7 +170,6 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li><Link href="/mission" className="hover:text-[#404040] transition-colors">Our Mission</Link></li>
-              <li><Link href="/social-impact" className="hover:text-[#404040] transition-colors">Social Impact</Link></li>
               <li><Link href="/sustainability" className="hover:text-[#404040] transition-colors">Sustainability</Link></li>
               <li><Link href="/ethical-sourcing" className="hover:text-[#404040] transition-colors">Ethical Sourcing</Link></li>
               <li><Link href="/community" className="hover:text-[#404040] transition-colors">Community</Link></li>

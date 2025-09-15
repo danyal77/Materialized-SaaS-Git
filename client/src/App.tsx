@@ -19,7 +19,6 @@ import Affiliates from "@/pages/Affiliates";
 import EmbedGenerator from "@/pages/EmbedGenerator";
 import MediaLibrary from "@/pages/MediaLibrary";
 import Mission from "@/pages/Mission";
-import SocialImpact from "@/pages/SocialImpact";
 import Sustainability from "@/pages/Sustainability";
 import CharityDonations from "@/pages/CharityDonations";
 import Distribution from "@/pages/Distribution";
@@ -178,13 +177,6 @@ function Router() {
         </ProtectedRoute>
       </Route>
       
-      <Route path="/social-impact">
-        <ProtectedRoute>
-          <Layout>
-            <SocialImpact />
-          </Layout>
-        </ProtectedRoute>
-      </Route>
       
       <Route path="/sustainability">
         <ProtectedRoute>
