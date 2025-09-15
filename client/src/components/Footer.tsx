@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import materializedLogoPath from "@assets/Materialized short logo_1757967088530.png";
 
 interface FAQItem {
   id: string;
@@ -115,7 +116,7 @@ export function Footer() {
           {/* Company Info */}
           <div className="space-y-4">
             <img 
-              src="/attached_assets/Materialized short logo_1757967088530.png" 
+              src={materializedLogoPath} 
               alt="Materialized" 
               className="h-8 w-auto filter brightness-0"
             />
