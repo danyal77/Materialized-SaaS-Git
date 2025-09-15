@@ -1043,7 +1043,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/videos/:id", isAuthenticatedUser, requireSubscription, async (req, res) => {
+  app.get("/api/videos/:id", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const video = await storage.getVideo(req.params.id);
       if (!video) {
@@ -1472,7 +1472,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Analysis progress tracking endpoint
-  app.get("/api/videos/:id/analyze-progress", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:id/analyze-progress", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const videoId = req.params.id;
       
@@ -2426,7 +2426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create a new video overlay (inventory or external product)
-  app.post("/api/videos/:videoId/overlays", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.post("/api/videos/:videoId/overlays", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { videoId } = req.params;
@@ -2475,7 +2475,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update a video overlay
-  app.put("/api/videos/:videoId/overlays/:overlayId", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.put("/api/videos/:videoId/overlays/:overlayId", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { videoId, overlayId } = req.params;
@@ -2496,8 +2496,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Overlay not found" });
       }
       
-      // Validate updates with partial schema
-      const validatedUpdates = insertVideoProductSchema.partial().parse(req.body);
+      // Validate updates with optional fields
+      const validatedUpdates = insertVideoProductSchema.omit({}).partial().parse(req.body);
       const updatedOverlay = await storage.updateVideoProduct(overlayId, validatedUpdates);
       
       res.json(updatedOverlay);
@@ -2512,7 +2512,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete a video overlay
-  app.delete("/api/videos/:videoId/overlays/:overlayId", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.delete("/api/videos/:videoId/overlays/:overlayId", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { videoId, overlayId } = req.params;
@@ -2742,13 +2742,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video product overlay routes
-  app.get("/api/videos/:videoId/products", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:videoId/products", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const videoProducts = await storage.getVideoProducts(req.params.videoId);
       const productsWithDetails = await Promise.all(
         videoProducts.map(async (vp) => {
           const product = await storage.getProduct(vp.productId);
-          return { ...vp, product };
+          return { ...vp, product: product || null };
         })
       );
       res.json(productsWithDetails);
@@ -3313,7 +3313,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const videoProducts = await storage.getVideoProducts(videoId);
       const productsWithSafeDetails = await Promise.all(
         videoProducts.map(async (vp) => {
-          const product = await storage.getProduct(vp.productId);
+          const product = await storage.getProduct(vp.productId) || null;
           
           // Return only safe product data for embedded context
           const safeProductData = product ? {
@@ -3323,7 +3323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             price: product.price,
             imageUrl: product.imageUrl,
             affiliateUrl: product.affiliateUrl,
-            brand: product.brand,
+            // brand: product.brand, // Brand field removed - not in product schema
             category: product.category,
             // Exclude sensitive data like userId, commissions, etc.
           } : null;
@@ -3403,7 +3403,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userInventory = await storage.getProductsByUserId(userId);
       
       // Extract frames using VideoFrameExtractor
-      const frameExtractor = new VideoFrameExtractor(objectStorageService);
+      const frameExtractor = new VideoFrameExtractor();
       const extractedFrames = await frameExtractor.extractFramesFromObjectStorage(objectPath, {
         frameRate: 0.5, // 1 frame every 2 seconds
         maxFrames: 30,
@@ -3497,8 +3497,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             xPosition: product.boundingBox?.x || 0.8,
             yPosition: product.boundingBox?.y || 0.8,
             startTime: product.firstSeenAt || 0,
-            endTime: Math.min((product.lastSeenAt || 10), (product.firstSeenAt || 0) + 10),
-            isVisible: true
+            endTime: Math.min((product.lastSeenAt || 10), (product.firstSeenAt || 0) + 10)
           });
           console.log(`✨ Auto-created product overlay for ${product.description}`);
         } catch (overlayError) {
@@ -3855,7 +3854,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Carousel Configuration routes
-  app.put("/api/videos/:id/carousel-config", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.put("/api/videos/:id/carousel-config", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const videoId = req.params.id;
       const carouselConfig = carouselConfigSchema.parse(req.body);
@@ -3872,7 +3871,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/videos/:id/carousel-config", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:id/carousel-config", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const video = await storage.getVideo(req.params.id);
       if (!video) {
@@ -4295,7 +4294,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/videos/:videoId/distributions", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:videoId/distributions", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const { videoId } = req.params;
       const distributions = await storage.getVideoDistributions(videoId);
@@ -4306,7 +4305,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/videos/:videoId/distributions", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.post("/api/videos/:videoId/distributions", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const { videoId } = req.params;
       const validatedData = insertVideoDistributionSchema.parse({
@@ -5895,13 +5894,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`[STRIPE WEBHOOK] Processing payment succeeded:`, {
         invoiceId: invoice.id,
         customerId: invoice.customer,
-        subscriptionId: typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id,
+        subscriptionId: typeof invoice.subscription === 'string' ? invoice.subscription : (invoice.subscription as any)?.id,
         amount: invoice.amount_paid / 100,
         currency: invoice.currency
       });
 
       // Only process subscription invoices
-      const subscriptionId = typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id;
+      const subscriptionId = typeof invoice.subscription === 'string' ? invoice.subscription : (invoice.subscription as any)?.id;
       if (!subscriptionId) {
         console.log(`[STRIPE WEBHOOK] Non-subscription invoice, skipping`);
         return;
@@ -6752,7 +6751,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Extract verified referrer information from signed token
-      const verifiedReferrer = extractVerifiedReferrer(verification.payload);
+      const verifiedReferrer = extractVerifiedReferrer(verification.payload || {});
       
       // Parse and validate event data (excluding UTM source - use verified token instead)
       const eventData = referralEventTrackingSchema.parse(req.body);
@@ -7273,10 +7272,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Get analytics data for UTM tracking
-      const analytics = await storage.getAnalyticsForUser(userId, {
-        startDate,
-        endDate: new Date()
-      });
+      const analytics = await storage.getAnalyticsForUser(userId);
       
       // Get user's videos with UTM data
       const videos = await storage.getUserVideos(userId);
@@ -7559,10 +7555,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get comprehensive analytics data
       const videos = await storage.getUserVideos(userId);
-      const analytics = await storage.getAnalyticsForUser(userId, {
-        startDate,
-        endDate: new Date()
-      });
+      const analytics = await storage.getAnalyticsForUser(userId);
       const userTracking = await storage.getUserCommissionTracking(userId);
       const user = await storage.getUser(userId);
       
@@ -7672,7 +7665,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         system: "referral-rewards",
         status: "error", 
-        error: error.message 
+        error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
   });
