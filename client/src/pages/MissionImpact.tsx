@@ -41,26 +41,22 @@ export default function MissionImpact() {
     {
       title: "Global Education Crisis",
       stat: "244M",
-      description: "children and youth out of school globally",
-      icon: BookOpen
+      description: "children and youth out of school globally"
     },
     {
       title: "Funding Gap",
       stat: "$5T",
-      description: "annual financing gap in global education",
-      icon: TrendingUp
+      description: "annual financing gap in global education"
     },
     {
       title: "Literacy Challenge",
       stat: "70%",
-      description: "of 10-year-olds cannot read basic text",
-      icon: Target
+      description: "of 10-year-olds cannot read basic text"
     },
     {
       title: "Numeracy Skills",
       stat: "617M",
-      description: "children lack basic numeracy skills",
-      icon: Users
+      description: "children lack basic numeracy skills"
     }
   ];
 
@@ -70,22 +66,19 @@ export default function MissionImpact() {
       title: "Technology for Good",
       description: "Deploy AI and automation to solve societal challenges while maintaining competitive advantage",
       stat: "15-25%",
-      metric: "Revenue impact from purpose-driven initiatives",
-      icon: Lightbulb
+      metric: "Revenue impact from purpose-driven initiatives"
     },
     {
       title: "Sustainable Innovation",
       description: "Develop solutions that generate both commercial returns and measurable social impact",
       stat: "73%",
-      metric: "Global consumers prefer purpose-driven brands",
-      icon: Heart
+      metric: "Global consumers prefer purpose-driven brands"
     },
     {
       title: "Stakeholder Capitalism",
       description: "Balance shareholder returns with broader stakeholder benefits including communities",
       stat: "4.2x",
-      metric: "Return on investment in sustainable technology",
-      icon: Building
+      metric: "Return on investment in sustainable technology"
     }
   ];
 
@@ -94,20 +87,17 @@ export default function MissionImpact() {
     {
       title: "Content Intelligence",
       description: "AI technology analyzes video content to identify natural commerce opportunities within entertainment experiences",
-      features: ["Real-time AI processing", "Multi-language support", "GDPR compliant"],
-      icon: Zap
+      features: ["Real-time AI processing", "Multi-language support", "GDPR compliant"]
     },
     {
       title: "Adaptive Learning",
       description: "Personalizes educational content based on individual learning styles and cultural backgrounds",
-      features: ["Personalized content", "Cultural adaptation", "Progress tracking"],
-      icon: Target
+      features: ["Personalized content", "Cultural adaptation", "Progress tracking"]
     },
     {
       title: "Impact Analytics",
       description: "Comprehensive tracking of educational outcomes, commerce performance, and social impact metrics",
-      features: ["Real-time dashboards", "ROI tracking", "Impact measurement"],
-      icon: Shield
+      features: ["Real-time dashboards", "ROI tracking", "Impact measurement"]
     }
   ];
 
@@ -280,7 +270,6 @@ export default function MissionImpact() {
             >
               <CarouselContent className="-ml-2 md:-ml-4">
                 {impactMetrics.map((metric, index) => {
-                  const Icon = metric.icon;
                   return (
                     <CarouselItem key={index} className="pl-2 md:pl-4 md:basis-1/2 lg:basis-1/3">
                       <Card 
@@ -330,7 +319,6 @@ export default function MissionImpact() {
             >
               <CarouselContent className="-ml-2 md:-ml-4">
                 {enterprisePillars.map((pillar, index) => {
-                  const Icon = pillar.icon;
                   return (
                     <CarouselItem key={index} className="pl-2 md:pl-4 lg:basis-1/2">
                       <Card 
@@ -387,7 +375,6 @@ export default function MissionImpact() {
             >
               <CarouselContent className="-ml-2 md:-ml-4">
                 {solutionModules.map((module, index) => {
-                  const Icon = module.icon;
                   return (
                     <CarouselItem key={index} className="pl-2 md:pl-4 lg:basis-1/3">
                       <Card 
