@@ -12,16 +12,6 @@ import {
 import Layout from "@/components/Layout";
 import {
   ArrowRight,
-  Users,
-  Target,
-  TrendingUp,
-  Globe,
-  BookOpen,
-  Lightbulb,
-  Heart,
-  Building,
-  Zap,
-  Shield,
   ChevronRight
 } from "lucide-react";
 
