@@ -1283,3 +1283,19 @@ h1:is(.page-title, .main-heading) {
   border-radius: 0 0 24px 24px !important;
   color: #ffffff !important;
 }
+
+/* Critical Upload Button Fixes - Ensure modals appear above all overlays */
+.uppy-Root, 
+.uppy-Dashboard--modal, 
+.uppy-DashboardOverlay {
+  z-index: 10000 !important;
+}
+
+.uppy-Dashboard--modal .uppy-Dashboard-inner {
+  z-index: 10001 !important;
+}
+
+/* Chrome Ball Cursor - Prevent click interception */
+.chrome-ball-cursor {
+  pointer-events: none !important;
+}
