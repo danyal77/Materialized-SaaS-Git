@@ -16,7 +16,8 @@ import { Switch } from "@/components/ui/switch";
 import { 
   CreditCard, DollarSign, Settings, Trash2, LogOut, Download, 
   Plus, Check, X, Calendar, TrendingUp, AlertTriangle, Shield,
-  Apple, Search, Filter, MoreHorizontal, ExternalLink
+  Apple, Search, Filter, MoreHorizontal, ExternalLink, Banknote,
+  Clock, CheckCircle, AlertCircle, Activity
 } from "lucide-react";
 import {
   AlertDialog,
@@ -117,6 +118,21 @@ export default function ProfileSettings() {
   const [activeTab, setActiveTab] = useState("billing");
   const [isAddingPaymentMethod, setIsAddingPaymentMethod] = useState(false);
   const [payoutFilter, setPayoutFilter] = useState("all");
+
+  // Add payout data query
+  const { data: payoutsData, isLoading: isPayoutsLoading } = useQuery({
+    queryKey: ["/api/dashboard/payouts"],
+  }) as { data: any, isLoading: boolean };
+
+  // Helper function for currency formatting
+  const formatCurrency = (amount: string | number) => {
+    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+    }).format(numAmount);
+  };
   const [payoutSearch, setPayoutSearch] = useState("");
 
   // Billing Section Component
@@ -289,103 +305,184 @@ export default function ProfileSettings() {
     </div>
   );
 
-  // Payouts Section Component
+  // Comprehensive Payouts Section Component
   const PayoutsSection = () => {
-    const filteredPayouts = mockPayouts.filter(payout => {
-      const matchesFilter = payoutFilter === "all" || payout.status === payoutFilter;
-      const matchesSearch = payout.description.toLowerCase().includes(payoutSearch.toLowerCase());
-      return matchesFilter && matchesSearch;
-    });
-
-    const totalEarnings = mockPayouts.reduce((sum, payout) => sum + payout.amount, 0);
-
     return (
       <div className="space-y-6">
-        {/* Earnings Summary */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <DollarSign className="w-5 h-5" />
-              Earnings Summary
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label className="text-sm text-gray-500">Total Earnings</Label>
-                <p className="text-2xl font-bold">${totalEarnings.toFixed(2)}</p>
-              </div>
-              <div>
-                <Label className="text-sm text-gray-500">This Month</Label>
-                <p className="text-2xl font-bold">$125.50</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Filters and Search */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Payout History</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                  <Input
-                    placeholder="Search payouts..."
-                    value={payoutSearch}
-                    onChange={(e) => setPayoutSearch(e.target.value)}
-                    className="pl-10"
-                    data-testid="input-payout-search"
-                  />
-                </div>
-              </div>
-              <Select value={payoutFilter} onValueChange={setPayoutFilter}>
-                <SelectTrigger className="w-32" data-testid="select-payout-filter">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="failed">Failed</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Payout List */}
-            <div className="space-y-2">
-              {filteredPayouts.map((payout) => (
-                <div key={payout.id} className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="flex-1">
-                    <p className="font-medium">{payout.description}</p>
-                    <p className="text-sm text-gray-500">
-                      {new Date(payout.date).toLocaleDateString()} • {payout.method}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold">${payout.amount.toFixed(2)}</p>
-                    <Badge 
-                      variant={payout.status === "completed" ? "default" : "secondary"}
-                      className={payout.status === "completed" ? "bg-green-600" : ""}
-                    >
-                      {payout.status}
-                    </Badge>
-                  </div>
+        {isPayoutsLoading ? (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="bg-white rounded-lg p-4 animate-pulse" data-testid="payout-loading-card">
+                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                  <div className="h-8 bg-gray-200 rounded mb-1"></div>
+                  <div className="h-3 bg-gray-200 rounded w-3/4"></div>
                 </div>
               ))}
             </div>
+          </div>
+        ) : payoutsData?.success ? (
+          <>
+            {/* Payout Status Cards */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <Card data-testid="available-balance-card">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                      <Banknote className="w-4 h-4 text-gray-600" />
+                    </div>
+                    <Badge 
+                      className={`text-xs ${
+                        payoutsData.data.currentStatus.isEligibleForPayout 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {payoutsData.data.currentStatus.isEligibleForPayout ? 'Ready' : 'Pending'}
+                    </Badge>
+                  </div>
+                  <div className="text-2xl font-bold text-[#404040]" data-testid="available-balance">
+                    {formatCurrency(payoutsData.data.currentStatus.availableBalance)}
+                  </div>
+                  <p className="text-xs text-gray-600">Available Balance</p>
+                </CardContent>
+              </Card>
 
-            {filteredPayouts.length === 0 && (
-              <div className="text-center py-8 text-gray-500">
-                <DollarSign className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                <p>No payouts found matching your criteria</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              <Card data-testid="next-payout-card">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                      <Clock className="w-4 h-4 text-gray-600" />
+                    </div>
+                    <Badge className="bg-blue-100 text-blue-800 text-xs">Next</Badge>
+                  </div>
+                  <div className="text-2xl font-bold text-gray-700" data-testid="next-payout-date">
+                    {payoutsData.data.currentStatus.nextPayoutDate 
+                      ? new Date(payoutsData.data.currentStatus.nextPayoutDate).toLocaleDateString()
+                      : 'N/A'
+                    }
+                  </div>
+                  <p className="text-xs text-gray-600">Next Payout Date</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="lifetime-payouts-card">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                      <CreditCard className="w-4 h-4 text-gray-600" />
+                    </div>
+                    <Badge className="bg-purple-100 text-purple-800 text-xs">Total</Badge>
+                  </div>
+                  <div className="text-2xl font-bold text-gray-700" data-testid="total-paid-out">
+                    {formatCurrency(payoutsData.data.metrics.totalPaidOut)}
+                  </div>
+                  <p className="text-xs text-gray-600">Total Paid Out</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Payout Eligibility Status */}
+            <Card>
+              <CardContent className="p-4">
+                <h4 className="font-semibold text-[#404040] mb-3 flex items-center gap-2">
+                  <Activity className="w-4 h-4" />
+                  Payout Eligibility Status
+                </h4>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-600">
+                      Minimum payout threshold: {formatCurrency(payoutsData.data.currentStatus.minPayoutThreshold)}
+                    </p>
+                    <p className="text-lg font-semibold text-gray-900 mt-1">
+                      {payoutsData.data.currentStatus.isEligibleForPayout 
+                        ? `Ready for payout: ${formatCurrency(payoutsData.data.currentStatus.estimatedPayoutAmount)}`
+                        : `Need ${formatCurrency(parseFloat(payoutsData.data.currentStatus.minPayoutThreshold) - parseFloat(payoutsData.data.currentStatus.availableBalance))} more to qualify`
+                      }
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {payoutsData.data.currentStatus.isEligibleForPayout ? (
+                      <CheckCircle className="w-8 h-8 text-green-600" />
+                    ) : (
+                      <Clock className="w-8 h-8 text-gray-400" />
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Payout History */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CreditCard className="w-4 h-4" />
+                  Payout History ({payoutsData.data.payoutHistory?.length || 0})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {payoutsData.data.payoutHistory?.length > 0 ? (
+                  <div className="space-y-4 max-h-96 overflow-y-auto">
+                    {payoutsData.data.payoutHistory.slice(0, 10).map((payout: any) => (
+                      <div key={payout.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg" data-testid={`payout-${payout.id}`}>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h5 className="font-medium text-gray-900">{formatCurrency(payout.amount)}</h5>
+                            <Badge 
+                              className={`text-xs ${
+                                payout.status === 'completed' 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-yellow-100 text-yellow-800'
+                              }`}
+                            >
+                              {payout.status === 'completed' ? 'Completed' : 'Processing'}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center gap-4 mt-1">
+                            <div className="text-sm text-gray-600">
+                              Initiated: {new Date(payout.initiatedAt).toLocaleDateString()}
+                            </div>
+                            {payout.completedAt && (
+                              <div className="text-sm text-gray-600">
+                                Completed: {new Date(payout.completedAt).toLocaleDateString()}
+                              </div>
+                            )}
+                            <div className="text-sm text-gray-600">
+                              Method: {payout.method === 'stripe_transfer' ? 'Bank Transfer' : payout.method}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          {payout.status === 'completed' ? (
+                            <CheckCircle className="w-5 h-5 text-green-600" />
+                          ) : (
+                            <Clock className="w-5 h-5 text-yellow-500" />
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8" data-testid="no-payout-history">
+                    <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No Payout History</h3>
+                    <p className="text-gray-500">
+                      Your first payout will appear here once you reach the minimum threshold.
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </>
+        ) : (
+          <div className="text-center py-8" data-testid="payout-error">
+            <AlertCircle className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Unable to Load Payout Data</h3>
+            <p className="text-gray-500">
+              There was an issue loading your payout information. Please try again later.
+            </p>
+          </div>
+        )}
       </div>
     );
   };
