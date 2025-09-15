@@ -118,7 +118,7 @@ export function Footer() {
             <img 
               src={materializedLogoPath} 
               alt="Materialized" 
-              className="h-8 w-auto filter brightness-0"
+              className="h-8 w-auto filter brightness-0 invert"
             />
             <p className="text-gray-400 text-sm">
               Transforming video commerce through AI-powered product recognition and ethical sourcing verification.
@@ -195,8 +195,7 @@ export function Footer() {
         {/* FAQ Section */}
         <div className="pt-8 mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-heading font-bold text-white flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-white" />
+            <h3 className="text-xl font-heading font-bold text-white">
               Frequently Asked Questions
             </h3>
             <div className="flex gap-2">
@@ -271,8 +270,7 @@ export function Footer() {
         {/* Ethical Sourcing Notice */}
         <div className="pt-8 mb-8">
           <div className="bg-white/10 p-6 rounded-lg">
-            <div className="flex items-center gap-3 mb-4">
-              <Leaf className="w-6 h-6 text-accent-foreground dark:text-accent-foreground" />
+            <div className="mb-4">
               <h3 className="text-xl font-heading font-bold text-white">Ethical Sourcing Commitment</h3>
             </div>
             <p className="text-gray-400 mb-4">
