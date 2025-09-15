@@ -25,8 +25,8 @@ import {
   ChevronRight
 } from "lucide-react";
 
-// Model images from assets
-import modelImage1 from "@assets/Models for Mission Page Materialized SaaS_1757949495511.png";
+// Use 2nd model image (woman in brown dress with arms raised)
+import modelImageSecond from "@assets/Models for Mission Page Materialized SaaS_1757950623484.png";
 
 interface SectionRef {
   [key: string]: HTMLElement | null;
@@ -181,89 +181,56 @@ export default function MissionImpact() {
   return (
     <Layout>
       <div className="min-h-screen bg-background">
-        {/* Sticky Navigation */}
-        <nav 
-          className={`sticky top-0 z-50 transition-all duration-300 ${
-            isScrolled 
-              ? 'bg-white/95 backdrop-blur-sm shadow-lg border-b border-gray-200' 
-              : 'bg-transparent'
-          }`}
-          role="navigation"
-          aria-label="Page sections"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-center space-x-8 py-4">
-              {sections.map((section) => (
-                <button
-                  key={section.id}
-                  onClick={() => scrollToSection(section.id)}
-                  className={`px-4 py-2 text-sm font-medium transition-colors duration-200 border-b-2 ${
-                    activeSection === section.id
-                      ? 'text-black border-black'
-                      : 'text-gray-600 border-transparent hover:text-gray-900 hover:border-gray-300'
-                  }`}
-                  aria-current={activeSection === section.id ? "page" : undefined}
-                  data-testid={`link-section-${section.id}`}
-                >
-                  {section.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </nav>
 
-        {/* Hero Section */}
+        {/* Hero Section - Hims Style */}
         <section 
           id="mission" 
-          className="relative overflow-hidden bg-gradient-to-br from-brand-lighter via-background to-brand-light py-20 lg:py-32"
+          className="relative min-h-screen overflow-hidden"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="relative z-10 max-w-4xl mx-auto text-center">
-              {/* Animated Headline */}
-              <h1 
-                className="text-4xl md:text-6xl lg:text-7xl font-black text-black mb-8 leading-tight animate-fade-in-carousel"
-                data-testid="hero-title"
-              >
-                <span className="inline-block bg-gradient-to-r from-black via-gray-800 to-black bg-clip-text text-transparent animate-shimmer">
-                  TRANSFORMING
-                </span>
-                <br />
-                <span className="text-black">GLOBAL EDUCATION</span>
+          {/* Gradient Background - Hims Style */}
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-400 via-pink-300 to-blue-400"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-purple-600/20 via-transparent to-pink-400/20"></div>
+          
+          {/* Large Animated Background Text - Hims Style */}
+          <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none">
+            <div className="relative">
+              {/* Main animated text */}
+              <h1 className="text-[8rem] sm:text-[12rem] md:text-[16rem] lg:text-[20rem] xl:text-[24rem] font-black text-white/30 select-none animate-hims-text leading-none tracking-tighter">
+                Transform
               </h1>
-              
-              {/* Fade-in Subcopy */}
-              <p 
-                className="text-xl lg:text-2xl text-gray-700 mb-12 leading-relaxed animate-fade-in-carousel opacity-0"
-                style={{ animationDelay: '0.5s', animationFillMode: 'forwards' }}
-                data-testid="hero-subtitle"
-              >
-                Revolutionizing how entertainment and education intersect through AI technology.
-                <br />
-                Creating sustainable pathways for funding global education initiatives through commerce integration.
-              </p>
-
-              <Button
-                size="lg"
-                className="bg-black text-white hover:bg-gray-800 px-8 py-4 text-lg font-medium animate-fade-in-carousel opacity-0"
-                style={{ animationDelay: '1s', animationFillMode: 'forwards' }}
-                onClick={() => scrollToSection('solutions')}
-                data-testid="hero-cta-button"
-              >
-                Explore Our Solutions
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+              {/* Secondary text line */}
+              <h1 className="text-[8rem] sm:text-[12rem] md:text-[16rem] lg:text-[20rem] xl:text-[24rem] font-black text-white/20 select-none animate-hims-text-reverse absolute -bottom-4 -right-12 leading-none tracking-tighter">
+                Commerce
+              </h1>
             </div>
-
-            {/* Model Image Overlay */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <img 
-                src={modelImage1}
-                alt="Mission impact visualization"
-                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 scale-75 w-1/3 h-auto opacity-20 object-contain hover:translate-x-0 hover:scale-90 transition-all duration-700 ease-out"
-                style={{ 
-                  filter: 'blur(1px)'
-                }}
-              />
+          </div>
+          
+          {/* Top Hero Content */}
+          <div className="absolute top-1/4 left-0 right-0 text-center z-20">
+            <div className="animate-fade-in-up">
+              <h2 className="text-white text-3xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-lg">
+                Experience the power of
+              </h2>
+            </div>
+          </div>
+          
+          {/* Model Image - Positioned like Hims */}
+          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-30">
+            <img 
+              src={modelImageSecond}
+              alt="Transform Commerce" 
+              className="h-[70vh] w-auto object-contain animate-float"
+              data-testid="hero-model-image"
+              style={{
+                filter: 'drop-shadow(0 25px 50px rgba(0, 0, 0, 0.3))'
+              }}
+            />
+          </div>
+          
+          {/* Scroll Indicator */}
+          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20">
+            <div className="animate-bounce">
+              <ChevronRight className="w-6 h-6 text-white/70 rotate-90" />
             </div>
           </div>
         </section>

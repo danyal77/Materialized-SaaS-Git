@@ -54,7 +54,10 @@ h1:is(.page-title, .main-heading) {
   .animate-fade-in-carousel,
   .animate-hero-fade-in,
   .animate-slide-in,
-  .animate-slide-out {
+  .animate-slide-out,
+  .animate-hims-text,
+  .animate-hims-text-reverse,
+  .animate-float {
     animation: none !important;
   }
   
@@ -66,7 +69,8 @@ h1:is(.page-title, .main-heading) {
   }
   
   /* Keep fade-in but remove motion */
-  .animate-fade-in-carousel {
+  .animate-fade-in-carousel,
+  .animate-fade-in-up {
     opacity: 1 !important;
     transform: none !important;
   }
@@ -102,6 +106,67 @@ h1:is(.page-title, .main-heading) {
   100% {
     background-position: -200% center;
   }
+}
+
+/* Hims-style Background Text Animations */
+@keyframes hims-text {
+  0% {
+    transform: translateX(-10px);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+  100% {
+    transform: translateX(-10px);
+  }
+}
+
+@keyframes hims-text-reverse {
+  0% {
+    transform: translateX(10px);
+  }
+  50% {
+    transform: translateX(-10px);
+  }
+  100% {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-hims-text {
+  animation: hims-text 8s ease-in-out infinite;
+}
+
+.animate-hims-text-reverse {
+  animation: hims-text-reverse 8s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 1s ease-out forwards;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
 }
 
 .animate-shimmer {
