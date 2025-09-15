@@ -22,7 +22,7 @@ export default function VideoLibrary() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: videos, isLoading } = useQuery({
+  const { data: videos, isLoading } = useQuery<VideoType[]>({
     queryKey: ['/api/videos'],
   });
 
@@ -262,7 +262,7 @@ export default function VideoLibrary() {
                               <div className="flex items-center space-x-4 text-sm text-gray-500">
                                 <span data-testid="video-views">{video.views || 0} views</span>
                                 <span data-testid="video-date">
-                                  {new Date(video.createdAt).toLocaleDateString()}
+                                  {video.createdAt ? new Date(video.createdAt).toLocaleDateString() : 'No date'}
                                 </span>
                                 <Badge className={getStatusColor(video.status)} data-testid="video-status">
                                   {video.status}
@@ -313,10 +313,10 @@ export default function VideoLibrary() {
                             </div>
                           </div>
                           
-                          {video.aiAnalysis && (
+                          {video.aiAnalysis && typeof video.aiAnalysis === 'object' && 'totalProducts' in video.aiAnalysis && (
                             <div className="mt-3 text-sm text-gray-600">
                               <span className="font-medium">AI Analysis: </span>
-                              {video.aiAnalysis.totalProducts} products identified
+                              {String((video.aiAnalysis as any).totalProducts)} products identified
                             </div>
                           )}
                         </div>
