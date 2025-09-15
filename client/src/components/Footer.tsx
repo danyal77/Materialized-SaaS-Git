@@ -120,11 +120,11 @@ export function Footer() {
             </p>
             <div className="space-y-2 text-sm text-muted-foreground dark:text-muted-foreground">
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#404040]" />
+                <Mail className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
                 <span>partners@one30m.com</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#404040]" />
+                <Phone className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
                 <span>(33)751-305-919</span>
               </div>
             </div>
@@ -301,21 +301,21 @@ export function Footer() {
         {!showChatbot ? (
           <Button
             onClick={() => setShowChatbot(true)}
-            className="bg-[#404040] hover:bg-[#303030] text-white rounded-full p-4 shadow-lg"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full p-4 shadow-lg"
             data-testid="chatbot-toggle"
           >
             <MessageCircle className="w-6 h-6" />
           </Button>
         ) : (
-          <Card className="w-80 max-h-96 bg-white border-[#404040]">
-            <CardHeader className="bg-[#404040] text-white p-4">
+          <Card className="w-80 max-h-96 bg-background dark:bg-background border-border dark:border-border">
+            <CardHeader className="bg-accent text-accent-foreground p-4">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-heading">AI Assistant</CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowChatbot(false)}
-                  className="text-white hover:bg-[#303030] p-1"
+                  className="text-accent-foreground hover:bg-accent/80 p-1"
                   data-testid="chatbot-close"
                 >
                   <X className="w-4 h-4" />
@@ -333,8 +333,8 @@ export function Footer() {
                     <div
                       className={`max-w-[80%] p-2 rounded-lg text-sm ${
                         msg.type === "user"
-                          ? "bg-[#404040] text-white"
-                          : "bg-gray-100 text-black"
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
                       {msg.message}
@@ -357,7 +357,7 @@ export function Footer() {
                   <Button
                     onClick={handleSendMessage}
                     size="sm"
-                    className="bg-[#404040] hover:bg-[#303030] text-white"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground"
                     data-testid="chatbot-send"
                   >
                     <Send className="w-4 h-4" />
