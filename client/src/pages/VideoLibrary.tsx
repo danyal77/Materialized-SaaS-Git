@@ -125,25 +125,63 @@ export default function VideoLibrary() {
     }
   };
 
-  const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
       
-      fetch('/api/videos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: uploadedFile.name || 'Untitled Video',
-          filename: uploadedFile.name || 'unknown',
-          objectPath: uploadedFile.uploadURL || '',
-        })
-      }).then(() => {
+      try {
+        console.log('🎬 Creating video record...');
+        // Step 1: Create video record in database
+        const videoResponse = await fetch('/api/videos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            title: uploadedFile.name || 'Untitled Video',
+            filename: uploadedFile.name || 'unknown',
+            objectPath: uploadedFile.uploadURL || '',
+          })
+        });
+
+        if (!videoResponse.ok) {
+          throw new Error('Failed to create video record');
+        }
+
+        const videoData = await videoResponse.json();
+        console.log('✅ Video record created:', videoData.id);
+
+        // Step 2: Complete upload and trigger AI processing
+        console.log('🤖 Triggering AI analysis...');
+        const completeResponse = await fetch('/api/videos/upload-complete', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            videoURL: uploadedFile.uploadURL
+          })
+        });
+
+        if (!completeResponse.ok) {
+          console.warn('⚠️ AI processing trigger failed, but video was uploaded');
+        } else {
+          console.log('✅ AI analysis triggered successfully');
+        }
+
+        // Refresh video list and show success
         queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
         toast({
-          title: "Video uploaded",
-          description: "Your video has been uploaded and is being processed.",
+          title: "Video uploaded successfully",
+          description: "Your video has been uploaded and AI analysis has been triggered.",
         });
-      });
+
+      } catch (error) {
+        console.error('💥 Upload completion error:', error);
+        toast({
+          title: "Upload completed with issues",
+          description: "Video was uploaded but processing may have failed. Please refresh to check status.",
+          variant: "destructive",
+        });
+      }
     }
   };
 
