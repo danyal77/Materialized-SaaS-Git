@@ -109,7 +109,7 @@ export function Footer() {
     : faqData.filter(faq => faq.category === selectedCategory);
 
   return (
-    <footer className="text-foreground dark:text-foreground mt-20 w-full" style={{ backgroundColor: '#6b5555' }}>
+    <footer className="text-white mt-20 w-full" style={{ backgroundColor: '#6b5555' }}>
       <div className="w-full px-6 py-12">
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
@@ -120,16 +120,16 @@ export function Footer() {
               alt="Materialized" 
               className="h-8 w-auto filter brightness-0"
             />
-            <p className="text-muted-foreground dark:text-muted-foreground text-sm">
+            <p className="text-gray-400 text-sm">
               Transforming video commerce through AI-powered product recognition and ethical sourcing verification.
             </p>
-            <div className="space-y-2 text-sm text-muted-foreground dark:text-muted-foreground">
+            <div className="space-y-2 text-sm text-gray-400">
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
+                <Mail className="w-4 h-4 text-gray-400" />
                 <span>partners@one30m.com</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
+                <Phone className="w-4 h-4 text-gray-400" />
                 <span>(33)751-305-919</span>
               </div>
             </div>
@@ -159,35 +159,35 @@ export function Footer() {
 
           {/* Corporate */}
           <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-foreground dark:text-foreground">
+            <h4 className="font-heading font-semibold text-white">
               Corporate
             </h4>
-            <ul className="space-y-2 text-sm text-muted-foreground dark:text-muted-foreground">
-              <li><Link href="/about" className="hover:text-accent-foreground dark:hover:text-accent-foreground hover:underline transition-colors">About</Link></li>
-              <li><Link href="/careers" className="hover:text-accent-foreground dark:hover:text-accent-foreground hover:underline transition-colors">Careers</Link></li>
+            <ul className="space-y-2 text-sm text-gray-400">
+              <li><Link href="/about" className="hover:text-white hover:underline transition-colors">About</Link></li>
+              <li><Link href="/careers" className="hover:text-white hover:underline transition-colors">Careers</Link></li>
             </ul>
           </div>
 
           {/* Mission & Values */}
           <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-foreground dark:text-foreground">
+            <h4 className="font-heading font-semibold text-white">
               Mission & Impact
             </h4>
-            <ul className="space-y-2 text-sm text-muted-foreground dark:text-muted-foreground">
-              <li><Link href="/mission" className="hover:text-accent-foreground dark:hover:text-accent-foreground hover:underline transition-colors">Our Mission</Link></li>
-              <li><Link href="/ethical-sourcing" className="hover:text-accent-foreground dark:hover:text-accent-foreground hover:underline transition-colors">Ethical Sourcing</Link></li>
+            <ul className="space-y-2 text-sm text-gray-400">
+              <li><Link href="/mission" className="hover:text-white hover:underline transition-colors">Our Mission</Link></li>
+              <li><Link href="/ethical-sourcing" className="hover:text-white hover:underline transition-colors">Ethical Sourcing</Link></li>
             </ul>
           </div>
 
           {/* Support */}
           <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-foreground dark:text-foreground">
+            <h4 className="font-heading font-semibold text-white">
               Support
             </h4>
-            <ul className="space-y-2 text-sm text-muted-foreground dark:text-muted-foreground">
-              <li><Link href="/help" className="hover:text-accent-foreground dark:hover:text-accent-foreground hover:underline transition-colors">Help Center</Link></li>
-              <li><Link href="/documentation" className="hover:text-accent-foreground dark:hover:text-accent-foreground hover:underline transition-colors">Documentation</Link></li>
-              <li><Link href="/status" className="hover:text-accent-foreground dark:hover:text-accent-foreground hover:underline transition-colors">System Status</Link></li>
+            <ul className="space-y-2 text-sm text-gray-400">
+              <li><Link href="/help" className="hover:text-white hover:underline transition-colors">Help Center</Link></li>
+              <li><Link href="/documentation" className="hover:text-white hover:underline transition-colors">Documentation</Link></li>
+              <li><Link href="/status" className="hover:text-white hover:underline transition-colors">System Status</Link></li>
             </ul>
           </div>
         </div>
@@ -273,24 +273,24 @@ export function Footer() {
           <div className="bg-white/10 p-6 rounded-lg">
             <div className="flex items-center gap-3 mb-4">
               <Leaf className="w-6 h-6 text-accent-foreground dark:text-accent-foreground" />
-              <h3 className="text-xl font-heading font-bold text-foreground dark:text-foreground">Ethical Sourcing Commitment</h3>
+              <h3 className="text-xl font-heading font-bold text-white">Ethical Sourcing Commitment</h3>
             </div>
-            <p className="text-muted-foreground dark:text-muted-foreground mb-4">
+            <p className="text-gray-400 mb-4">
               All brands on our platform undergo rigorous verification to ensure ethical sourcing practices. 
               We mandate transparency in supply chains and sustainable production methods.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-accent-foreground dark:bg-accent-foreground rounded-full"></div>
-                <span className="text-muted-foreground dark:text-muted-foreground">Fair Labor Practices</span>
+                <span className="text-gray-400">Fair Labor Practices</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-accent-foreground dark:bg-accent-foreground rounded-full"></div>
-                <span className="text-muted-foreground dark:text-muted-foreground">Sustainable Materials</span>
+                <span className="text-gray-400">Sustainable Materials</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-accent-foreground dark:bg-accent-foreground rounded-full"></div>
-                <span className="text-muted-foreground dark:text-muted-foreground">Supply Chain Transparency</span>
+                <span className="text-gray-400">Supply Chain Transparency</span>
               </div>
             </div>
           </div>
