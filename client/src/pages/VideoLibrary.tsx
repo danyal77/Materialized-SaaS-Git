@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "wouter";
-import { Video, Edit, Copy, Trash2, BarChart3, Upload, Search, Palette, Grid3X3, List, Calendar, SortAsc, SortDesc } from "lucide-react";
+import { Video, Edit, Copy, Trash2, BarChart3, Upload, Search, Palette, Grid3X3, List, Calendar, SortAsc, SortDesc, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,12 +19,62 @@ export default function VideoLibrary() {
   const [editingCarousel, setEditingCarousel] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
+  const [showLogin, setShowLogin] = useState(false);
+  const [loginForm, setLoginForm] = useState({ username: 'demo_creator', password: 'Demo123!' });
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Check authentication status
+  const { data: authUser, error: authError } = useQuery({
+    queryKey: ['/api/auth/user'],
+    retry: false,
+  });
+  
+  const isAuthenticated = !!authUser && !authError;
 
   const { data: videos, isLoading } = useQuery<VideoType[]>({
     queryKey: ['/api/videos'],
+    enabled: isAuthenticated, // Only fetch videos if authenticated
   });
+  
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoggingIn(true);
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(loginForm)
+      });
+      
+      if (response.ok) {
+        queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
+        setShowLogin(false);
+        toast({
+          title: "Login successful",
+          description: "You can now upload videos!",
+        });
+      } else {
+        const error = await response.json();
+        toast({
+          title: "Login failed",
+          description: error.message || "Invalid credentials",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Login failed",
+        description: "Network error. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
 
   const deleteVideoMutation = useMutation({
     mutationFn: async (videoId: string) => {
@@ -129,18 +179,35 @@ export default function VideoLibrary() {
           <div>
             <h1 className="text-4xl lg:text-5xl font-black text-gray-900" data-testid="page-title">Video Library</h1>
             <p className="text-gray-600">Manage your video content and product overlays</p>
+            {!isAuthenticated && (
+              <p className="text-red-600 mt-2 font-medium">⚠️ Please log in to access upload features</p>
+            )}
           </div>
           
-          <ObjectUploader
-            maxNumberOfFiles={1}
-            maxFileSize={500 * 1024 * 1024}
-            onGetUploadParameters={handleFileUpload}
-            onComplete={handleUploadComplete}
-            buttonClassName="btn-materialized"
-          >
-            <Upload className="w-4 h-4 mr-2" />
-            Upload Video
-          </ObjectUploader>
+          <div className="flex gap-3 items-center">
+            {!isAuthenticated ? (
+              <Button onClick={() => setShowLogin(true)} className="btn-materialized">
+                <LogIn className="w-4 h-4 mr-2" />
+                Login to Upload
+              </Button>
+            ) : (
+              <ObjectUploader
+                maxNumberOfFiles={1}
+                maxFileSize={500 * 1024 * 1024}
+                onGetUploadParameters={handleFileUpload}
+                onComplete={handleUploadComplete}
+                buttonClassName="btn-materialized"
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                Upload Video
+              </ObjectUploader>
+            )}
+            {isAuthenticated && authUser && (authUser as any).username && (
+              <div className="text-sm text-gray-600">
+                Logged in as: <span className="font-medium text-[#404040]">{(authUser as any).username}</span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Filters and Controls */}
@@ -330,7 +397,7 @@ export default function VideoLibrary() {
                           {video.aiAnalysis && typeof video.aiAnalysis === 'object' && 'totalProducts' in video.aiAnalysis && (
                             <div className="mt-3 text-sm text-gray-600">
                               <span className="font-medium">AI Analysis: </span>
-                              {String((video.aiAnalysis as any).totalProducts)} products identified
+                              <span>{String((video.aiAnalysis as any).totalProducts)} products identified</span>
                             </div>
                           )}
                         </div>
@@ -338,6 +405,52 @@ export default function VideoLibrary() {
                     </CardContent>
                   </Card>
                 ))}
+              </div>
+            )}
+            
+            {/* Login Modal */}
+            {showLogin && (
+              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                <Card className="w-full max-w-md">
+                  <CardHeader>
+                    <CardTitle>Login to Video Library</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <form onSubmit={handleLogin} className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Username</label>
+                        <Input
+                          value={loginForm.username}
+                          onChange={(e) => setLoginForm(prev => ({ ...prev, username: e.target.value }))}
+                          placeholder="demo_creator"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Password</label>
+                        <Input
+                          type="password"
+                          value={loginForm.password}
+                          onChange={(e) => setLoginForm(prev => ({ ...prev, password: e.target.value }))}
+                          placeholder="Demo123!"
+                          required
+                        />
+                      </div>
+                      <div className="flex gap-2 pt-4">
+                        <Button type="submit" disabled={isLoggingIn} className="flex-1">
+                          {isLoggingIn ? "Logging in..." : "Login"}
+                        </Button>
+                        <Button type="button" variant="outline" onClick={() => setShowLogin(false)}>
+                          Cancel
+                        </Button>
+                      </div>
+                      <div className="text-xs text-gray-500 mt-3">
+                        Demo accounts: demo_creator, demo_brand, demo_publisher<br />
+                        Password: Demo123!
+                      </div>
+                    </form>
+                  </CardContent>
+                </Card>
               </div>
             )}
             
