@@ -8,13 +8,23 @@
 @tailwind utilities;
 
 
+/* Global H1 Styling - 32px sitewide */
+h1 {
+  font-size: 32px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.05em !important;
+  margin-bottom: 20px !important;
+}
+
 /* Apply Orbitron font ONLY to main page headings */
 .page-title, 
 .main-heading,
 h1:is(.page-title, .main-heading) {
   font-family: 'Orbitron', monospace !important;
+  font-size: 32px !important;
   font-weight: 900 !important;
   letter-spacing: 0.05em !important;
+  margin-bottom: 20px !important;
 }
 
 /* Dynamic Product Carousel Animations */
@@ -1298,4 +1308,61 @@ h1:is(.page-title, .main-heading) {
 /* Chrome Ball Cursor - Prevent click interception */
 .chrome-ball-cursor {
   pointer-events: none !important;
+}
+
+/* Global Spacing Standards */
+/* 20px spacing between all major elements */
+.page-container {
+  padding: 20px;
+}
+
+.page-container > * + * {
+  margin-top: 20px;
+}
+
+/* Consistent sidebar to content spacing */
+.sidebar-content-wrapper {
+  padding-left: 20px;
+}
+
+/* H1 to paragraph spacing - 20px */
+h1 + p,
+h1 + div > p:first-child {
+  margin-top: 20px !important;
+}
+
+/* Global element spacing - 20px between elements */
+.space-y-20 > * + * {
+  margin-top: 20px !important;
+}
+
+.mb-20 {
+  margin-bottom: 20px !important;
+}
+
+.mt-20 {
+  margin-top: 20px !important;
+}
+
+.p-20 {
+  padding: 20px !important;
+}
+
+/* Ensure consistent spacing in main content areas */
+.main-content {
+  padding: 20px;
+}
+
+.main-content > * + * {
+  margin-top: 20px;
+}
+
+/* Dashboard and page specific spacing */
+.max-w-7xl.mx-auto {
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+}
+
+.max-w-7xl.mx-auto > * + * {
+  margin-top: 20px !important;
 }

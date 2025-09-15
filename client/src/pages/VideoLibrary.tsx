@@ -173,11 +173,11 @@ export default function VideoLibrary() {
 
   return (
     <div className="min-h-screen bg-section">
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto main-content">
         {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-4xl lg:text-5xl font-black text-gray-900" data-testid="page-title">Video Library</h1>
+            <h1 className="font-black text-gray-900" data-testid="page-title">Video Library</h1>
             <p className="text-gray-600">Manage your video content and product overlays</p>
             {!isAuthenticated && (
               <p className="text-red-600 mt-2 font-medium">⚠️ Please log in to access upload features</p>

@@ -304,15 +304,15 @@ export default function GlobalVideoLibrary() {
 
   return (
     <div className="min-h-screen bg-section">
-      <div className="max-w-7xl mx-auto p-8">
+      <div className="max-w-7xl mx-auto main-content">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-3xl lg:text-4xl font-black text-gray-900">
+              <h1 className="font-black text-gray-900">
                 Global Video Library
               </h1>
-              <p className="text-gray-600 mt-2">Discover and curate a video playlist from creators worldwide. Filter by category, select content for your audience & generate a new revenue stream.</p>
+              <p className="text-gray-600">Discover and curate a video playlist from creators worldwide. Filter by category, select content for your audience & generate a new revenue stream.</p>
             </div>
             
             {selectedVideos.length > 0 && (

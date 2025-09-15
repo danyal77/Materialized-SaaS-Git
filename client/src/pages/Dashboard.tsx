@@ -306,12 +306,12 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-section">
-      <div className="max-w-7xl mx-auto p-8">
+      <div className="max-w-7xl mx-auto main-content">
         {/* Header with Upload */}
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="lg:text-5xl font-black text-gray-900 text-[24px]">Dashboard</h1>
-            <p className="text-gray-600 mt-2">Manage your video commerce platform</p>
+            <h1 className="font-black text-gray-900">Dashboard</h1>
+            <p className="text-gray-600">Manage your video commerce platform</p>
           </div>
           <div className="flex gap-4">
             <ObjectUploader
