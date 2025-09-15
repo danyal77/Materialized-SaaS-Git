@@ -1601,7 +1601,7 @@ export default function Dashboard() {
         )}
 
         {/* Video of the Week */}
-        <div className="mb-8">
+        <div id="video-demo" className="mb-8">
           <Card data-testid="video-of-the-week-card">
             <CardHeader>
               <CardTitle>
@@ -1639,7 +1639,7 @@ export default function Dashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div id="quick-actions" className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
