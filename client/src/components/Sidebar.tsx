@@ -30,7 +30,7 @@ import materializedLogoPath from "@assets/Materialized short logo_1754593436693.
 import { useAuth } from "@/hooks/useAuth";
 
 const navigation = [
-  { name: "Dashboard", href: "/", icon: Home, category: "main" },
+  { name: "Dashboard", href: "/dashboard", icon: Home, category: "main" },
   { name: "My Videos", href: "/videos", icon: Video, category: "content" },
   { name: "Global Video Library", href: "/global-videos", icon: Globe, category: "content" },
   { name: "Products", href: "/products", icon: Package, category: "content" },

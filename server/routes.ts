@@ -1,6 +1,6 @@
 import express, { type Express, Request, RequestHandler } from "express";
 import { createServer, type Server } from "http";
-import { getSession } from "./replitAuth";
+import { getSession, isAuthenticated } from "./replitAuth";
 import { checkSubscriptionStatus } from "@shared/subscription-utils";
 
 // Extend Express Request interface to include authentication and multer file properties
@@ -854,7 +854,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Auth routes - updated to use new authentication
-  app.get('/api/auth/user', isAuthenticatedUser, async (req: any, res) => {
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const user = req.user;
       const { password: _, ...safeUser } = user;
@@ -874,7 +874,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // SECURITY: Removed legacy insecure middleware - use requireUserSubscription from replitAuth.ts
 
   // Current User Profile routes
-  app.get("/api/profile/current", isAuthenticatedUser, async (req: any, res) => {
+  app.get("/api/profile/current", isAuthenticated, async (req: any, res) => {
     try {
       const user = req.user;
       
