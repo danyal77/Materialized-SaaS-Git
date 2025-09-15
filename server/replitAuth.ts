@@ -170,17 +170,31 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
 export const requireSubscription: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.claims?.sub) {
+  // Handle both OAuth (Replit Auth) and session-based authentication
+  let userId: string | null = null;
+  let dbUser: any = null;
+
+  if (req.isAuthenticated && req.isAuthenticated() && user?.claims?.sub) {
+    // OAuth authentication (Replit Auth) - user has claims
+    userId = user.claims.sub;
+  } else if (user?.id) {
+    // Session-based authentication - user is the database user directly
+    userId = user.id;
+    dbUser = user; // Already have the database user
+  }
+
+  if (!userId) {
     return res.status(401).json({ message: "Authentication required" });
   }
 
   try {
-    // Get user from database using authenticated user's ID
-    const userId = user.claims.sub;
-    const dbUser = await storage.getUser(userId);
-    
+    // Get user from database if we don't already have it
     if (!dbUser) {
-      return res.status(404).json({ message: "User not found" });
+      dbUser = await storage.getUser(userId);
+      
+      if (!dbUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
     }
 
     // Import subscription utils here to avoid circular dependency

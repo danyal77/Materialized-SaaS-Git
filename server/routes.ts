@@ -399,15 +399,17 @@ export const isAuthenticatedUser: RequestHandler = async (req, res, next) => {
   }
 };
 
-// Session-based subscription requirement middleware
+// Session-based subscription middleware that works with isAuthenticatedUser
 export const requireUserSubscription: RequestHandler = async (req, res, next) => {
   const user = (req as any).user;
-
+  
   if (!user) {
     return res.status(401).json({ message: "Authentication required" });
   }
 
   try {
+    // Import subscription utils here to avoid circular dependency
+    const { checkSubscriptionStatus } = await import("@shared/subscription-utils");
     const subscriptionStatus = checkSubscriptionStatus(user);
     
     if (!subscriptionStatus.hasActiveSubscription) {
@@ -423,7 +425,7 @@ export const requireUserSubscription: RequestHandler = async (req, res, next) =>
       });
     }
 
-    // Attach user to request for use in route handlers
+    // Attach user to request as dbUser for compatibility with existing endpoints
     (req as any).dbUser = user;
     return next();
   } catch (error) {
@@ -1012,7 +1014,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video routes
-  app.get("/api/videos", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.get("/api/videos", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { hashtags, search, category, limit = 50 } = req.query;
@@ -1055,7 +1057,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Hashtag-based search endpoints
-  app.get("/api/videos/search", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/search", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { 
@@ -1167,7 +1169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/videos", requireSubscription, async (req: any, res) => {
+  app.post("/api/videos", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const validatedData = toInsertVideo(req.body);
@@ -1249,7 +1251,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/videos/:id", requireSubscription, async (req: any, res) => {
+  app.put("/api/videos/:id", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const video = await storage.updateVideo(req.params.id, req.body);
       if (!video) {
@@ -1381,7 +1383,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Enhanced multi-frame analysis endpoint with real frame extraction
-  app.post("/api/videos/:id/analyze-enhanced", requireSubscription, async (req: any, res) => {
+  app.post("/api/videos/:id/analyze-enhanced", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
       const videoId = req.params.id;
       const userId = req.dbUser.id;
@@ -1470,7 +1472,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Analysis progress tracking endpoint
-  app.get("/api/videos/:id/analyze-progress", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:id/analyze-progress", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
     try {
       const videoId = req.params.id;
       
@@ -2740,7 +2742,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video product overlay routes
-  app.get("/api/videos/:videoId/products", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:videoId/products", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
     try {
       const videoProducts = await storage.getVideoProducts(req.params.videoId);
       const productsWithDetails = await Promise.all(
@@ -3853,7 +3855,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Carousel Configuration routes
-  app.put("/api/videos/:id/carousel-config", requireSubscription, async (req: any, res) => {
+  app.put("/api/videos/:id/carousel-config", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
     try {
       const videoId = req.params.id;
       const carouselConfig = carouselConfigSchema.parse(req.body);
@@ -3870,7 +3872,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/videos/:id/carousel-config", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:id/carousel-config", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
     try {
       const video = await storage.getVideo(req.params.id);
       if (!video) {
@@ -4293,7 +4295,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/videos/:videoId/distributions", requireSubscription, async (req: any, res) => {
+  app.get("/api/videos/:videoId/distributions", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
     try {
       const { videoId } = req.params;
       const distributions = await storage.getVideoDistributions(videoId);
@@ -4304,7 +4306,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/videos/:videoId/distributions", requireSubscription, async (req: any, res) => {
+  app.post("/api/videos/:videoId/distributions", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
     try {
       const { videoId } = req.params;
       const validatedData = insertVideoDistributionSchema.parse({
