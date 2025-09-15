@@ -10,10 +10,6 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import Layout from "@/components/Layout";
-import {
-  ArrowRight,
-  ChevronRight
-} from "lucide-react";
 
 // Use 2nd model image (woman in brown dress with arms raised)
 import modelImageSecond from "@assets/Models for Mission Page Materialized SaaS_1757950623484.png";
@@ -209,9 +205,6 @@ export default function MissionImpact() {
           
           {/* Scroll Indicator */}
           <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20">
-            <div className="animate-bounce">
-              <ChevronRight className="w-6 h-6 text-white/70 rotate-90" />
-            </div>
           </div>
         </section>
 
@@ -393,7 +386,6 @@ export default function MissionImpact() {
                           <div className="space-y-2">
                             {module.features.map((feature, featureIndex) => (
                               <div key={featureIndex} className="flex items-center gap-2">
-                                <ChevronRight className="w-4 h-4 text-black" />
                                 <span className="text-sm text-gray-700">{feature}</span>
                               </div>
                             ))}
@@ -442,7 +434,6 @@ export default function MissionImpact() {
                 data-testid="cta-partner-button"
               >
                 Become a Partner
-                <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
               <Button
                 size="lg"

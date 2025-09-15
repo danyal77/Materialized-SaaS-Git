@@ -340,6 +340,11 @@ h1:is(.page-title, .main-heading) {
   --sidebar-accent-foreground: hsl(0 0% 85%);
   --sidebar-border: hsl(205.7143 15.7895% 26.0784%);
   --sidebar-ring: hsl(0 0% 25%);
+  
+  /* Materialized Brand Colors - Dark Mode */
+  --section-bg: hsl(228 9.8039% 12%); /* Dark section background */
+  --section-contrast: hsl(228 9.8039% 15%); /* Darker contrast */
+  --button-hover: hsl(0 0% 60%); /* Light grey for button hover states */
   --font-sans: 'Inter', sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
@@ -805,7 +810,7 @@ h1:is(.page-title, .main-heading) {
   }
 }
 
-/* Footer 3D Social Media Icons - Simplified */
+/* Footer 3D Social Media Icons - Theme Aware */
 .footer-social-icon {
   display: inline-flex;
   align-items: center;
@@ -815,26 +820,26 @@ h1:is(.page-title, .main-heading) {
   border-radius: 10px;
   text-decoration: none;
   position: relative;
-  background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
-  color: #404040;
-  border: 1px solid #d1d5db;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  border: 1px solid hsl(var(--border));
   transform: perspective(400px) rotateX(8deg) translateZ(5px);
   transition: all 0.3s ease;
   box-shadow: 
     0 6px 12px rgba(0, 0, 0, 0.1),
     0 2px 6px rgba(0, 0, 0, 0.05),
-    inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
 .footer-social-icon:hover {
   transform: perspective(400px) rotateX(0deg) translateY(-3px) translateZ(8px) scale(1.05);
-  background: linear-gradient(135deg, #404040, #303030);
-  color: #ffffff;
-  border-color: #404040;
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+  border-color: hsl(var(--accent));
   box-shadow: 
     0 8px 16px rgba(0, 0, 0, 0.15),
     0 4px 8px rgba(0, 0, 0, 0.1),
-    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+    inset 0 1px 2px rgba(255, 255, 255, 0.1);
 }
 
 .footer-social-icon:active {
