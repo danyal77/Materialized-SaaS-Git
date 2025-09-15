@@ -28,6 +28,7 @@ import {
 import ReferralForm from "@/components/ReferralForm";
 import materializedLogoPath from "@assets/Materialized short logo_1754593436693.png";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: Home, category: "main" },
@@ -65,6 +66,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const [location] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   // Use real authentication data
   const { user: authUser, isAuthenticated } = useAuth();
@@ -201,7 +203,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 min-h-0 overflow-y-auto scrollbar-thin p-4">
+      <nav className={`flex-1 min-h-0 p-4 ${isMobile ? 'overflow-y-auto scrollbar-thin' : 'overflow-y-hidden'}`}>
         <div className="space-y-6 pb-4">
           {Object.entries(groupedNavigation).map(([category, items]) => (
             <div key={category}>
