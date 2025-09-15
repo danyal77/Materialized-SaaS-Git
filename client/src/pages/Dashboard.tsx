@@ -311,7 +311,6 @@ export default function Dashboard() {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="font-black text-gray-900">Dashboard</h1>
-            <p className="text-gray-600">Manage your video commerce platform</p>
           </div>
           <div className="flex gap-4">
             <ObjectUploader
@@ -332,45 +331,45 @@ export default function Dashboard() {
           <nav className="flex flex-wrap gap-2">
             <button 
               onClick={() => document.getElementById('stats-overview')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
               data-testid="nav-stats"
             >
-              📊 Stats Overview
+              Stats Overview
             </button>
             <button 
               onClick={() => document.getElementById('affiliate-links')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
               data-testid="nav-affiliate"
             >
-              🔗 Affiliate Links
+              Affiliate Links
             </button>
             <button 
               onClick={() => document.getElementById('charity-support')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
               data-testid="nav-charity"
             >
-              ❤️ Charity Support
+              Charity Support
             </button>
             <button 
               onClick={() => document.getElementById('video-demo')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
               data-testid="nav-demo"
             >
-              🎥 Video Demo
+              Video Demo
             </button>
             <button 
               onClick={() => document.getElementById('quick-actions')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
               data-testid="nav-actions"
             >
-              ⚡ Quick Actions
+              Quick Actions
             </button>
             <button 
               onClick={() => document.getElementById('performance')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
               data-testid="nav-performance"
             >
-              📈 Performance
+              Performance
             </button>
           </nav>
         </div>
