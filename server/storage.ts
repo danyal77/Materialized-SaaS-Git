@@ -2285,6 +2285,19 @@ export class MemStorage implements IStorage {
       };
       const user = await this.createUser(basicUserData);
       
+      // For demo users, set active subscription for testing purposes
+      if (userData.username.startsWith('demo_')) {
+        const subscriptionEndsAt = new Date();
+        subscriptionEndsAt.setFullYear(subscriptionEndsAt.getFullYear() + 1); // 1 year from now
+        
+        user.subscriptionTier = "premium";
+        user.subscriptionStatus = "active";  
+        user.subscriptionEndsAt = subscriptionEndsAt;
+        this.users.set(user.id, user); // Update the stored user
+        
+        console.log(`[DEMO USER] Activated premium subscription for ${userData.username}`);
+      }
+      
       // Update profile with CRM fields separately
       const profileData = {
         username: userData.username, // Required field

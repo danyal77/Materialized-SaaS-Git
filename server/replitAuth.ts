@@ -31,6 +31,12 @@ export function getSession() {
     ttl: sessionTtl,
     tableName: "sessions",
   });
+  
+  // Environment-aware secure cookie setting
+  // secure: true only for production HTTPS, false for development HTTP
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isHTTPS = process.env.HTTPS === 'true' || process.env.NODE_ENV === 'production';
+  
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
@@ -38,8 +44,9 @@ export function getSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: true,
+      secure: isProduction && isHTTPS,
       maxAge: sessionTtl,
+      sameSite: isProduction ? 'strict' : 'lax', // More lenient for development
     },
   });
 }
