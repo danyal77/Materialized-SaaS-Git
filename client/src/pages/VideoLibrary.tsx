@@ -51,14 +51,28 @@ export default function VideoLibrary() {
   });
 
   const handleFileUpload = async () => {
-    const response = await fetch('/api/objects/upload', {
-      method: 'POST',
-    });
-    const { uploadURL } = await response.json();
-    return {
-      method: 'PUT' as const,
-      url: uploadURL,
-    };
+    console.log('🚀 Getting upload parameters...');
+    try {
+      const response = await fetch('/api/objects/upload', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        console.error('❌ Upload URL fetch failed:', response.status, response.statusText);
+        throw new Error(`Failed to get upload URL: ${response.status}`);
+      }
+      
+      const { uploadURL } = await response.json();
+      console.log('✅ Got upload URL successfully');
+      return {
+        method: 'PUT' as const,
+        url: uploadURL,
+      };
+    } catch (error) {
+      console.error('💥 Upload parameter error:', error);
+      throw error;
+    }
   };
 
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {

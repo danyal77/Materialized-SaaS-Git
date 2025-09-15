@@ -327,8 +327,56 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* Dashboard Navigation Menu */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-8 p-4">
+          <nav className="flex flex-wrap gap-2">
+            <button 
+              onClick={() => document.getElementById('stats-overview')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              data-testid="nav-stats"
+            >
+              📊 Stats Overview
+            </button>
+            <button 
+              onClick={() => document.getElementById('affiliate-links')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              data-testid="nav-affiliate"
+            >
+              🔗 Affiliate Links
+            </button>
+            <button 
+              onClick={() => document.getElementById('charity-support')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              data-testid="nav-charity"
+            >
+              ❤️ Charity Support
+            </button>
+            <button 
+              onClick={() => document.getElementById('video-demo')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              data-testid="nav-demo"
+            >
+              🎥 Video Demo
+            </button>
+            <button 
+              onClick={() => document.getElementById('quick-actions')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              data-testid="nav-actions"
+            >
+              ⚡ Quick Actions
+            </button>
+            <button 
+              onClick={() => document.getElementById('performance')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#404040] hover:bg-gray-50 rounded-md transition-colors"
+              data-testid="nav-performance"
+            >
+              📈 Performance
+            </button>
+          </nav>
+        </div>
+
         {/* Stats this month - TOP PRIORITY SECTION */}
-        <div className="mb-8">
+        <div id="stats-overview" className="mb-8">
           <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
               <CardTitle className="text-[#404040]">
@@ -403,7 +451,7 @@ export default function Dashboard() {
         )}
 
         {/* Affiliate Links Management Section */}
-        <div className="mb-8">
+        <div id="affiliate-links" className="mb-8">
           <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
               <CardTitle className="text-[#404040]">
@@ -1242,7 +1290,7 @@ export default function Dashboard() {
         </div>
 
         {/* Performance Analytics Section */}
-        <div className="mb-8">
+        <div id="performance" className="mb-8">
           <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -1488,7 +1536,7 @@ export default function Dashboard() {
 
         {/* Charity Commitment */}
         {charityCommitment ? (
-          <div className="mb-8">
+          <div id="charity-support" className="mb-8">
             <Card data-testid="charity-commitment-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
