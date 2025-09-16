@@ -3,6 +3,7 @@ import { Play, Pause, Volume2, Maximize, Grid3X3, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ProductOverlay from "./ProductOverlay";
 import DynamicProductCarousel from "./DynamicProductCarousel";
+import ProductCarouselOverlay from "./ProductCarouselOverlay";
 import FinalProductGrid from "./FinalProductGrid";
 import type { Video, VideoProduct, VideoAIAnalysis, SceneChange as SchemaSceneChange } from "@shared/schema";
 
@@ -54,6 +55,10 @@ interface VideoPlayerProps {
   enableAIRecognition?: boolean;
   className?: string;
   embeddedContext?: EmbeddedTrackingContext;
+  // New props for ProductCarouselOverlay
+  useOverlayCarousel?: boolean;
+  overlayCarouselPosition?: 'bottom' | 'top' | 'left' | 'right';
+  enableMagneticEffect?: boolean;
 }
 
 export default function VideoPlayer({ 
@@ -67,7 +72,11 @@ export default function VideoPlayer({
   enableSceneRetraction = true,
   enableAIRecognition = true,
   className = "",
-  embeddedContext
+  embeddedContext,
+  // New ProductCarouselOverlay props
+  useOverlayCarousel = false,
+  overlayCarouselPosition = 'bottom',
+  enableMagneticEffect = true
 }: VideoPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -447,17 +456,34 @@ export default function VideoPlayer({
         />
       ))}
 
-      {/* Dynamic Product Carousel */}
+      {/* Dynamic Product Carousel - Choose between original or enhanced overlay */}
       {showDynamicCarousel && (
-        <DynamicProductCarousel
-          video={video}
-          currentTime={currentTime}
-          isVisible={showControls && !isVideoEnded}
-          onProductClick={onProductClick}
-          sceneChangeTriggered={sceneChangeTriggered}
-          currentScene={currentScene}
-          className="animate-fade-in-carousel"
-        />
+        <>
+          {useOverlayCarousel ? (
+            <ProductCarouselOverlay
+              video={video}
+              currentTime={currentTime}
+              isVisible={showControls && !isVideoEnded}
+              recognizedProducts={recognizedProducts}
+              position={overlayCarouselPosition}
+              onProductClick={onProductClick}
+              sceneChangeTriggered={sceneChangeTriggered}
+              currentScene={currentScene}
+              className="animate-fade-in-carousel"
+              enableMagneticEffect={enableMagneticEffect}
+            />
+          ) : (
+            <DynamicProductCarousel
+              video={video}
+              currentTime={currentTime}
+              isVisible={showControls && !isVideoEnded}
+              onProductClick={onProductClick}
+              sceneChangeTriggered={sceneChangeTriggered}
+              currentScene={currentScene}
+              className="animate-fade-in-carousel"
+            />
+          )}
+        </>
       )}
       
       {/* Final Product Grid */}

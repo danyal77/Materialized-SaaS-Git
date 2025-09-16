@@ -223,8 +223,58 @@ h1:is(.page-title, .main-heading) {
     transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px) translateZ(0px);
   }
   100% {
-    transform: perspective(1000px) rotateX(-2deg) rotateY(1deg) translateY(-8px) translateZ(20px);
+    transform: perspective(1000px) rotateX(5deg) rotateY(-2deg) translateY(-4px) translateZ(20px);
   }
+}
+
+@keyframes cta-button-glow {
+  0%, 100% {
+    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.6), 0 0 20px rgba(139, 92, 246, 0.4);
+  }
+}
+
+.cta-button {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed, #6d28d9);
+  border: 2px solid rgba(139, 92, 246, 0.3);
+  box-shadow: 
+    0 8px 32px rgba(139, 92, 246, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.1),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.cta-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+  border-radius: inherit;
+  z-index: -1;
+}
+
+.cta-button:hover {
+  transform: perspective(1000px) rotateX(5deg) rotateY(-2deg) translateY(-4px) translateZ(20px);
+  box-shadow: 
+    0 12px 48px rgba(139, 92, 246, 0.5),
+    0 0 30px rgba(139, 92, 246, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.2),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.cta-button:active {
+  transform: perspective(1000px) rotateX(2deg) rotateY(-1deg) translateY(-1px) translateZ(10px);
+  box-shadow: 
+    0 4px 20px rgba(139, 92, 246, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.15),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15);
 }
 
 @keyframes cta-button-press {
