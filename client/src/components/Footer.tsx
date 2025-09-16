@@ -190,7 +190,6 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li><Link href="/help" className="hover:text-white hover:underline transition-colors">Help Center</Link></li>
-              <li><Link href="/documentation" className="hover:text-white hover:underline transition-colors">Documentation</Link></li>
               <li><Link href="/status" className="hover:text-white hover:underline transition-colors">System Status</Link></li>
             </ul>
           </div>
