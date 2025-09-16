@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,20 +11,36 @@ import {
   Clock,
   Package,
   ExternalLink,
-  TestTube
+  TestTube,
+  Eye,
+  Target
 } from "lucide-react";
 import VideoTimelineEditor from "@/components/VideoTimelineEditor";
 import DynamicProductCarousel from "@/components/DynamicProductCarousel";
-import type { Video as VideoType } from "@shared/schema";
+import ObjectRecognitionPanel from "@/components/ObjectRecognitionPanel";
+import type { Video as VideoType, Product } from "@shared/schema";
+import type { ProductIdentification } from "@/components/ObjectRecognitionPanel";
 
 export default function VideoEditor() {
   const [selectedVideo, setSelectedVideo] = useState<VideoType | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [showOverlays, setShowOverlays] = useState(false);
+  const [recognizedProducts, setRecognizedProducts] = useState<ProductIdentification[]>([]);
 
   // Fetch videos for demo purposes
   const { data: videos = [], isLoading } = useQuery<VideoType[]>({
     queryKey: ['/api/videos'],
+  });
+
+  // Fetch available inventory products
+  const { data: availableProducts = [] } = useQuery<Product[]>({
+    queryKey: ['/api/products'],
+  });
+
+  // Fetch AI recognition results for current video
+  const { data: recognitionData = [] } = useQuery<ProductIdentification[]>({
+    queryKey: [`/api/videos/${selectedVideo?.id || 'demo-video-1'}/recognition`],
+    enabled: !!selectedVideo?.id,
   });
 
   // Mock video for testing if no videos exist
@@ -38,46 +54,142 @@ export default function VideoEditor() {
     thumbnailPath: 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=400',
     duration: 596, // BigBuckBunny duration
     createdAt: new Date(),
-    updatedAt: new Date(),
     status: 'published' as const,
     aiAnalysis: null,
     hashtags: [],
     hashtagMetadata: null,
     views: 0,
-    likes: 0,
-    shares: 0,
     category: 'demo',
     isPublic: true,
     publishedAt: new Date(),
     totalClicks: 0,
     totalConversions: 0,
     totalRevenue: '0.00',
-    conversionRate: '0.00',
-    clickThroughRate: '0.00',
-    averageSessionDuration: '0',
-    totalSessions: 0,
-    bounceRate: '0.00',
+    carouselConfig: null,
+    distributionSettings: null,
+    syncStatus: 'pending',
+    lastSyncedAt: null,
+    affiliateUrl: null,
+    utmSource: null,
+    utmMedium: null,
+    utmCampaign: null,
+    utmTerm: null,
+    utmContent: null,
+    baseAffiliateUrl: null,
+    trackingId: null
   };
 
   const testVideo = selectedVideo || (videos.length > 0 ? videos[0] : mockVideo);
+
+  // Handle recognition management callbacks
+  const handleUpdateRecognition = (productId: string, updates: Partial<ProductIdentification>) => {
+    setRecognizedProducts(prev => 
+      prev.map(product => 
+        (product.productId || '') === productId 
+          ? { ...product, ...updates }
+          : product
+      )
+    );
+  };
+
+  const handleDeleteRecognition = (productId: string) => {
+    setRecognizedProducts(prev => 
+      prev.filter(product => (product.productId || '') !== productId)
+    );
+  };
+
+  const handleMapProduct = (recognizedProductId: string, inventoryProductId: string) => {
+    const inventoryProduct = availableProducts.find(p => p.id === inventoryProductId);
+    if (inventoryProduct) {
+      setRecognizedProducts(prev =>
+        prev.map(product => 
+          (product.productId || '') === recognizedProductId
+            ? {
+                ...product,
+                inventoryMatch: {
+                  productId: inventoryProduct.id,
+                  confidence: 0.95,
+                  title: inventoryProduct.title,
+                  price: inventoryProduct.price.toString()
+                }
+              }
+            : product
+        )
+      );
+    }
+  };
+
+  // Initialize mock recognition data for demo
+  React.useEffect(() => {
+    if (recognitionData.length > 0) {
+      setRecognizedProducts(recognitionData);
+    } else {
+      // Mock recognition data for demo purposes
+      setRecognizedProducts([
+        {
+          confidence: 0.89,
+          boundingBox: { x: 25, y: 15, width: 30, height: 45 },
+          description: "Black Leather Handbag",
+          suggestedTags: ["fashion", "accessories", "handbag", "leather"],
+          estimatedPrice: "$120-150",
+          productId: "recognition_1",
+          firstSeenAt: 45,
+          lastSeenAt: 67,
+          sceneContext: "Fashion Showcase Scene"
+        },
+        {
+          confidence: 0.76,
+          boundingBox: { x: 60, y: 30, width: 25, height: 40 },
+          description: "Designer Sunglasses",
+          suggestedTags: ["accessories", "sunglasses", "fashion"],
+          estimatedPrice: "$80-120",
+          productId: "recognition_2",
+          firstSeenAt: 120,
+          lastSeenAt: 145,
+          sceneContext: "Outdoor Scene"
+        },
+        {
+          confidence: 0.92,
+          boundingBox: { x: 15, y: 25, width: 35, height: 50 },
+          description: "Blue Silk Dress",
+          suggestedTags: ["clothing", "dress", "silk", "fashion"],
+          estimatedPrice: "$200-250",
+          productId: "recognition_3",
+          firstSeenAt: 200,
+          lastSeenAt: 230,
+          sceneContext: "Evening Wear Scene",
+          inventoryMatch: {
+            productId: "prod_001",
+            confidence: 0.88,
+            title: "Elegant Blue Evening Dress",
+            price: "$225.00"
+          }
+        }
+      ]);
+    }
+  }, [recognitionData]);
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold flex items-center gap-3">
-          <Edit3 className="w-8 h-8 text-blue-600" />
-          Video Editor - External Product Overlay Demo
+          <Edit3 className="w-8 h-8 text-violet-600" />
+          Video Editor - AI Object Recognition & Product Management
         </h1>
         <p className="text-gray-600 mt-2">
-          Test and demonstrate the external product overlay functionality with timeline editing.
+          Manage AI-recognized objects, map products to your inventory, and create interactive video overlays.
         </p>
       </div>
 
       <Tabs defaultValue="editor" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 lg:w-[400px]">
+        <TabsList className="grid w-full grid-cols-4 lg:w-[600px]">
           <TabsTrigger value="editor" className="flex items-center gap-2">
             <Edit3 className="w-4 h-4" />
             Timeline Editor
+          </TabsTrigger>
+          <TabsTrigger value="recognition" className="flex items-center gap-2">
+            <Target className="w-4 h-4" />
+            Object Recognition
           </TabsTrigger>
           <TabsTrigger value="preview" className="flex items-center gap-2">
             <Play className="w-4 h-4" />
@@ -104,18 +216,22 @@ export default function VideoEditor() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">0</div>
-                  <div className="text-sm text-gray-500">Current Overlays</div>
+                  <div className="text-2xl font-bold text-violet-600">{recognizedProducts.length}</div>
+                  <div className="text-sm text-gray-500">AI Recognized Objects</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">0</div>
+                  <div className="text-2xl font-bold text-green-600">{recognizedProducts.filter(p => p.inventoryMatch).length}</div>
+                  <div className="text-sm text-gray-500">Mapped Products</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-600">{availableProducts.length}</div>
                   <div className="text-sm text-gray-500">Inventory Products</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-purple-600">0</div>
-                  <div className="text-sm text-gray-500">External Products</div>
+                  <div className="text-sm text-gray-500">Active Overlays</div>
                 </div>
               </div>
               
@@ -128,6 +244,19 @@ export default function VideoEditor() {
           </Card>
 
           <VideoTimelineEditor video={testVideo} />
+        </TabsContent>
+
+        {/* Object Recognition Tab */}
+        <TabsContent value="recognition" className="space-y-6">
+          <ObjectRecognitionPanel
+            videoId={testVideo.id}
+            recognizedProducts={recognizedProducts}
+            availableProducts={availableProducts}
+            onUpdateRecognition={handleUpdateRecognition}
+            onDeleteRecognition={handleDeleteRecognition}
+            onMapProduct={handleMapProduct}
+            data-testid="object-recognition-panel"
+          />
         </TabsContent>
 
         {/* Preview Mode Tab */}
@@ -188,11 +317,11 @@ export default function VideoEditor() {
                   </div>
                   <div className="flex items-center gap-1">
                     <Package className="w-4 h-4 text-green-600" />
-                    Inventory Overlays Active: 0
+                    Inventory Overlays Active: {recognizedProducts.filter(p => p.inventoryMatch).length}
                   </div>
                   <div className="flex items-center gap-1">
-                    <ExternalLink className="w-4 h-4 text-purple-600" />
-                    External Overlays Active: 0
+                    <Target className="w-4 h-4 text-violet-600" />
+                    AI Objects Detected: {recognizedProducts.length}
                   </div>
                 </div>
               </div>
