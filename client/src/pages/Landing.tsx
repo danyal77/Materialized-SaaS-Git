@@ -490,7 +490,7 @@ export default function Landing() {
         </div>
       </section>
       {/* Footer */}
-      <footer className="text-white py-12 bg-[#6b5555]">
+      <footer className="text-white py-12 bg-primary">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="md:col-span-2">
@@ -499,17 +499,17 @@ export default function Landing() {
                 alt="Materialized" 
                 className="h-8 w-auto mb-4 filter brightness-0 invert"
               />
-              <p className="text-gray-400 mb-4">
+              <p className="text-muted/80 mb-4">
                 The future of video commerce is here. Transform your content into revenue with AI-powered interactive experiences.
               </p>
             </div>
             <div>
-              <h4 className="font-semibold mb-4">Product</h4>
+              <h4 className="font-semibold mb-4 text-primary-foreground">Product</h4>
               <ul className="space-y-2 text-sm">
                 <li>
                   <button 
                     onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    className="text-muted/80 hover:text-primary-foreground transition-colors cursor-pointer text-left"
                     data-testid="footer-features"
                   >
                     Features
@@ -518,7 +518,7 @@ export default function Landing() {
                 <li>
                   <button 
                     onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    className="text-muted/80 hover:text-primary-foreground transition-colors cursor-pointer text-left"
                     data-testid="footer-pricing"
                   >
                     Pricing
@@ -527,7 +527,7 @@ export default function Landing() {
                 <li>
                   <Link 
                     href="/embed"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    className="text-muted/80 hover:text-primary-foreground transition-colors cursor-pointer"
                     data-testid="footer-api-docs"
                   >
                     API Docs
@@ -536,12 +536,12 @@ export default function Landing() {
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold mb-4">Company</h4>
+              <h4 className="font-semibold mb-4 text-primary-foreground">Company</h4>
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link 
                     href="/about"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    className="text-muted/80 hover:text-primary-foreground transition-colors cursor-pointer text-left"
                     data-testid="footer-about"
                   >
                     About
@@ -550,7 +550,7 @@ export default function Landing() {
                 <li>
                   <Link 
                     href="/careers"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    className="text-muted/80 hover:text-primary-foreground transition-colors cursor-pointer"
                     data-testid="footer-careers"
                   >
                     Careers
@@ -559,7 +559,7 @@ export default function Landing() {
               </ul>
             </div>
           </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
+          <div className="border-t border-muted/30 mt-8 pt-8 text-center text-sm text-muted/80">
             <p>&copy; 2025 Materialized. All rights reserved.</p>
           </div>
         </div>
