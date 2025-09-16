@@ -217,6 +217,184 @@ h1:is(.page-title, .main-heading) {
   animation: fade-in-carousel 0.6s ease-out forwards;
 }
 
+/* Comprehensive 3D CTA Button Effects */
+@keyframes cta-button-lift {
+  0% {
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px) translateZ(0px);
+  }
+  100% {
+    transform: perspective(1000px) rotateX(-2deg) rotateY(1deg) translateY(-8px) translateZ(20px);
+  }
+}
+
+@keyframes cta-button-press {
+  0% {
+    transform: perspective(1000px) rotateX(-2deg) rotateY(1deg) translateY(-8px) translateZ(20px);
+  }
+  100% {
+    transform: perspective(1000px) rotateX(1deg) rotateY(-0.5deg) translateY(-2px) translateZ(5px);
+  }
+}
+
+@keyframes cta-button-glow-pulse {
+  0% {
+    box-shadow: 
+      0 8px 25px rgba(64, 64, 64, 0.3),
+      0 3px 10px rgba(64, 64, 64, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 0 0 rgba(136, 86, 70, 0);
+  }
+  50% {
+    box-shadow: 
+      0 12px 35px rgba(64, 64, 64, 0.4),
+      0 5px 15px rgba(64, 64, 64, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 0 20px rgba(136, 86, 70, 0.3);
+  }
+  100% {
+    box-shadow: 
+      0 8px 25px rgba(64, 64, 64, 0.3),
+      0 3px 10px rgba(64, 64, 64, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 0 0 rgba(136, 86, 70, 0);
+  }
+}
+
+/* Base 3D CTA Button Styling */
+.cta-button-3d {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  
+  /* Base 3D shadow effects */
+  box-shadow: 
+    0 8px 25px rgba(64, 64, 64, 0.3),
+    0 3px 10px rgba(64, 64, 64, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  
+  /* Enhanced gradient backgrounds for depth */
+  background: linear-gradient(145deg, 
+    rgba(255, 255, 255, 0.1) 0%,
+    transparent 50%,
+    rgba(0, 0, 0, 0.05) 100%),
+    var(--button-gradient, linear-gradient(135deg, #404040 0%, #303030 100%));
+  
+  /* Subtle border for definition */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* 3D Hover Effects */
+.cta-button-3d:hover {
+  animation: cta-button-lift 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  
+  box-shadow: 
+    0 15px 40px rgba(64, 64, 64, 0.4),
+    0 8px 20px rgba(64, 64, 64, 0.3),
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+    0 0 25px rgba(136, 86, 70, 0.2);
+  
+  /* Enhanced gradient on hover */
+  background: linear-gradient(145deg, 
+    rgba(255, 255, 255, 0.15) 0%,
+    transparent 50%,
+    rgba(0, 0, 0, 0.03) 100%),
+    var(--button-gradient-hover, linear-gradient(135deg, #505050 0%, #404040 100%));
+}
+
+/* 3D Active/Press Effects */
+.cta-button-3d:active {
+  animation: cta-button-press 0.1s ease-out forwards;
+  
+  box-shadow: 
+    0 3px 8px rgba(64, 64, 64, 0.4),
+    0 1px 4px rgba(64, 64, 64, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  
+  transition: all 0.1s ease-out;
+}
+
+/* Enhanced 3D effects for primary CTAs */
+.cta-button-3d-enhanced {
+  animation: cta-button-glow-pulse 3s ease-in-out infinite;
+}
+
+.cta-button-3d-enhanced:hover {
+  animation: cta-button-lift 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+            cta-button-glow-pulse 3s ease-in-out infinite;
+}
+
+/* Brand-specific 3D variations */
+.cta-button-3d-primary {
+  --button-gradient: linear-gradient(135deg, #404040 0%, #303030 50%, #404040 100%);
+  --button-gradient-hover: linear-gradient(135deg, #505050 0%, #404040 50%, #505050 100%);
+}
+
+.cta-button-3d-secondary {
+  --button-gradient: linear-gradient(135deg, #885646 0%, #724a3d 50%, #885646 100%);
+  --button-gradient-hover: linear-gradient(135deg, #9a6452 0%, #885646 50%, #9a6452 100%);
+}
+
+.cta-button-3d-accent {
+  --button-gradient: linear-gradient(135deg, #78a85a 0%, #6b9750 50%, #78a85a 100%);
+  --button-gradient-hover: linear-gradient(135deg, #85b566 0%, #78a85a 50%, #85b566 100%);
+}
+
+/* Mobile-responsive 3D adjustments */
+@media (max-width: 768px) {
+  .cta-button-3d {
+    transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0px);
+    box-shadow: 
+      0 4px 15px rgba(64, 64, 64, 0.25),
+      0 2px 6px rgba(64, 64, 64, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  
+  .cta-button-3d:hover {
+    transform: perspective(800px) rotateX(-1deg) rotateY(0.5deg) translateY(-4px) translateZ(10px);
+    box-shadow: 
+      0 8px 20px rgba(64, 64, 64, 0.3),
+      0 4px 10px rgba(64, 64, 64, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15),
+      0 0 15px rgba(136, 86, 70, 0.15);
+  }
+  
+  .cta-button-3d:active {
+    transform: perspective(800px) rotateX(0.5deg) rotateY(-0.25deg) translateY(-1px) translateZ(3px);
+  }
+}
+
+/* Accessibility: Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  .cta-button-3d,
+  .cta-button-3d:hover,
+  .cta-button-3d:active {
+    transform: none !important;
+    animation: none !important;
+    transition: box-shadow 0.2s ease, background 0.2s ease !important;
+  }
+  
+  .cta-button-3d-enhanced {
+    animation: none !important;
+  }
+}
+
+/* Focus states for accessibility */
+.cta-button-3d:focus-visible {
+  outline: 2px solid #885646;
+  outline-offset: 4px;
+  box-shadow: 
+    0 8px 25px rgba(64, 64, 64, 0.3),
+    0 3px 10px rgba(64, 64, 64, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 4px rgba(136, 86, 70, 0.3);
+}
+
 /* Hide scrollbar for carousel */
 .scrollbar-hide {
   -ms-overflow-style: none;

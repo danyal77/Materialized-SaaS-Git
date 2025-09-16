@@ -37,24 +37,81 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
-  'data-cta'?: string
+  'data-cta'?: string | boolean
+  'data-cta-variant'?: 'primary' | 'secondary' | 'accent' | 'enhanced'
+  'data-testid'?: string
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
     
-    // Only apply 3D effects to CTA buttons (buttons with cta-button class or data-cta attribute)
-    const isCTA = className?.includes('cta-button') || props['data-cta'] === 'true'
+    // Enhanced CTA detection logic
+    const isCTA = 
+      className?.includes('cta-button') || 
+      props['data-cta'] === 'true' || 
+      props['data-cta'] === true ||
+      // Auto-detect CTA buttons based on common patterns
+      (props['data-testid'] && (
+        props['data-testid'].includes('submit') ||
+        props['data-testid'].includes('upload') ||
+        props['data-testid'].includes('book') ||
+        props['data-testid'].includes('start') ||
+        props['data-testid'].includes('subscribe') ||
+        props['data-testid'].includes('apply') ||
+        props['data-testid'].includes('refer') ||
+        props['data-testid'].includes('continue') ||
+        props['data-testid'].includes('checkout') ||
+        props['data-testid'].includes('payment') ||
+        props['data-testid'].includes('get-started') ||
+        props['data-testid'].includes('sign-up') ||
+        props['data-testid'].includes('login-submit')
+      )) ||
+      // Auto-detect based on button text content
+      (typeof props.children === 'string' && (
+        props.children.toLowerCase().includes('upload') ||
+        props.children.toLowerCase().includes('book demo') ||
+        props.children.toLowerCase().includes('start free trial') ||
+        props.children.toLowerCase().includes('subscribe') ||
+        props.children.toLowerCase().includes('get started') ||
+        props.children.toLowerCase().includes('apply now') ||
+        props.children.toLowerCase().includes('refer') ||
+        props.children.toLowerCase().includes('continue') ||
+        props.children.toLowerCase().includes('sign up') ||
+        props.children.toLowerCase().includes('buy now')
+      ))
     
-    const ctaStyles = isCTA ? {
-      boxShadow: '0 8px 25px hsl(240, 8%, 25%, 0.3), 0 3px 10px hsl(240, 8%, 25%, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-    } : {}
+    // Exclude sidebar and navigation buttons from 3D effects
+    const isExcluded = 
+      props['data-testid']?.includes('sidebar') ||
+      props['data-testid']?.includes('nav-') ||
+      props['data-testid']?.includes('mobile-nav') ||
+      className?.includes('nav-') ||
+      className?.includes('sidebar')
+    
+    // Determine 3D variant based on button variant and data attributes
+    const ctaVariant = props['data-cta-variant'] || 
+      (variant === 'default' ? 'primary' : 
+       variant === 'secondary' ? 'secondary' : 
+       variant === 'outline' ? 'accent' : 'primary')
+    
+    // Apply 3D classes only to CTA buttons (not excluded)
+    const apply3D = isCTA && !isExcluded
+    
+    const threeDClasses = apply3D ? [
+      'cta-button-3d',
+      `cta-button-3d-${ctaVariant}`,
+      // Add enhanced effects for primary actions
+      (props['data-cta-variant'] === 'enhanced' || 
+       props['data-testid']?.includes('get-started') ||
+       props['data-testid']?.includes('book') ||
+       props['data-testid']?.includes('start-free-trial')
+      ) ? 'cta-button-3d-enhanced' : ''
+    ].filter(Boolean).join(' ') : ''
     
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        style={ctaStyles}
+        className={cn(buttonVariants({ variant, size }), threeDClasses, className)}
         ref={ref}
         {...props}
       />
