@@ -215,7 +215,7 @@ export default function Landing() {
               className="h-24 w-auto drop-shadow-2xl"
             />
           </div>
-          <Badge className="bg-muted/90 text-muted-foreground mb-6 backdrop-blur-sm">
+          <Badge className="bg-white/90 text-gray-800 mb-6 backdrop-blur-sm">
             Transform Your Videos Into Revenue
           </Badge>
           <h1 className="font-black text-white mb-6 drop-shadow-2xl text-[32px]">
@@ -244,7 +244,7 @@ export default function Landing() {
               <Button
                 size="lg"
                 onClick={() => setShowLoginForm(true)}
-                className="bg-white/90 hover:bg-white text-primary hover:text-primary text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/40 backdrop-blur-sm cta-button-3d"
+                className="bg-white/90 hover:bg-white text-gray-800 hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/40 backdrop-blur-sm cta-button-3d"
                 data-testid="hero-login"
               >
                 Sign In
