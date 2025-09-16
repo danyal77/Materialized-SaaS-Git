@@ -154,7 +154,7 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       {/* Header - Hidden */}
       <header className="hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -170,19 +170,15 @@ export default function Landing() {
               <Button
                 variant="outline"
                 onClick={() => setShowLoginForm(true)}
-                className="border-[#404040] text-[#404040] hover:bg-[#404040] hover:text-white"
+                className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
                 data-testid="login-button"
               >
                 Sign In
               </Button>
               <Button
                 onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-                className="bg-black hover:bg-gray-800 text-white transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20 cta-button-3d"
                 data-testid="get-started-button"
-                style={{
-                  background: 'linear-gradient(145deg, #1a1a1a, #000000)',
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.3)'
-                }}
               >
                 Book Demo
                 <ArrowRight className="ml-2 h-4 w-4" />
@@ -219,12 +215,12 @@ export default function Landing() {
               className="h-24 w-auto drop-shadow-2xl"
             />
           </div>
-          <Badge className="bg-[#eeeae3]/90 text-[#404040] mb-6 backdrop-blur-sm">
+          <Badge className="bg-muted/90 text-muted-foreground mb-6 backdrop-blur-sm">
             Transform Your Videos Into Revenue
           </Badge>
           <h1 className="font-black text-white mb-6 drop-shadow-2xl text-[32px]">
             Video Commerce
-            <span className="block text-[#eeeae3] text-[32px]">Made Simple</span>
+            <span className="block text-secondary/90 text-[32px]">Made Simple</span>
           </h1>
           <p className="text-xl text-white/90 mb-8 max-w-3xl mx-auto drop-shadow-lg">
             Turn any video into an interactive shopping experience with AI-powered product recognition. 
@@ -248,12 +244,8 @@ export default function Landing() {
               <Button
                 size="lg"
                 onClick={() => setShowLoginForm(true)}
-                className="bg-white/90 hover:bg-white text-[#404040] hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/40 backdrop-blur-sm"
+                className="bg-white/90 hover:bg-white text-primary hover:text-primary text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/40 backdrop-blur-sm cta-button-3d"
                 data-testid="hero-login"
-                style={{
-                  background: 'linear-gradient(145deg, rgba(255,255,255,0.95), rgba(240,240,240,0.9))',
-                  boxShadow: '0 8px 25px rgba(255,255,255,0.3), 0 3px 10px rgba(255,255,255,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
-                }}
               >
                 Sign In
               </Button>
@@ -276,29 +268,29 @@ export default function Landing() {
         </div>
       </section>
       {/* Features Section */}
-      <section id="features" className="py-20 bg-white">
+      <section id="features" className="py-20 bg-card">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-black text-gray-900 mb-4">
+            <h2 className="text-4xl font-black text-foreground mb-4">
               Everything You Need for Video Commerce
             </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               Powerful features designed to help you monetize your video content and create engaging shopping experiences.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature, index) => (
-              <Card key={index} className="border-gray-200 hover:border-[#404040] transition-colors">
+              <Card key={index} className="border-border hover:border-primary transition-colors">
                 <CardHeader>
-                  <div className="w-12 h-12 bg-[#eeeae3] rounded-lg flex items-center justify-center mb-4">
-                    <feature.icon className="h-6 w-6 text-[#404040]" />
+                  <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center mb-4">
+                    <feature.icon className="h-6 w-6 text-primary" />
                   </div>
-                  <CardTitle className="text-xl font-bold text-gray-900">
+                  <CardTitle className="text-xl font-bold text-card-foreground">
                     {feature.title}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-gray-600">
+                  <p className="text-muted-foreground">
                     {feature.description}
                   </p>
                 </CardContent>
@@ -308,27 +300,27 @@ export default function Landing() {
         </div>
       </section>
       {/* Pricing Section */}
-      <section id="pricing" className="py-20 bg-gray-50">
+      <section id="pricing" className="py-20 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-black text-gray-900 mb-4">
+            <h2 className="text-4xl font-black text-foreground mb-4">
               Choose Your Plan
             </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-2">
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-2">
               Select the perfect plan for your needs. All plans include our core features with different usage limits and support levels.
             </p>
             <div className="flex items-center justify-center gap-2 mb-6">
-              <Sparkles className="h-5 w-5 text-green-600" />
-              <p className="text-lg font-semibold text-green-600">
+              <Sparkles className="h-5 w-5 text-accent" />
+              <p className="text-lg font-semibold text-accent">
                 All plans include a 3-day free trial
               </p>
-              <Sparkles className="h-5 w-5 text-green-600" />
+              <Sparkles className="h-5 w-5 text-accent" />
             </div>
             
             {/* 3D Billing Period Toggle */}
             <div className="flex justify-center mb-4">
               <div className="flex items-center gap-4">
-                <span className={`text-sm font-medium transition-all ${billingPeriod === 'monthly' ? 'text-[#404040]' : 'text-gray-500'}`}>
+                <span className={`text-sm font-medium transition-all ${billingPeriod === 'monthly' ? 'text-primary' : 'text-muted-foreground'}`}>
                   Monthly
                 </span>
                 
@@ -362,10 +354,10 @@ export default function Landing() {
                 </div>
                 
                 <div className="flex flex-col items-start">
-                  <span className={`text-sm font-medium transition-all ${billingPeriod === 'annual' ? 'text-[#404040]' : 'text-gray-500'}`}>
+                  <span className={`text-sm font-medium transition-all ${billingPeriod === 'annual' ? 'text-primary' : 'text-muted-foreground'}`}>
                     Annual
                   </span>
-                  <span className={`text-xs bg-gradient-to-r from-green-500 to-green-600 text-white px-2 py-0.5 rounded-full shadow-sm transition-opacity ${billingPeriod === 'annual' ? 'opacity-100' : 'opacity-70'}`}>
+                  <span className={`text-xs bg-gradient-to-r from-accent to-accent/80 text-accent-foreground px-2 py-0.5 rounded-full shadow-sm transition-opacity ${billingPeriod === 'annual' ? 'opacity-100' : 'opacity-70'}`}>
                     10% OFF
                   </span>
                 </div>
@@ -376,10 +368,7 @@ export default function Landing() {
             {plans.map((plan) => (
               <Card 
                 key={plan.id} 
-                className="bg-gradient-to-br from-white via-white to-gray-50 border border-gray-200/50 hover:border-[#404040]/30 transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 relative overflow-hidden cursor-pointer rounded-2xl shadow-lg hover:shadow-2xl transform-gpu perspective-1000"
-                style={{
-                  boxShadow: '0 10px 30px rgba(0,0,0,0.1), 0 1px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
-                }}
+                className="bg-gradient-to-br from-card via-card to-muted/30 border border-border/50 hover:border-primary/30 transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 relative overflow-hidden cursor-pointer rounded-2xl shadow-lg hover:shadow-2xl transform-gpu perspective-1000"
                 onClick={(e) => {
                   e.stopPropagation();
                   window.open('https://calendly.com/one30million/consultation', '_blank');
@@ -392,22 +381,22 @@ export default function Landing() {
                 
                 <CardHeader className="text-center pb-4 relative z-10">
                   <div className="flex justify-center mb-4">
-                    <div className="p-4 rounded-full bg-gradient-to-br from-[#eeeae3] to-[#dcd5cf] shadow-inner border border-white/20">
+                    <div className="p-4 rounded-full bg-gradient-to-br from-muted to-muted/70 shadow-inner border border-white/20">
                       <div className="drop-shadow-md">
-                        {plan.id === 'creator' && <Video className="h-8 w-8 text-[#404040]" />}
-                        {plan.id === 'brand' && <ShoppingBag className="h-8 w-8 text-[#404040]" />}
-                        {plan.id === 'publisher' && <BookOpen className="h-8 w-8 text-[#404040]" />}
+                        {plan.id === 'creator' && <Video className="h-8 w-8 text-primary" />}
+                        {plan.id === 'brand' && <ShoppingBag className="h-8 w-8 text-primary" />}
+                        {plan.id === 'publisher' && <BookOpen className="h-8 w-8 text-primary" />}
                       </div>
                     </div>
                   </div>
-                  <CardTitle className="text-4xl font-black text-gray-900 mb-2 drop-shadow-sm">
+                  <CardTitle className="text-4xl font-black text-card-foreground mb-2 drop-shadow-sm">
                     {plan.title}
                   </CardTitle>
-                  <p className="text-gray-600 mb-3 drop-shadow-sm">{plan.description}</p>
+                  <p className="text-muted-foreground mb-3 drop-shadow-sm">{plan.description}</p>
                   
                   {/* Free Trial Badge */}
                   <div className="mb-3">
-                    <Badge className="bg-gradient-to-r from-green-100 to-green-200 text-green-800 border-green-300 font-medium px-3 py-1 text-sm shadow-sm">
+                    <Badge className="bg-gradient-to-r from-accent/20 to-accent/30 text-accent-foreground border-accent/30 font-medium px-3 py-1 text-sm shadow-sm">
                       <Sparkles className="h-3 w-3 mr-1" />
                       3-Day Free Trial
                     </Badge>
