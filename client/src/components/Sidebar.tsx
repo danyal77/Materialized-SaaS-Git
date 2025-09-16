@@ -100,7 +100,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   }, {} as Record<string, typeof navigation>);
 
   return (
-    <div className={`bg-[#dcd5cf] border-r border-[#eeeae3]/20 flex flex-col min-h-screen transition-all duration-300 ${
+    <div className={`bg-background border-r border-border flex flex-col min-h-screen transition-all duration-300 ${
       isCollapsed ? 'w-16' : 'w-64'
     }`}>
       {/* Logo and Toggle */}
@@ -137,7 +137,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               <div className="flex items-center space-x-3">
                 <Avatar className="h-8 w-8">
                   <AvatarImage src={user.avatar} alt={user.name} />
-                  <AvatarFallback className="bg-[#404040] text-white">
+                  <AvatarFallback className="bg-primary text-primary-foreground">
                     {user.name.split(' ').map(n => n[0]).join('')}
                   </AvatarFallback>
                 </Avatar>
