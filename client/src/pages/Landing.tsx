@@ -316,7 +316,7 @@ export default function Landing() {
             {features.map((feature, index) => (
               <Card key={index} className="border-border hover:border-primary transition-colors">
                 <CardHeader>
-                  <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center mb-4">
+                  <div className="w-12 h-12 rounded-lg flex items-center justify-center mb-4" style={{ backgroundColor: '#c7d2cc' }}>
                     <feature.icon className="h-6 w-6 text-primary" />
                   </div>
                   <CardTitle className="text-xl font-bold text-card-foreground">
