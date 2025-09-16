@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
 import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.mp4";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import LoginForm from "@/components/LoginForm";
 import PaymentPopup from "@/components/PaymentPopup";
@@ -29,7 +29,18 @@ export default function Landing() {
   const [showPaymentPopup, setShowPaymentPopup] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [loadingCheckout, setLoadingCheckout] = useState<string | null>(null); // Track which plan is loading
+  const [scrollY, setScrollY] = useState(0);
   const { toast } = useToast();
+
+  // Handle scroll for animated highlight effect
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleLoginSuccess = () => {
     // Redirect to dashboard after successful login
@@ -154,7 +165,30 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div 
+      className="min-h-screen relative overflow-hidden"
+      style={{
+        background: `linear-gradient(135deg, 
+          #c7d2cc 0%, 
+          #b8b8b8 15%, 
+          #a8b5a8 25%, 
+          #9984a8 40%, 
+          #8b7ba8 55%, 
+          #6a5d7a 70%, 
+          #a8a8a8 85%, 
+          #c7d2cc 100%
+        )`
+      }}
+    >
+      {/* Animated Sunlight Highlight */}
+      <div 
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: `linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%)`,
+          transform: `translateX(${-100 + (scrollY * 0.5)}%)`,
+          transition: 'transform 0.1s ease-out'
+        }}
+      />
       {/* Header - Hidden */}
       <header className="hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
