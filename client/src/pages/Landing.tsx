@@ -16,7 +16,8 @@ import {
   Sparkles
 } from "lucide-react";
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
-import videoOfTheWeekPath from "@assets/Shop the Fashion Runway AI_1758046171894.mov";
+import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.mp4";
+import fashionVideoPath from "@assets/Shop the Fashion Runway AI_1758046171894.mov";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import LoginForm from "@/components/LoginForm";
@@ -232,7 +233,7 @@ export default function Landing() {
             playsInline
             className="w-full h-full object-cover"
           >
-            <source src={videoOfTheWeekPath} type="video/mp4" />
+            <source src={introVideoPath} type="video/mp4" />
             Your browser does not support the video tag.
           </video>
           {/* Dark overlay for better text readability */}
@@ -549,34 +550,48 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Video of the Week Section */}
-      <section className="py-20 bg-gradient-to-br from-background to-muted/30">
+      {/* Video of the Week Section - Portrait iPhone Style */}
+      <section 
+        className="py-20" 
+        style={{
+          background: `linear-gradient(135deg, 
+            #c7d2cc 0%, 
+            #b8b8b8 15%, 
+            #a8b5a8 25%, 
+            #9984a8 40%, 
+            #8b7ba8 55%, 
+            #6a5d7a 70%, 
+            #a8a8a8 85%, 
+            #c7d2cc 100%
+          )`
+        }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Video Player - Left Side */}
-            <div className="order-2 lg:order-1">
-              <div className="relative bg-black rounded-2xl overflow-hidden aspect-video shadow-2xl">
+            {/* Portrait Video Player - Left Side */}
+            <div className="order-2 lg:order-1 flex justify-center">
+              <div className="relative bg-black rounded-3xl overflow-hidden shadow-2xl" style={{ aspectRatio: '9/16', width: '300px', maxWidth: '90vw' }}>
                 <video
-                  src={videoOfTheWeekPath}
+                  src={fashionVideoPath}
                   controls
                   className="w-full h-full object-cover"
-                  poster="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI2NzUiIHZpZXdCb3g9IjAgMCAxMjAwIDY3NSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjc1IiBmaWxsPSIjMDAwMDAwIi8+CjxjaXJjbGUgY3g9IjYwMCIgY3k9IjMzNy41IiByPSI1MCIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjgiLz4KPHN2Zz4K"
-                  data-testid="video-of-the-week"
+                  poster="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjcwIiBoZWlnaHQ9IjQ4MCIgdmlld0JveD0iMCAwIDI3MCA0ODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyNzAiIGhlaWdodD0iNDgwIiBmaWxsPSIjMDAwMDAwIi8+CjxjaXJjbGUgY3g9IjEzNSIgY3k9IjI0MCIgcj0iNDAiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44Ii8+Cjwvc3ZnPgo="
+                  data-testid="video-of-the-week-portrait"
                 >
                   Your browser does not support the video tag.
                 </video>
                 
                 {/* AI Recognition Badge */}
-                <div className="absolute top-4 right-4 bg-black/80 backdrop-blur-sm rounded-xl px-4 py-2">
-                  <span className="text-white text-xs font-medium flex items-center gap-2">
+                <div className="absolute top-4 right-4 bg-black/80 backdrop-blur-sm rounded-xl px-3 py-1">
+                  <span className="text-white text-xs font-medium flex items-center gap-1">
                     <Zap className="w-3 h-3" />
-                    AI Product Recognition
+                    AI Recognition
                   </span>
                 </div>
                 
                 {/* Video Title */}
                 <div className="absolute top-4 left-4">
-                  <Badge className="bg-gradient-to-r from-primary/90 to-secondary/90 text-white hover:from-primary hover:to-secondary flex items-center gap-2 px-3 py-2">
+                  <Badge className="bg-gradient-to-r from-primary/90 to-secondary/90 text-white hover:from-primary hover:to-secondary flex items-center gap-1 px-2 py-1 text-xs">
                     <Video className="w-3 h-3" />
                     Video of the Week
                   </Badge>
@@ -586,25 +601,25 @@ export default function Landing() {
             
             {/* Content - Right Side */}
             <div className="order-1 lg:order-2">
-              <Badge className="text-gray-800 mb-6 backdrop-blur-sm" style={{ backgroundColor: 'rgba(199, 210, 204, 0.8)' }}>
+              <Badge className="text-black mb-6 backdrop-blur-sm" style={{ backgroundColor: 'rgba(199, 210, 204, 0.8)' }}>
                 Featured Demo
               </Badge>
-              <h2 className="text-4xl font-black text-foreground mb-6">
+              <h2 className="text-4xl font-black text-black mb-6">
                 Video of the Week
               </h2>
-              <p className="text-xl text-muted-foreground mb-8">
+              <p className="text-xl text-black/80 mb-8">
                 Experience our AI-powered product recognition in action. Watch how luxury fashion and lifestyle items are automatically detected and transformed into interactive shopping experiences.
               </p>
               
               <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-black/70">
                   ✨ Watch our AI-powered product recognition technology in action with real product overlays and interactive shopping experiences
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="text-xs">Real-time AI Detection</Badge>
-                  <Badge variant="secondary" className="text-xs">Interactive Product Overlays</Badge>
-                  <Badge variant="secondary" className="text-xs">Seamless Shopping Experience</Badge>
-                  <Badge variant="secondary" className="text-xs">Revenue Optimization</Badge>
+                  <Badge variant="secondary" className="text-xs bg-black/10 text-black">Real-time AI Detection</Badge>
+                  <Badge variant="secondary" className="text-xs bg-black/10 text-black">Interactive Product Overlays</Badge>
+                  <Badge variant="secondary" className="text-xs bg-black/10 text-black">Seamless Shopping Experience</Badge>
+                  <Badge variant="secondary" className="text-xs bg-black/10 text-black">Revenue Optimization</Badge>
                 </div>
               </div>
             </div>
