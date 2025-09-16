@@ -157,25 +157,15 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Corporate */}
+          {/* Company */}
           <div className="space-y-4">
             <h4 className="font-heading font-semibold text-white">
-              Corporate
+              Company
             </h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li><Link href="/about" className="hover:text-white hover:underline transition-colors">About</Link></li>
+              <li><Link href="/mission" className="hover:text-white hover:underline transition-colors">Mission</Link></li>
               <li><Link href="/careers" className="hover:text-white hover:underline transition-colors">Careers</Link></li>
-            </ul>
-          </div>
-
-          {/* Mission & Values */}
-          <div className="space-y-4">
-            <h4 className="font-heading font-semibold text-white">
-              Mission & Impact
-            </h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li><Link href="/mission" className="hover:text-white hover:underline transition-colors">Our Mission</Link></li>
-              <li><Link href="/ethical-sourcing" className="hover:text-white hover:underline transition-colors">Ethical Sourcing</Link></li>
             </ul>
           </div>
 
