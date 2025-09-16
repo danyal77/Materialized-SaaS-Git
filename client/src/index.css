@@ -473,43 +473,43 @@ h1:is(.page-title, .main-heading) {
 }
 
 :root {
-  --background: hsl(50, 25%, 85%);
-  --foreground: hsl(0, 0%, 0%);
-  --card: hsl(50, 25%, 85%);
-  --card-foreground: hsl(0, 0%, 0%);
+  --background: hsl(300, 20%, 88%);
+  --foreground: hsl(270, 30%, 25%);
+  --card: hsl(300, 15%, 92%);
+  --card-foreground: hsl(270, 30%, 25%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(0, 0%, 0%);
-  --primary: hsl(240, 8%, 25%);
+  --popover-foreground: hsl(270, 30%, 25%);
+  --primary: hsl(270, 30%, 32%);
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(280, 15%, 45%);
+  --secondary: hsl(270, 50%, 60%);
   --secondary-foreground: hsl(0, 0%, 100%);
-  --muted: hsl(25, 20%, 65%);
-  --muted-foreground: hsl(0, 0%, 0%);
-  --accent: hsl(95, 20%, 55%);
-  --accent-foreground: hsl(0, 0%, 0%);
+  --muted: hsl(300, 30%, 75%);
+  --muted-foreground: hsl(270, 30%, 35%);
+  --accent: hsl(270, 50%, 40%);
+  --accent-foreground: hsl(0, 0%, 100%);
   --destructive: hsl(0, 70%, 50%);
   --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(280, 15%, 60%);
-  --input: hsl(50, 25%, 90%);
-  --ring: hsl(240, 8%, 25%);
-  --chart-1: hsl(240, 8%, 25%);
-  --chart-2: hsl(280, 15%, 45%);
-  --chart-3: hsl(95, 20%, 55%);
-  --chart-4: hsl(25, 20%, 65%);
-  --chart-5: hsl(50, 25%, 85%);
-  --sidebar: hsl(50, 25%, 85%);
+  --border: hsl(300, 25%, 80%);
+  --input: hsl(300, 15%, 95%);
+  --ring: hsl(270, 30%, 32%);
+  --chart-1: hsl(270, 30%, 32%);
+  --chart-2: hsl(270, 50%, 60%);
+  --chart-3: hsl(300, 30%, 75%);
+  --chart-4: hsl(0, 0%, 85%);
+  --chart-5: hsl(300, 20%, 88%);
+  --sidebar: hsl(300, 15%, 92%);
   
   /* Brand accent colors */
-  --brand-accent: hsl(95, 20%, 55%);
-  --brand-accent-600: hsl(95, 20%, 45%);
-  --brand-accent-700: hsl(95, 20%, 35%);
-  --sidebar-foreground: hsl(0, 0%, 0%);
-  --sidebar-primary: hsl(240, 8%, 25%);
+  --brand-accent: hsl(270, 50%, 60%);
+  --brand-accent-600: hsl(270, 50%, 50%);
+  --brand-accent-700: hsl(270, 50%, 40%);
+  --sidebar-foreground: hsl(270, 30%, 25%);
+  --sidebar-primary: hsl(270, 30%, 32%);
   --sidebar-primary-foreground: hsl(0, 0%, 100%);
-  --sidebar-accent: hsl(95, 20%, 55%);
-  --sidebar-accent-foreground: hsl(0, 0%, 0%);
-  --sidebar-border: hsl(280, 15%, 60%);
-  --sidebar-ring: hsl(240, 8%, 25%);
+  --sidebar-accent: hsl(270, 50%, 60%);
+  --sidebar-accent-foreground: hsl(0, 0%, 100%);
+  --sidebar-border: hsl(300, 25%, 80%);
+  --sidebar-ring: hsl(270, 30%, 32%);
   --font-sans: 'Inter', sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
@@ -527,52 +527,52 @@ h1:is(.page-title, .main-heading) {
   --spacing: 0.25rem;
 
   /* Materialized Brand Colors */
-  --brand-brown: hsl(25, 20%, 65%); /* Warm Taupe */
-  --brand-light: hsl(50, 25%, 85%); /* Light Cream */
-  --brand-lighter: hsl(50, 25%, 90%); /* Lighter Cream */
-  --section-bg: hsl(50, 25%, 85%); /* Light Cream */
-  --section-contrast: hsl(25, 20%, 65%); /* Warm Taupe contrast */
-  --button-hover: hsl(240, 8%, 20%); /* Darker Charcoal for button hover states */
+  --brand-purple: hsl(270, 50%, 60%); /* Medium Purple */
+  --brand-light: hsl(300, 20%, 88%); /* Light Lavender */
+  --brand-lighter: hsl(300, 15%, 95%); /* Lighter Lavender */
+  --section-bg: hsl(300, 20%, 88%); /* Light Lavender */
+  --section-contrast: hsl(300, 30%, 75%); /* Medium Purple contrast */
+  --button-hover: hsl(270, 50%, 50%); /* Darker Purple for button hover states */
 }
 
 .dark {
-  --background: hsl(240, 8%, 15%);
+  --background: hsl(270, 30%, 15%);
   --foreground: hsl(0, 0%, 100%);
-  --card: hsl(240, 8%, 20%);
+  --card: hsl(270, 25%, 20%);
   --card-foreground: hsl(0, 0%, 100%);
-  --popover: hsl(240, 8%, 10%);
+  --popover: hsl(270, 30%, 10%);
   --popover-foreground: hsl(0, 0%, 100%);
   --primary: hsl(0, 0%, 100%);
-  --primary-foreground: hsl(240, 8%, 25%);
-  --secondary: hsl(280, 15%, 35%);
+  --primary-foreground: hsl(270, 30%, 25%);
+  --secondary: hsl(270, 50%, 45%);
   --secondary-foreground: hsl(0, 0%, 100%);
-  --muted: hsl(25, 20%, 45%);
+  --muted: hsl(300, 20%, 35%);
   --muted-foreground: hsl(0, 0%, 85%);
-  --accent: hsl(95, 20%, 45%);
+  --accent: hsl(270, 50%, 55%);
   --accent-foreground: hsl(0, 0%, 100%);
   --destructive: hsl(0, 70%, 45%);
   --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(280, 15%, 35%);
-  --input: hsl(240, 8%, 20%);
+  --border: hsl(300, 20%, 30%);
+  --input: hsl(270, 25%, 20%);
   --ring: hsl(0, 0%, 100%);
   --chart-1: hsl(0, 0%, 100%);
-  --chart-2: hsl(280, 15%, 45%);
-  --chart-3: hsl(95, 20%, 55%);
-  --chart-4: hsl(25, 20%, 65%);
-  --chart-5: hsl(240, 8%, 25%);
-  --sidebar: hsl(240, 8%, 20%);
+  --chart-2: hsl(270, 50%, 60%);
+  --chart-3: hsl(300, 30%, 65%);
+  --chart-4: hsl(0, 0%, 75%);
+  --chart-5: hsl(270, 30%, 25%);
+  --sidebar: hsl(270, 25%, 20%);
   --sidebar-foreground: hsl(0, 0%, 100%);
   --sidebar-primary: hsl(0, 0%, 100%);
-  --sidebar-primary-foreground: hsl(240, 8%, 25%);
-  --sidebar-accent: hsl(95, 20%, 45%);
+  --sidebar-primary-foreground: hsl(270, 30%, 25%);
+  --sidebar-accent: hsl(270, 50%, 55%);
   --sidebar-accent-foreground: hsl(0, 0%, 100%);
-  --sidebar-border: hsl(280, 15%, 35%);
+  --sidebar-border: hsl(300, 20%, 30%);
   --sidebar-ring: hsl(0, 0%, 100%);
   
   /* Materialized Brand Colors - Dark Mode */
-  --section-bg: hsl(240, 8%, 20%); /* Dark Charcoal section background */
-  --section-contrast: hsl(240, 8%, 15%); /* Darker Charcoal contrast */
-  --button-hover: hsl(0, 0%, 90%); /* Light color for button hover states */
+  --section-bg: hsl(270, 25%, 20%); /* Dark Purple section background */
+  --section-contrast: hsl(270, 30%, 15%); /* Darker Purple contrast */
+  --button-hover: hsl(270, 50%, 70%); /* Light Purple for button hover states */
   --font-sans: 'Inter', sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
@@ -665,16 +665,16 @@ h1:is(.page-title, .main-heading) {
   }
 
   /* Brand color utilities */
-  .text-brand-brown {
-    color: var(--brand-brown);
+  .text-brand-purple {
+    color: var(--brand-purple);
   }
 
-  .text-brand-brown-dark {
-    color: hsl(0 0% 25%); /* #404040 - charcoal grey for readability */
+  .text-brand-purple-dark {
+    color: hsl(270, 50%, 40%); /* Darker purple for readability */
   }
 
-  .text-brand-brown-darker {
-    color: hsl(0 0% 15%); /* #262626 - even darker for better contrast */
+  .text-brand-purple-darker {
+    color: hsl(270, 30%, 25%); /* Even darker for better contrast */
   }
 
   .bg-brand-light {
@@ -685,8 +685,8 @@ h1:is(.page-title, .main-heading) {
     background-color: var(--brand-lighter);
   }
 
-  .border-brand-brown {
-    border-color: var(--brand-brown);
+  .border-brand-purple {
+    border-color: var(--brand-purple);
   }
 
   /* Section background utilities */
