@@ -343,7 +343,22 @@ export default function Landing() {
         </div>
       </section>
       {/* Pricing Section */}
-      <section id="pricing" className="py-20 bg-card">
+      <section 
+        id="pricing" 
+        className="py-20"
+        style={{
+          background: `linear-gradient(135deg, 
+            #c7d2cc 0%, 
+            #b8b8b8 15%, 
+            #a8b5a8 25%, 
+            #9984a8 40%, 
+            #8b7ba8 55%, 
+            #6a5d7a 70%, 
+            #a8a8a8 85%, 
+            #c7d2cc 100%
+          )`
+        }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-black text-foreground mb-4">
@@ -411,7 +426,7 @@ export default function Landing() {
             {plans.map((plan) => (
               <Card 
                 key={plan.id} 
-                className="bg-gradient-to-br from-card via-card to-muted/30 border border-border/50 hover:border-primary/30 transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 relative overflow-hidden cursor-pointer rounded-2xl shadow-lg hover:shadow-2xl transform-gpu perspective-1000"
+                className="bg-card border border-border/50 hover:border-primary/30 transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 relative overflow-hidden cursor-pointer rounded-2xl shadow-lg hover:shadow-2xl transform-gpu perspective-1000"
                 onClick={(e) => {
                   e.stopPropagation();
                   window.open('https://calendly.com/one30million/consultation', '_blank');
