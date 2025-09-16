@@ -265,19 +265,11 @@ export default function Landing() {
               <Button
                 size="lg"
                 onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-                className="text-white text-lg px-12 py-8 transform hover:scale-105 transition-all duration-300 backdrop-blur-sm"
+                className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm"
                 data-testid="hero-get-started"
                 style={{
-                  background: 'linear-gradient(145deg, #6a5d7a, #8b7ba8, #9984a8)',
-                  border: '50px solid',
-                  borderImage: 'linear-gradient(145deg, #a8b5a8, #c7d2cc, #b8b8b8) 50',
-                  borderRadius: '25px',
-                  boxShadow: `
-                    0 25px 50px rgba(106, 93, 122, 0.4),
-                    0 15px 25px rgba(139, 123, 168, 0.3),
-                    inset 0 2px 4px rgba(255, 255, 255, 0.2),
-                    inset 0 -2px 4px rgba(0, 0, 0, 0.2)
-                  `
+                  background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
                 }}
               >
                 Book Demo
@@ -286,20 +278,8 @@ export default function Landing() {
               <Button
                 size="lg"
                 onClick={() => setShowLoginForm(true)}
-                className="text-gray-900 text-lg px-12 py-8 transform hover:scale-105 transition-all duration-300 backdrop-blur-sm font-semibold"
+                className="bg-white/90 hover:bg-white text-gray-800 hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/40 backdrop-blur-sm cta-button-3d"
                 data-testid="hero-login"
-                style={{
-                  background: 'linear-gradient(145deg, #c7d2cc, #b8b8b8, #a8b5a8)',
-                  border: '50px solid',
-                  borderImage: 'linear-gradient(145deg, #9984a8, #8b7ba8, #6a5d7a) 50',
-                  borderRadius: '25px',
-                  boxShadow: `
-                    0 25px 50px rgba(199, 210, 204, 0.4),
-                    0 15px 25px rgba(184, 184, 184, 0.3),
-                    inset 0 2px 4px rgba(255, 255, 255, 0.3),
-                    inset 0 -2px 4px rgba(0, 0, 0, 0.1)
-                  `
-                }}
               >
                 Sign In
               </Button>
