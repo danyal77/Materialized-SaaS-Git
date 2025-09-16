@@ -36,6 +36,7 @@ import Legal from "@/pages/Legal";
 import MissionImpact from "@/pages/MissionImpact";
 import EmbeddedVideo from "@/pages/EmbeddedVideo";
 import VideoEditor from "@/pages/VideoEditor";
+import ObjectRecognitionTool from "@/components/ObjectRecognitionTool";
 
 
 // Authentication guard component to protect routes
@@ -125,6 +126,14 @@ function Router() {
         <ProtectedRoute>
           <Layout>
             <VideoEditor />
+          </Layout>
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/object-recognition-tool">
+        <ProtectedRoute>
+          <Layout>
+            <ObjectRecognitionTool />
           </Layout>
         </ProtectedRoute>
       </Route>

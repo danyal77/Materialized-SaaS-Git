@@ -1,0 +1,104 @@
+// ObjectRecognitionTool.jsx
+import React, { useState } from 'react';
+import VideoPlayerWithRecognition from './VideoPlayerWithRecognition';
+import ProductCarouselOverlay from './ProductCarouselOverlay';
+import ObjectRecognitionPanel from './ObjectRecognitionPanel';
+
+const ObjectRecognitionTool = ({ videoUrl, availableProducts = [] }) => {
+  const [recognizedProducts, setRecognizedProducts] = useState([]);
+  const [carouselPosition, setCarouselPosition] = useState('bottom');
+  const [showCarousel, setShowCarousel] = useState(true);
+
+  const handleProductsRecognized = (newProducts) => {
+    setRecognizedProducts(prev => [...prev, ...newProducts]);
+  };
+
+  const handleMapProduct = (recognitionIndex, product) => {
+    setRecognizedProducts(prev => 
+      prev.map((item, index) => 
+        index === recognitionIndex 
+          ? { ...item, mappedProduct: product }
+          : item
+      )
+    );
+  };
+
+  const handleDeleteRecognition = (recognitionIndex) => {
+    setRecognizedProducts(prev => 
+      prev.filter((_, index) => index !== recognitionIndex)
+    );
+  };
+
+  const handleProductClick = (product) => {
+    if (product.url) {
+      window.open(product.url, '_blank');
+    }
+    // Track analytics here
+    console.log('Product clicked:', product);
+  };
+
+  const mappedProducts = recognizedProducts.filter(r => r.mappedProduct);
+
+  return (
+    <div className="max-w-6xl mx-auto p-6">
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Video Player */}
+        <div className="lg:col-span-2">
+          <div className="relative bg-black rounded-lg overflow-hidden">
+            <VideoPlayerWithRecognition
+              videoUrl={videoUrl}
+              onProductsRecognized={handleProductsRecognized}
+            />
+            
+            {showCarousel && (
+              <ProductCarouselOverlay
+                recognizedProducts={mappedProducts.map(r => r.mappedProduct)}
+                position={carouselPosition}
+                onProductClick={handleProductClick}
+              />
+            )}
+          </div>
+
+          {/* Carousel Controls */}
+          <div className="mt-4 p-4 bg-white rounded-lg border">
+            <h3 className="font-medium mb-3">Carousel Settings</h3>
+            <div className="flex gap-4 items-center">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={showCarousel}
+                  onChange={(e) => setShowCarousel(e.target.checked)}
+                />
+                Show Carousel
+              </label>
+              <select
+                value={carouselPosition}
+                onChange={(e) => setCarouselPosition(e.target.value)}
+                className="px-3 py-1 border rounded"
+              >
+                <option value="bottom">Bottom</option>
+                <option value="top">Top</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Recognition Panel */}
+        <div className="lg:col-span-1">
+          <div className="bg-white rounded-lg border p-4">
+            <ObjectRecognitionPanel
+              recognizedProducts={recognizedProducts}
+              availableProducts={availableProducts}
+              onMapProduct={handleMapProduct}
+              onDeleteRecognition={handleDeleteRecognition}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ObjectRecognitionTool;
