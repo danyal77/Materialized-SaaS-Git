@@ -13,15 +13,15 @@ export default function About() {
     <div className="min-h-screen bg-gradient-to-br from-[#f8f6f3] via-[#eeeae3] to-[#dcd5cf]">
       
       {/* Announcement Bar */}
-      <div className="bg-black text-white py-3 overflow-hidden relative">
+      <div className="bg-gradient-to-r from-[#c7d2cc] via-[#b8b8b8] to-[#a8a8a8] text-black py-3 overflow-hidden relative">
         <div className="whitespace-nowrap animate-scroll">
           <a 
             href="https://calendly.com/one30million/consultation" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="inline-flex items-center font-black text-base hover:text-gray-300 transition-colors duration-300"
+            className="inline-flex items-center font-black text-base hover:text-gray-700 transition-colors duration-300"
             data-testid="announcement-bar-link"
-            style={{ fontFamily: '"SCR-N Five", "Courier New", monospace', fontSize: '16px' }}
+            style={{ fontFamily: '"Press Start 2P", "SCR-N Five", monospace', fontSize: '14px' }}
           >
             <span>BOOK DEMO</span>
             <img src={sphereIcon} alt="" className="w-4 h-4 mx-3" />
@@ -41,7 +41,7 @@ export default function About() {
 
       <div className="max-w-7xl mx-auto p-6">
         {/* Header Padding */}
-        <div className="h-8"></div>
+        <div className="h-2"></div>
 
         {/* Return Arrow */}
         <div className="mb-8">
@@ -58,7 +58,8 @@ export default function About() {
         {/* Hero Section */}
         <div className="text-center mb-16">
           <h1 className="text-4xl lg:text-5xl font-black text-[#404040] mb-6 drop-shadow-2xl" 
-              data-testid="page-title">
+              data-testid="page-title"
+              style={{ fontFamily: '"Press Start 2P", "SCR-N Five", monospace' }}>
             About
           </h1>
         </div>
@@ -316,7 +317,7 @@ export default function About() {
         </div>
       </section>
       {/* Footer */}
-      <footer className="bg-[#303030] text-white py-12">
+      <footer className="bg-gradient-to-r from-[#c7d2cc] via-[#b8b8b8] to-[#a8a8a8] text-black py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="md:col-span-2">
@@ -325,7 +326,7 @@ export default function About() {
                 alt="Materialized" 
                 className="h-8 w-auto mb-4 filter brightness-0 invert"
               />
-              <p className="text-gray-400 mb-4">
+              <p className="text-gray-700 mb-4">
                 The future of video commerce is here. Transform your content into revenue with AI-powered interactive experiences.
               </p>
             </div>
@@ -335,7 +336,7 @@ export default function About() {
                 <li>
                   <Link 
                     href="/"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    className="text-gray-700 hover:text-black transition-colors cursor-pointer text-left"
                     data-testid="footer-features"
                   >
                     Features
@@ -344,7 +345,7 @@ export default function About() {
                 <li>
                   <Link 
                     href="/"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    className="text-gray-700 hover:text-black transition-colors cursor-pointer text-left"
                     data-testid="footer-pricing"
                   >
                     Pricing
@@ -353,7 +354,7 @@ export default function About() {
                 <li>
                   <Link 
                     href="/embed"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    className="text-gray-700 hover:text-black transition-colors cursor-pointer"
                     data-testid="footer-api-docs"
                   >
                     API Docs
@@ -367,7 +368,7 @@ export default function About() {
                 <li>
                   <Link 
                     href="/about"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer text-left"
+                    className="text-gray-700 hover:text-black transition-colors cursor-pointer text-left"
                     data-testid="footer-about"
                   >
                     About
@@ -376,7 +377,7 @@ export default function About() {
                 <li>
                   <Link 
                     href="/careers"
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+                    className="text-gray-700 hover:text-black transition-colors cursor-pointer"
                     data-testid="footer-careers"
                   >
                     Careers
@@ -385,7 +386,7 @@ export default function About() {
               </ul>
             </div>
           </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
+          <div className="border-t border-gray-600 mt-8 pt-8 text-center text-sm text-gray-700">
             <p>&copy; 2025 Materialized. All rights reserved.</p>
           </div>
         </div>

@@ -16,7 +16,7 @@ import {
   Sparkles
 } from "lucide-react";
 import materializedLogoPath from "@assets/Materialized short logo_1757844362772.png";
-import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.mp4";
+import videoOfTheWeekPath from "@assets/Shop the Fashion Runway AI_1758046171894.mov";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import LoginForm from "@/components/LoginForm";
@@ -232,7 +232,7 @@ export default function Landing() {
             playsInline
             className="w-full h-full object-cover"
           >
-            <source src={introVideoPath} type="video/mp4" />
+            <source src={videoOfTheWeekPath} type="video/mp4" />
             Your browser does not support the video tag.
           </video>
           {/* Dark overlay for better text readability */}
@@ -552,56 +552,60 @@ export default function Landing() {
       {/* Video of the Week Section */}
       <section className="py-20 bg-gradient-to-br from-background to-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <Badge className="text-gray-800 mb-6 backdrop-blur-sm" style={{ backgroundColor: 'rgba(199, 210, 204, 0.8)' }}>
-              Featured Demo
-            </Badge>
-            <h2 className="text-4xl font-black text-foreground mb-6">
-              Video of the Week
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Experience our AI-powered product recognition in action. Watch how luxury fashion and lifestyle items are automatically detected and transformed into interactive shopping experiences.
-            </p>
-          </div>
-          
-          <div className="max-w-4xl mx-auto">
-            <div className="relative bg-black rounded-2xl overflow-hidden aspect-video shadow-2xl">
-              <video
-                src={introVideoPath}
-                controls
-                className="w-full h-full object-cover"
-                poster="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI2NzUiIHZpZXdCb3g9IjAgMCAxMjAwIDY3NSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjc1IiBmaWxsPSIjMDAwMDAwIi8+CjxjaXJjbGUgY3g9IjYwMCIgY3k9IjMzNy41IiByPSI1MCIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjgiLz4KPHN2Zz4K"
-                data-testid="video-of-the-week"
-              >
-                Your browser does not support the video tag.
-              </video>
-              
-              {/* AI Recognition Badge */}
-              <div className="absolute top-4 right-4 bg-black/80 backdrop-blur-sm rounded-xl px-4 py-2">
-                <span className="text-white text-xs font-medium flex items-center gap-2">
-                  <Zap className="w-3 h-3" />
-                  AI Product Recognition
-                </span>
-              </div>
-              
-              {/* Video Title */}
-              <div className="absolute top-4 left-4">
-                <Badge className="bg-gradient-to-r from-primary/90 to-secondary/90 text-white hover:from-primary hover:to-secondary flex items-center gap-2 px-3 py-2">
-                  <Video className="w-3 h-3" />
-                  Video of the Week
-                </Badge>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            {/* Video Player - Left Side */}
+            <div className="order-2 lg:order-1">
+              <div className="relative bg-black rounded-2xl overflow-hidden aspect-video shadow-2xl">
+                <video
+                  src={videoOfTheWeekPath}
+                  controls
+                  className="w-full h-full object-cover"
+                  poster="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI2NzUiIHZpZXdCb3g9IjAgMCAxMjAwIDY3NSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjc1IiBmaWxsPSIjMDAwMDAwIi8+CjxjaXJjbGUgY3g9IjYwMCIgY3k9IjMzNy41IiByPSI1MCIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjgiLz4KPHN2Zz4K"
+                  data-testid="video-of-the-week"
+                >
+                  Your browser does not support the video tag.
+                </video>
+                
+                {/* AI Recognition Badge */}
+                <div className="absolute top-4 right-4 bg-black/80 backdrop-blur-sm rounded-xl px-4 py-2">
+                  <span className="text-white text-xs font-medium flex items-center gap-2">
+                    <Zap className="w-3 h-3" />
+                    AI Product Recognition
+                  </span>
+                </div>
+                
+                {/* Video Title */}
+                <div className="absolute top-4 left-4">
+                  <Badge className="bg-gradient-to-r from-primary/90 to-secondary/90 text-white hover:from-primary hover:to-secondary flex items-center gap-2 px-3 py-2">
+                    <Video className="w-3 h-3" />
+                    Video of the Week
+                  </Badge>
+                </div>
               </div>
             </div>
             
-            <div className="mt-8 text-center">
-              <p className="text-sm text-muted-foreground mb-4">
-                ✨ Watch our AI-powered product recognition technology in action with real product overlays and interactive shopping experiences
+            {/* Content - Right Side */}
+            <div className="order-1 lg:order-2">
+              <Badge className="text-gray-800 mb-6 backdrop-blur-sm" style={{ backgroundColor: 'rgba(199, 210, 204, 0.8)' }}>
+                Featured Demo
+              </Badge>
+              <h2 className="text-4xl font-black text-foreground mb-6">
+                Video of the Week
+              </h2>
+              <p className="text-xl text-muted-foreground mb-8">
+                Experience our AI-powered product recognition in action. Watch how luxury fashion and lifestyle items are automatically detected and transformed into interactive shopping experiences.
               </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <Badge variant="secondary" className="text-xs">Real-time AI Detection</Badge>
-                <Badge variant="secondary" className="text-xs">Interactive Product Overlays</Badge>
-                <Badge variant="secondary" className="text-xs">Seamless Shopping Experience</Badge>
-                <Badge variant="secondary" className="text-xs">Revenue Optimization</Badge>
+              
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  ✨ Watch our AI-powered product recognition technology in action with real product overlays and interactive shopping experiences
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary" className="text-xs">Real-time AI Detection</Badge>
+                  <Badge variant="secondary" className="text-xs">Interactive Product Overlays</Badge>
+                  <Badge variant="secondary" className="text-xs">Seamless Shopping Experience</Badge>
+                  <Badge variant="secondary" className="text-xs">Revenue Optimization</Badge>
+                </div>
               </div>
             </div>
           </div>
