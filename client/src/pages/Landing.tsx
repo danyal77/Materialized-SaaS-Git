@@ -357,7 +357,7 @@ export default function Landing() {
                   <span className={`text-sm font-medium transition-all ${billingPeriod === 'annual' ? 'text-primary' : 'text-muted-foreground'}`}>
                     Annual
                   </span>
-                  <span className={`text-xs bg-gradient-to-r from-accent to-accent/80 text-accent-foreground px-2 py-0.5 rounded-full shadow-sm transition-opacity ${billingPeriod === 'annual' ? 'opacity-100' : 'opacity-70'}`}>
+                  <span className={`text-xs bg-accent text-accent-foreground px-2 py-0.5 rounded-full shadow-sm transition-opacity ${billingPeriod === 'annual' ? 'opacity-100' : 'opacity-70'}`}>
                     10% OFF
                   </span>
                 </div>
@@ -396,25 +396,25 @@ export default function Landing() {
                   
                   {/* Free Trial Badge */}
                   <div className="mb-3">
-                    <Badge className="bg-gradient-to-r from-accent/20 to-accent/30 text-accent-foreground border-accent/30 font-medium px-3 py-1 text-sm shadow-sm">
+                    <Badge className="bg-accent text-accent-foreground border-accent font-medium px-3 py-1 text-sm shadow-sm">
                       <Sparkles className="h-3 w-3 mr-1" />
                       3-Day Free Trial
                     </Badge>
                   </div>
                   
-                  <div className="text-3xl font-bold text-[#404040] mb-2 drop-shadow-lg">
-                    <span className="bg-gradient-to-r from-[#404040] to-[#303030] bg-clip-text text-transparent">
+                  <div className="text-3xl font-bold text-primary mb-2 drop-shadow-lg">
+                    <span className="text-primary">
                       ${calculatePrice(plan.price).displayPrice}
                     </span>
-                    <span className="text-lg text-gray-600">/{billingPeriod === 'annual' ? 'month' : 'month'}</span>
+                    <span className="text-lg text-muted-foreground">/{billingPeriod === 'annual' ? 'month' : 'month'}</span>
                   </div>
                   
-                  <div className="text-sm text-gray-500 mb-3">
+                  <div className="text-sm text-muted-foreground mb-3">
                     Free for 3 days, then ${calculatePrice(plan.price).displayPrice}/month
                   </div>
                   
                   {billingPeriod === 'annual' && (
-                    <div className="text-sm text-green-600 font-medium drop-shadow-sm mb-2">
+                    <div className="text-sm text-accent font-medium drop-shadow-sm mb-2">
                       Save ${calculatePrice(plan.price).savings}/year
                     </div>
                   )}
@@ -423,9 +423,9 @@ export default function Landing() {
                 <CardContent className="relative z-10">
                   <div className="space-y-3 mb-6">
                     {plan.features.map((feature, index) => (
-                      <div key={index} className="flex items-center gap-3 text-black">
-                        <div className="p-1 rounded-full bg-gradient-to-br from-green-400 to-green-600 shadow-sm">
-                          <CheckCircle className="w-3 h-3 text-white" />
+                      <div key={index} className="flex items-center gap-3 text-card-foreground">
+                        <div className="p-1 rounded-full bg-accent shadow-sm">
+                          <CheckCircle className="w-3 h-3 text-accent-foreground" />
                         </div>
                         <span className="text-sm drop-shadow-sm">{feature}</span>
                       </div>
@@ -433,10 +433,7 @@ export default function Landing() {
                   </div>
                   
                   <Button
-                    className="w-full bg-gradient-to-r from-[#404040] via-[#303030] to-[#404040] hover:from-[#303030] hover:via-[#404040] hover:to-[#303030] text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-0.5 shadow-lg hover:shadow-xl border border-[#404040]/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                    style={{
-                      boxShadow: '0 8px 25px rgba(64, 64, 64, 0.3), 0 3px 10px rgba(64, 64, 64, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-                    }}
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-0.5 shadow-lg hover:shadow-xl border border-primary/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none cta-button-3d"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleStartFreeTrial(plan.id as 'creator' | 'brand' | 'publisher');
