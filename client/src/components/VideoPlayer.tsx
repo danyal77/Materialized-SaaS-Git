@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Play, Pause, Volume2, Maximize, Grid3X3 } from "lucide-react";
+import { Play, Pause, Volume2, Maximize, Grid3X3, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ProductOverlay from "./ProductOverlay";
 import DynamicProductCarousel from "./DynamicProductCarousel";
@@ -27,14 +27,31 @@ interface EmbeddedTrackingContext {
   autoplay: boolean;
 }
 
+interface RecognizedProduct {
+  id: string;
+  name: string;
+  category: string;
+  confidence: number;
+  timestamp: number;
+  boundingBox: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  suggestedProducts: any[];
+}
+
 interface VideoPlayerProps {
   video: Video;
   videoProducts?: VideoProduct[];
   onProductClick?: (productId: string) => void;
+  onProductsRecognized?: (products: RecognizedProduct[]) => void;
   showBranding?: boolean;
   showDynamicCarousel?: boolean;
   showFinalGrid?: boolean;
   enableSceneRetraction?: boolean;
+  enableAIRecognition?: boolean;
   className?: string;
   embeddedContext?: EmbeddedTrackingContext;
 }
@@ -43,10 +60,12 @@ export default function VideoPlayer({
   video, 
   videoProducts = [], 
   onProductClick, 
+  onProductsRecognized,
   showBranding = true,
   showDynamicCarousel = true,
   showFinalGrid = true,
   enableSceneRetraction = true,
+  enableAIRecognition = true,
   className = "",
   embeddedContext
 }: VideoPlayerProps) {
@@ -58,7 +77,11 @@ export default function VideoPlayer({
   const [showProductGrid, setShowProductGrid] = useState(false);
   const [isVideoEnded, setIsVideoEnded] = useState(false);
   const [sceneChangeTriggered, setSceneChangeTriggered] = useState(false);
+  // AI Recognition states
+  const [recognizing, setRecognizing] = useState(false);
+  const [recognizedProducts, setRecognizedProducts] = useState<RecognizedProduct[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout>();
   const lastSceneChangeRef = useRef<number>(0);
 
@@ -176,6 +199,147 @@ export default function VideoPlayer({
     }
   }, [duration, sceneChanges.length, showFinalGrid, video.id, embeddedContext]);
   
+  // Frame capture function for AI recognition
+  const captureFrame = useCallback(() => {
+    if (!videoRef.current || !canvasRef.current) return null;
+
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) return null;
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+
+    return canvas.toDataURL('image/jpeg', 0.8);
+  }, []);
+
+  // AI recognition function
+  const recognizeProducts = useCallback(async () => {
+    if (!videoRef.current || recognizing) return;
+
+    setRecognizing(true);
+    try {
+      const frameData = captureFrame();
+      if (!frameData) return;
+      
+      const currentTime = videoRef.current.currentTime;
+
+      // Convert base64 to blob for API upload
+      const response = await fetch(frameData);
+      const blob = await response.blob();
+
+      // Create FormData for upload
+      const formData = new FormData();
+      formData.append('image', blob);
+      formData.append('timestamp', currentTime.toString());
+      formData.append('videoId', video.id);
+
+      // Call recognition API
+      const recognitionResponse = await fetch('/api/recognize-objects', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!recognitionResponse.ok) {
+        throw new Error('Recognition failed');
+      }
+
+      const result = await recognitionResponse.json();
+      const products = result.detectedObjects || [];
+      
+      setRecognizedProducts(products);
+      onProductsRecognized?.(products);
+
+      // ===== KEY INTEGRATION: Update video AI analysis with new detected products =====
+      if (products.length > 0) {
+        // Transform RecognizedProduct to DetectedProduct format
+        const newDetectedProducts = products.map((product: RecognizedProduct) => ({
+          productId: product.id,
+          confidence: product.confidence,
+          boundingBox: product.boundingBox,
+          description: product.name,
+          category: product.category,
+          firstSeenAt: currentTime,
+          lastSeenAt: currentTime + 10, // Show for 10 seconds
+          sceneContext: currentScene || `realtime_${Date.now()}`,
+          suggestedTags: [product.category],
+          estimatedPrice: "Unknown"
+        }));
+
+        // Update video's AI analysis to include new products
+        const currentAnalysis = video.aiAnalysis as VideoAIAnalysis | null;
+        const existingProducts = currentAnalysis?.detectedProducts || [];
+        
+        // Merge with existing products, avoiding duplicates
+        const allProducts = [...existingProducts];
+        newDetectedProducts.forEach((newProduct: typeof newDetectedProducts[0]) => {
+          const exists = allProducts.find(p => 
+            p.productId === newProduct.productId || 
+            (p.description === newProduct.description && Math.abs((p.firstSeenAt || 0) - newProduct.firstSeenAt) < 5)
+          );
+          if (!exists) {
+            allProducts.push(newProduct);
+          }
+        });
+
+        // Update the video object (this will trigger re-renders in DynamicProductCarousel and FinalProductGrid)
+        const updatedAnalysis = {
+          ...currentAnalysis,
+          detectedProducts: allProducts,
+          analysisMetadata: {
+            ...currentAnalysis?.analysisMetadata,
+            totalProductsDetected: allProducts.length,
+            lastRecognitionAt: new Date().toISOString(),
+            realtimeUpdatesCount: ((currentAnalysis?.analysisMetadata as any)?.realtimeUpdatesCount || 0) + 1
+          }
+        };
+        
+        // Update the video object to trigger re-renders
+        (video as any).aiAnalysis = updatedAnalysis;
+        
+        console.log(`Added ${newDetectedProducts.length} new products via AI recognition. Total products: ${allProducts.length}`);
+      }
+
+      // Track analytics for recognition
+      const analyticsEndpoint = embeddedContext?.isEmbedded ? '/api/analytics/embedded' : '/api/analytics';
+      const analyticsHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      
+      // Add embedded tracking headers if in embedded context
+      if (embeddedContext?.isEmbedded && embeddedContext.trackingToken) {
+        analyticsHeaders['X-Tracking-Token'] = embeddedContext.trackingToken;
+        if (embeddedContext.embedDomain) {
+          analyticsHeaders['X-Embed-Domain'] = embeddedContext.embedDomain;
+        }
+      }
+      
+      fetch(analyticsEndpoint, {
+        method: 'POST',
+        headers: analyticsHeaders,
+        body: JSON.stringify({
+          videoId: video.id,
+          eventType: embeddedContext?.isEmbedded ? 'embedded_ai_recognition' : 'ai_recognition',
+          metadata: { 
+            productsRecognized: products.length,
+            timestamp: currentTime,
+            confidence: products.reduce((sum: number, p: RecognizedProduct) => sum + p.confidence, 0) / products.length,
+            isEmbedded: embeddedContext?.isEmbedded || false,
+            embedDomain: embeddedContext?.embedDomain,
+            affiliateId: embeddedContext?.affiliateId
+          }
+        })
+      }).catch(err => console.warn('AI recognition analytics failed:', err));
+      
+    } catch (error) {
+      console.error('Recognition error:', error);
+      // Could add toast notification here for user feedback
+    } finally {
+      setRecognizing(false);
+    }
+  }, [captureFrame, video.id, recognizing, onProductsRecognized, embeddedContext, currentScene]);
+  
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -266,8 +430,12 @@ export default function VideoPlayer({
         src={video.objectPath}
         className="w-full h-full object-cover"
         onClick={togglePlay}
+        crossOrigin="anonymous"
         data-testid="video-element"
       />
+      
+      {/* Hidden canvas for frame capture */}
+      <canvas ref={canvasRef} className="hidden" />
 
       {/* Product Overlays */}
       {visibleProducts.map((videoProduct) => (
@@ -327,6 +495,21 @@ export default function VideoPlayer({
         </div>
       )}
       
+      {/* AI Recognition Button */}
+      {enableAIRecognition && (
+        <div className="absolute top-4 left-4 z-40">
+          <Button
+            onClick={recognizeProducts}
+            disabled={recognizing}
+            className="bg-gradient-to-r from-violet-600 to-purple-700 hover:from-violet-700 hover:to-purple-800 text-white font-semibold px-4 py-2 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 animate-pulse-glow backdrop-blur-sm"
+            data-testid="button-ai-recognize"
+          >
+            <Zap className="w-4 h-4 mr-2" />
+            {recognizing ? 'Recognizing...' : 'AI Recognize'}
+          </Button>
+        </div>
+      )}
+
       {/* Materialized Branding */}
       {showBranding && (
         <div className="absolute top-4 right-4 bg-black/80 backdrop-blur-sm rounded px-3 py-1">

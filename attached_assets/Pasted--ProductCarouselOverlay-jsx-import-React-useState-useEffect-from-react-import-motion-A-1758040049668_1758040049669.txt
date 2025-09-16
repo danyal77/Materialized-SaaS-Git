@@ -1,0 +1,87 @@
+// ProductCarouselOverlay.jsx
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ShoppingCart, X } from 'lucide-react';
+
+const ProductCarouselOverlay = ({ 
+  recognizedProducts = [], 
+  position = 'bottom',
+  onProductClick,
+  isVisible = true 
+}) => {
+  const [displayProducts, setDisplayProducts] = useState([]);
+
+  useEffect(() => {
+    setDisplayProducts(recognizedProducts.slice(0, 5)); // Max 5 products
+  }, [recognizedProducts]);
+
+  const getPositionClasses = () => {
+    const positions = {
+      'bottom': 'bottom-4 left-4 right-4 flex-row overflow-x-auto',
+      'top': 'top-4 left-4 right-4 flex-row overflow-x-auto',
+      'left': 'left-4 top-1/2 transform -translate-y-1/2 flex-col w-80',
+      'right': 'right-4 top-1/2 transform -translate-y-1/2 flex-col w-80'
+    };
+    return positions[position] || positions.bottom;
+  };
+
+  if (!isVisible || displayProducts.length === 0) return null;
+
+  return (
+    <div className={`absolute ${getPositionClasses()} z-10 pointer-events-none`}>
+      <div className={`flex ${position === 'left' || position === 'right' ? 'flex-col space-y-3' : 'space-x-3'} pointer-events-auto`}>
+        <AnimatePresence>
+          {displayProducts.map((product, index) => (
+            <motion.div
+              key={product.id}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ delay: index * 0.1 }}
+              className="flex-shrink-0"
+            >
+              <div className="bg-white/95 backdrop-blur-sm rounded-xl p-4 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 max-w-[280px]">
+                <div className="flex gap-3">
+                  {product.image && (
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-16 h-16 object-cover rounded-lg"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-semibold text-sm text-gray-900 truncate">
+                      {product.name}
+                    </h4>
+                    <p className="text-gray-600 text-xs mb-2 line-clamp-2">
+                      {product.description || 'Detected product'}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-blue-600">
+                        {product.price ? `$${product.price}` : 'Price TBD'}
+                      </span>
+                      <button
+                        onClick={() => onProductClick?.(product)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-xs transition-colors flex items-center gap-1"
+                      >
+                        <ShoppingCart className="w-3 h-3" />
+                        Shop
+                      </button>
+                    </div>
+                    {product.confidence && (
+                      <div className="mt-1 text-xs text-gray-500">
+                        {Math.round(product.confidence * 100)}% match
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+export default ProductCarouselOverlay;

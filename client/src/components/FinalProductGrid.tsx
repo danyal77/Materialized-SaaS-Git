@@ -316,7 +316,9 @@ export default function FinalProductGrid({
                           <Button
                             onClick={(e) => {
                               e.stopPropagation();
-                              window.open(product.affiliateUrl, '_blank');
+                              if (product.affiliateUrl) {
+                                window.open(product.affiliateUrl, '_blank');
+                              }
                               handleProductClick(product.id, 'view');
                             }}
                             variant="outline"

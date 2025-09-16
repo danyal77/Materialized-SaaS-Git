@@ -1345,6 +1345,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Real-time AI object recognition endpoint for VideoPlayer
+  app.post("/api/recognize-objects", isAuthenticatedUser, upload.single("image"), async (req: any, res) => {
+    const userId = req.user.id;
+    
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No image provided" });
+      }
+
+      const base64Image = req.file.buffer.toString('base64');
+      const currentTime = parseFloat(req.body.timestamp || '0');
+      
+      console.log(`Starting real-time object recognition for user ${userId} at timestamp ${currentTime}s`);
+
+      // Use existing analyzeVideoFrameWithTiming for recognition
+      const analysis = await analyzeVideoFrameWithTiming(
+        base64Image, 
+        currentTime, 
+        { 
+          confidenceThreshold: 0.6, // Lower threshold for real-time recognition
+          userInventory: [], // Can be enhanced later to include user's product inventory
+          includeHashtagGeneration: false // Skip hashtags for performance
+        }
+      );
+
+      // Transform results to match VideoPlayerWithRecognition interface
+      const recognizedProducts = analysis.products.map(product => ({
+        id: product.productId || Math.random().toString(36),
+        name: product.description,
+        category: product.suggestedTags[0] || 'Unknown',
+        confidence: product.confidence,
+        timestamp: currentTime,
+        boundingBox: product.boundingBox,
+        suggestedProducts: product.inventoryMatch ? [product.inventoryMatch] : []
+      }));
+
+      // Track analytics for real-time recognition
+      try {
+        await storage.createAnalyticsEvent({
+          videoId: req.body.videoId || null,
+          eventType: 'realtime_object_recognition',
+          metadata: {
+            productsDetected: recognizedProducts.length,
+            timestamp: currentTime,
+            confidence: analysis.products.reduce((sum, p) => sum + p.confidence, 0) / analysis.products.length,
+            scene: analysis.scene
+          }
+        });
+      } catch (analyticsError) {
+        console.warn('Failed to track recognition analytics:', analyticsError);
+      }
+
+      res.json({
+        detectedObjects: recognizedProducts,
+        scene: analysis.scene,
+        confidence: analysis.sceneConfidence,
+        timestamp: currentTime
+      });
+
+    } catch (error) {
+      console.error("Error in real-time object recognition:", error);
+      res.status(500).json({ 
+        error: "Object recognition failed",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // AI analysis endpoint (basic single frame with enhanced error handling)
   app.post("/api/videos/:id/analyze", isAuthenticatedUser, upload.single("frame"), async (req: any, res) => {
     const videoId = req.params.id;
@@ -7066,12 +7134,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add optional parameters only if present
       if (req.query.videoId) queryParams.videoId = req.query.videoId;
       if (req.query.eventType) queryParams.eventType = req.query.eventType;
-      if (req.query.dateFrom) queryParams.dateFrom = new Date(req.query.dateFrom as string);
-      if (req.query.dateTo) queryParams.dateTo = new Date(req.query.dateTo as string);
+      if (req.query.dateFrom) queryParams.dateFrom = req.query.dateFrom as string;
+      if (req.query.dateTo) queryParams.dateTo = req.query.dateTo as string;
       
       const query = referralAnalyticsQuerySchema.parse(queryParams);
       
-      const analytics = await storage.getReferralAnalyticsByUser(query.userId!, query);
+      // Convert string dates to Date objects before calling storage
+      const storageQuery = {
+        ...query,
+        dateFrom: query.dateFrom ? new Date(query.dateFrom) : undefined,
+        dateTo: query.dateTo ? new Date(query.dateTo) : undefined
+      };
+      
+      const analytics = await storage.getReferralAnalyticsByUser(query.userId!, storageQuery);
       res.json({ analytics });
     } catch (error: any) {
       console.error("[REFERRAL API] Error fetching referral analytics:", error);
