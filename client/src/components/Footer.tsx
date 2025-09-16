@@ -109,7 +109,21 @@ export function Footer() {
     : faqData.filter(faq => faq.category === selectedCategory);
 
   return (
-    <footer className="text-white mt-20 w-full" style={{ backgroundColor: 'hsl(240, 8%, 25%)' }}>
+    <footer 
+      className="text-white mt-20 w-full" 
+      style={{
+        background: `linear-gradient(135deg, 
+          #c7d2cc 0%, 
+          #b8b8b8 15%, 
+          #a8b5a8 25%, 
+          #9984a8 40%, 
+          #8b7ba8 55%, 
+          #6a5d7a 70%, 
+          #a8a8a8 85%, 
+          #c7d2cc 100%
+        )`
+      }}
+    >
       <div className="w-full px-6 py-12">
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
