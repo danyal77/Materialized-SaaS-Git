@@ -88,11 +88,12 @@ const signUpSchema = z.object({
   professionalTitle: z.string().min(1, "Professional title is required"),
   whatsappCountryCode: z.string().min(1, "Country code is required"),
   whatsappNumber: z.string().min(6, "Please enter a valid phone number"),
-  websiteUrl: z.string().url("Please enter a complete URL (e.g., https://example.com)").or(z.literal("")),
-  linkedInUrl: z.string().url("Please enter a complete URL (e.g., https://linkedin.com/in/username)").or(z.literal("")),
+  websiteUrl: z.string().url("Please enter a complete URL (e.g., https://example.com)"),
+  linkedInUrl: z.string().url("Please enter a complete URL (e.g., https://linkedin.com/in/username)"),
   username: z.string().min(3, "Username must be at least 3 characters"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string().min(8, "Please confirm your password"),
+  rememberMe: z.boolean().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
@@ -134,6 +135,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
       username: "",
       password: "",
       confirmPassword: "",
+      rememberMe: false,
     },
   });
 
@@ -264,7 +266,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
         <div className="px-8">
           {mode === 'signup' ? (
             <div>
-              <h2 className="text-3xl font-black text-white mb-2">Create Account</h2>
+              <h2 className="text-3xl font-black text-white mb-2" style={{ fontFamily: "'Press Start 2P', 'Courier New', monospace" }}>Create Account</h2>
               <p className="text-gray-400 mb-6">Start your 3-day free trial. No credit card required.</p>
 
               <Form {...signUpForm}>
@@ -275,11 +277,11 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                       name="firstName"
                       render={({ field, fieldState }) => (
                         <FormItem>
-                          <FormLabel className="text-white">First Name *</FormLabel>
                           <FormControl>
                             <Input 
                               {...field} 
-                              className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                              placeholder="First Name"
+                              className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                               data-testid="input-firstname"
                             />
                           </FormControl>
@@ -293,11 +295,11 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                       name="lastName"
                       render={({ field, fieldState }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Surname *</FormLabel>
                           <FormControl>
                             <Input 
                               {...field} 
-                              className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                              placeholder="Surname"
+                              className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                               data-testid="input-lastname"
                             />
                           </FormControl>
@@ -312,12 +314,12 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="email"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Email *</FormLabel>
                         <FormControl>
                           <Input 
                             {...field} 
                             type="email"
-                            className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                            placeholder="Email"
+                            className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                             data-testid="input-email"
                           />
                         </FormControl>
@@ -331,11 +333,10 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="country"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Country *</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-country">
-                              <SelectValue placeholder="Select country" />
+                            <SelectTrigger className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-country">
+                              <SelectValue placeholder="Country" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -354,11 +355,10 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="industry"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Industry *</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-industry">
-                              <SelectValue placeholder="Select industry" />
+                            <SelectTrigger className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-industry">
+                              <SelectValue placeholder="Industry" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -377,11 +377,10 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="professionalTitle"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Professional Title *</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-title">
-                              <SelectValue placeholder="Select title" />
+                            <SelectTrigger className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-title">
+                              <SelectValue placeholder="Professional Title" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -401,12 +400,11 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                       name="whatsappCountryCode"
                       render={({ field, fieldState }) => (
                         <FormItem>
-                          <FormLabel className="text-white text-xs">Code *</FormLabel>
                           <FormControl>
                             <Input 
                               {...field} 
                               placeholder="+1"
-                              className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                              className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                               data-testid="input-country-code"
                             />
                           </FormControl>
@@ -421,12 +419,11 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                         name="whatsappNumber"
                         render={({ field, fieldState }) => (
                           <FormItem>
-                            <FormLabel className="text-white text-xs">WhatsApp Number *</FormLabel>
                             <FormControl>
                               <Input 
                                 {...field} 
-                                placeholder="1234567890"
-                                className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                                placeholder="WhatsApp Number"
+                                className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                                 data-testid="input-whatsapp"
                               />
                             </FormControl>
@@ -442,12 +439,11 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="websiteUrl"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Website (Optional)</FormLabel>
                         <FormControl>
                           <Input 
                             {...field} 
-                            placeholder="https://example.com"
-                            className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                            placeholder="Website URL (https://example.com)"
+                            className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                             data-testid="input-website"
                           />
                         </FormControl>
@@ -461,12 +457,11 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="linkedInUrl"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">LinkedIn (Optional)</FormLabel>
                         <FormControl>
                           <Input 
                             {...field} 
-                            placeholder="https://linkedin.com/in/username"
-                            className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                            placeholder="LinkedIn URL (https://linkedin.com/in/username)"
+                            className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                             data-testid="input-linkedin"
                           />
                         </FormControl>
@@ -480,11 +475,11 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="username"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Username *</FormLabel>
                         <FormControl>
                           <Input 
                             {...field} 
-                            className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                            placeholder="Username"
+                            className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                             data-testid="input-username"
                           />
                         </FormControl>
@@ -498,13 +493,13 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="password"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Password *</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Input 
                               {...field} 
                               type={showPassword ? "text" : "password"}
-                              className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                              placeholder="Password"
+                              className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                               data-testid="input-password"
                             />
                             <button
@@ -526,13 +521,13 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="confirmPassword"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Confirm Password *</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Input 
                               {...field} 
                               type={showConfirmPassword ? "text" : "password"}
-                              className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                              placeholder="Confirm Password"
+                              className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                               data-testid="input-confirm-password"
                             />
                             <button
