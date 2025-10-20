@@ -335,8 +335,8 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                       <FormItem>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-country">
-                              <SelectValue placeholder="Country" />
+                            <SelectTrigger className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-country">
+                              <SelectValue placeholder="Country" className="text-white" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent className="bg-black border-white/20">
@@ -357,8 +357,8 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                       <FormItem>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-industry">
-                              <SelectValue placeholder="Industry" />
+                            <SelectTrigger className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-industry">
+                              <SelectValue placeholder="Industry" className="text-white" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent className="bg-black border-white/20">
@@ -379,8 +379,8 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                       <FormItem>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-title">
-                              <SelectValue placeholder="Professional Title" />
+                            <SelectTrigger className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} data-testid="select-title">
+                              <SelectValue placeholder="Professional Title" className="text-white" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent className="bg-black border-white/20">

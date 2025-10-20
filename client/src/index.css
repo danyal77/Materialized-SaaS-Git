@@ -7,6 +7,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* White placeholder text for select dropdowns */
+[data-testid^="select-"] [data-radix-select-trigger] span[data-placeholder] {
+  color: white !important;
+  opacity: 0.7 !important;
+}
+
 
 /* Global H1 Styling - 32px sitewide */
 h1 {
