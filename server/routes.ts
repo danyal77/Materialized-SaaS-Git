@@ -757,6 +757,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Registration route
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      const { 
+        firstName, 
+        lastName, 
+        email, 
+        country, 
+        industry, 
+        professionalTitle, 
+        phoneNumber, 
+        websiteUrl, 
+        linkedInUrl, 
+        username, 
+        password 
+      } = req.body;
+
+      // Validate required fields
+      if (!firstName || !lastName || !email || !country || !industry || !professionalTitle || !phoneNumber || !username || !password) {
+        return res.status(400).json({ message: "All required fields must be provided" });
+      }
+
+      // Check if username or email already exists
+      const existingUser = await storage.getUserByUsername(username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+
+      const existingEmail = await storage.getUserByEmail(email);
+      if (existingEmail) {
+        return res.status(400).json({ message: "Email already registered" });
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Calculate trial end date (3 days from now)
+      const trialEndDate = new Date();
+      trialEndDate.setDate(trialEndDate.getDate() + 3);
+
+      // Create new user with basic auth fields
+      const newUser = await storage.createUser({
+        username,
+        password: hashedPassword,
+        email,
+        userType: 'creator' // Default to creator
+      });
+
+      // Update user profile with comprehensive CRM fields
+      await storage.updateUser(newUser.id, {
+        firstName,
+        lastName,
+        country,
+        industry,
+        professionalTitle,
+        phoneNumber,
+        websiteUrl: websiteUrl || null,
+        linkedInUrl: linkedInUrl || null,
+        subscriptionStatus: 'trial',
+        subscriptionEndsAt: trialEndDate
+      });
+
+      // Log in the user immediately
+      if (req.session) {
+        req.session.userId = newUser.id;
+      }
+
+      // Send welcome email with trial information
+      try {
+        const trialEndDateFormatted = trialEndDate.toLocaleDateString('en-US', { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+
+        // Note: Email sending will be implemented when SendGrid is configured
+        console.log(`[REGISTRATION] New user registered: ${username} (${email})`);
+        console.log(`[REGISTRATION] Trial ends: ${trialEndDateFormatted}`);
+      } catch (emailError) {
+        console.error("[REGISTRATION] Error sending welcome email:", emailError);
+        // Don't fail registration if email fails
+      }
+
+      res.status(201).json({
+        message: "Account created successfully",
+        user: {
+          id: newUser.id,
+          username: newUser.username,
+          email: newUser.email,
+          firstName: newUser.firstName,
+          lastName: newUser.lastName,
+          trialEndsAt: trialEndDate
+        }
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Internal server error during registration" });
+    }
+  });
+
   // Logout route
   app.post('/api/auth/logout', (req, res) => {
     req.session?.destroy((err) => {

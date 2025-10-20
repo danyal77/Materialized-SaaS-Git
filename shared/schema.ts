@@ -42,7 +42,9 @@ export const users = pgTable("users", {
   monthlyRevenueMedian: decimal("monthly_revenue_median", { precision: 10, scale: 2 }), // Monthly revenue median
   businessName: text("business_name"), // Business/Company name
   industry: text("industry"), // Industry category
+  professionalTitle: text("professional_title"), // Professional title/role
   websiteUrl: text("website_url"), // Website URL
+  linkedInUrl: text("linkedin_url"), // LinkedIn profile URL
   socialMediaHandles: jsonb("social_media_handles"), // {instagram: '@handle', youtube: '@handle', tiktok: '@handle'}
   contentCategories: text("content_categories").array(), // ['fashion', 'tech', 'lifestyle', 'beauty']
   targetAudience: text("target_audience"), // Target audience description

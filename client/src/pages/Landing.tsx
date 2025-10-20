@@ -20,7 +20,7 @@ import introVideoPath from "@assets/Materialized APP Intro Screen_1757842137112.
 import fashionVideoPath from "@assets/Shop the Fashion Runway AI_1758046171894.mov";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
-import LoginForm from "@/components/LoginForm";
+import ComprehensiveAuthForm from "@/components/ComprehensiveAuthForm";
 import PaymentPopup from "@/components/PaymentPopup";
 import { useToast } from "@/hooks/use-toast";
 
@@ -261,54 +261,38 @@ export default function Landing() {
             Turn any video into an interactive shopping experience with AI-powered product recognition. 
             Boost engagement and drive sales with clickable product overlays that your audience will love.
           </p>
-          {!showLoginForm ? (
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                size="lg"
-                onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-                className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm"
-                data-testid="hero-get-started"
-                style={{
-                  background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
-                  boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
-                }}
-              >
-                Book Demo
-                <Play className="ml-2 h-5 w-5" />
-              </Button>
-              <Button
-                size="lg"
-                onClick={() => setShowLoginForm(true)}
-                className="bg-white text-black hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 border border-white backdrop-blur-sm font-semibold"
-                data-testid="hero-login"
-                style={{
-                  background: 'linear-gradient(145deg, #ffffff, #f8f8f8)',
-                  boxShadow: `
-                    0 0 20px rgba(255, 255, 255, 0.8),
-                    0 0 40px rgba(255, 255, 255, 0.6),
-                    0 8px 32px rgba(255, 255, 255, 0.4),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.9)
-                  `
-                }}
-              >
-                Sign In
-              </Button>
-            </div>
-          ) : (
-            <div className="max-w-md mx-auto mt-16">
-              <LoginForm onLoginSuccess={handleLoginSuccess} />
-              <div className="mt-8 text-center pb-8">
-                <Button
-                  variant="ghost"
-                  onClick={() => setShowLoginForm(false)}
-                  className="text-white/80 hover:text-white backdrop-blur-sm px-6 py-3 text-lg"
-                  data-testid="button-back-to-hero"
-                >
-                  ← Return Home
-                </Button>
-              </div>
-            </div>
-          )}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button
+              size="lg"
+              onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
+              className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm"
+              data-testid="hero-get-started"
+              style={{
+                background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
+              }}
+            >
+              Book Demo
+              <Play className="ml-2 h-5 w-5" />
+            </Button>
+            <Button
+              size="lg"
+              onClick={() => setShowLoginForm(true)}
+              className="bg-white text-black hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 border border-white backdrop-blur-sm font-semibold"
+              data-testid="hero-login"
+              style={{
+                background: 'linear-gradient(145deg, #ffffff, #f8f8f8)',
+                boxShadow: `
+                  0 0 20px rgba(255, 255, 255, 0.8),
+                  0 0 40px rgba(255, 255, 255, 0.6),
+                  0 8px 32px rgba(255, 255, 255, 0.4),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.9)
+                `
+              }}
+            >
+              Sign In
+            </Button>
+          </div>
         </div>
       </section>
       {/* Features Section */}
@@ -556,8 +540,8 @@ export default function Landing() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            {/* iPhone Mockup - Left Side */}
-            <div className="order-2 lg:order-1 flex justify-center lg:justify-start">
+            {/* iPhone Mockup - LEFT Side */}
+            <div className="flex justify-center lg:justify-start">
               <div className="relative">
                 {/* iPhone Frame */}
                 <div 
@@ -586,8 +570,8 @@ export default function Landing() {
               </div>
             </div>
             
-            {/* Content - Right Side */}
-            <div className="order-1 lg:order-2 space-y-6">
+            {/* Content - RIGHT Side */}
+            <div className="space-y-6">
               <Badge 
                 className="text-black px-6 py-2 text-sm font-medium rounded-full" 
                 style={{ backgroundColor: '#c7d2cc' }}
@@ -612,6 +596,14 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/* Comprehensive Auth Form Popup */}
+      {showLoginForm && (
+        <ComprehensiveAuthForm 
+          onClose={() => setShowLoginForm(false)}
+          defaultMode="signup"
+        />
+      )}
 
       {/* Footer */}
       <footer 
