@@ -622,11 +622,12 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="username"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Username</FormLabel>
                         <FormControl>
                           <Input 
                             {...field} 
-                            className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                            placeholder="Username"
+                            autoComplete="username"
+                            className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                             data-testid="input-signin-username"
                           />
                         </FormControl>
@@ -640,19 +641,21 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     name="password"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Password</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Input 
                               {...field} 
                               type={showPassword ? "text" : "password"}
-                              className={`bg-white/10 border-white/20 text-white ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                              placeholder="Password"
+                              autoComplete="current-password"
+                              className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
                               data-testid="input-signin-password"
                             />
                             <button
                               type="button"
                               onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white z-10"
+                              tabIndex={-1}
                             >
                               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
