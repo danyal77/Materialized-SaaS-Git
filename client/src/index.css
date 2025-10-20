@@ -13,6 +13,17 @@
   opacity: 0.7 !important;
 }
 
+/* Black tick for checkbox */
+input[type="checkbox"]:checked {
+  accent-color: black;
+  background-color: white;
+  border-color: white;
+}
+
+input[type="checkbox"] {
+  accent-color: rgba(255, 255, 255, 0.1);
+}
+
 
 /* Global H1 Styling - 32px sitewide */
 h1 {
