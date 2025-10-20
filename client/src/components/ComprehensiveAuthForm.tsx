@@ -339,9 +339,9 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                               <SelectValue placeholder="Country" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent>
+                          <SelectContent className="bg-black border-white/20">
                             {COUNTRIES.map((country) => (
-                              <SelectItem key={country} value={country}>{country}</SelectItem>
+                              <SelectItem key={country} value={country} className="text-white hover:bg-white/10 focus:bg-white/10">{country}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
@@ -361,9 +361,9 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                               <SelectValue placeholder="Industry" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent>
+                          <SelectContent className="bg-black border-white/20">
                             {INDUSTRIES.map((industry) => (
-                              <SelectItem key={industry} value={industry}>{industry}</SelectItem>
+                              <SelectItem key={industry} value={industry} className="text-white hover:bg-white/10 focus:bg-white/10">{industry}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
@@ -383,9 +383,9 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                               <SelectValue placeholder="Professional Title" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent>
+                          <SelectContent className="bg-black border-white/20">
                             {PROFESSIONAL_TITLES.map((title) => (
-                              <SelectItem key={title} value={title}>{title}</SelectItem>
+                              <SelectItem key={title} value={title} className="text-white hover:bg-white/10 focus:bg-white/10">{title}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
@@ -550,19 +550,49 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     </p>
                   </div>
 
+                  <FormField
+                    control={signUpForm.control}
+                    name="rememberMe"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center space-x-2 space-y-0 mt-4">
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            checked={field.value}
+                            onChange={field.onChange}
+                            className="w-4 h-4 rounded border-white/20 bg-white/10 cursor-pointer"
+                            data-testid="checkbox-remember-me"
+                          />
+                        </FormControl>
+                        <label className="text-white text-sm cursor-pointer" onClick={() => field.onChange(!field.value)}>
+                          Remember me
+                        </label>
+                      </FormItem>
+                    )}
+                  />
+
                   <Button
                     type="submit"
-                    className="w-full bg-white text-black hover:bg-gray-200 font-bold py-6 mt-6"
                     disabled={isLoading}
-                    data-testid="button-signup-submit"
+                    className="w-full bg-white hover:bg-white text-black font-bold py-6 text-lg uppercase transition-all duration-300 mt-4"
+                    data-testid="button-signup"
+                    style={{
+                      boxShadow: '0 0 20px rgba(255, 255, 255, 0.6)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.boxShadow = '0 0 40px rgba(255, 255, 255, 1), 0 0 60px rgba(255, 255, 255, 0.8)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.boxShadow = '0 0 20px rgba(255, 255, 255, 0.6)';
+                    }}
                   >
                     {isLoading ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Creating Account...
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        CREATING ACCOUNT...
                       </>
                     ) : (
-                      "Create Account"
+                      "CREATE ACCOUNT"
                     )}
                   </Button>
 
