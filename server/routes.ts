@@ -734,9 +734,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Invalid username or password" });
       }
 
-      // Set session
+      // Set session and save it
       if (req.session) {
         req.session.userId = user.id;
+        
+        // Save session before sending response
+        await new Promise<void>((resolve, reject) => {
+          req.session!.save((err) => {
+            if (err) {
+              console.error("[LOGIN] Session save error:", err);
+              reject(err);
+            } else {
+              console.log(`[LOGIN] Session saved for user: ${user.id}`);
+              resolve();
+            }
+          });
+        });
       }
 
       // Return user data (without password)
@@ -819,9 +832,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         subscriptionEndsAt: trialEndDate
       });
 
-      // Log in the user immediately
+      // Log in the user immediately by setting session
       if (req.session) {
         req.session.userId = newUser.id;
+        
+        // Save session before sending response
+        await new Promise<void>((resolve, reject) => {
+          req.session!.save((err) => {
+            if (err) {
+              console.error("[REGISTRATION] Session save error:", err);
+              reject(err);
+            } else {
+              console.log(`[REGISTRATION] Session saved for user: ${newUser.id}`);
+              resolve();
+            }
+          });
+        });
       }
 
       // Send welcome email with trial information
