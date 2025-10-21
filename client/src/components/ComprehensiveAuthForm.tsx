@@ -642,24 +642,14 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     render={({ field, fieldState }) => (
                       <FormItem>
                         <FormControl>
-                          <div className="relative">
-                            <Input 
-                              {...field} 
-                              type={showPassword ? "text" : "password"}
-                              placeholder="Password"
-                              autoComplete="current-password"
-                              className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                              data-testid="input-signin-password"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white z-10"
-                              tabIndex={-1}
-                            >
-                              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
-                          </div>
+                          <Input 
+                            {...field} 
+                            type="password"
+                            placeholder="Password"
+                            autoComplete="current-password"
+                            className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
+                            data-testid="input-signin-password"
+                          />
                         </FormControl>
                         {fieldState.error && <FormMessage className="text-yellow-500" />}
                       </FormItem>
