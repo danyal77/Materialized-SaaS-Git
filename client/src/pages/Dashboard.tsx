@@ -168,63 +168,26 @@ export default function Dashboard() {
     return `${numValue.toFixed(2)}%`;
   };
 
-  const handleFileUpload = async () => {
-    setIsUploading(true);
-    setUploadProgress(0);
-    setShowUploadProgress(true);
-    
-    const response = await fetch('/api/objects/upload', {
-      method: 'POST',
-    });
-    const { uploadURL } = await response.json();
-    return {
-      method: 'PUT' as const,
-      url: uploadURL,
-      onProgress: (progress: number) => {
-        setUploadProgress(progress);
-      }
-    };
-  };
-
   const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    setIsUploading(false);
-    setUploadProgress(100);
+    console.log('Upload complete, result:', result);
     
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
+      const uploadResponse = uploadedFile.response?.body as any;
       
-      try {
-        // Create video record
-        const videoResponse = await fetch('/api/videos', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: uploadedFile.name || 'Untitled Video',
-            filename: uploadedFile.name || 'unknown',
-            objectPath: uploadedFile.uploadURL || '',
-            autoAnalyze: true // Enable auto-analysis
-          })
-        });
-        
-        const video = await videoResponse.json();
-        setUploadingVideoId(video.id);
-        
-        // Complete upload
-        await fetch('/api/videos/upload-complete', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            videoURL: uploadedFile.uploadURL
-          })
-        });
-        
-        // Trigger enhanced AI analysis automatically
-        await triggerEnhancedAnalysis(video.id);
-        
-      } catch (error) {
-        console.error('Error processing upload:', error);
-        setShowUploadProgress(false);
-      }
+      toast({
+        title: "Upload successful!",
+        description: "Your video has been uploaded and is being processed.",
+      });
+      
+      // Refresh videos list
+      window.location.reload();
+    } else if (result.failed && result.failed.length > 0) {
+      toast({
+        title: "Upload failed",
+        description: "There was an error uploading your video. Please try again.",
+        variant: "destructive",
+      });
     }
   };
   
@@ -316,9 +279,8 @@ export default function Dashboard() {
             <ObjectUploader
               maxNumberOfFiles={1}
               maxFileSize={500 * 1024 * 1024} // 500MB
-              onGetUploadParameters={handleFileUpload}
               onComplete={handleUploadComplete}
-              buttonClassName="btn-materialized"
+              buttonClassName="bg-[#eeeae3] hover:bg-[#dcd5cf] text-black font-bold py-2 px-4 rounded transition-colors"
             >
               <Upload className="w-4 h-4 mr-2" />
               Upload Video
