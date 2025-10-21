@@ -2272,6 +2272,13 @@ export class MemStorage implements IStorage {
         audienceSize: 500000, monthlyRevenueMedian: "50000", businessName: "Demo Publishing Network",
         industry: "media", websiteUrl: "https://demopublisher.com", phoneNumber: "+1-555-DEMO3",
         companySize: 25, yearsInBusiness: 5
+      },
+      {
+        username: "bethanieashton", email: "bethanie@example.com", password: "Conscious1233*", userType: "creator",
+        profileType: "content-creator", gender: "female", location: "London", country: "United Kingdom",
+        audienceSize: 150000, monthlyRevenueMedian: "10000", businessName: "Bethanie's Content",
+        industry: "lifestyle", websiteUrl: "https://bethanieashton.com", phoneNumber: "+44-555-0107",
+        companySize: 1, yearsInBusiness: 2
       }
     ];
 
