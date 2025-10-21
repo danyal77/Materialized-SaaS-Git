@@ -615,76 +615,75 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
               <h2 className="text-3xl font-black text-white mb-2">Sign In</h2>
               <p className="text-gray-400 mb-6">Welcome back! Enter your credentials to continue.</p>
 
-              <Form {...signInForm}>
-                <form onSubmit={signInForm.handleSubmit(onSignIn)} className="space-y-4">
-                  <FormField
-                    control={signInForm.control}
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const formData = new FormData(e.currentTarget);
+                const username = formData.get('username') as string;
+                const password = formData.get('password') as string;
+                
+                if (!username || !password) {
+                  toast({
+                    title: "Validation Error",
+                    description: "Please enter both username and password",
+                    variant: "destructive",
+                  });
+                  return;
+                }
+                
+                onSignIn({ username, password });
+              }} className="space-y-4">
+                <div>
+                  <input 
                     name="username"
-                    render={({ field, fieldState }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Input 
-                            {...field} 
-                            placeholder="Username"
-                            autoComplete="username"
-                            className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                            data-testid="input-signin-username"
-                          />
-                        </FormControl>
-                        {fieldState.error && <FormMessage className="text-yellow-500" />}
-                      </FormItem>
-                    )}
+                    type="text"
+                    placeholder="Username"
+                    autoComplete="username"
+                    required
+                    className="flex h-10 w-full rounded-md border border-white/20 bg-white/10 px-3 py-2 text-white placeholder:text-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                    data-testid="input-signin-username"
                   />
+                </div>
 
-                  <FormField
-                    control={signInForm.control}
+                <div>
+                  <input 
                     name="password"
-                    render={({ field, fieldState }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Input 
-                            {...field} 
-                            type="password"
-                            placeholder="Password"
-                            autoComplete="current-password"
-                            className={`bg-white/10 border-white/20 text-white placeholder:text-white/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                            data-testid="input-signin-password"
-                          />
-                        </FormControl>
-                        {fieldState.error && <FormMessage className="text-yellow-500" />}
-                      </FormItem>
-                    )}
+                    type="password"
+                    placeholder="Password"
+                    autoComplete="current-password"
+                    required
+                    className="flex h-10 w-full rounded-md border border-white/20 bg-white/10 px-3 py-2 text-white placeholder:text-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                    data-testid="input-signin-password"
                   />
+                </div>
 
-                  <Button
-                    type="submit"
-                    className="w-full bg-white text-black hover:bg-gray-200 font-bold py-6 mt-6"
-                    disabled={isLoading}
-                    data-testid="button-signin-submit"
+                <Button
+                  type="submit"
+                  className="w-full bg-white text-black hover:bg-gray-200 font-bold py-6 mt-6"
+                  disabled={isLoading}
+                  data-testid="button-signin-submit"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Signing In...
+                    </>
+                  ) : (
+                    "Sign In"
+                  )}
+                </Button>
+
+                <p className="text-center text-gray-400 mt-4">
+                  Don't have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => setMode('signup')}
+                    className="text-white hover:underline font-semibold"
+                    data-testid="button-switch-signup"
                   >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Signing In...
-                      </>
-                    ) : (
-                      "Sign In"
-                    )}
-                  </Button>
-
-                  <p className="text-center text-gray-400 mt-4">
-                    Don't have an account?{" "}
-                    <button
-                      type="button"
-                      onClick={() => setMode('signup')}
-                      className="text-white hover:underline font-semibold"
-                      data-testid="button-switch-signup"
-                    >
-                      Sign Up
-                    </button>
-                  </p>
-                </form>
-              </Form>
+                    Sign Up
+                  </button>
+                </p>
+              </form>
             </div>
           )}
         </div>
