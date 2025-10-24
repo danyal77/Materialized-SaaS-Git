@@ -255,7 +255,7 @@ export default function Landing() {
           </Badge>
           <h1 className="font-black text-white mb-6 drop-shadow-2xl text-[32px]">
             Video Commerce
-            <span className="block text-secondary/90 text-[32px]">Made Simple</span>
+            <span className="block text-[32px] text-[#c7b1b1]">Made Simple</span>
           </h1>
           <p className="text-xl text-white/90 mb-8 max-w-3xl mx-auto drop-shadow-lg">
             Turn any video into an interactive shopping experience with AI-powered product recognition. 
@@ -532,7 +532,6 @@ export default function Landing() {
           </Button>
         </div>
       </section>
-
       {/* Video of the Week Section - iPhone Mockup Style */}
       <section 
         className="py-20 bg-gray-50"
@@ -595,7 +594,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* Comprehensive Auth Form Popup */}
       {showLoginForm && (
         <ComprehensiveAuthForm 
@@ -603,7 +601,6 @@ export default function Landing() {
           defaultMode="signup"
         />
       )}
-
       {/* Footer */}
       <footer 
         className="text-white py-12" 
