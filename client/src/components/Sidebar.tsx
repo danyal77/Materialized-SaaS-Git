@@ -83,12 +83,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   const filteredNavigation = navigation
     .filter(item => {
-      // Hide Products, Affiliates, and Distribution for Creator users
-      // Only Brand users should see these pages
-      if (user.userType === "creator" && 
-          (item.name === "Products" || item.name === "Affiliates" || item.name === "Distribution")) {
-        return false;
-      }
+      // Filter by search query only - Products page now available to all user types
       return item.name.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
