@@ -38,7 +38,9 @@ import {
   // Career submissions for CRM
   type CareerSubmission, type InsertCareerSubmission, type UpdateCareerSubmission,
   // Password reset tokens
-  type PasswordResetToken, type InsertPasswordResetToken
+  type PasswordResetToken, type InsertPasswordResetToken,
+  // Carousel settings
+  type GlobalCarouselSettings, type InsertGlobalCarouselSettings, type CarouselConfig
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
@@ -417,6 +419,10 @@ export interface IStorage {
   createCareerSubmission(submission: InsertCareerSubmission): Promise<CareerSubmission>;
   updateCareerSubmission(id: string, updates: UpdateCareerSubmission): Promise<CareerSubmission | undefined>;
   deleteCareerSubmission(id: string): Promise<boolean>;
+
+  // Carousel Settings
+  getGlobalCarouselSettings(userId: string): Promise<GlobalCarouselSettings | undefined>;
+  setGlobalCarouselSettings(userId: string, settings: CarouselConfig): Promise<GlobalCarouselSettings>;
 }
 
 export class MemStorage implements IStorage {
@@ -460,6 +466,8 @@ export class MemStorage implements IStorage {
   private careerSubmissions: Map<string, CareerSubmission> = new Map();
   // Password reset tokens
   private passwordResetTokens: Map<string, PasswordResetToken> = new Map();
+  // Global carousel settings
+  private globalCarouselSettings: Map<string, GlobalCarouselSettings> = new Map();
 
   constructor() {
     this.initializeSampleData();
@@ -3948,6 +3956,40 @@ export class MemStorage implements IStorage {
       console.log(`[CRM] Deleted career submission: ${id}`);
     }
     return deleted;
+  }
+
+  // =====================================================
+  // CAROUSEL SETTINGS
+  // =====================================================
+
+  async getGlobalCarouselSettings(userId: string): Promise<GlobalCarouselSettings | undefined> {
+    return Array.from(this.globalCarouselSettings.values()).find(s => s.userId === userId);
+  }
+
+  async setGlobalCarouselSettings(userId: string, settings: CarouselConfig): Promise<GlobalCarouselSettings> {
+    const existing = await this.getGlobalCarouselSettings(userId);
+    
+    if (existing) {
+      const updated: GlobalCarouselSettings = {
+        ...existing,
+        settings,
+        updatedAt: new Date(),
+      };
+      this.globalCarouselSettings.set(existing.id, updated);
+      console.log(`[CAROUSEL] Updated global carousel settings for user: ${userId}`);
+      return updated;
+    } else {
+      const newSettings: GlobalCarouselSettings = {
+        id: randomUUID(),
+        userId,
+        settings,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.globalCarouselSettings.set(newSettings.id, newSettings);
+      console.log(`[CAROUSEL] Created global carousel settings for user: ${userId}`);
+      return newSettings;
+    }
   }
 
   // User-specific analytics and video methods needed by routes

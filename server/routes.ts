@@ -4154,6 +4154,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Global carousel settings routes
+  app.get("/api/carousel/global", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const settings = await storage.getGlobalCarouselSettings(userId);
+      
+      // Return default settings if none exist
+      if (!settings) {
+        return res.json({ settings: carouselConfigSchema.parse({}) });
+      }
+      
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching global carousel settings:", error);
+      res.status(500).json({ error: "Failed to fetch global carousel settings" });
+    }
+  });
+
+  app.post("/api/carousel/global", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.dbUser.id;
+      const settings = carouselConfigSchema.parse(req.body);
+      
+      const savedSettings = await storage.setGlobalCarouselSettings(userId, settings);
+      res.json(savedSettings);
+    } catch (error) {
+      console.error("Error saving global carousel settings:", error);
+      res.status(400).json({ error: "Failed to save global carousel settings" });
+    }
+  });
+
+  // Per-product carousel override route
+  app.put("/api/video-products/:id/carousel-override", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const videoProductId = req.params.id;
+      const carouselOverride = carouselConfigSchema.partial().parse(req.body);
+      
+      const videoProduct = await storage.updateVideoProduct(videoProductId, { carouselOverride });
+      if (!videoProduct) {
+        return res.status(404).json({ error: "Video product not found" });
+      }
+      
+      res.json(videoProduct);
+    } catch (error) {
+      console.error("Error updating carousel override:", error);
+      res.status(400).json({ error: "Failed to update carousel override" });
+    }
+  });
+
   // Media Library routes
   app.get("/api/media-library/entries", requireSubscription, async (req: any, res) => {
     try {
