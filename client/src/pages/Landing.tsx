@@ -476,7 +476,7 @@ export default function Landing() {
                   </div>
                   
                   <Button
-                    className="w-full bg-black/80 hover:bg-black text-white font-bold py-3 px-6 pt-[16px] pb-[16px] pl-[28px] pr-[28px] rounded-[50px] transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    className="w-full bg-black/80 hover:bg-black text-white font-bold py-3 px-6 pt-[16px] pb-[16px] pl-[30px] pr-[30px] rounded-[50px] transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                     style={{
                       background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
                       boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
