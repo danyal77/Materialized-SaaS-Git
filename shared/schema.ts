@@ -363,7 +363,7 @@ export const carouselConfigSchema = z.object({
   
   // Typography settings
   typography: z.object({
-    fontFamily: z.enum(["Lacquer", "Aileron", "Raleway", "League Spartan", "Anton", "Garet"]).default("Aileron"),
+    fontFamily: z.enum(["Lacquer", "Aileron", "Raleway", "League Spartan", "Anton", "Space Grotesk"]).default("Aileron"),
     fontSize: z.number().default(14),
     fontWeight: z.enum(["normal", "bold"]).default("normal"),
     fontStyle: z.object({
