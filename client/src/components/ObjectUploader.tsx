@@ -48,81 +48,86 @@ export function ObjectUploader({
 }: ObjectUploaderProps) {
   const [showModal, setShowModal] = useState(false);
   const [uppy] = useState(() => {
-    const uppyInstance = new Uppy({
-      restrictions: {
-        maxNumberOfFiles,
-        maxFileSize,
-      },
-      autoProceed: false,
-    });
+    try {
+      const uppyInstance = new Uppy({
+        restrictions: {
+          maxNumberOfFiles,
+          maxFileSize,
+        },
+        autoProceed: false,
+      });
 
-    // Custom uploader using fetch API for direct server upload
-    uppyInstance.addUploader(async (fileIDs) => {
-      console.log('🚀 Starting custom upload for files:', fileIDs);
-      const results = [];
+      // Custom uploader using fetch API for direct server upload
+      uppyInstance.addUploader(async (fileIDs) => {
+        console.log('🚀 Starting custom upload for files:', fileIDs);
+        const results = [];
 
-      for (const fileID of fileIDs) {
-        const file = uppyInstance.getFile(fileID);
-        if (!file) continue;
+        for (const fileID of fileIDs) {
+          const file = uppyInstance.getFile(fileID);
+          if (!file) continue;
 
-        try {
-          // Update progress to show upload starting
-          uppyInstance.emit('upload-progress', file, {
-            uploadStarted: Date.now(),
-            bytesUploaded: 0,
-            bytesTotal: file.size || 0,
-          });
+          try {
+            // Update progress to show upload starting
+            uppyInstance.emit('upload-progress', file, {
+              uploadStarted: Date.now(),
+              bytesUploaded: 0,
+              bytesTotal: file.size || 0,
+            });
 
-          // Create form data
-          const formData = new FormData();
-          formData.append('file', file.data);
+            // Create form data
+            const formData = new FormData();
+            formData.append('file', file.data);
 
-          // Upload to server
-          const response = await fetch('/api/videos/upload', {
-            method: 'POST',
-            body: formData,
-            credentials: 'include',
-          });
+            // Upload to server
+            const response = await fetch('/api/videos/upload', {
+              method: 'POST',
+              body: formData,
+              credentials: 'include',
+            });
 
-          if (!response.ok) {
-            throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
+            if (!response.ok) {
+              throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            console.log('✅ Upload successful:', result);
+
+            // Update progress to complete
+            uppyInstance.emit('upload-progress', file, {
+              uploadStarted: Date.now(),
+              bytesUploaded: file.size || 0,
+              bytesTotal: file.size || 0,
+            });
+
+            // Mark as successful
+            results.push({
+              ...file,
+              uploadURL: result.objectPath,
+              response: {
+                status: 200,
+                body: result,
+              },
+            });
+
+          } catch (error) {
+            console.error('❌ Upload failed for file:', file.name, error);
+            const errorMessage = error instanceof Error ? error.message : 'Upload failed';
+            uppyInstance.emit('upload-error', file, new Error(errorMessage));
+            results.push({
+              ...file,
+              error: errorMessage,
+            });
           }
-
-          const result = await response.json();
-          console.log('✅ Upload successful:', result);
-
-          // Update progress to complete
-          uppyInstance.emit('upload-progress', file, {
-            uploadStarted: Date.now(),
-            bytesUploaded: file.size || 0,
-            bytesTotal: file.size || 0,
-          });
-
-          // Mark as successful
-          results.push({
-            ...file,
-            uploadURL: result.objectPath,
-            response: {
-              status: 200,
-              body: result,
-            },
-          });
-
-        } catch (error) {
-          console.error('❌ Upload failed for file:', file.name, error);
-          const errorMessage = error instanceof Error ? error.message : 'Upload failed';
-          uppyInstance.emit('upload-error', file, new Error(errorMessage));
-          results.push({
-            ...file,
-            error: errorMessage,
-          });
         }
-      }
 
-      return { successful: results.filter(r => !r.error), failed: results.filter(r => r.error) };
-    });
+        return { successful: results.filter(r => !r.error), failed: results.filter(r => r.error) };
+      });
 
-    return uppyInstance;
+      return uppyInstance;
+    } catch (error) {
+      console.error('❌ Error initializing Uppy:', error);
+      throw error;
+    }
   });
 
   // Handle upload completion
@@ -131,19 +136,36 @@ export function ObjectUploader({
     onComplete?.(result);
   });
 
+  const handleButtonClick = () => {
+    try {
+      console.log('🔘 Upload button clicked - opening modal, current showModal:', showModal);
+      setShowModal(true);
+      console.log('✅ setShowModal(true) called successfully');
+    } catch (error) {
+      console.error('❌ Error in button click handler:', error);
+    }
+  };
+
+  console.log('🎯 ObjectUploader render - showModal:', showModal);
+
   return (
     <div>
-      <Button onClick={() => {
-        console.log('🔘 Upload button clicked - opening modal');
-        setShowModal(true);
-      }} className={buttonClassName}>
+      <Button 
+        onClick={handleButtonClick} 
+        className={buttonClassName}
+        data-testid="button-upload-video"
+      >
         {children}
       </Button>
 
+      {console.log('🎬 Rendering DashboardModal with open:', showModal)}
       <DashboardModal
         uppy={uppy}
         open={showModal}
-        onRequestClose={() => setShowModal(false)}
+        onRequestClose={() => {
+          console.log('🔴 Modal close requested');
+          setShowModal(false);
+        }}
         proudlyDisplayPoweredByUppy={false}
       />
     </div>
