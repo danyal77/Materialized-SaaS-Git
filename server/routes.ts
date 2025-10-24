@@ -1119,6 +1119,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Product Image Upload
+  app.post("/api/products/upload-image", isAuthenticatedUser, upload.single("image"), async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      
+      if (!req.file) {
+        return res.status(400).json({ error: "No image file provided" });
+      }
+
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+      if (!allowedTypes.includes(req.file.mimetype)) {
+        return res.status(400).json({ 
+          error: "Invalid file type. Only JPEG, PNG, WebP, and GIF images are allowed." 
+        });
+      }
+
+      // Validate file size (10MB max for product images)
+      const maxSize = 10 * 1024 * 1024; // 10MB
+      if (req.file.size > maxSize) {
+        return res.status(400).json({ 
+          error: "File too large. Maximum size is 10MB." 
+        });
+      }
+
+      try {
+        // Upload to object storage
+        const objectStorage = new ObjectStorageService();
+        const imagePath = `products/${userId}/${Date.now()}-${req.file.originalname}`;
+        
+        // Parse the path and upload using Google Cloud Storage API
+        const privateDir = objectStorage.getPrivateObjectDir();
+        const fullPath = `${privateDir}/${imagePath}`;
+        const pathParts = fullPath.split("/");
+        const bucketName = pathParts[1];
+        const objectName = pathParts.slice(2).join("/");
+        
+        const bucket = objectStorageClient.bucket(bucketName);
+        const file = bucket.file(objectName);
+        
+        await file.save(req.file.buffer, {
+          metadata: {
+            contentType: req.file.mimetype,
+          },
+        });
+
+        // Generate the image URL
+        const imageUrl = `/api/object-storage/${imagePath}`;
+        
+        console.log(`Product image uploaded successfully for user ${userId}: ${imageUrl}`);
+        res.json({ imageUrl, message: "Product image uploaded successfully" });
+        
+      } catch (storageError) {
+        console.error("Object storage error:", storageError);
+        res.status(500).json({ error: "Failed to upload image to storage" });
+      }
+    } catch (error) {
+      console.error("Error uploading product image:", error);
+      res.status(500).json({ error: "Failed to upload product image" });
+    }
+  });
+
   app.get("/api/crm/analytics", requireSubscription, async (req: any, res) => {
     try {
       const analytics = await storage.getCRMAnalytics();

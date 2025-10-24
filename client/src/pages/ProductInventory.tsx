@@ -19,7 +19,10 @@ import {
   Link2,
   Copy,
   ExternalLink,
-  BarChart3
+  BarChart3,
+  Upload,
+  X,
+  ImageIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,6 +73,10 @@ export default function ProductInventory() {
   const [isSyncDialogOpen, setIsSyncDialogOpen] = useState(false);
   const [syncCredentials, setSyncCredentials] = useState({ apiKey: '', password: '', endpoint: '' });
   const [isSyncing, setIsSyncing] = useState(false);
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [newProduct, setNewProduct] = useState<Partial<InsertProduct>>({
     title: "",
     description: "",
@@ -113,6 +120,10 @@ export default function ProductInventory() {
         style: "",
         affiliateUrl: "",
       });
+      // Reset image upload states
+      setSelectedImageFile(null);
+      setImagePreview(null);
+      setIsUploadingImage(false);
       toast({
         title: "Product created",
         description: "The product has been successfully added.",
@@ -268,7 +279,108 @@ export default function ProductInventory() {
   const allColors = Array.from(new Set([...colors, ...defaultColors])).sort();
   const allStyles = Array.from(new Set([...styles, ...defaultStyles])).sort();
 
-  const handleCreateProduct = () => {
+  // File upload handlers
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      handleFile(file);
+    }
+  };
+
+  const handleFile = (file: File) => {
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload a JPEG, PNG, WebP, or GIF image.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file size (10MB max)
+    const maxSize = 10 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast({
+        title: "File too large",
+        description: "Maximum file size is 10MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSelectedImageFile(file);
+    
+    // Create preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingOver(true);
+  };
+
+  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingOver(false);
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingOver(false);
+    
+    const file = event.dataTransfer.files[0];
+    if (file) {
+      handleFile(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setSelectedImageFile(null);
+    setImagePreview(null);
+    setNewProduct({ ...newProduct, imageUrl: "" });
+  };
+
+  const uploadProductImage = async (): Promise<string | null> => {
+    if (!selectedImageFile) return null;
+
+    setIsUploadingImage(true);
+    try {
+      const formData = new FormData();
+      formData.append('image', selectedImageFile);
+
+      const response = await fetch('/api/products/upload-image', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to upload image');
+      }
+
+      const data = await response.json();
+      return data.imageUrl;
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast({
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Failed to upload image",
+        variant: "destructive",
+      });
+      return null;
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const handleCreateProduct = async () => {
     if (!newProduct.title || !newProduct.price) {
       toast({
         title: "Validation Error",
@@ -278,11 +390,23 @@ export default function ProductInventory() {
       return;
     }
 
+    // Upload image first if a file is selected
+    let imageUrl = newProduct.imageUrl || "";
+    if (selectedImageFile) {
+      const uploadedImageUrl = await uploadProductImage();
+      if (uploadedImageUrl) {
+        imageUrl = uploadedImageUrl;
+      } else {
+        // Image upload failed, don't proceed
+        return;
+      }
+    }
+
     createProductMutation.mutate({
       title: newProduct.title,
       description: newProduct.description || "",
       price: newProduct.price,
-      imageUrl: newProduct.imageUrl,
+      imageUrl,
       category: newProduct.category,
       productType: newProduct.productType,
       color: newProduct.color,
@@ -411,15 +535,60 @@ export default function ProductInventory() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="imageUrl" className="text-right">Image URL</Label>
-                    <Input
-                      id="imageUrl"
-                      value={newProduct.imageUrl || ""}
-                      onChange={(e) => setNewProduct({ ...newProduct, imageUrl: e.target.value })}
-                      className="col-span-3"
-                      data-testid="input-product-image"
-                    />
+                  <div className="grid grid-cols-4 items-start gap-4">
+                    <Label className="text-right pt-2">Product Image</Label>
+                    <div className="col-span-3">
+                      {!imagePreview ? (
+                        <div
+                          className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                            isDraggingOver 
+                              ? 'border-primary bg-primary/5' 
+                              : 'border-gray-300 hover:border-primary hover:bg-gray-50'
+                          }`}
+                          onDragOver={handleDragOver}
+                          onDragLeave={handleDragLeave}
+                          onDrop={handleDrop}
+                          onClick={() => document.getElementById('image-file-input')?.click()}
+                          data-testid="image-upload-area"
+                        >
+                          <input
+                            id="image-file-input"
+                            type="file"
+                            accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
+                            onChange={handleFileSelect}
+                            className="hidden"
+                            data-testid="input-product-image"
+                          />
+                          <Upload className="w-10 h-10 mx-auto mb-2 text-gray-400" />
+                          <p className="text-sm font-medium text-gray-700">
+                            Click to upload or drag and drop
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            JPEG, PNG, WebP, or GIF (max 10MB)
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="relative">
+                          <img
+                            src={imagePreview}
+                            alt="Product preview"
+                            className="w-full h-48 object-cover rounded-lg"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleRemoveImage}
+                            className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                            data-testid="button-remove-image"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                          <div className="mt-2 text-sm text-gray-600 flex items-center gap-2">
+                            <ImageIcon className="w-4 h-4" />
+                            <span className="truncate">{selectedImageFile?.name}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div className="grid grid-cols-4 items-start gap-4">
                     <Label htmlFor="description" className="text-right pt-2">Description</Label>
@@ -446,10 +615,10 @@ export default function ProductInventory() {
                   <Button 
                     onClick={handleCreateProduct}
                     className="btn-materialized"
-                    disabled={createProductMutation.isPending}
+                    disabled={createProductMutation.isPending || isUploadingImage}
                     data-testid="button-create-product"
                   >
-                    {createProductMutation.isPending ? 'Creating...' : 'Create Product'}
+                    {isUploadingImage ? 'Uploading Image...' : createProductMutation.isPending ? 'Creating...' : 'Create Product'}
                   </Button>
                 </DialogFooter>
               </DialogContent>
