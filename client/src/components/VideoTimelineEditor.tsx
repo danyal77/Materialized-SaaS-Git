@@ -15,11 +15,13 @@ import {
   MapPin,
   Package,
   ExternalLink,
-  Loader2
+  Loader2,
+  Palette
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import ExternalProductEditor from "./ExternalProductEditor";
+import PerProductCarouselEditor from "./PerProductCarouselEditor";
 import type { 
   Video, 
   VideoProduct, 
@@ -67,6 +69,8 @@ export default function VideoTimelineEditor({
   const [showProductEditor, setShowProductEditor] = useState(false);
   const [overlays, setOverlays] = useState<OverlayWithPosition[]>([]);
   const [draggedOverlay, setDraggedOverlay] = useState<string | null>(null);
+  const [carouselEditorOpen, setCarouselEditorOpen] = useState(false);
+  const [editingCarousel, setEditingCarousel] = useState<VideoProduct | null>(null);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -461,6 +465,21 @@ export default function VideoTimelineEditor({
                       
                       {selectedOverlay === overlay.id && (
                         <div className="mt-3 space-y-3 pt-2 border-t">
+                          {/* Carousel Styling Button */}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="w-full"
+                            onClick={() => {
+                              setEditingCarousel(overlay);
+                              setCarouselEditorOpen(true);
+                            }}
+                            data-testid={`button-carousel-style-${overlay.id}`}
+                          >
+                            <Palette className="w-4 h-4 mr-2" />
+                            Customize Carousel Styling
+                          </Button>
+
                           {/* Timing Controls */}
                           <div className="space-y-2">
                             <label className="text-xs font-medium">Start Time (seconds)</label>
@@ -655,6 +674,23 @@ export default function VideoTimelineEditor({
             addOverlayAtCurrentTime(product, 'external');
             setShowProductEditor(false);
           }}
+        />
+      )}
+
+      {/* Per-Product Carousel Editor */}
+      {editingCarousel && (
+        <PerProductCarouselEditor
+          isOpen={carouselEditorOpen}
+          onOpenChange={(open) => {
+            setCarouselEditorOpen(open);
+            if (!open) {
+              setEditingCarousel(null);
+            }
+          }}
+          videoProductId={editingCarousel.id}
+          videoId={video.id}
+          productName={getProductDisplayName(editingCarousel)}
+          existingConfig={editingCarousel.carouselOverride || undefined}
         />
       )}
     </div>
