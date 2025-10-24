@@ -250,7 +250,7 @@ export default function Landing() {
               className="h-24 w-auto drop-shadow-2xl"
             />
           </div>
-          <Badge className="text-gray-800 mb-6 backdrop-blur-sm" style={{ backgroundColor: 'rgba(199, 210, 204, 0.8)' }}>
+          <Badge className="text-gray-800 mb-6 backdrop-blur-sm pt-[6px] pb-[6px] pl-[14px] pr-[14px]" style={{ backgroundColor: 'rgba(199, 210, 204, 0.8)' }}>
             Transform Your Videos Into Revenue
           </Badge>
           <h1 className="font-black text-white mb-6 drop-shadow-2xl text-[32px]">
