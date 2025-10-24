@@ -54,3 +54,9 @@ The system architecture emphasizes modularity, type safety, and scalability, wit
 - **User Interface Polish**: Applied charcoal color to user profile thumbnails, subscription cards, and all interactive elements
 - **Brand Cohesion**: Established consistent #404040/#303030 color palette with matching hover states throughout platform
 - **Footer Integration**: Complete Footer menu styling with charcoal color scheme for all buttons, icons, and interactive elements
+
+## Product Library Access Control (Updated January 2025)
+- **Universal Product Access**: All authenticated users (regardless of subscription tier) can now add products to their own Product Library
+- **Private Product Libraries**: Products are user-specific with userId association - no global product directory syncing occurs
+- **Manual Entry Support**: Both regular inventory products and external products (with custom URLs) can be added without subscription requirements
+- **Testing Environment**: Manually entered products remain private to each user's library, ideal for testing product entry and custom URLs

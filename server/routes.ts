@@ -2024,7 +2024,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // Product routes
-  app.get("/api/products", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.get("/api/products", isAuthenticatedUser, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const products = await storage.getProductsByUserId(userId);
@@ -2035,9 +2035,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/products", requireSubscription, async (req: any, res) => {
+  app.post("/api/products", isAuthenticatedUser, async (req: any, res) => {
     try {
-      const userId = req.user.id;
+      const userId = req.dbUser.id;
       const validatedData = insertProductSchema.parse(req.body);
       const product = await storage.createProduct({ ...validatedData, userId });
       res.status(201).json(product);
@@ -2047,7 +2047,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/products/:id", requireSubscription, async (req, res) => {
+  app.put("/api/products/:id", isAuthenticatedUser, async (req: any, res) => {
     try {
       const product = await storage.updateProduct(req.params.id, req.body);
       if (!product) {
@@ -2548,7 +2548,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // =====================================================
 
   // Get all external products for the authenticated user
-  app.get("/api/external-products", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.get("/api/external-products", isAuthenticatedUser, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const externalProducts = await storage.getExternalProductsByUserId(userId);
@@ -2560,7 +2560,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get a specific external product by ID
-  app.get("/api/external-products/:id", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.get("/api/external-products/:id", isAuthenticatedUser, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const externalProduct = await storage.getExternalProduct(req.params.id);
@@ -2581,14 +2581,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create a new external product
-  app.post("/api/external-products", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.post("/api/external-products", isAuthenticatedUser, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const validatedData = insertExternalProductSchema.parse(req.body);
       const externalProduct = await storage.createExternalProduct({ ...validatedData, userId });
       res.status(201).json(externalProduct);
     } catch (error) {
-      console.error("Error creating external product:", error);
+      console.error("Error creating product:", error);
       if (error instanceof Error && error.message.includes("validation")) {
         res.status(400).json({ error: error.message });
       } else {
@@ -2598,7 +2598,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update an external product
-  app.put("/api/external-products/:id", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.put("/api/external-products/:id", isAuthenticatedUser, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { id } = req.params;
@@ -2628,7 +2628,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete an external product
-  app.delete("/api/external-products/:id", isAuthenticatedUser, requireSubscription, async (req: any, res) => {
+  app.delete("/api/external-products/:id", isAuthenticatedUser, async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
       const { id } = req.params;
