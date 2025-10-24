@@ -280,7 +280,7 @@ export default function Dashboard() {
               maxNumberOfFiles={1}
               maxFileSize={500 * 1024 * 1024} // 500MB
               onComplete={handleUploadComplete}
-              buttonClassName="bg-[#eeeae3] hover:bg-[#dcd5cf] text-black font-bold py-2 px-4 rounded transition-colors"
+              buttonClassName="bg-white hover:bg-gray-50 text-black font-bold py-2 px-4 rounded-[50px] transition-colors shadow-lg hover:shadow-xl"
             >
               <Upload className="w-4 h-4 mr-2" />
               Upload Video
@@ -443,8 +443,9 @@ export default function Dashboard() {
                           <LinkIcon className="w-4 h-4 text-gray-600" />
                         </div>
                         <Button 
-                          variant="ghost" 
+                          variant="secondary" 
                           size="sm" 
+                          className="bg-gray-200 hover:bg-gray-300 text-gray-800"
                           onClick={() => copyToClipboard(affiliateLinksData.data.userTracking.affiliateTrackingId, "Affiliate Tracking ID")}
                           data-testid="copy-affiliate-id"
                         >
@@ -463,8 +464,9 @@ export default function Dashboard() {
                           <UserCheck className="w-4 h-4 text-gray-600" />
                         </div>
                         <Button 
-                          variant="ghost" 
+                          variant="secondary" 
                           size="sm" 
+                          className="bg-gray-200 hover:bg-gray-300 text-gray-800"
                           onClick={() => copyToClipboard(affiliateLinksData.data.userTracking.referralCode, "Referral Code")}
                           data-testid="copy-referral-code"
                         >

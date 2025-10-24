@@ -208,7 +208,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                   {categories[category as keyof typeof categories]}
                 </h3>
               )}
-              <div className="space-y-12">
+              <div className="space-y-5">
                 {items.map((item) => {
                   const isActive = location === item.href;
                   const Icon = item.icon;
