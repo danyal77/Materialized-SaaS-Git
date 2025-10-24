@@ -215,6 +215,8 @@ export const videoProducts = pgTable("video_products", {
   startTime: integer("start_time"), // when overlay appears (seconds)
   endTime: integer("end_time"), // when overlay disappears (seconds)
   clicks: integer("clicks").default(0),
+  // Per-product carousel styling override
+  carouselOverride: jsonb("carousel_override"), // Product-specific carousel customization
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -341,33 +343,81 @@ export const subscriptionPlans = pgTable("subscription_plans", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Carousel configuration type definition
+// Global carousel settings table for user-level defaults
+export const globalCarouselSettings = pgTable("global_carousel_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+  settings: jsonb("settings").notNull(), // Carousel configuration using carouselConfigSchema
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Carousel configuration type definition with comprehensive styling options
 export const carouselConfigSchema = z.object({
+  // Layout and positioning
   position: z.enum(["bottom-left", "bottom-center", "bottom-right", "top-left", "top-center", "top-right", "center"]).default("bottom-center"),
-  buttonText: z.string().default("Shop Now"),
+  layout: z.enum(["horizontal", "vertical", "grid"]).default("horizontal"),
+  
+  // Button text and styling
+  buttonText: z.string().default("Shop Now"), // Can be customized per product
+  
+  // Typography settings
   typography: z.object({
-    fontFamily: z.string().default("Aileron"),
+    fontFamily: z.enum(["Lacquer", "Aileron", "Raleway", "League Spartan", "Anton", "Garet"]).default("Aileron"),
     fontSize: z.number().default(14),
     fontWeight: z.enum(["normal", "bold"]).default("normal"),
+    fontStyle: z.object({
+      bold: z.boolean().default(false),
+      italic: z.boolean().default(false),
+      underline: z.boolean().default(false),
+    }).default({}),
     color: z.string().default("#ffffff"),
   }),
+  
+  // Spacing and dimensions
+  spacing: z.object({
+    buttonThumbnailPadding: z.number().default(12), // Padding between button and product thumbnail in px
+    productGap: z.number().default(16), // Gap between products in carousel
+  }).default({}),
+  
+  // Style settings
   style: z.object({
-    backgroundColor: z.string().default("#885646"),
-    borderRadius: z.number().default(8),
+    backgroundColor: z.string().default("#404040"), // Updated to charcoal
+    backgroundOpacity: z.number().min(0).max(1).default(0.9), // 0 = transparent, 1 = solid
+    borderColor: z.string().default("#ffffff"),
+    borderWidth: z.number().default(0),
+    borderRadius: z.number().default(8), // Corner radius in px
     buttonShape: z.enum(["rectangle", "rounded", "pill"]).default("rounded"),
     size: z.enum(["small", "medium", "large"]).default("medium"),
   }),
+  
+  // Animation settings
+  animations: z.object({
+    // Button text animations
+    buttonTextAnimation: z.enum(["none", "typewriter"]).default("none"),
+    
+    // Button effects
+    buttonEffect: z.enum(["none", "glow"]).default("none"),
+    glowColor: z.string().default("#ffffff"),
+    
+    // Carousel animations
+    carouselAnimation: z.enum(["none", "hover", "flicker", "bounce", "float", "pulse"]).default("none"),
+  }).default({}),
+  
+  // Behavior settings
   behavior: z.object({
     showDuringPlayback: z.boolean().default(true),
     showOnlyAtEnd: z.boolean().default(false),
     autoHide: z.boolean().default(false),
     hideAfterSeconds: z.number().default(5),
   }),
+  
+  // Product display settings
   productDisplay: z.object({
     showFeaturedImage: z.boolean().default(true),
     showFeaturedVideo: z.boolean().default(false),
     maxProducts: z.number().default(5),
-    layoutStyle: z.enum(["horizontal", "vertical", "grid"]).default("horizontal"),
+    thumbnailSize: z.enum(["small", "medium", "large"]).default("medium"),
   }),
 });
 
@@ -419,6 +469,13 @@ export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans
   billingCycle: true,
   stripePriceId: true,
   features: true,
+});
+
+export const insertGlobalCarouselSettingsSchema = createInsertSchema(globalCarouselSettings, {
+  settings: carouselConfigSchema,
+}).pick({
+  userId: true,
+  settings: true,
 });
 
 export const insertProductSchema = createInsertSchema(products).pick({
@@ -551,6 +608,7 @@ export const insertVideoProductSchema = createInsertSchema(videoProducts, {
   yPosition: z.number().min(0).max(100, "Position must be between 0-100%"),
   startTime: z.number().min(0).optional(),
   endTime: z.number().min(0).optional(),
+  carouselOverride: carouselConfigSchema.partial().optional(),
 }).pick({
   videoId: true,
   productId: true,
@@ -560,6 +618,7 @@ export const insertVideoProductSchema = createInsertSchema(videoProducts, {
   yPosition: true,
   startTime: true,
   endTime: true,
+  carouselOverride: true,
 }).refine(
   (data) => {
     if (data.kind === "inventory") {
@@ -773,6 +832,9 @@ export type UserCommissionTracking = typeof userCommissionTracking.$inferSelect;
 
 export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
 export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+
+export type InsertGlobalCarouselSettings = z.infer<typeof insertGlobalCarouselSettingsSchema>;
+export type GlobalCarouselSettings = typeof globalCarouselSettings.$inferSelect;
 
 export type CarouselConfig = z.infer<typeof carouselConfigSchema>;
 
