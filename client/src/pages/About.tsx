@@ -69,7 +69,7 @@ export default function About() {
           <div className="flex flex-col lg:flex-row gap-12">
             {/* Profile Image - Left side */}
             <div className="lg:w-1/2">
-              <div className="relative w-full h-[600px] lg:h-[700px] rounded-lg overflow-hidden shadow-2xl">
+              <div className="relative w-full h-[600px] lg:h-[700px] rounded-[30px] overflow-hidden shadow-2xl">
                 <img 
                   src={bethanieProfilePath} 
                   alt="Bethanie - Founder of Materialized" 
