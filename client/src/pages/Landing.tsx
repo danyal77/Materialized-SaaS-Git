@@ -24,6 +24,8 @@ import ComprehensiveAuthForm from "@/components/ComprehensiveAuthForm";
 import PaymentPopup from "@/components/PaymentPopup";
 import { useToast } from "@/hooks/use-toast";
 
+import bag_cart from "@assets/bag cart.png";
+
 export default function Landing() {
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('monthly');
   const [showLoginForm, setShowLoginForm] = useState(false);
@@ -245,7 +247,7 @@ export default function Landing() {
           {/* Enlarged Logo */}
           <div className="flex justify-center mb-8">
             <img 
-              src={materializedLogoPath} 
+              src={bag_cart} 
               alt="Materialized" 
               className="h-24 w-auto drop-shadow-2xl"
             />
