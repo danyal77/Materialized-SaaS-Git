@@ -205,14 +205,14 @@ export default function Landing() {
               <Button
                 variant="outline"
                 onClick={() => setShowLoginForm(true)}
-                className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                className="border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-[50px]"
                 data-testid="login-button"
               >
                 Sign In
               </Button>
               <Button
                 onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20 cta-button-3d"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20 cta-button-3d rounded-[50px]"
                 data-testid="get-started-button"
               >
                 Book Demo
@@ -265,7 +265,7 @@ export default function Landing() {
             <Button
               size="lg"
               onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-              className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm"
+              className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm rounded-[50px]"
               data-testid="hero-get-started"
               style={{
                 background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
@@ -278,7 +278,7 @@ export default function Landing() {
             <Button
               size="lg"
               onClick={() => setShowLoginForm(true)}
-              className="bg-white text-black hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 border border-white backdrop-blur-sm font-semibold"
+              className="bg-white text-black hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 border border-white backdrop-blur-sm font-semibold rounded-[50px]"
               data-testid="hero-login"
               style={{
                 background: 'linear-gradient(145deg, #ffffff, #f8f8f8)',
@@ -476,7 +476,7 @@ export default function Landing() {
                   </div>
                   
                   <Button
-                    className="w-full bg-black/80 hover:bg-black text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    className="w-full bg-black/80 hover:bg-black text-white font-bold py-3 px-6 rounded-[50px] transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                     style={{
                       background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
                       boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
@@ -520,11 +520,10 @@ export default function Landing() {
           <Button
             size="lg"
             onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-            className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50"
+            className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50 rounded-[50px]"
             data-testid="final-cta"
             style={{
               background: 'linear-gradient(145deg, #2a2a2a, #000000, #1a1a1a)',
-              borderRadius: '30px',
               boxShadow: '0 15px 35px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.3)'
             }}
           >
