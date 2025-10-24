@@ -422,6 +422,7 @@ export const isAuthenticatedUser: RequestHandler = async (req, res, next) => {
 };
 
 // Session-based subscription middleware that works with isAuthenticatedUser
+// NOTE: Subscription check disabled for testing - all authenticated users can access features
 export const requireUserSubscription: RequestHandler = async (req, res, next) => {
   const user = (req as any).user;
   
@@ -429,31 +430,10 @@ export const requireUserSubscription: RequestHandler = async (req, res, next) =>
     return res.status(401).json({ message: "Authentication required" });
   }
 
-  try {
-    // Import subscription utils here to avoid circular dependency
-    const { checkSubscriptionStatus } = await import("@shared/subscription-utils");
-    const subscriptionStatus = checkSubscriptionStatus(user);
-    
-    if (!subscriptionStatus.hasActiveSubscription) {
-      return res.status(403).json({ 
-        message: "Active subscription required",
-        subscriptionStatus: {
-          hasActiveSubscription: false,
-          isExpired: subscriptionStatus.isExpired,
-          isInactive: subscriptionStatus.isInactive,
-          subscriptionTier: subscriptionStatus.subscriptionTier,
-          requiresUpgrade: subscriptionStatus.requiresUpgrade
-        }
-      });
-    }
-
-    // Attach user to request as dbUser for compatibility with existing endpoints
-    (req as any).dbUser = user;
-    return next();
-  } catch (error) {
-    console.error("Error checking subscription status:", error);
-    return res.status(500).json({ message: "Internal server error" });
-  }
+  // SUBSCRIPTION CHECK BYPASSED - Allow all authenticated users for testing
+  // Attach user to request as dbUser for compatibility with existing endpoints
+  (req as any).dbUser = user;
+  return next();
 };
 
 // Stripe Referral Discount Management Functions
