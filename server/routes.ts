@@ -1181,6 +1181,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Brand Logo Upload
+  app.post("/api/videos/upload-logo", isAuthenticatedUser, upload.single("logo"), async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      
+      if (!req.file) {
+        return res.status(400).json({ error: "No logo file provided" });
+      }
+
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
+      if (!allowedTypes.includes(req.file.mimetype)) {
+        return res.status(400).json({ 
+          error: "Invalid file type. Only JPEG, PNG, WebP, and SVG images are allowed." 
+        });
+      }
+
+      // Validate file size (5MB max for logos)
+      const maxSize = 5 * 1024 * 1024; // 5MB
+      if (req.file.size > maxSize) {
+        return res.status(400).json({ 
+          error: "File too large. Maximum size is 5MB." 
+        });
+      }
+
+      try {
+        // Upload to object storage
+        const objectStorage = new ObjectStorageService();
+        const logoPath = `logos/${userId}/${Date.now()}-${req.file.originalname}`;
+        
+        // Parse the path and upload using Google Cloud Storage API
+        const privateDir = objectStorage.getPrivateObjectDir();
+        const fullPath = `${privateDir}/${logoPath}`;
+        const pathParts = fullPath.split("/");
+        const bucketName = pathParts[1];
+        const objectName = pathParts.slice(2).join("/");
+        
+        const bucket = objectStorageClient.bucket(bucketName);
+        const file = bucket.file(objectName);
+        
+        await file.save(req.file.buffer, {
+          metadata: {
+            contentType: req.file.mimetype,
+          },
+        });
+
+        // Generate the logo URL
+        const logoUrl = `/api/object-storage/${logoPath}`;
+        
+        console.log(`Brand logo uploaded successfully for user ${userId}: ${logoUrl}`);
+        res.json({ logoUrl, message: "Brand logo uploaded successfully" });
+        
+      } catch (storageError) {
+        console.error("Object storage error:", storageError);
+        res.status(500).json({ error: "Failed to upload logo to storage" });
+      }
+    } catch (error) {
+      console.error("Error uploading brand logo:", error);
+      res.status(500).json({ error: "Failed to upload brand logo" });
+    }
+  });
+
   app.get("/api/crm/analytics", requireSubscription, async (req: any, res) => {
     try {
       const analytics = await storage.getCRMAnalytics();

@@ -111,7 +111,7 @@ export const videos = pgTable("videos", {
   hashtags: text("hashtags").array(), // Auto-generated and manual hashtags
   hashtagMetadata: jsonb("hashtag_metadata"), // Generation details, confidence scores, etc.
   views: integer("views").default(0),
-  carouselConfig: jsonb("carousel_config"), // Carousel configuration settings
+  carouselConfig: jsonb("carousel_config"), // Enhanced carousel with branding, effects, transparency
   // Video distribution fields
   distributionSettings: jsonb("distribution_settings"), // Platform-specific settings
   syncStatus: text("sync_status").default("pending"), // pending, syncing, synced, failed
@@ -372,6 +372,9 @@ export const carouselConfigSchema = z.object({
       underline: z.boolean().default(false),
     }).default({}),
     color: z.string().default("#ffffff"),
+    textEffect: z.enum(["none", "glow", "backlit", "neon", "shimmer"]).default("none"), // Enhanced text effects
+    textEffectColor: z.string().default("#ffffff").optional(), // Color for text effects
+    textEffectIntensity: z.number().min(0).max(100).default(50).optional(), // Effect intensity 0-100
   }),
   
   // Spacing and dimensions
@@ -389,7 +392,26 @@ export const carouselConfigSchema = z.object({
     borderRadius: z.number().default(8), // Corner radius in px
     buttonShape: z.enum(["rectangle", "rounded", "pill"]).default("rounded"),
     size: z.enum(["small", "medium", "large"]).default("medium"),
+    overlayOpacity: z.number().min(0).max(1).default(1).optional(), // Overlay element opacity
+    blurAmount: z.number().min(0).max(20).default(0).optional(), // Background blur in px
   }),
+  
+  // Brand logo settings
+  branding: z.object({
+    logoUrl: z.string().optional(), // URL to brand logo image
+    logoPosition: z.enum(["top-left", "top-right", "bottom-left", "bottom-right", "center"]).default("top-right"),
+    logoSize: z.number().min(20).max(200).default(60), // Logo size in px
+    logoOpacity: z.number().min(0).max(1).default(1), // Logo opacity
+  }).optional(),
+  
+  // Video player border customization
+  playerBorder: z.object({
+    enabled: z.boolean().default(false),
+    width: z.number().min(0).max(20).default(0), // Border width in px
+    color: z.string().default("#000000"), // Border color
+    radius: z.number().min(0).max(50).default(0), // Corner radius in px
+    style: z.enum(["solid", "dashed", "dotted", "double"]).default("solid"), // Border style
+  }).optional(),
   
   // Animation settings
   animations: z.object({
