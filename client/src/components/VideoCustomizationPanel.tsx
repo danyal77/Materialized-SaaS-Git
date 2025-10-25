@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, Palette, Type, Border, Sparkles, Image as ImageIcon } from "lucide-react";
+import { Upload, Palette, Type, Square, Sparkles, Image as ImageIcon } from "lucide-react";
 import type { CarouselConfig } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
@@ -54,8 +54,10 @@ export default function VideoCustomizationPanel({ carouselConfig, onConfigChange
       onConfigChange({
         ...carouselConfig,
         branding: {
-          ...carouselConfig.branding,
           logoUrl: data.logoUrl,
+          logoPosition: carouselConfig.branding?.logoPosition || "top-right",
+          logoSize: carouselConfig.branding?.logoSize || 60,
+          logoOpacity: carouselConfig.branding?.logoOpacity || 1,
         },
       });
 
@@ -79,7 +81,10 @@ export default function VideoCustomizationPanel({ carouselConfig, onConfigChange
     onConfigChange({
       ...carouselConfig,
       branding: {
-        ...carouselConfig.branding,
+        logoUrl: carouselConfig.branding?.logoUrl,
+        logoPosition: carouselConfig.branding?.logoPosition || "top-right",
+        logoSize: carouselConfig.branding?.logoSize || 60,
+        logoOpacity: carouselConfig.branding?.logoOpacity || 1,
         [key]: value,
       },
     });
@@ -89,7 +94,11 @@ export default function VideoCustomizationPanel({ carouselConfig, onConfigChange
     onConfigChange({
       ...carouselConfig,
       playerBorder: {
-        ...carouselConfig.playerBorder,
+        enabled: carouselConfig.playerBorder?.enabled || false,
+        width: carouselConfig.playerBorder?.width || 0,
+        color: carouselConfig.playerBorder?.color || "#000000",
+        radius: carouselConfig.playerBorder?.radius || 0,
+        style: carouselConfig.playerBorder?.style || "solid",
         [key]: value,
       },
     });
@@ -134,7 +143,7 @@ export default function VideoCustomizationPanel({ carouselConfig, onConfigChange
               Branding
             </TabsTrigger>
             <TabsTrigger value="borders" data-testid="tab-borders">
-              <Border className="w-4 h-4 mr-2" />
+              <Square className="w-4 h-4 mr-2" />
               Borders
             </TabsTrigger>
             <TabsTrigger value="text" data-testid="tab-text">

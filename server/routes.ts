@@ -2150,7 +2150,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Product routes
   app.get("/api/products", isAuthenticatedUser, async (req: any, res) => {
     try {
-      const userId = req.dbUser.id;
+      const userId = req.user.id;
       const products = await storage.getProductsByUserId(userId);
       res.json(products);
     } catch (error) {
@@ -2161,7 +2161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/products", isAuthenticatedUser, async (req: any, res) => {
     try {
-      const userId = req.dbUser.id;
+      const userId = req.user.id;
       const validatedData = insertProductSchema.parse(req.body);
       const product = await storage.createProduct({ ...validatedData, userId });
       res.status(201).json(product);
