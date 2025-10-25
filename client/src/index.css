@@ -12,6 +12,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Ensure Uppy modal appears on top of everything */
+.uppy-Dashboard--modal {
+  z-index: 9999 !important;
+}
+
+.uppy-Dashboard-overlay {
+  z-index: 9998 !important;
+}
+
 /* White placeholder text for select dropdowns */
 [data-testid^="select-"] [data-radix-select-trigger] span[data-placeholder] {
   color: white !important;
@@ -677,13 +686,18 @@ h1:is(.page-title, .main-heading) {
 
   /* Materialized branded button styles */
   .btn-materialized {
-    @apply bg-black text-white px-4 py-2 font-medium transition-colors;
-    border-radius: 0; /* Square corners as specified */
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    border-radius: 50px; /* Rounded corners as specified */
+    border: none;
   }
   
   .btn-materialized:hover {
-    background-color: var(--button-hover);
-    color: white; /* Ensure white text on hover */
+    background-color: #f0f0f0 !important;
+    color: #000000 !important;
   }
 
   /* Brand color utilities */
