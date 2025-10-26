@@ -10,7 +10,6 @@ import {
   Eye, 
   DollarSign,
   Plus,
-  Upload,
   Calendar,
   Filter,
   Heart,
@@ -42,10 +41,8 @@ import {
 } from "@/components/ui/dialog";
 import ReferralForm from "@/components/ReferralForm";
 import { Link } from "wouter";
-import { ObjectUploader } from "@/components/ObjectUploader";
 import YouTubeVideoPlayer from "@/components/YouTubeVideoPlayer";
 import EnhancedUploadProgress from "@/components/EnhancedUploadProgress";
-import type { UploadResult } from "@uppy/core";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -168,29 +165,6 @@ export default function Dashboard() {
     return `${numValue.toFixed(2)}%`;
   };
 
-  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    console.log('Upload complete, result:', result);
-    
-    if (result.successful && result.successful.length > 0) {
-      const uploadedFile = result.successful[0];
-      const uploadResponse = uploadedFile.response?.body as any;
-      
-      toast({
-        title: "Upload successful!",
-        description: "Your video has been uploaded and is being processed.",
-      });
-      
-      // Refresh videos list
-      window.location.reload();
-    } else if (result.failed && result.failed.length > 0) {
-      toast({
-        title: "Upload failed",
-        description: "There was an error uploading your video. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-  
   const triggerEnhancedAnalysis = async (videoId: string) => {
     try {
       // For demo purposes, we'll simulate frame extraction
@@ -270,21 +244,10 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-section">
       <div className="max-w-7xl mx-auto main-content">
-        {/* Header with Upload */}
+        {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="font-black text-gray-900">Dashboard</h1>
-          </div>
-          <div className="flex gap-4">
-            <ObjectUploader
-              maxNumberOfFiles={1}
-              maxFileSize={500 * 1024 * 1024} // 500MB
-              onComplete={handleUploadComplete}
-              buttonClassName="bg-white hover:bg-gray-50 text-black font-bold py-2 px-4 rounded-[50px] transition-colors shadow-lg hover:shadow-xl"
-            >
-              <Upload className="w-4 h-4 mr-2" />
-              Upload Video
-            </ObjectUploader>
           </div>
         </div>
 
