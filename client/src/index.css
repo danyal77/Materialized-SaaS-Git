@@ -684,21 +684,6 @@ h1:is(.page-title, .main-heading) {
     font-family: 'SCR-N Five', 'Aileron', sans-serif !important;
   }
 
-  /* Materialized branded button styles */
-  .btn-materialized {
-    background-color: #ffffff !important;
-    color: #000000 !important;
-    padding: 0.5rem 1rem;
-    font-weight: 500;
-    transition: all 0.2s;
-    border-radius: 50px; /* Rounded corners as specified */
-    border: none;
-  }
-  
-  .btn-materialized:hover {
-    background-color: #f0f0f0 !important;
-    color: #000000 !important;
-  }
 
   /* Brand color utilities */
   .text-brand-purple {

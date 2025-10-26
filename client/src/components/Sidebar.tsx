@@ -32,7 +32,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: Home, category: "main" },
-  { name: "My Videos", href: "/videos", icon: Video, category: "content" },
   { name: "Global Video Library", href: "/global-videos", icon: Globe, category: "content" },
   { name: "Products", href: "/products", icon: Package, category: "content" },
   { name: "Analytics", href: "/analytics", icon: BarChart3, category: "analytics" },
