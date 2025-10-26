@@ -10,6 +10,7 @@ import {
   Eye, 
   DollarSign,
   Plus,
+  Upload,
   Calendar,
   Filter,
   Heart,
@@ -46,6 +47,12 @@ import EnhancedUploadProgress from "@/components/EnhancedUploadProgress";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function Dashboard() {
   const [selectedTimeFrame, setSelectedTimeFrame] = useState('week');
@@ -54,6 +61,11 @@ export default function Dashboard() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [showUploadProgress, setShowUploadProgress] = useState(false);
   const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState<any>(null);
+  const [videoTitle, setVideoTitle] = useState('');
+  const [videoDescription, setVideoDescription] = useState('');
+  const [videoCategory, setVideoCategory] = useState('');
   const [utmTimeframe, setUtmTimeframe] = useState('30d');
   const [performanceTimeframe, setPerformanceTimeframe] = useState('30d');
   const { toast } = useToast();
@@ -237,6 +249,69 @@ export default function Dashboard() {
     }
   };
 
+  const handleFileUpload = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const uploadResponse = uploadedFile.response?.body as any;
+      
+      setUploadedFile(uploadResponse);
+      setIsUploadModalOpen(true);
+      
+      toast({
+        title: "File uploaded",
+        description: "Please enter video details and select a category",
+      });
+    } else if (result.failed && result.failed.length > 0) {
+      toast({
+        title: "Upload failed",
+        description: "There was an error uploading your video. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleCreateVideo = async () => {
+    if (!uploadedFile || !videoTitle || !videoCategory) {
+      toast({
+        title: "Missing information",
+        description: "Please provide a title and select a category",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      await apiRequest('/api/videos', 'POST', {
+        title: videoTitle,
+        description: videoDescription,
+        category: videoCategory,
+        filename: uploadedFile.filename,
+        objectPath: uploadedFile.objectPath,
+      });
+
+      toast({
+        title: "Success!",
+        description: "Your video has been added to your library",
+      });
+
+      // Reset form and close modal
+      setIsUploadModalOpen(false);
+      setVideoTitle('');
+      setVideoDescription('');
+      setVideoCategory('');
+      setUploadedFile(null);
+
+      // Refresh videos list
+      queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to create video record",
+        variant: "destructive",
+      });
+    }
+  };
+
   if (isLoading) {
     return <div className="flex items-center justify-center min-h-screen" data-testid="loading-spinner">Loading...</div>;
   }
@@ -244,12 +319,99 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-section">
       <div className="max-w-7xl mx-auto main-content">
-        {/* Header */}
+        {/* Header with Upload */}
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="font-black text-gray-900">Dashboard</h1>
           </div>
+          <ObjectUploader
+            maxNumberOfFiles={1}
+            maxFileSize={500 * 1024 * 1024} // 500MB
+            onComplete={handleFileUpload}
+            buttonClassName="bg-white hover:bg-gray-50 text-black font-bold py-2 px-4 rounded-[50px] transition-colors shadow-lg hover:shadow-xl"
+            data-testid="button-upload-video"
+          >
+            <Upload className="w-4 h-4 mr-2" />
+            Upload Video
+          </ObjectUploader>
         </div>
+
+        {/* Upload Details Modal */}
+        <Dialog open={isUploadModalOpen} onOpenChange={setIsUploadModalOpen}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="font-black">Add Video Details</DialogTitle>
+              <DialogDescription>
+                Enter information about your uploaded video and select a category
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="video-title">Title *</Label>
+                <Input
+                  id="video-title"
+                  placeholder="Enter video title"
+                  value={videoTitle}
+                  onChange={(e) => setVideoTitle(e.target.value)}
+                  data-testid="input-video-title"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="video-description">Description</Label>
+                <Textarea
+                  id="video-description"
+                  placeholder="Enter video description (optional)"
+                  value={videoDescription}
+                  onChange={(e) => setVideoDescription(e.target.value)}
+                  rows={3}
+                  data-testid="input-video-description"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="video-category">Category *</Label>
+                <Select value={videoCategory} onValueChange={setVideoCategory}>
+                  <SelectTrigger id="video-category" data-testid="select-video-category">
+                    <SelectValue placeholder="Select a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Travel">Travel</SelectItem>
+                    <SelectItem value="Fashion">Fashion</SelectItem>
+                    <SelectItem value="Beauty">Beauty</SelectItem>
+                    <SelectItem value="Fashion Week">Fashion Week</SelectItem>
+                    <SelectItem value="Sport">Sport</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {uploadedFile && (
+                <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                  <strong>File:</strong> {uploadedFile.filename}
+                </div>
+              )}
+            </div>
+            <div className="flex justify-end gap-3">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setIsUploadModalOpen(false);
+                  setVideoTitle('');
+                  setVideoDescription('');
+                  setVideoCategory('');
+                  setUploadedFile(null);
+                }}
+                data-testid="button-cancel-upload"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleCreateVideo}
+                disabled={!videoTitle || !videoCategory}
+                data-testid="button-save-video"
+              >
+                Save Video
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Dashboard Navigation Menu */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-8 p-4">

@@ -1,11 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "wouter";
-import { Video, Edit, Copy, Trash2, BarChart3, Search, Palette, Grid3X3, List, Calendar, SortAsc, SortDesc } from "lucide-react";
+import { Video, Edit, Copy, Trash2, BarChart3, Search, Palette, Grid3X3, List, Calendar, SortAsc, SortDesc, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import VideoPlayer from "@/components/VideoPlayer";
 import { CarouselEditor } from "@/components/CarouselEditor";
 import { useToast } from "@/hooks/use-toast";
@@ -17,7 +18,8 @@ export default function VideoLibrary() {
   const [editingCarousel, setEditingCarousel] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
-  const { toast } = useToast();
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const { toast} = useToast();
   const queryClient = useQueryClient();
   
   // Check authentication status
@@ -58,10 +60,16 @@ export default function VideoLibrary() {
   });
 
   const filteredAndSortedVideos = (videos || [])
-    .filter((video: VideoType) =>
-      video.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (video.description || '').toLowerCase().includes(searchTerm.toLowerCase())
-    )
+    .filter((video: VideoType) => {
+      // Search filter
+      const matchesSearch = video.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (video.description || '').toLowerCase().includes(searchTerm.toLowerCase());
+      
+      // Category filter
+      const matchesCategory = categoryFilter === 'all' || video.category === categoryFilter;
+      
+      return matchesSearch && matchesCategory;
+    })
     .sort((a: VideoType, b: VideoType) => {
       const dateA = new Date(a.createdAt || '').getTime();
       const dateB = new Date(b.createdAt || '').getTime();
@@ -87,14 +95,14 @@ export default function VideoLibrary() {
         {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="font-black text-gray-900" data-testid="page-title">Video Library</h1>
+            <h1 className="font-black text-gray-900" data-testid="page-title">My Videos</h1>
             <p className="text-gray-600">Manage your video content and product overlays</p>
           </div>
         </div>
 
         {/* Filters and Controls */}
         <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-4 flex-wrap gap-y-3">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
@@ -104,6 +112,23 @@ export default function VideoLibrary() {
                 className="pl-10 w-64"
                 data-testid="search-videos"
               />
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Filter className="h-4 w-4 text-gray-500" />
+              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <SelectTrigger className="w-[160px]" data-testid="filter-category">
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="Travel">Travel</SelectItem>
+                  <SelectItem value="Fashion">Fashion</SelectItem>
+                  <SelectItem value="Beauty">Beauty</SelectItem>
+                  <SelectItem value="Fashion Week">Fashion Week</SelectItem>
+                  <SelectItem value="Sport">Sport</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             
             <div className="flex items-center space-x-2">

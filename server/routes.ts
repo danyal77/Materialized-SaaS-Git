@@ -195,6 +195,7 @@ function toInsertVideo(dto: any): any {
   return {
     title: validated.title,
     description: validated.description ?? undefined,
+    category: validated.category ?? undefined,
     filename: validated.filename,
     objectPath: validated.objectPath,
     hashtags: validated.hashtags ?? undefined,
@@ -1425,7 +1426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Direct file upload endpoint for videos
   app.post("/api/videos/upload", isAuthenticatedUser, requireUserSubscription, upload.single('file'), async (req: any, res) => {
     try {
-      const userId = req.dbUser.id;
+      const userId = req.user.id;
       
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
@@ -1483,7 +1484,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/videos", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
     try {
-      const userId = req.dbUser.id;
+      const userId = req.user.id;
       const validatedData = toInsertVideo(req.body);
       
       // Generate affiliate links and UTM parameters automatically

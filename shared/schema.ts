@@ -102,6 +102,7 @@ export const videos = pgTable("videos", {
   userId: varchar("user_id").notNull().references(() => users.id),
   title: text("title").notNull(),
   description: text("description"),
+  category: text("category"), // Travel, Fashion, Beauty, Fashion Week, Sport
   filename: text("filename").notNull(),
   objectPath: text("object_path").notNull(),
   thumbnailPath: text("thumbnail_path"),
@@ -456,6 +457,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertVideoSchema = createInsertSchema(videos).pick({
   title: true,
   description: true,
+  category: true,
   filename: true,
   objectPath: true,
   hashtags: true,
