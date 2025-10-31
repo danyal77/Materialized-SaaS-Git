@@ -1625,6 +1625,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Import video to Global Library with payment
+  app.post("/api/videos/:id/import-to-global", isAuthenticatedUser, requireUserSubscription, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const videoId = req.params.id;
+      
+      // Get video and verify ownership
+      const video = await storage.getVideo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+      
+      if (video.userId !== userId) {
+        return res.status(403).json({ error: "You do not own this video" });
+      }
+      
+      if (video.isGlobal) {
+        return res.status(400).json({ error: "Video is already in the Global Library" });
+      }
+      
+      // Get user
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      // Create Stripe checkout session for global import payment
+      const importFee = 2500; // $25.00 in cents
+      
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price_data: {
+              currency: 'usd',
+              product_data: {
+                name: 'Import Video to Global Library',
+                description: `Import "${video.title}" to the Global Media Library for worldwide visibility`,
+              },
+              unit_amount: importFee,
+            },
+            quantity: 1,
+          },
+        ],
+        mode: 'payment',
+        success_url: `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/global-videos?import=success&video=${videoId}`,
+        cancel_url: `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/global-videos?import=cancelled`,
+        client_reference_id: videoId,
+        customer_email: user.email || undefined,
+        metadata: {
+          videoId,
+          userId,
+          type: 'global_library_import'
+        }
+      });
+      
+      console.log(`Created Stripe checkout session for global import: ${session.id}`);
+      
+      res.json({
+        sessionId: session.id,
+        sessionUrl: session.url,
+        amount: importFee
+      });
+    } catch (error) {
+      console.error("Error creating global import payment session:", error);
+      res.status(500).json({ error: "Failed to create payment session" });
+    }
+  });
+  
+  // Webhook handler for Stripe payment success (mark video as global)
+  app.post("/api/stripe/webhook-global-import", async (req, res) => {
+    const sig = req.headers['stripe-signature'];
+    
+    try {
+      const event = stripe.webhooks.constructEvent(
+        req.body,
+        sig as string,
+        process.env.STRIPE_WEBHOOK_SECRET || ''
+      );
+      
+      if (event.type === 'checkout.session.completed') {
+        const session = event.data.object as any;
+        
+        if (session.metadata?.type === 'global_library_import') {
+          const videoId = session.metadata.videoId;
+          const paymentId = session.payment_intent;
+          
+          // Mark video as global
+          await storage.updateVideo(videoId, {
+            isGlobal: true,
+            globalImportedAt: new Date(),
+            globalImportPaymentId: paymentId
+          });
+          
+          console.log(`✅ Video ${videoId} imported to Global Library via payment ${paymentId}`);
+        }
+      }
+      
+      res.json({ received: true });
+    } catch (error) {
+      console.error("Webhook error:", error);
+      res.status(400).send(`Webhook Error: ${error.message}`);
+    }
+  });
+
   // Real-time AI object recognition endpoint for VideoPlayer
   app.post("/api/recognize-objects", isAuthenticatedUser, upload.single("image"), async (req: any, res) => {
     const userId = req.user.id;

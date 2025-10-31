@@ -1,15 +1,17 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "wouter";
-import { Video, Edit, Copy, Trash2, BarChart3, Search, Palette, Grid3X3, List, Calendar, SortAsc, SortDesc, Filter } from "lucide-react";
+import { Video, Edit, Copy, Trash2, BarChart3, Search, Palette, Grid3X3, List, Calendar, SortAsc, SortDesc, Filter, Globe, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import VideoPlayer from "@/components/VideoPlayer";
 import { CarouselEditor } from "@/components/CarouselEditor";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import type { Video as VideoType } from "@shared/schema";
 
 export default function VideoLibrary() {
@@ -34,6 +36,11 @@ export default function VideoLibrary() {
     queryKey: ['/api/videos'],
     enabled: isAuthenticated, // Only fetch videos if authenticated
   });
+  
+  const { data: currentUser } = useQuery<any>({
+    queryKey: ['/api/profile/current'],
+    enabled: isAuthenticated,
+  });
 
   const deleteVideoMutation = useMutation({
     mutationFn: async (videoId: string) => {
@@ -54,6 +61,25 @@ export default function VideoLibrary() {
       toast({
         title: "Error",
         description: "Failed to delete video.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const importToGlobalMutation = useMutation({
+    mutationFn: async (videoId: string) => {
+      return await apiRequest(`/api/videos/${videoId}/import-to-global`, 'POST');
+    },
+    onSuccess: (data: any) => {
+      // Redirect to Stripe checkout
+      if (data.sessionUrl) {
+        window.location.href = data.sessionUrl;
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to initiate import payment.",
         variant: "destructive",
       });
     },
@@ -99,6 +125,22 @@ export default function VideoLibrary() {
             <p className="text-gray-600">Manage your video content and product overlays</p>
           </div>
         </div>
+        
+        {/* Upload Limit Banner for Creator Tier */}
+        {currentUser && (currentUser.subscriptionTier === 'basic' || currentUser.subscriptionTier === 'creator') && (
+          <Alert className="mb-6 border-blue-200 bg-blue-50">
+            <AlertCircle className="h-4 w-4 text-blue-600" />
+            <AlertDescription className="text-blue-900">
+              <strong>Creator Tier Limit:</strong> {currentUser.monthlyUploadCount || 0}/4 videos uploaded this month. 
+              {currentUser.uploadCountResetDate && (
+                <span className="ml-2">Resets on {new Date(currentUser.uploadCountResetDate).toLocaleDateString()}</span>
+              )}
+              <Link href="/profile/settings" className="ml-2 underline font-medium">
+                Upgrade for unlimited uploads
+              </Link>
+            </AlertDescription>
+          </Alert>
+        )}
 
         {/* Filters and Controls */}
         <div className="flex items-center justify-between mb-6">
@@ -277,6 +319,17 @@ export default function VideoLibrary() {
                               >
                                 <Copy className="h-4 w-4" />
                               </Button>
+                              {!video.isGlobal && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => importToGlobalMutation.mutate(video.id)}
+                                  title="Import to Global Library ($25)"
+                                  data-testid={`button-import-${video.id}`}
+                                >
+                                  <Globe className="h-4 w-4 text-green-600" />
+                                </Button>
+                              )}
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -288,6 +341,13 @@ export default function VideoLibrary() {
                               </Button>
                             </div>
                           </div>
+                          
+                          {video.isGlobal && (
+                            <Badge className="bg-green-100 text-green-800 mt-2">
+                              <Globe className="h-3 w-3 mr-1" />
+                              In Global Library
+                            </Badge>
+                          )}
                           
                           {video.aiAnalysis && typeof video.aiAnalysis === 'object' && 'totalProducts' in video.aiAnalysis ? (
                             <div className="mt-3 text-sm text-gray-600">
