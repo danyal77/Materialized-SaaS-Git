@@ -71,6 +71,7 @@ export default function Dashboard() {
   const [videoCategory, setVideoCategory] = useState('');
   const [utmTimeframe, setUtmTimeframe] = useState('30d');
   const [performanceTimeframe, setPerformanceTimeframe] = useState('30d');
+  const [selectedSection, setSelectedSection] = useState<string | null>(null);
   const { toast } = useToast();
 
   const { data: dashboardData, isLoading } = useQuery({
@@ -474,43 +475,56 @@ export default function Dashboard() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-8 p-4">
           <nav className="flex flex-wrap gap-2">
             <button 
-              onClick={() => document.getElementById('stats-overview')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
-              data-testid="nav-stats"
-            >
-              Stats Overview
-            </button>
-            <button 
-              onClick={() => document.getElementById('affiliate-links')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
+              onClick={() => setSelectedSection('affiliate-links')}
+              className={`px-4 py-2 text-sm font-bold rounded-md transition-colors ${
+                selectedSection === 'affiliate-links' 
+                  ? 'text-[#404040] bg-gray-50 underline' 
+                  : 'text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline'
+              }`}
               data-testid="nav-affiliate"
             >
               Affiliate Links
             </button>
             <button 
-              onClick={() => document.getElementById('charity-support')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
+              onClick={() => setSelectedSection('charity-support')}
+              className={`px-4 py-2 text-sm font-bold rounded-md transition-colors ${
+                selectedSection === 'charity-support' 
+                  ? 'text-[#404040] bg-gray-50 underline' 
+                  : 'text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline'
+              }`}
               data-testid="nav-charity"
             >
               Charity Support
             </button>
             <button 
-              onClick={() => document.getElementById('video-demo')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
+              onClick={() => setSelectedSection('video-demo')}
+              className={`px-4 py-2 text-sm font-bold rounded-md transition-colors ${
+                selectedSection === 'video-demo' 
+                  ? 'text-[#404040] bg-gray-50 underline' 
+                  : 'text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline'
+              }`}
               data-testid="nav-demo"
             >
               Video Demo
             </button>
             <button 
-              onClick={() => document.getElementById('quick-actions')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
+              onClick={() => setSelectedSection('quick-actions')}
+              className={`px-4 py-2 text-sm font-bold rounded-md transition-colors ${
+                selectedSection === 'quick-actions' 
+                  ? 'text-[#404040] bg-gray-50 underline' 
+                  : 'text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline'
+              }`}
               data-testid="nav-actions"
             >
               Quick Actions
             </button>
             <button 
-              onClick={() => document.getElementById('performance')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline rounded-md transition-colors"
+              onClick={() => setSelectedSection('performance')}
+              className={`px-4 py-2 text-sm font-bold rounded-md transition-colors ${
+                selectedSection === 'performance' 
+                  ? 'text-[#404040] bg-gray-50 underline' 
+                  : 'text-gray-700 hover:text-[#404040] hover:bg-gray-50 hover:underline'
+              }`}
               data-testid="nav-performance"
             >
               Performance
@@ -606,6 +620,7 @@ export default function Dashboard() {
         )}
 
         {/* Affiliate Links Management Section */}
+        {selectedSection === 'affiliate-links' && (
         <div id="affiliate-links" className="mb-8">
           <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
@@ -797,6 +812,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </div>
+        )}
 
         {/* UTM Tracking Dashboard Section */}
         <div className="mb-8">
@@ -1264,8 +1280,8 @@ export default function Dashboard() {
           </Card>
         </div>
 
-
         {/* Performance Analytics Section */}
+        {selectedSection === 'performance' && (
         <div id="performance" className="mb-8">
           <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
             <CardHeader>
@@ -1509,9 +1525,10 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </div>
+        )}
 
         {/* Charity Commitment */}
-        {charityCommitment ? (
+        {selectedSection === 'charity-support' && charityCommitment ? (
           <div id="charity-support" className="mb-8">
             <Card data-testid="charity-commitment-card">
               <CardHeader>
@@ -1578,6 +1595,7 @@ export default function Dashboard() {
         )}
 
         {/* Video of the Week */}
+        {selectedSection === 'video-demo' && (
         <div id="video-demo" className="mb-8">
           <Card data-testid="video-of-the-week-card">
             <CardHeader>
@@ -1614,8 +1632,10 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </div>
+        )}
 
         {/* Quick Actions */}
+        {selectedSection === 'quick-actions' && (
         <div id="quick-actions" className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <Card>
             <CardHeader>
@@ -1666,6 +1686,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </div>
+        )}
 
         {/* Top Videos Performance */}
         <Card>
