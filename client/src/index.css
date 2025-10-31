@@ -99,6 +99,24 @@ h1:is(.page-title, .main-heading) {
   animation-play-state: paused;
 }
 
+/* Announcement Bar Continuous Scroll */
+@keyframes scroll-announcement {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-33.333%);
+  }
+}
+
+.animate-scroll-announcement {
+  animation: scroll-announcement 30s linear infinite;
+}
+
+.animate-scroll-announcement:hover {
+  animation-play-state: paused;
+}
+
 /* Motion preferences support for accessibility */
 @media (prefers-reduced-motion: reduce) {
   .animate-scroll,

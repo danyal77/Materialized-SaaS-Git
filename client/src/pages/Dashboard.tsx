@@ -53,6 +53,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { AnnouncementBar } from "@/components/AnnouncementBar";
 
 export default function Dashboard() {
   const [selectedTimeFrame, setSelectedTimeFrame] = useState('week');
@@ -319,6 +320,9 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-section">
       <div className="max-w-7xl mx-auto main-content">
+        {/* Announcement Bar */}
+        <AnnouncementBar onClick={() => setIsUploadModalOpen(true)} />
+        
         {/* Header with Upload */}
         <div className="flex justify-between items-center mb-8">
           <div>
