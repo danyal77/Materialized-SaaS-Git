@@ -244,12 +244,11 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ backgroundColor: "rgba(0, 0, 0, 0.7)" }}>
       <div 
-        className="relative h-full overflow-y-auto" 
+        className="login-container relative h-full overflow-y-auto" 
         style={{ 
           width: "35%", 
           minWidth: "400px",
           maxWidth: "600px",
-          backgroundColor: "rgba(0, 0, 0, 0.9)",
           paddingTop: "2rem",
           paddingBottom: "2rem"
         }}
@@ -257,10 +256,10 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
         {/* Close Icon */}
         <button
           onClick={onClose}
-          className="absolute top-6 right-6 text-white hover:opacity-70 transition-opacity z-10"
+          className="close-btn"
           data-testid="auth-close"
         >
-          <img src={closeIconPath} alt="Close" className="w-8 h-8 filter invert" />
+          <span className="text-black text-2xl font-bold">×</span>
         </button>
 
         <div className="px-8">
