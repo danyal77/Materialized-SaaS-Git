@@ -62,6 +62,9 @@ export const users = pgTable("users", {
   totalReferralRewards: decimal("total_referral_rewards", { precision: 12, scale: 2 }).default("0.00"), // Total referral rewards earned
   referralRewardsBalance: decimal("referral_rewards_balance", { precision: 12, scale: 2 }).default("0.00"), // Current available referral rewards balance
   lastReferralRewardAt: timestamp("last_referral_reward_at"), // Timestamp of last referral reward
+  // Monthly upload tracking for Creator tier limits
+  monthlyUploadCount: integer("monthly_upload_count").default(0), // Videos uploaded this month
+  uploadCountResetDate: timestamp("upload_count_reset_date"), // When to reset the monthly counter
 });
 
 // Career submissions table for CRM
@@ -129,6 +132,10 @@ export const videos = pgTable("videos", {
   totalClicks: integer("total_clicks").default(0), // Track clicks on affiliate links
   totalConversions: integer("total_conversions").default(0), // Track conversions from this video
   totalRevenue: decimal("total_revenue", { precision: 12, scale: 2 }).default("0"), // Revenue attributed to this video
+  // Global library tracking
+  isGlobal: boolean("is_global").default(false), // Whether video is in Global Media Library
+  globalImportedAt: timestamp("global_imported_at"), // When imported to global library
+  globalImportPaymentId: text("global_import_payment_id"), // Stripe payment ID for import
   createdAt: timestamp("created_at").defaultNow(),
 });
 
