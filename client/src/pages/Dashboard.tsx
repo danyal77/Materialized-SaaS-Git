@@ -522,56 +522,56 @@ export default function Dashboard() {
         <div id="stats-overview" className="mb-8">
           <Card className="border border-[#404040] !bg-none" style={{ backgroundColor: '#ff66c4 !important', borderRadius: '50px' }}>
             <CardHeader>
-              <CardTitle className="text-[#404040]">
+              <CardTitle className="text-black" style={{ borderRadius: '30px' }}>
                 Stats This Month
               </CardTitle>
-              <p className="text-gray-700 text-sm mt-2">
+              <p className="text-black text-sm mt-2" style={{ borderRadius: '30px' }}>
                 Your key performance metrics and analytics overview
               </p>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card data-testid="stat-views" className="border-gray-200">
+                <Card data-testid="stat-views" className="stat-card !bg-white border-gray-200 text-black transition-transform duration-300 hover:scale-105" style={{ borderRadius: '30px' }}>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Views</CardTitle>
-                    <Eye className="h-4 w-4 text-brand-brown" />
+                    <CardTitle className="text-sm font-medium text-black">Total Views</CardTitle>
+                    <Eye className="h-4 w-4 text-black" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">{dashboardData?.totalViews?.toLocaleString() || 0}</div>
-                    <p className="text-xs text-muted-foreground">Video engagement</p>
+                    <div className="text-2xl font-bold text-black">{dashboardData?.totalViews?.toLocaleString() || 0}</div>
+                    <p className="text-xs text-black">Video engagement</p>
                   </CardContent>
                 </Card>
 
-                <Card data-testid="stat-revenue" className="border-gray-200">
+                <Card data-testid="stat-revenue" className="stat-card !bg-white border-gray-200 text-black transition-transform duration-300 hover:scale-105" style={{ borderRadius: '30px' }}>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-                    <DollarSign className="h-4 w-4 text-brand-brown" />
+                    <CardTitle className="text-sm font-medium text-black">Total Revenue</CardTitle>
+                    <DollarSign className="h-4 w-4 text-black" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">${dashboardData?.totalRevenue?.toLocaleString() || 0}</div>
-                    <p className="text-xs text-muted-foreground">Sales generated</p>
+                    <div className="text-2xl font-bold text-black">${dashboardData?.totalRevenue?.toLocaleString() || 0}</div>
+                    <p className="text-xs text-black">Sales generated</p>
                   </CardContent>
                 </Card>
 
-                <Card data-testid="stat-charity" className="border-gray-200">
+                <Card data-testid="stat-charity" className="stat-card !bg-white border-gray-200 text-black transition-transform duration-300 hover:scale-105" style={{ borderRadius: '30px' }}>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Charity Contributions</CardTitle>
-                    <Heart className="h-4 w-4 text-gray-500" />
+                    <CardTitle className="text-sm font-medium text-black">Charity Contributions</CardTitle>
+                    <Heart className="h-4 w-4 text-black" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">${contributionsTotal?.total?.toFixed(2) || "0.00"}</div>
-                    <p className="text-xs text-muted-foreground">Total donated</p>
+                    <div className="text-2xl font-bold text-black">${contributionsTotal?.total?.toFixed(2) || "0.00"}</div>
+                    <p className="text-xs text-black">Total donated</p>
                   </CardContent>
                 </Card>
 
-                <Card data-testid="stat-ctr" className="border-gray-200">
+                <Card data-testid="stat-ctr" className="stat-card !bg-white border-gray-200 text-black transition-transform duration-300 hover:scale-105" style={{ borderRadius: '30px' }}>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Average CTR</CardTitle>
-                    <TrendingUp className="h-4 w-4 text-brand-brown" />
+                    <CardTitle className="text-sm font-medium text-black">Average CTR</CardTitle>
+                    <TrendingUp className="h-4 w-4 text-black" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">{dashboardData?.averageCtr ? `${dashboardData.averageCtr.toFixed(2)}%` : '0.00%'}</div>
-                    <p className="text-xs text-muted-foreground">Click-through rate</p>
+                    <div className="text-2xl font-bold text-black">{dashboardData?.averageCtr ? `${dashboardData.averageCtr.toFixed(2)}%` : '0.00%'}</div>
+                    <p className="text-xs text-black">Click-through rate</p>
                   </CardContent>
                 </Card>
               </div>

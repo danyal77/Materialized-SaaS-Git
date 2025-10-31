@@ -168,6 +168,15 @@ nav button:hover {
   background: #ff66c4 !important;
 }
 
+/* Stat Cards - White Background and Black Text */
+.stat-card.bg-gradient-to-br {
+  background: #ffffff !important;
+}
+
+.stat-card * {
+  color: #000000 !important;
+}
+
 /* UPLOAD VIDEO Button - Pink Slide Effect */
 [data-testid="button-announcement-upload"] {
   position: relative !important;
