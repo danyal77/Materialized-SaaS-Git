@@ -21,11 +21,11 @@
    CUSTOM CURSOR
    ============================================ */
 * {
-  cursor: url('/cursor-button.png'), auto !important;
+  cursor: url('/attached_assets/yellow curser MATERIALIZED_1761949521718.png'), auto !important;
 }
 
 button:hover, .button:hover, a:hover {
-  cursor: url('/cursor-button.png'), pointer !important;
+  cursor: url('/attached_assets/yellow curser MATERIALIZED_1761949521718.png'), pointer !important;
 }
 
 /* ============================================
