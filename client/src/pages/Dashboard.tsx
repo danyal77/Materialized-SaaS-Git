@@ -345,10 +345,13 @@ export default function Dashboard() {
 
         {/* Announcement Bar Upload Modal */}
         <Dialog open={isAnnouncementUploadOpen} onOpenChange={setIsAnnouncementUploadOpen}>
-          <DialogContent className="sm:max-w-[600px] bg-white" style={{ borderRadius: '30px' }}>
+          <DialogContent 
+            className="sm:max-w-[600px] bg-white [&>button]:hidden" 
+            style={{ borderRadius: '30px', padding: '30px' }}
+          >
             <button
               onClick={() => setIsAnnouncementUploadOpen(false)}
-              className="absolute right-4 top-4 group"
+              className="absolute right-4 top-4 group z-10"
               data-testid="button-close-upload-modal"
             >
               <X 
@@ -369,7 +372,8 @@ export default function Dashboard() {
                 maxNumberOfFiles={1}
                 maxFileSize={500 * 1024 * 1024}
                 onComplete={handleFileUpload}
-                buttonClassName="w-full bg-white hover:bg-white text-black font-bold py-6 px-6 rounded-[30px] border-4 border-black transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)]"
+                buttonClassName="w-full text-black font-bold py-6 px-6 rounded-[30px] border-4 border-black transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)]"
+                style={{ backgroundColor: '#ffffff' }}
                 data-testid="button-announcement-upload"
               >
                 <div className="flex flex-col items-center gap-3">
