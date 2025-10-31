@@ -280,10 +280,11 @@ export default function Landing() {
             <Button
               size="lg"
               onClick={() => setShowLoginForm(true)}
-              className="bg-white text-black hover:text-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 border border-white backdrop-blur-sm font-semibold rounded-[50px]"
+              className="bg-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 border border-white backdrop-blur-sm font-semibold rounded-[50px]"
               data-testid="hero-login"
               style={{
                 background: 'linear-gradient(145deg, #ffffff, #f8f8f8)',
+                color: '#000000',
                 boxShadow: `
                   0 0 20px rgba(255, 255, 255, 0.8),
                   0 0 40px rgba(255, 255, 255, 0.6),
@@ -574,7 +575,7 @@ export default function Landing() {
             <div className="space-y-6">
               <Badge 
                 className="text-black px-6 py-2 text-sm font-medium rounded-full" 
-                style={{ backgroundColor: '#c7d2cc' }}
+                style={{ backgroundColor: '#c7d2cc', marginBottom: '30px' }}
               >
                 VIDEO AI DEMO
               </Badge>

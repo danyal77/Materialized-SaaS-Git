@@ -256,7 +256,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
         {/* Close Icon */}
         <button
           onClick={onClose}
-          className="close-btn"
+          className="close-btn-circular"
           data-testid="auth-close"
         >
           <span className="text-black text-2xl font-bold">×</span>
@@ -265,8 +265,8 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
         <div className="px-8">
           {mode === 'signup' ? (
             <div>
-              <h2 className="text-3xl font-black mb-2" style={{ fontFamily: "'Press Start 2P', 'Courier New', monospace", color: "#000000" }}>Create Account</h2>
-              <p className="mb-6" style={{ color: "#000000" }}>Start your 3-day free trial. No credit card required.</p>
+              <h2 className="text-3xl font-black mb-2" style={{ fontFamily: "'Press Start 2P', 'Courier New', monospace", color: "#ffffff" }}>Create Account</h2>
+              <p className="mb-6" style={{ color: "#ffffff" }}>Start your 3-day free trial. No credit card required.</p>
 
               <Form {...signUpForm}>
                 <form onSubmit={signUpForm.handleSubmit(onSignUp)} className="space-y-4">
@@ -281,7 +281,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                               {...field} 
                               placeholder="First Name"
                               className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                              style={{ border: "1px solid #000000" }}
+                              style={{ border: "1px solid #000000", borderRadius: "30px" }}
                               data-testid="input-firstname"
                             />
                           </FormControl>
@@ -300,7 +300,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                               {...field} 
                               placeholder="Surname"
                               className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                              style={{ border: "1px solid #000000" }}
+                              style={{ border: "1px solid #000000", borderRadius: "30px" }}
                               data-testid="input-lastname"
                             />
                           </FormControl>
@@ -321,7 +321,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                             type="email"
                             placeholder="Email"
                             className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                            style={{ border: "1px solid #000000" }}
+                            style={{ border: "1px solid #000000", borderRadius: "30px" }}
                             data-testid="input-email"
                           />
                         </FormControl>
@@ -337,7 +337,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                       <FormItem>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className={`bg-white/10 text-black auth-select-no-hover ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} style={{ border: "1px solid #000000" }} data-testid="select-country">
+                            <SelectTrigger className={`bg-white/10 text-black auth-select-no-hover ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} style={{ border: "1px solid #000000", borderRadius: "30px" }} data-testid="select-country">
                               <SelectValue placeholder="Country" className="text-black" />
                             </SelectTrigger>
                           </FormControl>
@@ -359,7 +359,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                       <FormItem>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className={`bg-white/10 text-black auth-select-no-hover ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} style={{ border: "1px solid #000000" }} data-testid="select-industry">
+                            <SelectTrigger className={`bg-white/10 text-black auth-select-no-hover ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} style={{ border: "1px solid #000000", borderRadius: "30px" }} data-testid="select-industry">
                               <SelectValue placeholder="Industry" className="text-black" />
                             </SelectTrigger>
                           </FormControl>
@@ -381,7 +381,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                       <FormItem>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className={`bg-white/10 text-black auth-select-no-hover ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} style={{ border: "1px solid #000000" }} data-testid="select-title">
+                            <SelectTrigger className={`bg-white/10 text-black auth-select-no-hover ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`} style={{ border: "1px solid #000000", borderRadius: "30px" }} data-testid="select-title">
                               <SelectValue placeholder="Professional Title" className="text-black" />
                             </SelectTrigger>
                           </FormControl>
@@ -407,7 +407,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                               {...field} 
                               placeholder="+1"
                               className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                              style={{ border: "1px solid #000000" }}
+                              style={{ border: "1px solid #000000", borderRadius: "30px" }}
                               data-testid="input-country-code"
                             />
                           </FormControl>
@@ -427,7 +427,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                                 {...field} 
                                 placeholder="WhatsApp Number"
                                 className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                                style={{ border: "1px solid #000000" }}
+                                style={{ border: "1px solid #000000", borderRadius: "30px" }}
                                 data-testid="input-whatsapp"
                               />
                             </FormControl>
@@ -448,7 +448,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                             {...field} 
                             placeholder="Website URL (https://example.com)"
                             className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                            style={{ border: "1px solid #000000" }}
+                            style={{ border: "1px solid #000000", borderRadius: "30px" }}
                             data-testid="input-website"
                           />
                         </FormControl>
@@ -467,7 +467,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                             {...field} 
                             placeholder="LinkedIn URL (https://linkedin.com/in/username)"
                             className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                            style={{ border: "1px solid #000000" }}
+                            style={{ border: "1px solid #000000", borderRadius: "30px" }}
                             data-testid="input-linkedin"
                           />
                         </FormControl>
@@ -486,7 +486,7 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                             {...field} 
                             placeholder="Username"
                             className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                            style={{ border: "1px solid #000000" }}
+                            style={{ border: "1px solid #000000", borderRadius: "30px" }}
                             data-testid="input-username"
                           />
                         </FormControl>
@@ -507,15 +507,16 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                               type={showPassword ? "text" : "password"}
                               placeholder="Password"
                               className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                              style={{ border: "1px solid #000000" }}
+                              style={{ border: "1px solid #000000", borderRadius: "30px" }}
                               data-testid="input-password"
                             />
                             <button
                               type="button"
                               onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white"
+                              className="absolute right-3 top-1/2 -translate-y-1/2"
+                              style={{ backgroundColor: "#ffde59", borderRadius: "50%", padding: "4px" }}
                             >
-                              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                              {showPassword ? <EyeOff size={18} style={{ color: "#000000" }} /> : <Eye size={18} style={{ color: "#000000" }} />}
                             </button>
                           </div>
                         </FormControl>
@@ -536,15 +537,16 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                               type={showConfirmPassword ? "text" : "password"}
                               placeholder="Confirm Password"
                               className={`bg-white/10 text-black placeholder:text-black/50 ${fieldState.error ? 'border-yellow-500 bg-yellow-500/10' : ''}`}
-                              style={{ border: "1px solid #000000" }}
+                              style={{ border: "1px solid #000000", borderRadius: "30px" }}
                               data-testid="input-confirm-password"
                             />
                             <button
                               type="button"
                               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white"
+                              className="absolute right-3 top-1/2 -translate-y-1/2"
+                              style={{ backgroundColor: "#ffde59", borderRadius: "50%", padding: "4px" }}
                             >
-                              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                              {showConfirmPassword ? <EyeOff size={18} style={{ color: "#000000" }} /> : <Eye size={18} style={{ color: "#000000" }} />}
                             </button>
                           </div>
                         </FormControl>
@@ -583,10 +585,11 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full text-black font-bold py-6 text-lg uppercase transition-all duration-300 mt-4 auth-no-hover"
+                    className="w-full font-bold py-6 text-lg uppercase transition-all duration-300 mt-4 auth-no-hover auth-grow-click"
                     data-testid="button-signup"
                     style={{
                       backgroundColor: '#ff66c4',
+                      color: '#ffffff',
                       border: 'none'
                     }}
                   >
@@ -617,8 +620,8 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
             </div>
           ) : (
             <div>
-              <h2 className="text-3xl font-black mb-2" style={{ color: "#000000" }}>Sign In</h2>
-              <p className="mb-6" style={{ color: "#000000" }}>Welcome back! Enter your credentials to continue.</p>
+              <h2 className="text-3xl font-black mb-2" style={{ color: "#ffffff" }}>Sign In</h2>
+              <p className="mb-6" style={{ color: "#ffffff" }}>Welcome back! Enter your credentials to continue.</p>
 
               <form onSubmit={(e) => {
                 e.preventDefault();
@@ -644,8 +647,8 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     placeholder="Username"
                     autoComplete="username"
                     required
-                    className="flex h-10 w-full rounded-md bg-white/10 px-3 py-2 text-black placeholder:text-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
-                    style={{ border: "1px solid #000000" }}
+                    className="flex h-10 w-full bg-white/10 px-3 py-2 text-black placeholder:text-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
+                    style={{ border: "1px solid #000000", borderRadius: "30px" }}
                     data-testid="input-signin-username"
                   />
                 </div>
@@ -657,8 +660,8 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
                     placeholder="Password"
                     autoComplete="current-password"
                     required
-                    className="flex h-10 w-full rounded-md bg-white/10 px-3 py-2 text-black placeholder:text-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
-                    style={{ border: "1px solid #000000" }}
+                    className="flex h-10 w-full bg-white/10 px-3 py-2 text-black placeholder:text-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
+                    style={{ border: "1px solid #000000", borderRadius: "30px" }}
                     data-testid="input-signin-password"
                   />
                 </div>

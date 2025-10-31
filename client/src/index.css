@@ -286,6 +286,36 @@ input::placeholder, textarea::placeholder {
   display: none !important;
 }
 
+/* GROW animation for CREATE ACCOUNT button */
+.auth-grow-click:active {
+  transform: scale(1.05);
+  transition: transform 0.1s ease-in-out;
+}
+
+/* Close button circular shape */
+.close-btn-circular {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: white;
+  border-radius: 100px !important;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  transition: none !important;
+}
+
+.close-btn-circular:hover,
+.close-btn-circular:active {
+  border-radius: 100px !important;
+  background-color: white !important;
+}
+
 /* Global 30px border-radius for all buttons and containers */
 button,
 .btn,
