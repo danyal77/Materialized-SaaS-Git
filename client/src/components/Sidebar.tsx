@@ -97,14 +97,9 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   return (
     <div 
-      className={`bg-background border-r border-border flex flex-col min-h-screen transition-all duration-300 ${
+      className={`bg-[#eeeae3] border-r border-border flex flex-col min-h-screen transition-all duration-300 ${
         isCollapsed ? 'w-16' : 'w-64'
       }`}
-      style={{ 
-        backgroundImage: `url(${backgroundImagePath})`, 
-        backgroundSize: 'cover', 
-        backgroundPosition: 'center'
-      }}
     >
       {/* Logo and Toggle */}
       <div className="p-4 flex items-center justify-between border-b border-black/10">
@@ -324,12 +319,7 @@ export function MobileHeader() {
   return (
     <>
       <header 
-        className="bg-gray-300 border-b border-gray-200 md:hidden"
-        style={{ 
-          backgroundImage: `url(${backgroundImagePath})`, 
-          backgroundSize: 'cover', 
-          backgroundPosition: 'center'
-        }}
+        className="bg-[#eeeae3] border-b border-gray-200 md:hidden"
       >
         <div className="flex items-center justify-between p-4">
           <Link href="/">

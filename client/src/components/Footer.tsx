@@ -232,7 +232,7 @@ export function Footer() {
             {filteredFAQs.map((faq) => (
               <div 
                 key={faq.id} 
-                className="rounded-lg bg-white/10 shadow-sm"
+                className="rounded-[30px] bg-white/10 shadow-sm"
               >
                 <button
                   onClick={() => setExpandedFAQ(expandedFAQ === faq.id ? null : faq.id)}
@@ -263,7 +263,7 @@ export function Footer() {
 
         {/* Ethical Sourcing Notice */}
         <div className="pt-8 mb-8">
-          <div className="bg-white/10 p-6 rounded-lg">
+          <div className="bg-white/10 p-6 rounded-[30px]">
             <div className="mb-4">
               <h3 className="text-xl font-heading font-bold text-white">Ethical Sourcing Commitment</h3>
             </div>
@@ -298,13 +298,13 @@ export function Footer() {
         {!showChatbot ? (
           <Button
             onClick={() => setShowChatbot(true)}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full p-4 shadow-lg"
+            className="bg-primary hover:bg-primary/90 text-white rounded-full p-4 shadow-lg"
             data-testid="chatbot-toggle"
           >
             <MessageCircle className="w-6 h-6" />
           </Button>
         ) : (
-          <Card className="w-80 max-h-96 bg-background dark:bg-background border-border dark:border-border">
+          <Card className="w-80 max-h-96 bg-background dark:bg-background border-border dark:border-border rounded-[30px]">
             <CardHeader className="bg-accent text-accent-foreground p-4">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-heading">AI Assistant</CardTitle>

@@ -12,6 +12,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Global 30px border-radius for all buttons and containers */
+button,
+.btn,
+[role="button"],
+.card,
+.container-section,
+[data-radix-popper-content-wrapper] > *,
+.dropdown-content {
+  border-radius: 30px !important;
+}
+
 /* Ensure Uppy modal appears on top of everything */
 .uppy-Dashboard--modal {
   z-index: 9999 !important;

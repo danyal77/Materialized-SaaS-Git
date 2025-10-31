@@ -5,24 +5,24 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-bold ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 shadow-lg border border-primary/20 transition-all duration-300",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 shadow-lg border border-primary/20 transition-all duration-300",
   {
     variants: {
       variant: {
-        default: "bg-gradient-to-r from-primary via-primary/80 to-primary hover:from-primary/80 hover:via-primary hover:to-primary/80 text-primary-foreground",
+        default: "bg-gradient-to-r from-primary via-primary/80 to-primary hover:from-primary/80 hover:via-primary hover:to-primary/80 text-white",
         destructive:
           "bg-gradient-to-r from-red-500 via-red-600 to-red-500 hover:from-red-600 hover:via-red-500 hover:to-red-600 text-white",
         outline:
-          "border border-primary bg-gradient-to-b from-white to-muted hover:from-muted hover:to-white text-primary hover:text-primary/80",
+          "border-2 border-primary bg-white hover:bg-primary text-black hover:text-white",
         secondary:
-          "bg-gradient-to-r from-secondary via-secondary/80 to-secondary hover:from-secondary/80 hover:via-secondary hover:to-secondary/80 text-secondary-foreground",
-        ghost: "bg-transparent hover:bg-gradient-to-b hover:from-accent/20 hover:to-muted text-primary hover:text-primary/80",
+          "bg-gradient-to-r from-secondary via-secondary/80 to-secondary hover:from-secondary/80 hover:via-secondary hover:to-secondary/80 text-white",
+        ghost: "bg-transparent hover:bg-black/10 text-black hover:text-black",
         link: "text-primary underline-offset-4 hover:underline hover:text-primary/80",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-lg px-3",
-        lg: "h-11 rounded-xl px-8",
+        sm: "h-9 px-3",
+        lg: "h-11 px-8",
         icon: "h-10 w-10",
       },
     },
