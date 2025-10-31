@@ -344,40 +344,47 @@ export default function Dashboard() {
 
         {/* Announcement Bar Upload Modal */}
         <Dialog open={isAnnouncementUploadOpen} onOpenChange={setIsAnnouncementUploadOpen}>
-          <DialogContent className="sm:max-w-[600px]">
+          <DialogContent className="sm:max-w-[600px] bg-white" style={{ borderRadius: '30px' }}>
+            <button
+              onClick={() => setIsAnnouncementUploadOpen(false)}
+              className="absolute right-4 top-4 group"
+              data-testid="button-close-upload-modal"
+            >
+              <X 
+                className="w-10 h-10 text-black transition-transform duration-300 group-hover:rotate-180"
+                style={{ 
+                  fontFamily: "'Press Start 2P', monospace",
+                  fontWeight: 'bold'
+                }}
+              />
+            </button>
             <DialogHeader>
-              <DialogTitle className="font-black flex items-center gap-2">
-                <Upload className="h-6 w-6" />
-                Upload Your Video
+              <DialogTitle className="font-black text-2xl text-black text-center mb-2">
+                Transform Your Videos Into Revenue
               </DialogTitle>
-              <DialogDescription>
-                Upload your video file (MP4 format, max 500MB) to start creating shoppable video content. Drag and drop or click to browse.
-              </DialogDescription>
             </DialogHeader>
             <div className="py-6">
               <ObjectUploader
                 maxNumberOfFiles={1}
                 maxFileSize={500 * 1024 * 1024}
                 onComplete={handleFileUpload}
-                buttonClassName="w-full bg-black hover:bg-gray-800 text-white font-bold py-6 px-6 rounded-[30px] transition-colors"
+                buttonClassName="w-full bg-white hover:bg-white text-black font-bold py-6 px-6 rounded-[30px] border-4 border-black transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)]"
                 data-testid="button-announcement-upload"
               >
                 <div className="flex flex-col items-center gap-3">
-                  <Upload className="w-12 h-12" />
-                  <div className="text-center">
-                    <p className="text-lg font-bold">Drop your video here or click to browse</p>
-                    <p className="text-sm opacity-80">Supports MP4, MOV, AVI files up to 500MB</p>
+                  <div 
+                    className="text-2xl tracking-wider"
+                    style={{
+                      fontFamily: "'Press Start 2P', monospace",
+                      textShadow: '2px 2px 0px rgba(0,0,0,0.2)'
+                    }}
+                  >
+                    UPLOAD VIDEO
                   </div>
                 </div>
               </ObjectUploader>
               
-              {/* Info Section */}
-              <div className="mt-6 bg-gradient-to-r from-yellow-50 to-orange-50 p-4 rounded-[30px] border-2 border-yellow-200">
-                <h4 className="font-bold text-gray-900 mb-2">🎁 Video of the Week Contest</h4>
-                <p className="text-sm text-gray-700">
-                  Upload your video, post to REELS, and share <strong>@join.materialized</strong> to enter for major prizes!
-                </p>
-              </div>
+              <p className="text-center text-gray-600 mt-4">or Drag and Drop from your computer</p>
             </div>
           </DialogContent>
         </Dialog>
