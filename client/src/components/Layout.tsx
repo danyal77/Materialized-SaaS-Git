@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Sidebar, MobileHeader } from "@/components/Sidebar";
 import { Footer } from "@/components/Footer";
-import { VideoBackground } from "@/components/VideoBackground";
-import backgroundImagePath from "@assets/stock_images/water_droplets_rain__3e680aa8.jpg";
+import backgroundImagePath from "@assets/2_1761904090902.png";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -12,12 +11,15 @@ export default function Layout({ children }: LayoutProps) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   return (
-    <div className="min-h-screen bg-black flex relative">
-      <VideoBackground 
-        fallbackImage={backgroundImagePath}
-        overlay={true}
-        overlayOpacity={0.2}
-      />
+    <div 
+      className="min-h-screen bg-[#dcd5cf] flex" 
+      style={{ 
+        backgroundImage: `url(${backgroundImagePath})`, 
+        backgroundSize: 'cover', 
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed'
+      }}
+    >
       {/* Desktop Sidebar */}
       <div className="hidden md:block">
         <Sidebar 

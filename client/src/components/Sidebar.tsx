@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import ReferralForm from "@/components/ReferralForm";
 import materializedLogoPath from "@assets/Materialized short logo_1754593436693.png";
-import backgroundImagePath from "@assets/stock_images/water_droplets_rain__3e680aa8.jpg";
+import backgroundImagePath from "@assets/2_1761904090902.png";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -97,24 +97,23 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   return (
     <div 
-      className={`bg-black/90 backdrop-blur-md border-r border-white/20 flex flex-col min-h-screen transition-all duration-300 ${
+      className={`bg-background border-r border-border flex flex-col min-h-screen transition-all duration-300 ${
         isCollapsed ? 'w-16' : 'w-64'
       }`}
       style={{ 
-        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(${backgroundImagePath})`, 
+        backgroundImage: `url(${backgroundImagePath})`, 
         backgroundSize: 'cover', 
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
+        backgroundPosition: 'center'
       }}
     >
       {/* Logo and Toggle */}
-      <div className="p-4 flex items-center justify-between border-b border-white/10">
+      <div className="p-4 flex items-center justify-between border-b border-black/10">
         <Link href="/">
           <div className="flex items-center cursor-pointer" data-testid="sidebar-logo">
             <img 
               src={materializedLogoPath} 
               alt="Materialized" 
-              className={`${isCollapsed ? 'h-8 w-auto' : 'h-12 w-auto'} transition-all duration-300`}
+              className={`${isCollapsed ? 'h-8 w-auto' : 'h-12 w-auto'} transition-all duration-300 filter brightness-0`}
             />
           </div>
         </Link>
@@ -122,7 +121,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           variant="ghost"
           size="sm"
           onClick={onToggle}
-          className="text-white hover:bg-white/10 p-2"
+          className="text-black hover:bg-black/10 p-2"
           data-testid="sidebar-toggle"
         >
           {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -130,12 +129,12 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       </div>
 
       {/* User Profile Section */}
-      <div className="p-4 border-b border-white/10">
+      <div className="p-4 border-b border-black/10">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button 
               variant="ghost" 
-              className="w-full justify-start p-2 hover:bg-white/10"
+              className="w-full justify-start p-2 hover:bg-black/10"
               data-testid="user-profile-dropdown"
             >
               <div className="flex items-center space-x-3">
@@ -147,8 +146,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                 </Avatar>
                 {!isCollapsed && (
                   <div className="flex-1 min-w-0">
-                    <p className="text-white font-medium text-sm truncate">{user.name}</p>
-                    <p className="text-gray-300 text-xs truncate">{user.role}</p>
+                    <p className="text-black font-medium text-sm truncate">{user.name}</p>
+                    <p className="text-gray-600 text-xs truncate">{user.role}</p>
                   </div>
                 )}
               </div>
@@ -192,14 +191,14 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
       {/* Search Bar */}
       {!isCollapsed && (
-        <div className="p-4 border-b border-white/10">
+        <div className="p-4 border-b border-black/10">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
             <Input
               placeholder="Search menu..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-white/10 border-white/20 text-white placeholder-gray-400 focus:ring-0 focus:border-white/30 focus:outline-none"
+              className="pl-10 bg-white border-gray-300 text-black placeholder-gray-500 focus:ring-0 focus:border-gray-300 focus:outline-none"
               data-testid="sidebar-search"
             />
           </div>
@@ -212,7 +211,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           {Object.entries(groupedNavigation).map(([category, items]) => (
             <div key={category}>
               {!isCollapsed && (
-                <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-3 sticky top-0 bg-transparent py-1">
+                <h3 className="text-gray-600 text-xs font-semibold uppercase tracking-wider mb-3 sticky top-0 bg-transparent py-1">
                   {categories[category as keyof typeof categories]}
                 </h3>
               )}
@@ -225,8 +224,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                     <Link key={item.name} href={item.href}>
                       <Button
                         variant="ghost"
-                        className={`w-full justify-start p-3 hover:bg-white/10 transition-colors ${
-                          isActive ? 'bg-white/20 text-white border-r-2 border-white' : 'text-gray-300 hover:text-white'
+                        className={`w-full justify-start p-3 hover:bg-[#404040]/10 transition-colors ${
+                          isActive ? 'bg-[#404040]/20 text-black border-r-2 border-[#404040]' : 'text-gray-700 hover:text-[#404040]'
                         } ${isCollapsed ? 'px-3' : ''}`}
                         data-testid={`sidebar-nav-${item.name.toLowerCase().replace(' ', '-')}`}
                       >
@@ -239,20 +238,20 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                   );
                 })}
               </div>
-              {!isCollapsed && <Separator className="bg-white/10 mt-4" />}
+              {!isCollapsed && <Separator className="bg-black/10 mt-4" />}
             </div>
           ))}
         </div>
       </nav>
 
       {/* Footer Actions */}
-      <div className="p-4 border-t border-white/10">
+      <div className="p-4 border-t border-black/10">
         {!isCollapsed && (
           <div className="space-y-4">
             <Button
               variant="outline"
               size="sm"
-              className="w-full border-white/30 text-white hover:bg-white/10 shadow-none"
+              className="w-full border-gray-300 text-[#404040] hover:bg-[#404040] hover:text-white shadow-none"
               style={{ boxShadow: 'none' }}
               data-testid="sidebar-help"
             >
@@ -325,9 +324,9 @@ export function MobileHeader() {
   return (
     <>
       <header 
-        className="bg-black/90 backdrop-blur-md border-b border-white/20 md:hidden"
+        className="bg-gray-300 border-b border-gray-200 md:hidden"
         style={{ 
-          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(${backgroundImagePath})`, 
+          backgroundImage: `url(${backgroundImagePath})`, 
           backgroundSize: 'cover', 
           backgroundPosition: 'center'
         }}
