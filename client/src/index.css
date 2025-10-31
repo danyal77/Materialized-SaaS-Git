@@ -338,19 +338,10 @@ input::placeholder, textarea::placeholder {
   color: #000000 !important;
 }
 
-/* Auth form input placeholder color - black */
-.login-container input::placeholder,
-.login-container input::-webkit-input-placeholder,
-.login-container input::-moz-placeholder,
-.login-container input:-ms-input-placeholder,
-.login-container input:-moz-placeholder {
-  color: #000000 !important;
-  opacity: 1;
-}
-
-/* Ensure all inputs in login container have black text */
-.login-container input {
-  color: #000000 !important;
+/* Auth form - set CSS variables for black text and placeholders */
+.login-container {
+  --foreground: 0 0% 0%;
+  --muted-foreground: 0 0% 0%;
 }
 
 /* Global 30px border-radius for all buttons and containers */
