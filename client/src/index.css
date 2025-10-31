@@ -120,6 +120,14 @@ button:hover, button:active,
   z-index: 1 !important;
 }
 
+/* Sidebar Menu Items - Force Black Text */
+.bg-\[#eeeae3\] button,
+.bg-\[#eeeae3\] button span,
+nav button,
+nav button span {
+  color: #000000 !important;
+}
+
 /* Menu Item Slide Effects with Multiple Colors */
 .menu-item::before {
   content: '' !important;
