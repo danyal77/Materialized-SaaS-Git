@@ -1487,6 +1487,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.id;
       const validatedData = toInsertVideo(req.body);
       
+      // Check monthly upload limit for Creator tier
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      // Check if Creator tier (not Brand or Publisher)
+      const isCreatorTier = user.subscriptionTier === 'basic' || user.subscriptionTier === 'creator';
+      
+      if (isCreatorTier) {
+        const now = new Date();
+        const resetDate = user.uploadCountResetDate ? new Date(user.uploadCountResetDate) : null;
+        
+        // Reset count if it's a new month or no reset date set
+        if (!resetDate || now >= resetDate) {
+          const nextResetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+          await storage.updateUser(userId, {
+            monthlyUploadCount: 0,
+            uploadCountResetDate: nextResetDate
+          });
+        }
+        
+        // Refresh user data after potential reset
+        const updatedUser = await storage.getUser(userId);
+        const currentCount = updatedUser?.monthlyUploadCount || 0;
+        
+        // Enforce 4 video per month limit for Creators
+        if (currentCount >= 4) {
+          return res.status(403).json({ 
+            error: "Upload limit reached",
+            message: "You have reached your monthly upload limit of 4 videos. Upgrade to Brand or Publisher tier for unlimited uploads.",
+            currentCount,
+            limit: 4,
+            resetDate: updatedUser?.uploadCountResetDate
+          });
+        }
+      }
+      
       // Generate affiliate links and UTM parameters automatically
       const trackingData = await generateVideoTrackingData(
         userId, 
@@ -1556,6 +1594,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         utmCampaign: video.utmCampaign,
         trackingId: video.trackingId
       });
+      
+      // Increment monthly upload count for Creator tier
+      if (isCreatorTier) {
+        const updatedUser = await storage.getUser(userId);
+        const newCount = (updatedUser?.monthlyUploadCount || 0) + 1;
+        await storage.updateUser(userId, {
+          monthlyUploadCount: newCount
+        });
+        console.log(`Updated upload count for user ${userId}: ${newCount}/4`);
+      }
       
       res.status(201).json(video);
     } catch (error) {
