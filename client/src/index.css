@@ -60,6 +60,47 @@ p, .paragraph {
   line-height: 1.6 !important;
 }
 
+@layer base {
+  /* Default text and button colors for visibility */
+  body {
+    color: #000000;
+  }
+  
+  button, .button, input[type="submit"], input[type="button"], .btn {
+    color: #000000;
+  }
+}
+
+@layer components {
+  /* Container styling standards */
+  .materialized-container {
+    border-radius: 30px;
+    border: 1px solid #ffffff;
+    padding: 20px;
+  }
+  
+  /* Container color variants */
+  .container-yellow {
+    background-color: #ffde59;
+  }
+  
+  .container-orange {
+    background-color: #ff914d;
+  }
+  
+  .container-blue {
+    background-color: #38b6ff;
+  }
+  
+  .container-purple {
+    background-color: #e2a9f1;
+  }
+  
+  .container-pink {
+    background-color: #ff66c4;
+  }
+}
+
 /* ============================================
    BUTTON STYLING WITH SLIDE EFFECTS
    ============================================ */
@@ -69,7 +110,7 @@ button, .button, input[type="submit"], input[type="button"], .btn {
   text-transform: uppercase !important;
   border-radius: 30px !important;
   border: 1px solid #ffffff !important;
-  color: #ffffff !important;
+  color: #000000 !important;
   background-color: transparent !important;
   padding: 12px 24px !important;
   transition: all 0.4s ease !important;
@@ -163,19 +204,6 @@ nav button:hover {
   display: none !important;
 }
 
-/* Stats This Month Card - Pink Background Override */
-#stats-overview .bg-gradient-to-br {
-  background: #ff66c4 !important;
-}
-
-/* Stat Cards - White Background and Black Text */
-.stat-card.bg-gradient-to-br {
-  background: #ffffff !important;
-}
-
-.stat-card * {
-  color: #000000 !important;
-}
 
 /* UPLOAD VIDEO Button - Pink Slide Effect */
 [data-testid="button-announcement-upload"] {

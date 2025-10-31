@@ -520,18 +520,21 @@ export default function Dashboard() {
 
         {/* Stats this month - TOP PRIORITY SECTION */}
         <div id="stats-overview" className="mb-8">
-          <Card className="border border-[#404040] !bg-none" style={{ backgroundColor: '#ff66c4 !important', borderRadius: '50px' }}>
+          <Card className="materialized-container container-pink border-white" style={{ borderRadius: '50px' }}>
             <CardHeader>
-              <CardTitle className="text-black" style={{ borderRadius: '30px' }}>
+              <CardTitle className="text-black">
                 Stats This Month
               </CardTitle>
-              <p className="text-black text-sm mt-2" style={{ borderRadius: '30px' }}>
+              <p className="text-black text-sm mt-2">
                 Your key performance metrics and analytics overview
               </p>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card data-testid="stat-views" className="stat-card !bg-white border-gray-200 text-black transition-transform duration-300 hover:scale-105" style={{ borderRadius: '30px' }}>
+                <Card 
+                  data-testid="stat-views" 
+                  className="materialized-container container-purple text-black transition-transform duration-300 hover:scale-105"
+                >
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-black">Total Views</CardTitle>
                     <Eye className="h-4 w-4 text-black" />
@@ -542,7 +545,10 @@ export default function Dashboard() {
                   </CardContent>
                 </Card>
 
-                <Card data-testid="stat-revenue" className="stat-card !bg-white border-gray-200 text-black transition-transform duration-300 hover:scale-105" style={{ borderRadius: '30px' }}>
+                <Card 
+                  data-testid="stat-revenue" 
+                  className="materialized-container container-purple text-black transition-transform duration-300 hover:scale-105"
+                >
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-black">Total Revenue</CardTitle>
                     <DollarSign className="h-4 w-4 text-black" />
@@ -553,7 +559,10 @@ export default function Dashboard() {
                   </CardContent>
                 </Card>
 
-                <Card data-testid="stat-charity" className="stat-card !bg-white border-gray-200 text-black transition-transform duration-300 hover:scale-105" style={{ borderRadius: '30px' }}>
+                <Card 
+                  data-testid="stat-charity" 
+                  className="materialized-container container-purple text-black transition-transform duration-300 hover:scale-105"
+                >
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-black">Charity Contributions</CardTitle>
                     <Heart className="h-4 w-4 text-black" />
@@ -564,7 +573,10 @@ export default function Dashboard() {
                   </CardContent>
                 </Card>
 
-                <Card data-testid="stat-ctr" className="stat-card !bg-white border-gray-200 text-black transition-transform duration-300 hover:scale-105" style={{ borderRadius: '30px' }}>
+                <Card 
+                  data-testid="stat-ctr" 
+                  className="materialized-container container-purple text-black transition-transform duration-300 hover:scale-105"
+                >
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-black">Average CTR</CardTitle>
                     <TrendingUp className="h-4 w-4 text-black" />
