@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import ReferralForm from "@/components/ReferralForm";
 import materializedLogoPath from "@assets/Materialized short logo_1754593436693.png";
+import backgroundImagePath from "@assets/2_1761904090902.png";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -95,9 +96,16 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   }, {} as Record<string, typeof navigation>);
 
   return (
-    <div className={`bg-background border-r border-border flex flex-col min-h-screen transition-all duration-300 ${
-      isCollapsed ? 'w-16' : 'w-64'
-    }`}>
+    <div 
+      className={`bg-background border-r border-border flex flex-col min-h-screen transition-all duration-300 ${
+        isCollapsed ? 'w-16' : 'w-64'
+      }`}
+      style={{ 
+        backgroundImage: `url(${backgroundImagePath})`, 
+        backgroundSize: 'cover', 
+        backgroundPosition: 'center'
+      }}
+    >
       {/* Logo and Toggle */}
       <div className="p-4 flex items-center justify-between border-b border-black/10">
         <Link href="/">
@@ -203,7 +211,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           {Object.entries(groupedNavigation).map(([category, items]) => (
             <div key={category}>
               {!isCollapsed && (
-                <h3 className="text-gray-600 text-xs font-semibold uppercase tracking-wider mb-3 sticky top-0 bg-[#dcd5cf] py-1">
+                <h3 className="text-gray-600 text-xs font-semibold uppercase tracking-wider mb-3 sticky top-0 bg-transparent py-1">
                   {categories[category as keyof typeof categories]}
                 </h3>
               )}
@@ -315,7 +323,14 @@ export function MobileHeader() {
 
   return (
     <>
-      <header className="bg-gray-300 border-b border-gray-200 md:hidden">
+      <header 
+        className="bg-gray-300 border-b border-gray-200 md:hidden"
+        style={{ 
+          backgroundImage: `url(${backgroundImagePath})`, 
+          backgroundSize: 'cover', 
+          backgroundPosition: 'center'
+        }}
+      >
         <div className="flex items-center justify-between p-4">
           <Link href="/">
             <img 
