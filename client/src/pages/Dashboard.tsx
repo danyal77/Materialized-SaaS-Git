@@ -372,8 +372,7 @@ export default function Dashboard() {
                 maxNumberOfFiles={1}
                 maxFileSize={500 * 1024 * 1024}
                 onComplete={handleFileUpload}
-                buttonClassName="w-full text-black font-bold py-6 px-6 rounded-[30px] border-4 border-black transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)]"
-                style={{ backgroundColor: '#ffffff' }}
+                buttonClassName="w-full bg-[#ffffff] text-black font-bold py-6 px-6 rounded-[30px] border-4 border-black transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)]"
                 data-testid="button-announcement-upload"
               >
                 <div className="flex flex-col items-center gap-3">
