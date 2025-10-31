@@ -5,13 +5,14 @@ interface AnnouncementBarProps {
 export function AnnouncementBar({ onClick }: AnnouncementBarProps) {
   return (
     <div 
-      className="relative w-full overflow-hidden cursor-pointer group bg-white border-b-4 border-black"
+      className="relative overflow-hidden cursor-pointer group bg-white border-b-4 border-black"
       onClick={onClick}
       style={{
         transform: 'rotate(-1deg)',
         transformOrigin: 'center',
-        margin: '-10px 0 20px 0',
-        padding: '15px 0',
+        margin: '-10px -100vw 20px -100vw',
+        padding: '15px 100vw',
+        width: '200vw',
         boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
       }}
       data-testid="announcement-bar"
@@ -96,7 +97,7 @@ export function AnnouncementBar({ onClick }: AnnouncementBarProps) {
       </div>
       
       {/* Hover effect overlay */}
-      <div className="absolute inset-0 bg-yellow-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300 pointer-events-none" />
+      <div className="absolute inset-0 bg-[#eeeae3] opacity-0 group-hover:opacity-30 transition-opacity duration-300 pointer-events-none" />
     </div>
   );
 }

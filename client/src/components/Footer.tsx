@@ -298,10 +298,11 @@ export function Footer() {
         {!showChatbot ? (
           <Button
             onClick={() => setShowChatbot(true)}
-            className="bg-primary hover:bg-primary/90 text-white rounded-full p-4 shadow-lg"
+            className="bg-primary hover:bg-primary/90 text-white p-8 shadow-lg"
+            style={{ borderRadius: '100px' }}
             data-testid="chatbot-toggle"
           >
-            <MessageCircle className="w-6 h-6" />
+            <MessageCircle className="w-12 h-12" />
           </Button>
         ) : (
           <Card className="w-80 max-h-96 bg-background dark:bg-background border-border dark:border-border rounded-[30px]">
