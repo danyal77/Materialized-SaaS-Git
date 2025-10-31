@@ -520,7 +520,7 @@ export default function Dashboard() {
 
         {/* Stats this month - TOP PRIORITY SECTION */}
         <div id="stats-overview" className="mb-8">
-          <Card className="border border-[#404040] bg-gradient-to-r from-[#b8b5cc] to-[#a8a1c4]">
+          <Card className="border border-[#404040]" style={{ backgroundColor: '#ff66c4', borderRadius: '50px' }}>
             <CardHeader>
               <CardTitle className="text-[#404040]">
                 Stats This Month
