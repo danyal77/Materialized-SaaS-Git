@@ -10,8 +10,8 @@ export function AnnouncementBar({ onClick }: AnnouncementBarProps) {
       style={{
         transform: 'rotate(-1deg)',
         transformOrigin: 'center',
-        margin: '-10px -20px 20px -20px',
-        padding: '15px 20px',
+        margin: '-10px 0 20px 0',
+        padding: '15px 0',
         boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
       }}
       data-testid="announcement-bar"

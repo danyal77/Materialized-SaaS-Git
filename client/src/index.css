@@ -110,7 +110,7 @@ h1:is(.page-title, .main-heading) {
 }
 
 .animate-scroll-announcement {
-  animation: scroll-announcement 30s linear infinite;
+  animation: scroll-announcement 15s linear infinite;
 }
 
 .animate-scroll-announcement:hover {
