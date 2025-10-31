@@ -338,6 +338,15 @@ input::placeholder, textarea::placeholder {
   color: #000000 !important;
 }
 
+/* Auth form input placeholder color - black */
+.login-container input::placeholder,
+.login-container input::-webkit-input-placeholder,
+.login-container input::-moz-placeholder,
+.login-container input:-ms-input-placeholder {
+  color: #000000 !important;
+  opacity: 0.5;
+}
+
 /* Global 30px border-radius for all buttons and containers */
 button,
 .btn,

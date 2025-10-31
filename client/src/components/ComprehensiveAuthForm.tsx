@@ -265,8 +265,8 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
         <div className="px-8">
           {mode === 'signup' ? (
             <div>
-              <h2 className="text-3xl font-black mb-2" style={{ fontFamily: "'Press Start 2P', 'Courier New', monospace", color: "#000000" }}>Create Account</h2>
-              <p className="mb-6" style={{ color: "#000000" }}>Start your 3-day free trial. No credit card required.</p>
+              <h2 className="text-3xl font-black mb-2" style={{ fontFamily: "'Press Start 2P', 'Courier New', monospace", color: "#ffffff" }}>Create Account</h2>
+              <p className="mb-6" style={{ color: "#ffffff" }}>Start your 3-day free trial. No credit card required.</p>
 
               <Form {...signUpForm}>
                 <form onSubmit={signUpForm.handleSubmit(onSignUp)} className="space-y-4">
@@ -620,8 +620,8 @@ export default function ComprehensiveAuthForm({ onClose, defaultMode = 'signup' 
             </div>
           ) : (
             <div>
-              <h2 className="text-3xl font-black mb-2" style={{ color: "#000000" }}>Sign In</h2>
-              <p className="mb-6" style={{ color: "#000000" }}>Welcome back! Enter your credentials to continue.</p>
+              <h2 className="text-3xl font-black mb-2" style={{ color: "#ffffff" }}>Sign In</h2>
+              <p className="mb-6" style={{ color: "#ffffff" }}>Welcome back! Enter your credentials to continue.</p>
 
               <form onSubmit={(e) => {
                 e.preventDefault();
