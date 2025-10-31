@@ -190,10 +190,11 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
             <Input
-              placeholder="Search menu..."
+              placeholder="Search..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-white border-gray-300 text-black placeholder-gray-500 focus:ring-0 focus:border-gray-300 focus:outline-none"
+              className="pl-10 bg-white border-gray-300 placeholder-gray-500 focus:ring-0 focus:border-gray-300 focus:outline-none search-typewriter"
+              style={{ color: "#000000", borderRadius: "30px" }}
               data-testid="sidebar-search"
             />
           </div>

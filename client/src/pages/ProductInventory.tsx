@@ -643,16 +643,17 @@ export default function ProductInventory() {
                 <div className="flex-1 relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
-                    placeholder="Search products..."
+                    placeholder="Search..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10"
+                    className="pl-10 search-typewriter"
+                    style={{ color: "#000000", borderRadius: "30px" }}
                     data-testid="search-products"
                   />
                 </div>
                 
                 <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                  <SelectTrigger className="w-48" data-testid="filter-category">
+                  <SelectTrigger className="w-48 auth-select-no-hover" data-testid="filter-category">
                     <SelectValue placeholder="All Categories" />
                   </SelectTrigger>
                   <SelectContent>
@@ -664,7 +665,7 @@ export default function ProductInventory() {
                 </Select>
                 
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-32" data-testid="filter-status">
+                  <SelectTrigger className="w-32 auth-select-no-hover" data-testid="filter-status">
                     <SelectValue placeholder="All Status" />
                   </SelectTrigger>
                   <SelectContent>

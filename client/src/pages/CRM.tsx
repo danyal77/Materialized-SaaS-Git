@@ -163,10 +163,11 @@ export default function CRM() {
               <div className="flex items-center gap-2">
                 <Search className="w-4 h-4 text-gray-500" />
                 <Input
-                  placeholder="Search by name, email, or location..."
+                  placeholder="Search..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-64"
+                  className="w-64 search-typewriter"
+                  style={{ color: "#000000", borderRadius: "30px" }}
                   data-testid="search-submissions"
                 />
               </div>
@@ -174,7 +175,7 @@ export default function CRM() {
               <div className="flex items-center gap-2">
                 <Filter className="w-4 h-4 text-gray-500" />
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-40" data-testid="filter-status">
+                  <SelectTrigger className="w-40 auth-select-no-hover" data-testid="filter-status">
                     <SelectValue placeholder="Filter by status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -190,7 +191,7 @@ export default function CRM() {
               <div className="flex items-center gap-2">
                 <Briefcase className="w-4 h-4 text-gray-500" />
                 <Select value={positionFilter} onValueChange={setPositionFilter}>
-                  <SelectTrigger className="w-48" data-testid="filter-position">
+                  <SelectTrigger className="w-48 auth-select-no-hover" data-testid="filter-position">
                     <SelectValue placeholder="Filter by position" />
                   </SelectTrigger>
                   <SelectContent>

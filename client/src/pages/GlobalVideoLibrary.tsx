@@ -497,10 +497,11 @@ export default function GlobalVideoLibrary() {
                   <div className="flex-1 relative">
                     <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                     <Input
-                      placeholder="Search by title, creator, hashtags, or products..."
+                      placeholder="Search..."
                       value={searchQuery}
                       onChange={(e) => handleSearch(e.target.value)}
-                      className="pl-10 pr-4 py-2 text-lg"
+                      className="pl-10 pr-4 py-2 text-lg search-typewriter"
+                      style={{ color: "#000000", borderRadius: "30px" }}
                       data-testid="search-input"
                     />
                   </div>

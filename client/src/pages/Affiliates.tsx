@@ -604,16 +604,17 @@ export default function Affiliates() {
               <div className="flex-1 relative min-w-0">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
-                  placeholder="Search affiliates..."
+                  placeholder="Search..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 search-typewriter"
+                  style={{ color: "#000000", borderRadius: "30px" }}
                   data-testid="search-affiliates"
                 />
               </div>
               
               <Select value={affiliateTypeFilter} onValueChange={(value: "all" | "creator" | "publisher") => setAffiliateTypeFilter(value)}>
-                <SelectTrigger className="w-full sm:w-40" data-testid="filter-type">
+                <SelectTrigger className="w-full sm:w-40 auth-select-no-hover" data-testid="filter-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -624,7 +625,7 @@ export default function Affiliates() {
               </Select>
 
               <Select value={statusFilter} onValueChange={(value: "all" | "active" | "pending" | "inactive" | "terminated") => setStatusFilter(value)}>
-                <SelectTrigger className="w-full sm:w-40" data-testid="filter-status">
+                <SelectTrigger className="w-full sm:w-40 auth-select-no-hover" data-testid="filter-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -316,6 +316,22 @@ input::placeholder, textarea::placeholder {
   background-color: white !important;
 }
 
+/* Typewriter animation for search placeholders */
+@keyframes typewriter {
+  0% {
+    width: 0;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.search-typewriter::placeholder {
+  overflow: hidden;
+  white-space: nowrap;
+  animation: typewriter 2s steps(20) infinite;
+}
+
 /* Global 30px border-radius for all buttons and containers */
 button,
 .btn,
