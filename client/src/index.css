@@ -128,6 +128,71 @@ nav button span {
   color: #000000 !important;
 }
 
+/* Sidebar Menu Navigation Items - Remove slide effect, add illumination */
+nav button {
+  background-color: transparent !important;
+  border: none !important;
+  position: relative !important;
+  overflow: visible !important;
+  transition: all 0.3s ease !important;
+}
+
+nav button::before {
+  display: none !important;
+}
+
+nav button:hover {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.3) !important;
+  filter: brightness(1.2) !important;
+}
+
+/* Disable hover effects for specific buttons */
+[data-testid="sidebar-toggle"]:hover,
+[data-testid="sidebar-toggle"]:hover::before,
+[data-testid="user-profile-dropdown"]:hover,
+[data-testid="user-profile-dropdown"]:hover::before {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  left: -100% !important;
+}
+
+[data-testid="sidebar-toggle"]::before,
+[data-testid="user-profile-dropdown"]::before {
+  display: none !important;
+}
+
+/* UPLOAD VIDEO Button - Pink Slide Effect */
+[data-testid="button-announcement-upload"] {
+  position: relative !important;
+  overflow: hidden !important;
+  z-index: 1 !important;
+}
+
+[data-testid="button-announcement-upload"]::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: -100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: #ff66c4 !important;
+  transition: left 0.4s ease !important;
+  z-index: -1 !important;
+  display: block !important;
+}
+
+[data-testid="button-announcement-upload"]:hover::before {
+  left: 0 !important;
+}
+
+[data-testid="button-announcement-upload"]:hover {
+  color: #ffffff !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
 /* Menu Item Slide Effects with Multiple Colors */
 .menu-item::before {
   content: '' !important;
