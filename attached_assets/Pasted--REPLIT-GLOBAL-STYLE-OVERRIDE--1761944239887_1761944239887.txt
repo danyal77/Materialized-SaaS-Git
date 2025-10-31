@@ -1,0 +1,390 @@
+/* ============================================
+   REPLIT GLOBAL STYLE OVERRIDE
+   ============================================ */
+
+/* ============================================
+   FONT IMPORTS
+   ============================================ */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap');
+
+@font-face {
+  font-family: 'Cristik';
+  src: url('fonts/cristik.woff2') format('woff2'),
+       url('fonts/cristik.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Telegraf';
+  src: url('fonts/telegraf.woff2') format('woff2'),
+       url('fonts/telegraf.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Agrandir';
+  src: url('fonts/agrandir.woff2') format('woff2'),
+       url('fonts/agrandir.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* ============================================
+   GLOBAL TYPOGRAPHY
+   ============================================ */
+
+/* H1 Headings */
+h1, .h1 {
+  font-family: 'Cristik', sans-serif !important;
+  font-size: 40pt !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+  margin: 0 0 20px 0 !important;
+}
+
+/* H2 Headings */
+h2, .h2 {
+  font-family: 'Bricolage Grotesque', sans-serif !important;
+  font-size: 14pt !important;
+  text-transform: uppercase !important;
+  line-height: 1.4 !important;
+  margin: 0 0 15px 0 !important;
+}
+
+/* Paragraph Text */
+p, body, .paragraph, div {
+  font-family: 'Telegraf', sans-serif !important;
+  font-size: 12pt !important;
+  text-transform: capitalize !important;
+  line-height: 1.6 !important;
+}
+
+/* ============================================
+   CUSTOM CURSOR
+   ============================================ */
+* {
+  cursor: url('cursor-button.png'), auto !important;
+}
+
+button:hover, .button:hover, a:hover {
+  cursor: url('cursor-button.png'), pointer !important;
+}
+
+/* ============================================
+   PAGE LAYOUT & BACKGROUND
+   ============================================ */
+.dashboard-page, .user-page, body.logged-in {
+  background-image: url('background-image.jpg') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+  padding-top: 40px !important;
+  padding-bottom: 30px !important;
+  min-height: calc(100vh - 70px) !important;
+}
+
+/* ============================================
+   BUTTON STYLING (UNIVERSAL)
+   ============================================ */
+button, .button, input[type="submit"], input[type="button"], .btn {
+  font-family: 'Agrandir', sans-serif !important;
+  font-size: 12pt !important;
+  text-transform: uppercase !important;
+  border-radius: 30px !important;
+  border: 1px solid #ffffff !important;
+  color: #000000 !important;
+  background-color: transparent !important;
+  padding: 12px 24px !important;
+  transition: all 0.4s ease !important;
+  position: relative !important;
+  overflow: hidden !important;
+  z-index: 1 !important;
+}
+
+/* Button Slide Effect */
+button::before, .button::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: -100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: #ffffff !important;
+  transition: left 0.4s ease !important;
+  z-index: -1 !important;
+}
+
+button:hover::before, button:active::before,
+.button:hover::before, .button:active::before {
+  left: 0 !important;
+}
+
+button:hover, button:active,
+.button:hover, .button:active {
+  color: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+/* ============================================
+   DASHBOARD MENU STYLING
+   ============================================ */
+.dashboard-menu, .sidebar-menu {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.menu-item {
+  font-family: 'Agrandir', sans-serif !important;
+  font-size: 12pt !important;
+  text-transform: uppercase !important;
+  color: #000000 !important;
+  padding: 12px !important;
+  border-radius: 30px !important;
+  border: 1px solid #ffffff !important;
+  background-color: transparent !important;
+  transition: all 0.4s ease !important;
+  position: relative !important;
+  overflow: hidden !important;
+  z-index: 1 !important;
+}
+
+/* Menu Item Slide Effects with Multiple Colors */
+.menu-item::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: -100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  transition: left 0.4s ease !important;
+  z-index: -1 !important;
+}
+
+.menu-item:nth-child(1)::before { background-color: #ffde59 !important; }
+.menu-item:nth-child(2)::before { background-color: #ff914d !important; }
+.menu-item:nth-child(3)::before { background-color: #38b6ff !important; }
+.menu-item:nth-child(4)::before { background-color: #e2a9f1 !important; }
+.menu-item:nth-child(5)::before { background-color: #ff66c4 !important; }
+.menu-item:nth-child(n+6)::before { background-color: #ffde59 !important; }
+
+.menu-item:hover::before, .menu-item:active::before,
+.menu-item.active::before {
+  left: 0 !important;
+}
+
+.menu-item:hover, .menu-item:active, .menu-item.active {
+  color: #000000 !important;
+}
+
+/* ============================================
+   CONTAINER STYLING
+   ============================================ */
+.container {
+  border-radius: 30px !important;
+  border: 1px solid #ffffff !important;
+  padding: 20px !important;
+  margin-bottom: 20px !important;
+  position: relative !important;
+}
+
+/* Container Color Variants */
+.container.yellow { border-color: #ffde59 !important; }
+.container.orange { border-color: #ff914d !important; }
+.container.blue { border-color: #38b6ff !important; }
+.container.purple { border-color: #e2a9f1 !important; }
+.container.pink { border-color: #ff66c4 !important; }
+
+/* ============================================
+   WISHLIST FUNCTIONALITY
+   ============================================ */
+.wishlist-container {
+  position: relative !important;
+}
+
+.wishlist-icon {
+  position: absolute !important;
+  top: -10px !important;
+  left: -10px !important;
+  width: 50px !important;
+  height: 50px !important;
+  z-index: 10 !important;
+  transition: all 0.3s ease !important;
+}
+
+.wishlist-icon.inactive {
+  filter: grayscale(100%) brightness(0.3) !important;
+  opacity: 0.5 !important;
+}
+
+.wishlist-icon.active {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+/* ============================================
+   FORMS STYLING
+   ============================================ */
+form, .form-container {
+  border-radius: 30px !important;
+  border: 1px solid #ffffff !important;
+  padding: 20px !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+/* Text Fields */
+input[type="text"], input[type="email"], input[type="password"],
+textarea, select, .text-field {
+  font-family: 'Agrandir', sans-serif !important;
+  font-size: 12pt !important;
+  border-radius: 20px !important;
+  border: 1px solid #ffffff !important;
+  padding: 12px 16px !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+  width: 100% !important;
+  margin-bottom: 15px !important;
+}
+
+/* Placeholder Styling */
+input::placeholder, textarea::placeholder {
+  font-family: 'Agrandir', sans-serif !important;
+  font-size: 12pt !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Typewriter Animation */
+@keyframes typewriter {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.typewriter-field::after {
+  content: '|' !important;
+  animation: typewriter 1s infinite !important;
+  margin-left: 2px !important;
+}
+
+/* ============================================
+   POPUP & CLOSE BUTTON
+   ============================================ */
+.popup, .modal {
+  border-radius: 30px !important;
+  border: 1px solid #ffffff !important;
+  padding: 20px !important;
+  background-color: rgba(0, 0, 0, 0.9) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.close-btn, .x-close {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  background-color: #ffde59 !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 20px !important;
+  color: #000000 !important;
+  transition: transform 0.4s ease !important;
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+}
+
+.close-btn:hover, .x-close:hover,
+.close-btn:active, .x-close:active {
+  transform: rotate(180deg) !important;
+  background-color: #ffde59 !important;
+}
+
+/* ============================================
+   FOOTER STYLING
+   ============================================ */
+footer, .footer {
+  font-family: 'Telegraf', sans-serif !important;
+  font-size: 12pt !important;
+  text-transform: capitalize !important;
+  padding: 20px !important;
+  border-top: 1px solid #ffffff !important;
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(10px) !important;
+  margin-top: 30px !important;
+}
+
+footer h2, .footer h2 {
+  font-family: 'Bricolage Grotesque', sans-serif !important;
+  font-size: 14pt !important;
+  text-transform: uppercase !important;
+}
+
+/* ============================================
+   DASHBOARD SPECIFIC
+   ============================================ */
+.dashboard-content {
+  display: none !important;
+}
+
+.dashboard-content.active {
+  display: block !important;
+  animation: fadeIn 0.4s ease !important;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   VIDEO/PRODUCT THUMBNAIL
+   ============================================ */
+.thumbnail-container {
+  position: relative !important;
+  border-radius: 30px !important;
+  overflow: hidden !important;
+  border: 1px solid #ffffff !important;
+}
+
+/* ============================================
+   REFER BRAND SECTION
+   ============================================ */
+.refer-brand-text {
+  font-family: 'Bricolage Grotesque', sans-serif !important;
+  font-size: 14pt !important;
+  text-transform: uppercase !important;
+  font-weight: bold !important;
+}
+
+.refer-email-field {
+  position: relative !important;
+  animation: typewriterBlink 5s infinite !important;
+}
+
+@keyframes typewriterBlink {
+  0%, 95% { }
+  95.1%, 97% { opacity: 0; }
+  97.1%, 100% { opacity: 1; }
+}
+
+/* ============================================
+   SPACING & LAYOUT
+   ============================================ */
+.sidebar-menu > * {
+  margin-bottom: 10px !important;
+}
+
+.sidebar-menu > *:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+@media (max-width: 768px) {
+  h1, .h1 { font-size: 32pt !important; }
+  .dashboard-page, .user-page { padding-top: 20px !important; }
+}
