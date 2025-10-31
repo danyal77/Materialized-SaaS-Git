@@ -31,7 +31,8 @@ import {
   Target,
   Banknote,
   CreditCard,
-  Activity
+  Activity,
+  X
 } from "lucide-react";
 import {
   Dialog,
