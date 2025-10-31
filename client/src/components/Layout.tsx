@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Sidebar, MobileHeader } from "@/components/Sidebar";
 import { Footer } from "@/components/Footer";
-import backgroundImagePath from "@assets/2_1761904090902.png";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -11,15 +10,7 @@ export default function Layout({ children }: LayoutProps) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   return (
-    <div 
-      className="min-h-screen bg-[#dcd5cf] flex" 
-      style={{ 
-        backgroundImage: `url(${backgroundImagePath})`, 
-        backgroundSize: 'cover', 
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed'
-      }}
-    >
+    <div className="min-h-screen bg-[#dcd5cf] flex">
       {/* Desktop Sidebar */}
       <div className="hidden md:block">
         <Sidebar 

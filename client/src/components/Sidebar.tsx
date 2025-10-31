@@ -27,7 +27,6 @@ import {
 } from "@/components/ui/dialog";
 import ReferralForm from "@/components/ReferralForm";
 import materializedLogoPath from "@assets/Materialized short logo_1754593436693.png";
-import backgroundImagePath from "@assets/2_1761904090902.png";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 
