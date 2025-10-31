@@ -60,3 +60,14 @@ The system architecture emphasizes modularity, type safety, and scalability, wit
 - **Private Product Libraries**: Products are user-specific with userId association - no global product directory syncing occurs
 - **Manual Entry Support**: Both regular inventory products and external products (with custom URLs) can be added without subscription requirements
 - **Testing Environment**: Manually entered products remain private to each user's library, ideal for testing product entry and custom URLs
+
+## Video Upload Limits & Global Library Import (October 2025)
+- **Creator Tier Monthly Upload Limits**: Creator tier users are limited to 4 video uploads per month with automatic counter reset on the first day of each month
+- **Upload Tracking**: System tracks `monthlyUploadCount` and `uploadCountResetDate` fields per user to enforce limits
+- **Automatic Reset**: Upload count automatically resets to 0 at the start of each new month
+- **Upgrade Path**: Brand and Publisher tiers have unlimited uploads, encouraging tier upgrades
+- **Import to Global Library**: Users can pay $25 (via Stripe) to import private videos to the Global Media Library for worldwide visibility
+- **Global Library Tracking**: Videos marked as global include `isGlobal` flag, `globalImportedAt` timestamp, and `globalImportPaymentId` for payment tracking
+- **UI Indicators**: Upload limit banner displays current count (e.g., "2/4 videos uploaded this month") with reset date and upgrade link
+- **Import Button**: Green globe icon button on video cards enables one-click import to global library with Stripe checkout
+- **Payment Integration**: Stripe webhook automatically updates video status after successful payment completion
