@@ -163,6 +163,11 @@ nav button:hover {
   display: none !important;
 }
 
+/* Stats This Month Card - Pink Background Override */
+#stats-overview .bg-gradient-to-br {
+  background: #ff66c4 !important;
+}
+
 /* UPLOAD VIDEO Button - Pink Slide Effect */
 [data-testid="button-announcement-upload"] {
   position: relative !important;
