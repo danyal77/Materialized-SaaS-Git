@@ -332,6 +332,12 @@ input::placeholder, textarea::placeholder {
   animation: typewriter 2s steps(20) infinite;
 }
 
+/* Homepage Sign In button - keep text black on hover */
+.homepage-signin-btn,
+.homepage-signin-btn:hover {
+  color: #000000 !important;
+}
+
 /* Global 30px border-radius for all buttons and containers */
 button,
 .btn,

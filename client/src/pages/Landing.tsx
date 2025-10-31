@@ -280,7 +280,7 @@ export default function Landing() {
             <Button
               size="lg"
               onClick={() => setShowLoginForm(true)}
-              className="bg-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 border border-white backdrop-blur-sm font-semibold rounded-[50px]"
+              className="bg-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 border border-white backdrop-blur-sm font-semibold rounded-[50px] homepage-signin-btn"
               data-testid="hero-login"
               style={{
                 background: 'linear-gradient(145deg, #ffffff, #f8f8f8)',
