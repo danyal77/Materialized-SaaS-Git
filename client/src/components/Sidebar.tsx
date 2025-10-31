@@ -221,7 +221,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                       <Button
                         variant="ghost"
                         className={`w-full justify-start p-3 hover:bg-[#404040]/10 transition-colors ${
-                          isActive ? 'bg-[#404040]/20 text-black border-r-2 border-[#404040]' : 'text-gray-700 hover:text-[#404040]'
+                          isActive ? 'bg-[#404040]/20 text-black border-r-2 border-[#404040]' : 'text-black'
                         } ${isCollapsed ? 'px-3' : ''}`}
                         data-testid={`sidebar-nav-${item.name.toLowerCase().replace(' ', '-')}`}
                       >
