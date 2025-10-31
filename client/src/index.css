@@ -269,6 +269,23 @@ input::placeholder, textarea::placeholder {
   border: 1px solid #ffffff !important;
 }
 
+/* ============================================
+   AUTH FORM SPECIFIC OVERRIDES
+   ============================================ */
+/* Disable button slide effects in auth forms */
+.auth-no-hover::before {
+  display: none !important;
+}
+
+.auth-no-hover:hover {
+  background-color: inherit !important;
+}
+
+/* Disable select dropdown slide effects in auth forms */
+.auth-select-no-hover::before {
+  display: none !important;
+}
+
 /* Global 30px border-radius for all buttons and containers */
 button,
 .btn,
