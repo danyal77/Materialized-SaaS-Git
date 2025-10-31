@@ -100,6 +100,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       className={`bg-[#eeeae3] border-r border-border flex flex-col min-h-screen transition-all duration-300 ${
         isCollapsed ? 'w-16' : 'w-64'
       }`}
+      style={{ width: isCollapsed ? '79px' : '271px' }}
     >
       {/* Logo and Toggle */}
       <div className="p-4 flex items-center justify-between border-b border-black/10">
