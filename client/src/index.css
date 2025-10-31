@@ -302,7 +302,7 @@ input::placeholder, textarea::placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: white;
+  background-color: #ffde59;
   border-radius: 100px !important;
   border: none;
   cursor: pointer;
@@ -313,7 +313,7 @@ input::placeholder, textarea::placeholder {
 .close-btn-circular:hover,
 .close-btn-circular:active {
   border-radius: 100px !important;
-  background-color: white !important;
+  background-color: #ffde59 !important;
 }
 
 /* Typewriter animation for search placeholders */
