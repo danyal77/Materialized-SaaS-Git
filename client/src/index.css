@@ -342,9 +342,15 @@ input::placeholder, textarea::placeholder {
 .login-container input::placeholder,
 .login-container input::-webkit-input-placeholder,
 .login-container input::-moz-placeholder,
-.login-container input:-ms-input-placeholder {
+.login-container input:-ms-input-placeholder,
+.login-container input:-moz-placeholder {
   color: #000000 !important;
-  opacity: 0.5;
+  opacity: 1;
+}
+
+/* Ensure all inputs in login container have black text */
+.login-container input {
+  color: #000000 !important;
 }
 
 /* Global 30px border-radius for all buttons and containers */
