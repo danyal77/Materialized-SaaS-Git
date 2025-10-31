@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import ReferralForm from "@/components/ReferralForm";
 import materializedLogoPath from "@assets/Materialized short logo_1754593436693.png";
-import backgroundImagePath from "@assets/2_1761904090902.png";
+import backgroundImagePath from "@assets/stock_images/water_droplets_rain__3e680aa8.jpg";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -97,13 +97,14 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   return (
     <div 
-      className={`bg-background border-r border-border flex flex-col min-h-screen transition-all duration-300 ${
+      className={`bg-black/80 backdrop-blur-sm border-r border-white/10 flex flex-col min-h-screen transition-all duration-300 ${
         isCollapsed ? 'w-16' : 'w-64'
       }`}
       style={{ 
-        backgroundImage: `url(${backgroundImagePath})`, 
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url(${backgroundImagePath})`, 
         backgroundSize: 'cover', 
-        backgroundPosition: 'center'
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat'
       }}
     >
       {/* Logo and Toggle */}
