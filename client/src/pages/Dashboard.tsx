@@ -63,6 +63,7 @@ export default function Dashboard() {
   const [showUploadProgress, setShowUploadProgress] = useState(false);
   const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isAnnouncementUploadOpen, setIsAnnouncementUploadOpen] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<any>(null);
   const [videoTitle, setVideoTitle] = useState('');
   const [videoDescription, setVideoDescription] = useState('');
@@ -256,6 +257,7 @@ export default function Dashboard() {
       const uploadResponse = uploadedFile.response?.body as any;
       
       setUploadedFile(uploadResponse);
+      setIsAnnouncementUploadOpen(false); // Close announcement modal if open
       setIsUploadModalOpen(true);
       
       toast({
@@ -321,7 +323,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-section">
       <div className="max-w-7xl mx-auto main-content">
         {/* Announcement Bar */}
-        <AnnouncementBar onClick={() => setIsUploadModalOpen(true)} />
+        <AnnouncementBar onClick={() => setIsAnnouncementUploadOpen(true)} />
         
         {/* Header with Upload */}
         <div className="flex justify-between items-center mb-8">
@@ -339,6 +341,46 @@ export default function Dashboard() {
             Upload Video
           </ObjectUploader>
         </div>
+
+        {/* Announcement Bar Upload Modal */}
+        <Dialog open={isAnnouncementUploadOpen} onOpenChange={setIsAnnouncementUploadOpen}>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle className="font-black flex items-center gap-2">
+                <Upload className="h-6 w-6" />
+                Upload Your Video
+              </DialogTitle>
+              <DialogDescription>
+                Upload your video file (MP4 format, max 500MB) to start creating shoppable video content. Drag and drop or click to browse.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-6">
+              <ObjectUploader
+                maxNumberOfFiles={1}
+                maxFileSize={500 * 1024 * 1024}
+                onComplete={handleFileUpload}
+                buttonClassName="w-full bg-black hover:bg-gray-800 text-white font-bold py-6 px-6 rounded-[30px] transition-colors"
+                data-testid="button-announcement-upload"
+              >
+                <div className="flex flex-col items-center gap-3">
+                  <Upload className="w-12 h-12" />
+                  <div className="text-center">
+                    <p className="text-lg font-bold">Drop your video here or click to browse</p>
+                    <p className="text-sm opacity-80">Supports MP4, MOV, AVI files up to 500MB</p>
+                  </div>
+                </div>
+              </ObjectUploader>
+              
+              {/* Info Section */}
+              <div className="mt-6 bg-gradient-to-r from-yellow-50 to-orange-50 p-4 rounded-[30px] border-2 border-yellow-200">
+                <h4 className="font-bold text-gray-900 mb-2">🎁 Video of the Week Contest</h4>
+                <p className="text-sm text-gray-700">
+                  Upload your video, post to REELS, and share <strong>@join.materialized</strong> to enter for major prizes!
+                </p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Upload Details Modal */}
         <Dialog open={isUploadModalOpen} onOpenChange={setIsUploadModalOpen}>
