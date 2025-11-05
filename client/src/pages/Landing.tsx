@@ -267,7 +267,7 @@ export default function Landing() {
             <Button
               size="lg"
               onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-              className="bg-black/80 hover:bg-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-0 backdrop-blur-sm rounded-[50px]"
+              className="book-demo bg-black/80 hover:bg-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-0 backdrop-blur-sm rounded-[50px]"
               data-testid="hero-get-started"
               style={{
                 background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
@@ -524,7 +524,7 @@ export default function Landing() {
           <Button
             size="lg"
             onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-            className="bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50 rounded-[50px]"
+            className="book-demo bg-black hover:bg-gray-800 text-white text-lg px-10 py-8 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/30 hover:border-white/50 rounded-[50px]"
             data-testid="final-cta"
             style={{
               background: 'linear-gradient(145deg, #2a2a2a, #000000, #1a1a1a)',

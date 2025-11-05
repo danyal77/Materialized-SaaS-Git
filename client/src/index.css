@@ -2105,3 +2105,66 @@ footer,
   background-color: #2c4a57 !important;
   background-image: none !important;
 }
+
+/* Base Book Demo button override */
+button.book-demo,
+a.book-demo,
+button[data-testid="book-demo"],
+a[data-testid="book-demo"],
+[class*="book-demo"],
+[id*="book-demo"],
+button:has(span:contains("Book Demo")),
+a:has(span:contains("Book Demo")) {
+  position: relative !important;
+  overflow: hidden !important;
+  background-color: #2c4a57 !important;
+  color: #ffffff !important;
+  border: none !important;
+  background-image: none !important;
+  transition: color 0.3s ease-in-out !important;
+  z-index: 0;
+}
+
+/* Create sliding overlay effect */
+button.book-demo::before,
+a.book-demo::before,
+[class*="book-demo"]::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background-color: #ffde59 !important;
+  transition: all 0.4s ease-in-out !important;
+  z-index: -1;
+}
+
+/* Hover: slide overlay from left to right */
+button.book-demo:hover::before,
+a.book-demo:hover::before,
+[class*="book-demo"]:hover::before {
+  left: 0;
+}
+
+/* Maintain text visibility on hover */
+button.book-demo:hover,
+a.book-demo:hover,
+[class*="book-demo"]:hover {
+  color: #2c4a57 !important;
+}
+
+/* Focus/Active states */
+button.book-demo:focus,
+a.book-demo:focus,
+[class*="book-demo"]:focus {
+  outline: 2px solid #ffde59 !important;
+  outline-offset: 2px !important;
+}
+
+button.book-demo:active::before,
+a.book-demo:active::before,
+[class*="book-demo"]:active::before {
+  left: 0;
+  transition: none;
+}
