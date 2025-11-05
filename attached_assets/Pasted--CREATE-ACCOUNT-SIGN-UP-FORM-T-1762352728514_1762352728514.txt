@@ -1,0 +1,144 @@
+/* ========================================================= */
+/* CREATE ACCOUNT / SIGN UP FORM — TEXT COLOR OVERRIDE       */
+/* ========================================================= */
+
+/* Target any likely Create Account / Sign Up form selectors */
+form#create-account,
+form.signup,
+.form-create-account,
+.form-signup,
+#signup,
+[class*="create-account"],
+[id*="create-account"],
+[class*="signup"],
+[id*="signup"] {
+  color: #000000 !important;
+}
+
+/* Make all text inside form black */
+form#create-account *,
+.form-create-account *,
+#signup *,
+[class*="create-account"] *,
+[id*="create-account"] *,
+[class*="signup"] *,
+[id*="signup"] * {
+  color: #000000 !important;
+}
+
+/* Input and textarea text + borders */
+form#create-account input,
+.form-create-account input,
+#signup input,
+[class*="create-account"] input,
+[id*="create-account"] input,
+[class*="signup"] input,
+[id*="signup"] input,
+form#create-account textarea,
+.form-create-account textarea,
+#signup textarea,
+[class*="create-account"] textarea,
+[id*="create-account"] textarea,
+[class*="signup"] textarea,
+[id*="signup"] textarea {
+  color: #000000 !important;
+  border-color: #000000 !important;
+  background-color: #ffffff !important; /* ensure legibility */
+}
+
+/* Placeholder text */
+form#create-account input::placeholder,
+.form-create-account input::placeholder,
+#signup input::placeholder,
+[class*="create-account"] input::placeholder,
+[id*="create-account"] input::placeholder,
+[class*="signup"] input::placeholder,
+[id*="signup"] input::placeholder,
+form#create-account textarea::placeholder,
+.form-create-account textarea::placeholder,
+#signup textarea::placeholder,
+[class*="create-account"] textarea::placeholder,
+[id*="create-account"] textarea::placeholder,
+[class*="signup"] textarea::placeholder,
+[id*="signup"] textarea::placeholder {
+  color: #000000 !important;
+  opacity: 1 !important;
+}
+
+/* Buttons inside form */
+form#create-account button,
+.form-create-account button,
+#signup button,
+[class*="create-account"] button,
+[id*="create-account"] button,
+[class*="signup"] button,
+[id*="signup"] button {
+  color: #000000 !important;
+  border: none !important;
+  background-color: transparent !important;
+}
+
+/* ========================================================= */
+/* SIGN IN BUTTON — BORDER + SLIDE SHIMMER EFFECT             */
+/* ========================================================= */
+
+button.signin,
+a.signin,
+button[data-testid="sign-in"],
+a[data-testid="sign-in"],
+[class*="sign-in"],
+[id*="sign-in"] {
+  position: relative !important;
+  border: 1px solid #000000 !important;
+  color: #000000 !important;
+  background-color: transparent !important;
+  overflow: hidden !important;
+  transition: color 0.3s ease-in-out !important;
+  z-index: 0 !important;
+}
+
+/* Create slide shimmer overlay */
+button.signin::before,
+a.signin::before,
+[class*="sign-in"]::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.05) !important; /* subtle shimmer */
+  transition: all 0.4s ease-in-out !important;
+  z-index: -1 !important;
+}
+
+/* Hover — shimmer slides across */
+button.signin:hover::before,
+a.signin:hover::before,
+[class*="sign-in"]:hover::before {
+  left: 0;
+}
+
+/* Keep text and border same on hover */
+button.signin:hover,
+a.signin:hover,
+[class*="sign-in"]:hover {
+  color: #000000 !important;
+  border-color: #000000 !important;
+  background-color: transparent !important;
+}
+
+/* Focus & Active states */
+button.signin:focus,
+a.signin:focus,
+[class*="sign-in"]:focus {
+  outline: 2px solid #000000 !important;
+  outline-offset: 2px !important;
+}
+
+button.signin:active::before,
+a.signin:active::before,
+[class*="sign-in"]:active::before {
+  left: 0;
+  transition: none !important;
+}
