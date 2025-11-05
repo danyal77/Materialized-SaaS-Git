@@ -267,11 +267,12 @@ export default function Landing() {
             <Button
               size="lg"
               onClick={() => window.open('https://calendly.com/one30million/consultation', '_blank')}
-              className="bg-black/80 hover:bg-black text-white text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-2 border-white/20 hover:border-white/40 backdrop-blur-sm rounded-[50px]"
+              className="bg-black/80 hover:bg-black text-lg px-8 py-6 transform hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-3xl border-0 backdrop-blur-sm rounded-[50px]"
               data-testid="hero-get-started"
               style={{
                 background: 'linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.9))',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
+                boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)',
+                color: '#FFFFFF'
               }}
             >
               Book Demo
